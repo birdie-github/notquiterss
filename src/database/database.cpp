@@ -33,6 +33,7 @@ namespace {
 // Set once during startup, before any SQL workers exist, then read-only.
 QString liveDatabaseName;
 QString liveDatabaseOptions;
+bool createdNewDb = false;
 std::recursive_mutex databaseAccess;
 }
 
@@ -237,16 +238,15 @@ const QString kCreatePasswordsTable(
     "password varchar "         // password
     ")");
 
-const QString kAddColumnsFeedsTableQuery(
-        "ALTER TABLE feeds ADD COLUMN addSingleNewsAnyDateOn integer default 1;"
-        "ALTER TABLE feeds ADD COLUMN avoidedOldSingleNewsDateOn integer default 0;"
-        "ALTER TABLE feeds ADD COLUMN avoidedOldSingleNewsDate varchar;"
-        "ALTER TABLE feeds ADD COLUMN preloadImages integer default -1;"
-        );
-
+// Version 17 columns are already part of kCreateFeedsTableQuery.
 int Database::version()
 {
   return versionDB;
+}
+
+bool Database::createdNewDatabase()
+{
+  return createdNewDb;
 }
 
 bool Database::initialization()
@@ -364,6 +364,7 @@ void Database::shutdown()
 
 bool Database::prepareDatabase()
 {
+  createdNewDb = false;
   bool prepared = false;
   QString error;
   {
@@ -373,34 +374,36 @@ bool Database::prepareDatabase()
       error = db.lastError().text();
     } else {
       if (setPragma(db, &error)) {
-        QSqlQuery q(db);
-        q.setForwardOnly(true);
-
-        if (!mainApp->dbFileExists()) {
-          qWarning() << "Creating database";
-
-          createTables(db);
-          createLabels(db);
-          if (createDefaultFeeds(db, error)) {
-            q.prepare("INSERT INTO info(name, value) VALUES ('version', :version)");
-            q.bindValue(":version", version());
-            q.exec();
-            q.prepare("INSERT INTO info(name, value) VALUES('appVersion', :appVersion)");
-            q.bindValue(":appVersion", QCoreApplication::applicationVersion());
-            q.exec();
-            prepared = true;
+        bool hasSchema = false;
+        bool schemaCheckOk = true;
+        if (mainApp->dbFileExists()) {
+          QSqlQuery q(db);
+          q.setForwardOnly(true);
+          if (!q.exec(QStringLiteral(
+                  "SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('feeds', 'info')")) ||
+              !q.next()) {
+            error = q.lastError().text();
+            schemaCheckOk = false;
+          } else {
+            hasSchema = q.value(0).toInt() > 0;
           }
-        } else {
-          qWarning() << "Preparation database";
-
-          prepared = upgradeDatabase(db, error);
-          if (prepared) {
-            ensureIndexes(db);
-            Settings().setValue("VersionDB", version());
-          }
+          q.finish();
         }
 
-        q.finish();
+        if (schemaCheckOk) {
+          if (!hasSchema) {
+            qWarning() << "Creating database";
+            prepared = createDatabase(db, error);
+            if (prepared) createdNewDb = true;
+          } else {
+            qWarning() << "Preparation database";
+            prepared = upgradeDatabase(db, error);
+            if (prepared) {
+              if (!ensureIndexes(db, error)) prepared = false;
+              else Settings().setValue("VersionDB", version());
+            }
+          }
+        }
       }
       db.close();
     }
@@ -470,50 +473,97 @@ bool Database::upgradeDatabase(QSqlDatabase &db, QString &error)
   return false;
 }
 
-void Database::createTables(QSqlDatabase &db)
+bool Database::createDatabase(QSqlDatabase &db, QString &error)
 {
-  db.transaction();
+  if (!db.transaction()) {
+    error = db.lastError().text();
+    return false;
+  }
 
-  QSqlQuery(db).exec(kCreateFeedsTableQuery);
-  QSqlQuery(db).exec(kAddColumnsFeedsTableQuery);
-  QSqlQuery(db).exec(kCreateNewsTableQuery);
-  // Create index for feedId field
-  QSqlQuery(db).exec("CREATE INDEX feedId ON news(feedId)");
+  auto fail = [&](const QString &detail) {
+    if (!detail.isEmpty()) error = detail;
+    if (!db.rollback()) error += '\n' + tr("Rollback failed: %1").arg(db.lastError().text());
+    return false;
+  };
 
-  // Create extra feeds table just in case
-  QSqlQuery(db).exec("CREATE TABLE feeds_ex(id integer primary key, "
-          "feedId integer, "  // feed Id
-          "name varchar, "    // parameter name
-          "value varchar "    // parameter value
-          ")");
-  // Create extra news table just in case
-  QSqlQuery(db).exec("CREATE TABLE news_ex(id integer primary key, "
-          "feedId integer, "  // feed Id
-          "newsId integer, "  // news Id
-          "name varchar, "    // parameter name
-          "value varchar "    // parameter value
-          ")");
-  // Create filters table
-  QSqlQuery(db).exec(kCreateFiltersTable);
-  QSqlQuery(db).exec(kCreateFilterConditionsTable);
-  QSqlQuery(db).exec(kCreateFilterActionsTable);
-  // Create extra filters just in case
-  QSqlQuery(db).exec("CREATE TABLE filters_ex(id integer primary key, "
-          "idFilter integer, "  // filter Id
-          "name text, "         // parameter name
-          "value text"          // parameter value
-          ")");
-  // Create label and password tables
-  QSqlQuery(db).exec(kCreateLabelsTable);
-  QSqlQuery(db).exec(kCreatePasswordsTable);
-  QSqlQuery(db).exec("CREATE TABLE info(id integer primary key, name varchar, value varchar)");
+  if (!createTables(db, error) ||
+      !createLabels(db, error) ||
+      !createDefaultFeeds(db, error)) {
+    return fail(QString());
+  }
 
-  ensureIndexes(db);
+  QSqlQuery q(db);
+  auto writeInfo = [&](const QString &name, const QVariant &value) {
+    if (!q.prepare("INSERT INTO info(name, value) VALUES (:name, :value)")) {
+      error = q.lastError().text();
+      return false;
+    }
+    q.bindValue(":name", name);
+    q.bindValue(":value", value);
+    if (!q.exec()) {
+      error = q.lastError().text();
+      return false;
+    }
+    q.finish();
+    return true;
+  };
 
-  db.commit();
+  if (!writeInfo(QStringLiteral("version"), version()) ||
+      !writeInfo(QStringLiteral("appVersion"), QCoreApplication::applicationVersion())) {
+    q.finish();
+    return fail(QString());
+  }
+
+  if (!db.commit()) return fail(db.lastError().text());
+  return true;
 }
 
-void Database::ensureIndexes(QSqlDatabase &db)
+bool Database::createTables(QSqlDatabase &db, QString &error)
+{
+  static const char *const tables[] = {
+    "CREATE TABLE feeds_ex(id integer primary key, "
+    "feedId integer, "
+    "name varchar, "
+    "value varchar)",
+    "CREATE TABLE news_ex(id integer primary key, "
+    "feedId integer, "
+    "newsId integer, "
+    "name varchar, "
+    "value varchar)",
+    "CREATE TABLE filters_ex(id integer primary key, "
+    "idFilter integer, "
+    "name text, "
+    "value text)",
+    "CREATE TABLE info(id integer primary key, name varchar, value varchar)"
+  };
+
+  QSqlQuery q(db);
+  auto execSql = [&](const QString &sql) {
+    if (q.exec(sql)) return true;
+    error = q.lastError().text();
+    q.finish();
+    return false;
+  };
+
+  if (!execSql(kCreateFeedsTableQuery) ||
+      !execSql(kCreateNewsTableQuery) ||
+      !execSql(kCreateFiltersTable) ||
+      !execSql(kCreateFilterConditionsTable) ||
+      !execSql(kCreateFilterActionsTable) ||
+      !execSql(kCreateLabelsTable) ||
+      !execSql(kCreatePasswordsTable)) {
+    return false;
+  }
+
+  for (const char *sql : tables) {
+    if (!execSql(QLatin1String(sql))) return false;
+  }
+  q.finish();
+
+  return ensureIndexes(db, error);
+}
+
+bool Database::ensureIndexes(QSqlDatabase &db, QString &error)
 {
   static const char *const indexes[] = {
     "CREATE INDEX IF NOT EXISTS feedId ON news(feedId)",
@@ -527,44 +577,59 @@ void Database::ensureIndexes(QSqlDatabase &db)
   QSqlQuery q(db);
   for (const char *sql : indexes) {
     if (!q.exec(QLatin1String(sql))) {
-      qWarning() << "Could not create index:" << sql << q.lastError().text();
+      error = q.lastError().text();
+      qWarning() << "Could not create index:" << sql << error;
+      q.finish();
+      return false;
     }
   }
+  return true;
 }
 
-void Database::createLabels(QSqlDatabase &db)
+bool Database::createLabels(QSqlDatabase &db, QString &error)
 {
   QSqlQuery q(db);
   for (int i = 0; i < 6; i++) {
-    q.prepare("INSERT INTO labels(name, image) "
-              "VALUES (:name, :image)");
+    if (!q.prepare("INSERT INTO labels(name, image) VALUES (:name, :image)")) {
+      error = q.lastError().text();
+      return false;
+    }
     q.bindValue(":name", MainWindow::nameLabels().at(i));
-
     q.bindValue(":image", Common::readAllFileByteContents(QString(":/images/label_%1").arg(i+1)));
-
-    q.exec();
+    if (!q.exec()) {
+      error = q.lastError().text();
+      q.finish();
+      return false;
+    }
 
     int labelId = q.lastInsertId().toInt();
-    q.exec(QString("UPDATE labels SET num='%1' WHERE id=='%1'").arg(labelId));
+    q.finish();
+    if (!q.prepare("UPDATE labels SET num=? WHERE id=?")) {
+      error = q.lastError().text();
+      return false;
+    }
+    q.addBindValue(labelId);
+    q.addBindValue(labelId);
+    if (!q.exec()) {
+      error = q.lastError().text();
+      q.finish();
+      return false;
+    }
+    q.finish();
   }
+  return true;
 }
 
 bool Database::createDefaultFeeds(QSqlDatabase &db, QString &error)
 {
   const auto feeds = ProjectMetadata::defaultFeeds();
   if (feeds.isEmpty()) return true;
-  if (!db.transaction()) {
-    error = db.lastError().text();
-    qWarning() << "Cannot begin default feed transaction:" << error;
-    return false;
-  }
 
   QSqlQuery q(db);
   if (!q.prepare("INSERT INTO feeds(text, title, xmlUrl, htmlUrl, created, parentId, rowToParent) "
                  "VALUES(?, ?, ?, ?, ?, ?, ?)")) {
     error = q.lastError().text();
     qWarning() << "Cannot prepare default feed insertion:" << error;
-    db.rollback();
     return false;
   }
   const QString created = QDateTime::currentDateTimeUtc().toString(Qt::ISODate);
@@ -581,17 +646,10 @@ bool Database::createDefaultFeeds(QSqlDatabase &db, QString &error)
       error = q.lastError().text();
       qWarning() << "Cannot insert default feed:" << error;
       q.finish();
-      db.rollback();
       return false;
     }
   }
   q.finish();
-  if (!db.commit()) {
-    error = db.lastError().text();
-    qWarning() << "Cannot commit default feeds:" << error;
-    db.rollback();
-    return false;
-  }
   return true;
 }
 

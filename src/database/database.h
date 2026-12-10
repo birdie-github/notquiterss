@@ -36,6 +36,7 @@ public:
   static int version();
   static bool initialization();
   static void shutdown();
+  static bool createdNewDatabase();
   // Create a new connection in the calling thread. The caller owns its removal.
   static QSqlDatabase connection(const QString &connectionName);
   // Copy the live database to disk, or load it at startup. An alternate save
@@ -46,11 +47,12 @@ public:
 
 private:
   static bool setPragma(QSqlDatabase &db, QString *error = nullptr);
-  static void createTables(QSqlDatabase &db);
-  static void ensureIndexes(QSqlDatabase &db);
+  static bool createDatabase(QSqlDatabase &db, QString &error);
+  static bool createTables(QSqlDatabase &db, QString &error);
+  static bool ensureIndexes(QSqlDatabase &db, QString &error);
   static bool prepareDatabase();
   static bool upgradeDatabase(QSqlDatabase &db, QString &error);
-  static void createLabels(QSqlDatabase &db);
+  static bool createLabels(QSqlDatabase &db, QString &error);
   static bool createDefaultFeeds(QSqlDatabase &db, QString &error);
   static bool addMissingFeedColumns(QSqlQuery &q);
 
