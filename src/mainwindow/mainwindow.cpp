@@ -460,6 +460,7 @@ void MainWindow::changeEvent(QEvent *event)
 void MainWindow::slotPlaceToTray()
 {
   isMinimizeToTray_ = true;
+  trayGeometry_ = saveGeometry();
   hide();
 
   if (emptyWorking_)
@@ -550,15 +551,17 @@ void MainWindow::slotTrayOpenNotifyTimer()
 void MainWindow::showWindows(bool trayClick)
 {
   if (!trayClick || isHidden()) {
+    const bool restoreTrayGeometry = isHidden() && !trayGeometry_.isEmpty();
     if (oldState & Qt::WindowFullScreen) {
       show();
     } else if (oldState & Qt::WindowMaximized) {
       showMaximized();
     } else {
       showNormal();
-      Settings settings;
-      restoreGeometry(settings.value("GeometryState").toByteArray());
+      if (restoreTrayGeometry)
+        restoreGeometry(trayGeometry_);
     }
+    trayGeometry_.clear();
     activateWindow();
 #ifdef HAVE_X11
     if (allWorkspacesAct_ && allWorkspacesAct_->isChecked())

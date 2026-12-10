@@ -484,6 +484,7 @@ private slots:
   void createBackup();
 
 private:
+  friend class DatabaseBackup;
   friend class NewsHeader;
   friend class NewsTabWidget;
 
@@ -496,7 +497,9 @@ private:
   };
 
   ArticleLayout articleLayout_;
+  QByteArray trayGeometry_;
   void loadArticleLayout();
+  void captureArticleLayout();
   void saveArticleLayout() const;
   void applyFeedsFilter(bool clicked, bool force);
   void updateFeedActionText();

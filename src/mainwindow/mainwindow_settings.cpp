@@ -440,8 +440,6 @@ void MainWindow::loadSettings()
 
 }
 
-/** @brief Save settings in ini-file
- *---------------------------------------------------------------------------*/
 void MainWindow::loadArticleLayout()
 {
   Settings header("NewsHeader");
@@ -451,6 +449,17 @@ void MainWindow::loadArticleLayout()
     articleLayout_.sortBy = header.value("sortBy").toInt();
   articleLayout_.sortOrder = header.value("sortOrder", Qt::DescendingOrder).toInt();
   articleLayout_.splitterState = Settings().value("NewsTabSplitterState").toByteArray();
+}
+
+void MainWindow::captureArticleLayout()
+{
+  if (!stackedWidget_->count()) return;
+
+  auto *widget = currentNewsTab->type_ < NewsTabWidget::TabTypeDownloads
+      ? currentNewsTab
+      : static_cast<NewsTabWidget *>(stackedWidget_->widget(TAB_WIDGET_PERMANENT));
+  widget->newsHeader_->captureColumnLayout(widget);
+  articleLayout_.splitterState = widget->newsTabWidgetSplitter_->saveState();
 }
 
 void MainWindow::saveArticleLayout() const
@@ -467,6 +476,8 @@ void MainWindow::saveArticleLayout() const
     Settings().setValue("NewsTabSplitterState", articleLayout_.splitterState);
 }
 
+/** @brief Save settings in ini-file
+ *---------------------------------------------------------------------------*/
 void MainWindow::saveSettings()
 {
   Settings settings("Settings");
@@ -543,16 +554,7 @@ void MainWindow::saveSettings()
   stateSettings.setValue("NewsCategoriesTreeVisible", newsCategoriesTreeVisible);
   stateSettings.setValue("categoriesTreeExpanded", categoriesTree_->topLevelItem(CategoriesTreeWidget::LabelsItem)->isExpanded());
 
-  if (stackedWidget_->count()) {
-    NewsTabWidget *widget;
-    if (currentNewsTab->type_ < NewsTabWidget::TabTypeDownloads)
-      widget = currentNewsTab;
-    else
-      widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(TAB_WIDGET_PERMANENT));
-
-    widget->newsHeader_->captureColumnLayout(widget);
-    articleLayout_.splitterState = widget->newsTabWidgetSplitter_->saveState();
-  }
+  captureArticleLayout();
 
   NewsTabWidget *widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(TAB_WIDGET_PERMANENT));
   stateSettings.setValue("feedSettings/currentId", widget->feedId_);

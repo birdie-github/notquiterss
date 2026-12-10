@@ -2,6 +2,7 @@
 #include "databasebackup.h"
 #include "platform/filemanager.h"
 #include "app/mainapplication.h"
+#include "mainwindow/mainwindow.h"
 #include "preferences/settings.h"
 #include "projectmetadata.h"
 #include <QApplication>
@@ -278,6 +279,13 @@ DatabaseBackup::Result DatabaseBackup::create(QSqlDatabase db, Trigger trigger, 
     digest = fingerprint(raw, error) + (clean ? ":clean" : ":full");
     if (!error.isEmpty()) return fail(error);
     target.reset(); // Close every handle before publishing/renaming on Windows.
+  }
+  // The GUI saves the article layout before handing shutdown to the worker.
+  if (!upgrade && QThread::currentThread() == qApp->thread() && !mainApp->isClosing()) {
+    if (auto *window = mainApp->mainWindow()) {
+      window->captureArticleLayout();
+      window->saveArticleLayout();
+    }
   }
   // Preserve the original settings before startup changes them. A profile may
   // have only settings, only a database, or neither on its first run.
