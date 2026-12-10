@@ -899,6 +899,11 @@ void MainWindow::slotUpdateStatus(int feedId, bool changed)
  *----------------------------------------------------------------------------*/
 void MainWindow::setFeedsFilter(bool clicked)
 {
+  applyFeedsFilter(clicked, false);
+}
+
+void MainWindow::applyFeedsFilter(bool clicked, bool force)
+{
   QList<int> idList;
   static bool setFilter = false;
 
@@ -960,7 +965,8 @@ void MainWindow::setFeedsFilter(bool clicked)
   feedsProxyModel_->setFilter(filterAct->objectName(), idList,
                               findFeeds_->findGroup_->checkedAction()->objectName(),
                               findFeeds_->text(),
-                              hideDisabled);
+                              hideDisabled,
+                              force);
 
   feedsView_->restoreExpanded();
 
@@ -1266,7 +1272,7 @@ void MainWindow::feedsModelReload(bool checkFilter)
   if (checkFilter) {
     if ((feedsFilterGroup_->checkedAction()->objectName() != "filterFeedsAll_") ||
         hideDisabledFeeds_->isChecked()) {
-      setFeedsFilter(false);
+      applyFeedsFilter(false, hideDisabledFeeds_->isChecked());
     }
     slotFeedsViewportUpdate();
     return;

@@ -319,7 +319,9 @@ bool FeedsModel::setData(const QModelIndex &index, const QVariant &value, int)
   QSqlRecord *record = &userData->record;
   const int field = indexColumnOf(index.column());
   const QString name = record->fieldName(field);
-  if (name == "disableUpdate" || name == "xmlUrl" || name == "parentId")
+  const bool affectsDisabled =
+      (name == "disableUpdate" || name == "xmlUrl" || name == "parentId");
+  if (affectsDisabled)
     disabledCountsDirty_ = true;
   if (name == "image" || name == "xmlUrl") {
     userData->iconDecoded = false;
@@ -327,6 +329,17 @@ bool FeedsModel::setData(const QModelIndex &index, const QVariant &value, int)
     userData->customIconPixmap = QPixmap();
   }
   record->setValue(field, value);
+  if (affectsDisabled) {
+    const int lastCol = qMax(0, columnsList_.count() - 1);
+    emit dataChanged(this->index(index.row(), 0, index.parent()),
+                     this->index(index.row(), lastCol, index.parent()));
+    for (QModelIndex ancestor = index.parent(); ancestor.isValid(); ancestor = ancestor.parent()) {
+      emit dataChanged(this->index(ancestor.row(), 0, ancestor.parent()),
+                       this->index(ancestor.row(), lastCol, ancestor.parent()));
+    }
+  } else {
+    emit dataChanged(index, index);
+  }
   return true;
 }
 

@@ -13,7 +13,7 @@ public:
   void reset();
   void setFilter(const QString &filterAct, const QList<int> &idList,
                  const QString &findAct, const QString &findText,
-                 bool hideDisabled = false);
+                 bool hideDisabled = false, bool force = false);
   QModelIndex mapFromSource(const QModelIndex & sourceIndex) const;
   QModelIndex mapFromSource(int id) const;
   QModelIndex index(int row, int column, const QModelIndex & parent = QModelIndex()) const;

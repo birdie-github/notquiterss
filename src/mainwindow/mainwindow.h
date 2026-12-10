@@ -483,6 +483,7 @@ private slots:
   void createBackup();
 
 private:
+  void applyFeedsFilter(bool clicked, bool force);
   void updateFeedActionText();
   QModelIndexList selectedFeedIndexes() const;
   void finishQuitApp();

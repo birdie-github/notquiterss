@@ -22,9 +22,9 @@ void FeedsProxyModel::reset()
 
 void FeedsProxyModel::setFilter(const QString &filterAct, const QList<int> &idList,
                                 const QString &findAct, const QString &findText,
-                                bool hideDisabled)
+                                bool hideDisabled, bool force)
 {
-  if ((filterAct_ != filterAct) || (filterAct != "filterFeedsAll_") ||
+  if (force || (filterAct_ != filterAct) || (filterAct != "filterFeedsAll_") ||
       (findAct_ != findAct) || (findText_ != findText) || (idList_ != idList) ||
       (hideDisabled_ != hideDisabled)) {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
