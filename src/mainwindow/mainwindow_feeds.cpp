@@ -588,7 +588,6 @@ void MainWindow::slotFeedClicked(QModelIndex index)
     }
 
     slotFeedSelected(feedsModel_->indexById(feedIdCur));
-    feedsView_->repaint();
   } else if (indexTab != -1) {
     tabBar_->setCurrentIndex(indexTab);
   }

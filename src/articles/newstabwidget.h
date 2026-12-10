@@ -171,6 +171,7 @@ private slots:
   void slotNewslLabelClicked(QModelIndex index);
 
 private:
+  void reloadDisplayedArticle();
   struct CachedArticle {
     QString sanitizedAuthor;
     QString sanitizedContent;

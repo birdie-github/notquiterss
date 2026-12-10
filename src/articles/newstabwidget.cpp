@@ -444,7 +444,11 @@ void NewsTabWidget::refreshAppearance(bool reloadArticle)
   newsView_->setPalette(newsPalette);
   newsView_->viewport()->update();
 
-  if (!reloadArticle) return;
+  if (reloadArticle) reloadDisplayedArticle();
+}
+
+void NewsTabWidget::reloadDisplayedArticle()
+{
   if (mainWindow_->newsLayout_ == 1)
     loadNewspaper(RefreshWithPos);
   else if (newsView_->currentIndex().isValid())
@@ -481,7 +485,10 @@ void NewsTabWidget::setSettings(bool init, bool newTab)
     articleView_->setZoomFactor(qreal(mainWindow_->defaultZoomPages_)/100.0);
   }
 
-  refreshAppearance(!init);
+  if (init && newTab)
+    refreshAppearance(false);
+  else if (!init)
+    reloadDisplayedArticle();
   setAutoLoadImages(false);
   articleView_->setPreloadPages(effectivePreloadPages());
 
