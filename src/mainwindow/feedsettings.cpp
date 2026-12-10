@@ -228,6 +228,7 @@ void MainWindow::showBulkFeedSettings()
   properties.display.globalPreloadDescription = imagePreloadDescription();
   properties.display.preloadPages = preloadNewspaperPages_;
 
+  captureArticleLayout();
   for (const QString &column : articleLayout_.columns.split(",", Qt::SkipEmptyParts))
     properties.columnDefault.columns.append(column.toInt());
   auto *tab = qobject_cast<NewsTabWidget *>(stackedWidget_->widget(TAB_WIDGET_PERMANENT));
@@ -556,47 +557,26 @@ void MainWindow::showFeedPropertiesDlg()
   properties.general.avoidedOldSingleNewsDate =
       feedsModel_->dataField(index, "avoidedOldSingleNewsDate").toDate();
 
-  QString indexColumnsStr = articleLayout_.columns;
-  QStringList indexColumnsList = indexColumnsStr.split(",", Qt::SkipEmptyParts);
-  for (const QString &indexStr : std::as_const(indexColumnsList)) {
-    properties.columnDefault.columns.append(indexStr.toInt());
+  captureArticleLayout();
+  for (const QString &column : articleLayout_.columns.split(",", Qt::SkipEmptyParts))
+    properties.columnDefault.columns.append(column.toInt());
+  auto *widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(TAB_WIDGET_PERMANENT));
+  properties.columnDefault.sortBy =
+      articleLayout_.sortBy.value_or(widget->newsModel_->fieldIndex("published"));
+  properties.columnDefault.sortType = articleLayout_.sortOrder;
+  for (QAction *action : widget->newsHeader_->viewMenu_->actions()) {
+    properties.column.indexList.append(action->data().toInt());
+    properties.column.nameList.append(action->text());
   }
-  NewsTabWidget *widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(TAB_WIDGET_PERMANENT));
-  int sortBy = articleLayout_.sortBy.value_or(widget->newsModel_->fieldIndex("published"));
-  properties.columnDefault.sortBy = sortBy;
-  int sortType = articleLayout_.sortOrder;
-  properties.columnDefault.sortType = sortType;
 
-  if (feedsModel_->dataField(index, "columns").toString().isEmpty()) {
-    widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(TAB_WIDGET_PERMANENT));
-    QListIterator<QAction *> iter(widget->newsHeader_->viewMenu_->actions());
-    while (iter.hasNext()) {
-      QAction *nextAction = iter.next();
-      properties.column.indexList.append(nextAction->data().toInt());
-      properties.column.nameList.append(nextAction->text());
-      if (nextAction->isChecked())
-        properties.column.columns.append(nextAction->data().toInt());
-    }
-    int section = widget->newsHeader_->sortIndicatorSection();
-    properties.column.sortBy = section;
-    if (widget->newsHeader_->sortIndicatorOrder() == Qt::AscendingOrder) {
-      properties.column.sortType = 0;
-    } else {
-      properties.column.sortType = 1;
-    }
+  const QString customColumns = feedsModel_->dataField(index, "columns").toString();
+  if (customColumns.isEmpty()) {
+    properties.column.columns = properties.columnDefault.columns;
+    properties.column.sortBy = properties.columnDefault.sortBy;
+    properties.column.sortType = properties.columnDefault.sortType;
   } else {
-    widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(TAB_WIDGET_PERMANENT));
-    QListIterator<QAction *> iter(widget->newsHeader_->viewMenu_->actions());
-    while (iter.hasNext()) {
-      QAction *nextAction = iter.next();
-      properties.column.indexList.append(nextAction->data().toInt());
-      properties.column.nameList.append(nextAction->text());
-    }
-    indexColumnsStr = feedsModel_->dataField(index, "columns").toString();
-    indexColumnsList = indexColumnsStr.split(",", Qt::SkipEmptyParts);
-    for (const QString &indexStr : std::as_const(indexColumnsList)) {
-      properties.column.columns.append(indexStr.toInt());
-    }
+    for (const QString &column : customColumns.split(",", Qt::SkipEmptyParts))
+      properties.column.columns.append(column.toInt());
     properties.column.sortBy = feedsModel_->dataField(index, "sort").toInt();
     properties.column.sortType = feedsModel_->dataField(index, "sortType").toInt();
   }
