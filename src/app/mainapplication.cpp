@@ -621,7 +621,11 @@ void MainApplication::showSplashScreen()
 void MainApplication::closeSplashScreen()
 {
   if (showSplashScreen_) {
-    splashScreen_->finish(mainWindow_);
+    if (mainWindow_ && mainWindow_->isVisible()) {
+      splashScreen_->finish(mainWindow_);
+    } else {
+      splashScreen_->close();
+    }
     splashScreen_->deleteLater();
   }
 }
