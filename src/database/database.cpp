@@ -373,35 +373,45 @@ bool Database::prepareDatabase()
     if (!db.open()) {
       error = db.lastError().text();
     } else {
-      if (setPragma(db, &error)) {
-        bool hasSchema = false;
-        bool schemaCheckOk = true;
-        if (mainApp->dbFileExists()) {
-          QSqlQuery q(db);
-          q.setForwardOnly(true);
-          if (!q.exec(QStringLiteral(
-                  "SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('feeds', 'info')")) ||
-              !q.next()) {
-            error = q.lastError().text();
+      bool hasSchema = false;
+      bool schemaCheckOk = true;
+      if (mainApp->dbFileExists()) {
+        QSqlQuery q(db);
+        q.setForwardOnly(true);
+        if (!q.exec(QStringLiteral(
+                "SELECT "
+                "COALESCE(SUM(CASE WHEN name NOT LIKE 'sqlite_%' THEN 1 ELSE 0 END), 0), "
+                "COALESCE(SUM(CASE WHEN type='table' AND name IN ('feeds', 'news', 'info') THEN 1 ELSE 0 END), 0) "
+                "FROM sqlite_master")) ||
+            !q.next()) {
+          error = q.lastError().text();
+          schemaCheckOk = false;
+        } else {
+          const int userObjects = q.value(0).toInt();
+          const int coreTables = q.value(1).toInt();
+          if (userObjects == 0) {
+            hasSchema = false;
+          } else if (coreTables == 3) {
+            hasSchema = true;
+          } else {
+            error = tr("The existing database file has an unrecognized schema and will not be modified.");
             schemaCheckOk = false;
-          } else {
-            hasSchema = q.value(0).toInt() > 0;
           }
-          q.finish();
         }
+        q.finish();
+      }
 
-        if (schemaCheckOk) {
-          if (!hasSchema) {
-            qWarning() << "Creating database";
-            prepared = createDatabase(db, error);
-            if (prepared) createdNewDb = true;
-          } else {
-            qWarning() << "Preparation database";
-            prepared = upgradeDatabase(db, error);
-            if (prepared) {
-              if (!ensureIndexes(db, error)) prepared = false;
-              else Settings().setValue("VersionDB", version());
-            }
+      if (schemaCheckOk && setPragma(db, &error)) {
+        if (!hasSchema) {
+          qWarning() << "Creating database";
+          prepared = createDatabase(db, error);
+          if (prepared) createdNewDb = true;
+        } else {
+          qWarning() << "Preparation database";
+          prepared = upgradeDatabase(db, error);
+          if (prepared) {
+            if (!ensureIndexes(db, error)) prepared = false;
+            else Settings().setValue("VersionDB", version());
           }
         }
       }
