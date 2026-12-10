@@ -470,8 +470,6 @@ void MainWindow::slotPlaceToTray()
     QTimer::singleShot(0, this, &MainWindow::signalMarkAllFeedsOld);
   clearNotification(true);
 
-  saveSettings();
-
   isMinimizeToTray_ = false;
 }
 
