@@ -29,9 +29,6 @@
  *---------------------------------------------------------------------------*/
 void MainWindow::showNotification(bool bShowRecentNews/*=false*/)
 {
-  Settings settings;
-  settings.setValue("Flags/updatingFeeds", false);
-
   bool showNotify = true;
 
   if (showNotifyInactiveApp_)

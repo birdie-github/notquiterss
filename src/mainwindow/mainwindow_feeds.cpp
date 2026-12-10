@@ -813,9 +813,6 @@ void MainWindow::showProgressBar(int maximum)
     isStartImportFeed_ = false;
     return;
   }
-
-  Settings settings;
-  settings.setValue("Flags/updatingFeeds", true);
 }
 void MainWindow::queueFeedProgress(int feedId, QString name)
 {
