@@ -423,10 +423,11 @@ bool NewsModel::select()
   view_->setPalette(palette);
 
   const bool selected = QSqlTableModel::select();
-  if (selected && mainApp->storeDBMemory()) {
-    // A partially fetched result holds a read lock in the shared RAM store.
-    // Keep the model's cached rows, but release SQLite's statement read lock
-    // before the GUI goes idle so background connections can commit writes.
+  if (selected) {
+    // A partially fetched result holds an active SQLite read snapshot/lock:
+    // blocking RAM commits, and causing BEGIN IMMEDIATE to fail with
+    // SQLITE_BUSY_SNAPSHOT in WAL mode after another connection commits.
+    // Keep the cached rows, and drain all rows before the GUI goes idle.
     while (canFetchMore()) fetchMore();
     return !lastError().isValid();
   }
