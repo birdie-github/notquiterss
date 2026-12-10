@@ -730,6 +730,24 @@ bool Database::sqliteDBMemFile(QSqlDatabase &db, QString &error, bool save,
   }
 
   if (!save) {
+    // Establish a read snapshot first and hold it through sqlite3_backup_finish()
+    // so another connection cannot switch feeds.db to WAL after the mode check.
+    if (sqlite3_exec(file, "BEGIN", nullptr, nullptr, nullptr) != SQLITE_OK) {
+      const QString detail = QString::fromUtf8(sqlite3_errmsg(file));
+      sqlite3_close(file);
+      return fail(detail);
+    }
+
+    sqlite3_stmt *snapStmt = nullptr;
+    const int snapPrepRc = sqlite3_prepare_v2(file, "SELECT 1 FROM sqlite_master LIMIT 1", -1, &snapStmt, nullptr);
+    const int snapStepRc = (snapPrepRc == SQLITE_OK) ? sqlite3_step(snapStmt) : snapPrepRc;
+    const QString snapErr = QString::fromUtf8(sqlite3_errmsg(file));
+    if (snapStmt) sqlite3_finalize(snapStmt);
+    if (snapStepRc != SQLITE_ROW && snapStepRc != SQLITE_DONE) {
+      sqlite3_close(file);
+      return fail(snapErr);
+    }
+
     sqlite3_stmt *modeStmt = nullptr;
     const int prepRc = sqlite3_prepare_v2(file, "PRAGMA journal_mode", -1, &modeStmt, nullptr);
     const int stepRc = (prepRc == SQLITE_OK) ? sqlite3_step(modeStmt) : prepRc;
@@ -778,6 +796,7 @@ bool Database::sqliteDBMemFile(QSqlDatabase &db, QString &error, bool save,
   // copies. SQLITE_OK from finish alone does not mean the copy completed.
   const int finishRc = sqlite3_backup_finish(copy);
   const QString detail = QString::fromUtf8(sqlite3_errmsg(target));
+  if (!save) sqlite3_exec(file, "COMMIT", nullptr, nullptr, nullptr);
   const int closeRc = sqlite3_close(file);
   if (closeRc != SQLITE_OK) sqlite3_close_v2(file);
   if (stepRc != SQLITE_DONE || finishRc != SQLITE_OK || closeRc != SQLITE_OK) {
