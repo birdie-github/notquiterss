@@ -14,14 +14,59 @@
 #include <QElapsedTimer>
 #include <QFileDialog>
 #include <QGroupBox>
+#include <QHelpEvent>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QRadioButton>
 #include <QSpinBox>
+#include <QStyle>
+#include <QStyleOptionGroupBox>
 #include <QToolButton>
+#include <QToolTip>
 #include <utility>
+
+namespace {
+// Show a tooltip only on the group box's own title/checkbox so child controls
+// without tooltips do not inherit it.
+class GroupTitleToolTipFilter final : public QObject
+{
+public:
+  GroupTitleToolTipFilter(QGroupBox *box, QString tooltip)
+    : QObject(box)
+    , box_(box)
+    , tooltip_(std::move(tooltip))
+  {
+  }
+
+protected:
+  bool eventFilter(QObject *watched, QEvent *event) override
+  {
+    if (watched != box_ || event->type() != QEvent::ToolTip) return false;
+    auto *help = static_cast<QHelpEvent *>(event);
+    if (box_->childAt(help->pos())) return false;
+    QStyleOptionGroupBox opt;
+    opt.initFrom(box_);
+    opt.text = box_->title();
+    opt.lineWidth = 1;
+    opt.textAlignment = box_->alignment();
+    opt.subControls = QStyle::SC_GroupBoxFrame | QStyle::SC_GroupBoxLabel;
+    if (box_->isCheckable()) opt.subControls |= QStyle::SC_GroupBoxCheckBox;
+    const QStyle::SubControl hit = box_->style()->hitTestComplexControl(
+        QStyle::CC_GroupBox, &opt, help->pos(), box_);
+    if (hit == QStyle::SC_GroupBoxCheckBox || hit == QStyle::SC_GroupBoxLabel) {
+      QToolTip::showText(help->globalPos(), tooltip_, box_);
+      return true;
+    }
+    return false;
+  }
+
+private:
+  QGroupBox *box_;
+  QString tooltip_;
+};
+}
 
 FeedsSettingsPage::FeedsSettingsPage(QSqlDatabase db,
                                      std::function<bool()> isPageActive,
@@ -183,18 +228,29 @@ FeedsSettingsPage::FeedsSettingsPage(QSqlDatabase db,
     }},
     {OptionsDialog::tr("Clean Up"), [this](OptionsPageBuilder &b) {
       b.group(cleanupOnShutdownBox_, OptionsDialog::tr("Enable cleanup on shutdown"), true, [this](OptionsPageBuilder &grp) {
+        cleanupOnShutdownBox_->installEventFilter(new GroupTitleToolTipFilter(
+            cleanupOnShutdownBox_,
+            OptionsDialog::tr(
+                "Removes old or excess articles from the feed database (and your feed\n"
+                "lists) when the application exits, using the rules below.\n\n"
+                "Does not delete feed subscriptions, disk caches, or downloaded files,\n"
+                "and does not run when closing to the system tray.")));
         grp.grid(std::nullopt, 1, [this](OptionsGridBuilder &g) {
-          g.check(0, 0, dayCleanUpOn_, OptionsDialog::tr("Maximum article age to keep (days):"), OptionsDialog::tr(
-              "Removes expired articles on shutdown and ignores expired incoming articles on later updates. "
-              "The first successful fetch of a new feed is exempt. Unread, starred and labeled articles "
-              "are preserved according to the options below. Articles without a usable publication date "
-              "use their received date for cleanup and retain a record to prevent reappearance."),
-              QStringLiteral("retention expire prune"));
+          const QString dayCleanUpTip = OptionsDialog::tr(
+              "Deletes expired articles from the database on shutdown and ignores\n"
+              "expired incoming articles on later updates. The first successful fetch\n"
+              "of a new feed is exempt.\n\n"
+              "Unread, starred, and labeled articles are preserved according to the\n"
+              "options below. Articles without a usable publication date use their\n"
+              "received date and keep a minimal database record to prevent reappearance.");
+          g.check(0, 0, dayCleanUpOn_, OptionsDialog::tr("Maximum article age to keep (days):"),
+                  dayCleanUpTip, QStringLiteral("retention expire prune"));
 
           auto *maxDayRow = new QHBoxLayout();
           maxDayRow->setContentsMargins(0, 0, 0, 0);
           maxDayCleanUp_ = new QSpinBox();
           maxDayCleanUp_->setRange(0, 9999);
+          maxDayCleanUp_->setToolTip(dayCleanUpTip);
           OptionsPageBuilder::bindEnabled(dayCleanUpOn_, {maxDayCleanUp_});
 
           const QString ageWarningText = OptionsDialog::tr(
@@ -216,29 +272,55 @@ FeedsSettingsPage::FeedsSettingsPage(QSqlDatabase db,
           maxDayRow->addStretch();
           g.addLayout(0, 1, maxDayRow);
 
-          g.check(1, 0, newsCleanUpOn_, OptionsDialog::tr("Maximum number of articles to keep:"), QString(),
-                  QStringLiteral("limit count cap retention"));
+          const QString newsCleanUpTip = OptionsDialog::tr(
+              "Keeps at most this many articles per feed in the database on shutdown,\n"
+              "removing the oldest eligible articles first.\n\n"
+              "Unread, starred, and labeled articles are preserved according to the\n"
+              "options below. Removed articles keep a minimal database record so they\n"
+              "do not reappear on later updates.");
+          g.check(1, 0, newsCleanUpOn_, OptionsDialog::tr("Maximum number of articles to keep:"),
+                  newsCleanUpTip, QStringLiteral("limit count cap retention"));
           maxNewsCleanUp_ = new QSpinBox();
           maxNewsCleanUp_->setRange(0, 9999);
+          maxNewsCleanUp_->setToolTip(newsCleanUpTip);
           OptionsPageBuilder::bindEnabled(newsCleanUpOn_, {maxNewsCleanUp_});
           g.addWidget(1, 1, maxNewsCleanUp_, Qt::AlignLeft);
 
-          g.check(2, 0, readCleanUp_, OptionsDialog::tr("Delete read news"), QString(), QStringLiteral("purge prune"));
+          g.check(2, 0, readCleanUp_, OptionsDialog::tr("Delete read news"), OptionsDialog::tr(
+              "Removes all read articles from the database on shutdown, even if they\n"
+              "have not reached the age or count limits above.\n\n"
+              "Starred and labeled articles are still preserved if the options below are\n"
+              "checked. Removed articles keep a minimal database record to prevent\n"
+              "reappearance."),
+              QStringLiteral("purge prune"));
           g.check(3, 0, neverUnreadCleanUp_, OptionsDialog::tr("Never delete unread news"), QString(), QStringLiteral("preserve keep"));
           g.check(4, 0, neverStarCleanUp_, OptionsDialog::tr("Never delete starred news"), QString(), QStringLiteral("preserve keep"));
           g.check(5, 0, neverLabelCleanUp_, OptionsDialog::tr("Never delete labeled news"), QString(), QStringLiteral("preserve keep"));
         });
         grp.spacing(10);
 
-        grp.check(cleanUpDeleted_, OptionsDialog::tr("Clean up 'Deleted'"), QString(), QStringLiteral("trash empty purge"));
-        grp.check(optimizeDB_, OptionsDialog::tr("Optimize database on shutdown (slower shutdown)"), QString(),
-                  QStringLiteral("vacuum sqlite compact defragment"));
+        grp.check(cleanUpDeleted_, OptionsDialog::tr("Clean up 'Deleted'"), OptionsDialog::tr(
+            "Empties the 'Deleted' bin on shutdown by clearing the stored contents of\n"
+            "deleted articles from the database, while keeping a minimal record so\n"
+            "they do not reappear on later updates."),
+            QStringLiteral("trash empty purge"));
+        grp.check(optimizeDB_, OptionsDialog::tr("Optimize database on shutdown (slower shutdown)"), OptionsDialog::tr(
+            "Shrinks the database file on disk after cleanup by clearing out empty\n"
+            "space left behind by deleted articles (runs SQLite VACUUM).\n\n"
+            "Without this, the empty space is simply reused for new articles.\n"
+            "Enabling it rewrites the entire database file on every exit, making\n"
+            "shutdown slower and writing more to your SSD, so leave it off unless you\n"
+            "just cleared a huge backlog and want a smaller file on disk."),
+            QStringLiteral("vacuum sqlite compact defragment"));
         grp.spacing(10);
 
         grp.row([this](OptionsRowBuilder &r) {
           cleanUpPreviewLabel_ = new QLabel();
           r.addWidget(cleanUpPreviewLabel_);
           cleanUpPreviewButton_ = r.button(OptionsDialog::tr("Preview"));
+          cleanUpPreviewButton_->setToolTip(OptionsDialog::tr(
+              "Shows which feeds and stored articles would be removed from the\n"
+              "database on shutdown under the currently selected Clean Up settings."));
           cleanUpPreviewButton_->setEnabled(false);
           connect(cleanUpPreviewButton_, &QAbstractButton::clicked,
                   this, &FeedsSettingsPage::showCleanUpPreview);
