@@ -237,6 +237,7 @@ MainWindow::MainWindow(QWidget *parent)
   createStatusBar();
   createTray();
 
+  loadArticleLayout();
   createTabBarWidget();
   createCentralWidget();
 
@@ -345,6 +346,7 @@ void MainWindow::finishQuitApp()
   const qint64 uiMs = quitStepTimer.restart();
 
   saveSettings();
+  saveArticleLayout();
   const qint64 settingsMs = quitStepTimer.restart();
 
   for (int i = 0; i < stackedWidget_->count(); i++) {

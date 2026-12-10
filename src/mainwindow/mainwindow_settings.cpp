@@ -442,6 +442,31 @@ void MainWindow::loadSettings()
 
 /** @brief Save settings in ini-file
  *---------------------------------------------------------------------------*/
+void MainWindow::loadArticleLayout()
+{
+  Settings header("NewsHeader");
+  articleLayout_.headerState = header.value("state").toByteArray();
+  articleLayout_.columns = header.value("columns").toString();
+  if (header.contains("sortBy"))
+    articleLayout_.sortBy = header.value("sortBy").toInt();
+  articleLayout_.sortOrder = header.value("sortOrder", Qt::DescendingOrder).toInt();
+  articleLayout_.splitterState = Settings().value("NewsTabSplitterState").toByteArray();
+}
+
+void MainWindow::saveArticleLayout() const
+{
+  Settings header("NewsHeader");
+  if (!articleLayout_.headerState.isEmpty()) {
+    header.setValue("state", articleLayout_.headerState);
+    header.setValue("columns", articleLayout_.columns);
+    if (articleLayout_.sortBy)
+      header.setValue("sortBy", *articleLayout_.sortBy);
+    header.setValue("sortOrder", articleLayout_.sortOrder);
+  }
+  if (!articleLayout_.splitterState.isEmpty())
+    Settings().setValue("NewsTabSplitterState", articleLayout_.splitterState);
+}
+
 void MainWindow::saveSettings()
 {
   Settings settings("Settings");
@@ -525,9 +550,8 @@ void MainWindow::saveSettings()
     else
       widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(TAB_WIDGET_PERMANENT));
 
-    widget->newsHeader_->saveStateColumns(widget);
-    stateSettings.setValue("NewsTabSplitterState",
-                      widget->newsTabWidgetSplitter_->saveState());
+    widget->newsHeader_->captureColumnLayout(widget);
+    articleLayout_.splitterState = widget->newsTabWidgetSplitter_->saveState();
   }
 
   NewsTabWidget *widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(TAB_WIDGET_PERMANENT));
@@ -946,7 +970,7 @@ void MainWindow::showOptionDlg(int index)
 
   if (currentNewsTab != nullptr) {
     if (currentNewsTab->type_ < NewsTabWidget::TabTypeDownloads)
-      currentNewsTab->newsHeader_->saveStateColumns(currentNewsTab);
+      currentNewsTab->newsHeader_->captureColumnLayout(currentNewsTab);
     currentNewsTab->setSettings(false);
   }
   refreshApplicationAppearance();

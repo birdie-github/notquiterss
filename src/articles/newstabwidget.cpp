@@ -455,12 +455,10 @@ void NewsTabWidget::refreshAppearance(bool reloadArticle)
  *----------------------------------------------------------------------------*/
 void NewsTabWidget::setSettings(bool init, bool newTab)
 {
-  Settings settings;
-
   if (type_ == TabTypeDownloads) return;
 
   if (newTab) {
-    newsTabWidgetSplitter_->restoreState(settings.value("NewsTabSplitterState").toByteArray());
+    newsTabWidgetSplitter_->restoreState(mainWindow_->articleLayout_.splitterState);
     const QString iconStr = AppSettings::newsToolBarIconSize.get();
     mainWindow_->setToolBarIconSize(newsToolBar_, iconStr);
   }

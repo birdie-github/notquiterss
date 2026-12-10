@@ -36,7 +36,7 @@ public:
   void init();
   void retranslateStrings();
   void setColumns(const QModelIndex &indexFeed = QModelIndex());
-  void saveStateColumns(NewsTabWidget *newsTabWidget);
+  void captureColumnLayout(NewsTabWidget *newsTabWidget);
 
   QMenu *viewMenu_;
 

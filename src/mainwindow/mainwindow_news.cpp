@@ -289,9 +289,8 @@ void MainWindow::slotOpenFeedNewTab()
 {
   if (stackedWidget_->count() && currentNewsTab->type_ < NewsTabWidget::TabTypeDownloads) {
     setFeedRead(currentNewsTab->type_, currentNewsTab->feedId_, FeedReadSwitchingTab, currentNewsTab);
-    currentNewsTab->newsHeader_->saveStateColumns(currentNewsTab);
-    Settings settings;
-    settings.setValue("NewsTabSplitterState", currentNewsTab->newsTabWidgetSplitter_->saveState());
+    currentNewsTab->newsHeader_->captureColumnLayout(currentNewsTab);
+    articleLayout_.splitterState = currentNewsTab->newsTabWidgetSplitter_->saveState();
   }
 
   QModelIndexList indexList = selectedFeedIndexes();
@@ -379,9 +378,8 @@ void MainWindow::slotTabCurrentChanged(int index)
   if ((tabBar_->closingTabState_ == TabBar::CloseTabIdle) && (currentNewsTab->type_ < NewsTabWidget::TabTypeDownloads)) {
     setFeedRead(currentNewsTab->type_, currentNewsTab->feedId_, FeedReadSwitchingTab, currentNewsTab);
 
-    currentNewsTab->newsHeader_->saveStateColumns(currentNewsTab);
-    Settings settings;
-    settings.setValue("NewsTabSplitterState", currentNewsTab->newsTabWidgetSplitter_->saveState());
+    currentNewsTab->newsHeader_->captureColumnLayout(currentNewsTab);
+    articleLayout_.splitterState = currentNewsTab->newsTabWidgetSplitter_->saveState();
   }
 
   if (widget->type_ == NewsTabWidget::TabTypeFeed) {

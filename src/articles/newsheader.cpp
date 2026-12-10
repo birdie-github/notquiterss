@@ -19,7 +19,6 @@
 #include "newsheader.h"
 
 #include "app/mainapplication.h"
-#include "preferences/settings.h"
 
 NewsHeader::NewsHeader(NewsModel *model, QWidget *parent)
   : QHeaderView(Qt::Horizontal, parent)
@@ -413,30 +412,29 @@ void NewsHeader::setColumns(const QModelIndex &indexFeed)
   if (count() == 0) return;
 
   move_ = false;
-  Settings settings("NewsHeader");
+  MainWindow *mainWindow = mainApp->mainWindow();
+  auto &layout = mainWindow->articleLayout_;
 
-  QByteArray state = settings.value("state").toByteArray();
-  QString indexColumnsStr = settings.value("columns").toString();
-  if (indexColumnsStr.isEmpty()) {
-    settings.setValue("state", saveState());
-    settings.setValue("columns", columnsList());
-    settings.setValue("sortBy", model_->fieldIndex("published"));
-    settings.setValue("sortOrder", Qt::DescendingOrder);
+  const QByteArray state = layout.headerState;
+  if (layout.columns.isEmpty()) {
+    layout.headerState = saveState();
+    layout.columns = columnsList();
+    layout.sortBy = model_->fieldIndex("published");
+    layout.sortOrder = Qt::DescendingOrder;
   } else if (state != saveState()) {
     restoreState(state);
   }
 
   int sortBy = 0;
   int sortType = 0;
-  MainWindow *mainWindow = mainApp->mainWindow();
-  indexColumnsStr = mainWindow->feedsModel_->dataField(indexFeed, "columns").toString();
+  QString indexColumnsStr = mainWindow->feedsModel_->dataField(indexFeed, "columns").toString();
   if (!indexColumnsStr.isEmpty()) {
     sortBy = mainWindow->feedsModel_->dataField(indexFeed, "sort").toInt();
     sortType = mainWindow->feedsModel_->dataField(indexFeed, "sortType").toInt();
   } else {
-    indexColumnsStr = settings.value("columns").toString();
-    sortBy = settings.value("sortBy", model_->fieldIndex("published")).toInt();
-    sortType = settings.value("sortOrder", Qt::DescendingOrder).toInt();
+    indexColumnsStr = layout.columns;
+    sortBy = layout.sortBy.value_or(model_->fieldIndex("published"));
+    sortType = layout.sortOrder;
   }
 
   const QStringList indexColumnsList = indexColumnsStr.split(",", Qt::SkipEmptyParts);
@@ -482,7 +480,7 @@ QString NewsHeader::columnsList()
   return indexColumnsStr;
 }
 
-void NewsHeader::saveStateColumns(NewsTabWidget *newsTabWidget)
+void NewsHeader::captureColumnLayout(NewsTabWidget *newsTabWidget)
 {
   if (newsTabWidget->type_ == NewsTabWidget::TabTypeDel) return;
 
@@ -490,11 +488,11 @@ void NewsHeader::saveStateColumns(NewsTabWidget *newsTabWidget)
   MainWindow *mainWindow = mainApp->mainWindow();
   QModelIndex indexOld = mainWindow->feedsModel_->indexById(feedId);
 
-  Settings settings("NewsHeader");
-  settings.setValue("state", saveState());
+  auto &layout = mainWindow->articleLayout_;
+  layout.headerState = saveState();
   if (mainWindow->feedsModel_->dataField(indexOld, "columns").toString().isEmpty()) {
-    settings.setValue("columns", columnsList());
-    settings.setValue("sortBy", sortIndicatorSection());
-    settings.setValue("sortOrder", sortIndicatorOrder());
+    layout.columns = columnsList();
+    layout.sortBy = sortIndicatorSection();
+    layout.sortOrder = sortIndicatorOrder();
   }
 }

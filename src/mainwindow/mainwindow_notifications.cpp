@@ -157,7 +157,7 @@ void MainWindow::slotOpenNew(int feedId, int newsId)
                            newsId);
 
   if (stackedWidget_->count() && currentNewsTab->type_ < NewsTabWidget::TabTypeDownloads) {
-    currentNewsTab->newsHeader_->saveStateColumns(currentNewsTab);
+    currentNewsTab->newsHeader_->captureColumnLayout(currentNewsTab);
   }
 
   // Search open tab containing this feed

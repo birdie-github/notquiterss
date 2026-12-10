@@ -30,6 +30,7 @@
 #include <functional>
 #include <QUrl>
 #include <map>
+#include <optional>
 
 #include "articles/categoriestreewidget.h"
 #include "feeds/feedsmodel.h"
@@ -483,6 +484,20 @@ private slots:
   void createBackup();
 
 private:
+  friend class NewsHeader;
+  friend class NewsTabWidget;
+
+  struct ArticleLayout {
+    QByteArray headerState;
+    QString columns;
+    std::optional<int> sortBy;
+    int sortOrder = Qt::DescendingOrder;
+    QByteArray splitterState;
+  };
+
+  ArticleLayout articleLayout_;
+  void loadArticleLayout();
+  void saveArticleLayout() const;
   void applyFeedsFilter(bool clicked, bool force);
   void updateFeedActionText();
   QModelIndexList selectedFeedIndexes() const;

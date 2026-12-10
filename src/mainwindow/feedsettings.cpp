@@ -7,7 +7,6 @@
 #include "feeds/feedbulksettings.h"
 #include "feeds/feedpropertiesdialog.h"
 #include "app/mainapplication.h"
-#include "preferences/settings.h"
 #include "feeds/update/updatefeeds.h"
 #include <QImage>
 #include <QTimeZone>
@@ -229,12 +228,11 @@ void MainWindow::showBulkFeedSettings()
   properties.display.globalPreloadDescription = imagePreloadDescription();
   properties.display.preloadPages = preloadNewspaperPages_;
 
-  Settings settings("NewsHeader");
-  for (const QString &column : settings.value("columns").toString().split(",", Qt::SkipEmptyParts))
+  for (const QString &column : articleLayout_.columns.split(",", Qt::SkipEmptyParts))
     properties.columnDefault.columns.append(column.toInt());
   auto *tab = qobject_cast<NewsTabWidget *>(stackedWidget_->widget(TAB_WIDGET_PERMANENT));
-  properties.columnDefault.sortBy = settings.value("sortBy", tab->newsModel_->fieldIndex("published")).toInt();
-  properties.columnDefault.sortType = settings.value("sortOrder", Qt::DescendingOrder).toInt();
+  properties.columnDefault.sortBy = articleLayout_.sortBy.value_or(tab->newsModel_->fieldIndex("published"));
+  properties.columnDefault.sortType = articleLayout_.sortOrder;
   for (QAction *action : tab->newsHeader_->viewMenu_->actions()) {
     properties.column.indexList.append(action->data().toInt());
     properties.column.nameList.append(action->text());
@@ -558,16 +556,15 @@ void MainWindow::showFeedPropertiesDlg()
   properties.general.avoidedOldSingleNewsDate =
       feedsModel_->dataField(index, "avoidedOldSingleNewsDate").toDate();
 
-  Settings settings("NewsHeader");
-  QString indexColumnsStr = settings.value("columns").toString();
+  QString indexColumnsStr = articleLayout_.columns;
   QStringList indexColumnsList = indexColumnsStr.split(",", Qt::SkipEmptyParts);
   for (const QString &indexStr : std::as_const(indexColumnsList)) {
     properties.columnDefault.columns.append(indexStr.toInt());
   }
   NewsTabWidget *widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(TAB_WIDGET_PERMANENT));
-  int sortBy = settings.value("sortBy", widget->newsModel_->fieldIndex("published")).toInt();
+  int sortBy = articleLayout_.sortBy.value_or(widget->newsModel_->fieldIndex("published"));
   properties.columnDefault.sortBy = sortBy;
-  int sortType = settings.value("sortOrder", Qt::DescendingOrder).toInt();
+  int sortType = articleLayout_.sortOrder;
   properties.columnDefault.sortType = sortType;
 
   if (feedsModel_->dataField(index, "columns").toString().isEmpty()) {

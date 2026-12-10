@@ -550,7 +550,7 @@ void MainWindow::slotFeedClicked(QModelIndex index)
   int feedIdCur = feedsModel_->idByIndex(feedsProxyModel_->mapToSource(index));
 
   if (stackedWidget_->count() && currentNewsTab->type_ < NewsTabWidget::TabTypeDownloads) {
-    currentNewsTab->newsHeader_->saveStateColumns(currentNewsTab);
+    currentNewsTab->newsHeader_->captureColumnLayout(currentNewsTab);
   }
 
   // Search open tab containing this feed
@@ -1422,9 +1422,8 @@ void MainWindow::slotCategoriesClicked(QTreeWidgetItem *item, int, bool createTa
   }
 
   if (stackedWidget_->count() && currentNewsTab->type_ < NewsTabWidget::TabTypeDownloads) {
-    currentNewsTab->newsHeader_->saveStateColumns(currentNewsTab);
-    Settings settings;
-    settings.setValue("NewsTabSplitterState", currentNewsTab->newsTabWidgetSplitter_->saveState());
+    currentNewsTab->newsHeader_->captureColumnLayout(currentNewsTab);
+    articleLayout_.splitterState = currentNewsTab->newsTabWidgetSplitter_->saveState();
   }
 
   int type = item->text(1).toInt();
