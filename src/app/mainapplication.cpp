@@ -773,8 +773,8 @@ void MainApplication::setProxy()
 #ifdef NQRSS_ENABLE_DONATE_BUTTON
 void MainApplication::openDonationPage(QWidget *parent)
 {
-  if (!openExternalUrl(QUrl(QStringLiteral("https://paypal.me/ArtemTashkinov"))))
-    QMessageBox::warning(parent, tr("Donate"), tr("Could not open the PayPal donation page."));
+  if (!openExternalUrl(QUrl(QStringLiteral("https://ko-fi.com/artemstashkinov"))))
+    QMessageBox::warning(parent, tr("Donate"), tr("Could not open the Ko-fi donation page."));
 }
 #endif
 

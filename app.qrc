@@ -92,6 +92,7 @@
         <file alias="applicationNewNews">resources/embedded/icons/quiterss128_NewNews.png</file>
         <file alias="images/bullet_down.png">resources/embedded/icons/bullet_down.png</file>
         <file alias="loading_dark">resources/embedded/icons/loading_dark.gif</file>
+        <file alias="kofi">resources/embedded/icons/kofi.png</file>
     </qresource>
     <qresource prefix="/style">
         <file alias="system">resources/embedded/styles/system.qss</file>

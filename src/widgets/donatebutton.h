@@ -1,5 +1,6 @@
 // Adapted from QLinuxDeviceManager, licensed under GPL-3.0.
 #pragma once
+#include <QPixmap>
 #include <QPushButton>
 
 // Reusable Qt Widgets control: add this header/source to a project and connect
@@ -12,4 +13,6 @@ public:
     QSize minimumSizeHint() const override { return sizeHint(); }
 protected:
     void paintEvent(QPaintEvent *event) override;
+private:
+    QPixmap logo_;
 };
