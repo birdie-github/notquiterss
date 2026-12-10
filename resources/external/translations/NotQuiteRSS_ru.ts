@@ -848,61 +848,61 @@ Expired cookies skipped: %1.</source>
 <context>
     <name>Database</name>
     <message>
-        <location filename="../../../src/database/database.cpp" line="256"/>
-        <location filename="../../../src/database/database.cpp" line="284"/>
-        <location filename="../../../src/database/database.cpp" line="293"/>
-        <location filename="../../../src/database/database.cpp" line="360"/>
+        <location filename="../../../src/database/database.cpp" line="257"/>
+        <location filename="../../../src/database/database.cpp" line="287"/>
+        <location filename="../../../src/database/database.cpp" line="296"/>
+        <location filename="../../../src/database/database.cpp" line="387"/>
         <source>Error</source>
         <translation>Ошибка</translation>
     </message>
     <message>
-        <location filename="../../../src/database/database.cpp" line="257"/>
+        <location filename="../../../src/database/database.cpp" line="258"/>
         <source>This SQLite build cannot share an in-memory database. Install SQLite 3.36.0 or newer with memdb support.</source>
         <translation>Данная версия SQLite не поддерживает совместное использование базы данных в памяти. Установите SQLite версии 3.36.0 или более поздней с поддержкой memdb.</translation>
     </message>
     <message>
-        <location filename="../../../src/database/database.cpp" line="285"/>
+        <location filename="../../../src/database/database.cpp" line="288"/>
         <source>Cannot load the database into memory.
 %1</source>
         <translation>Не удаётся загрузить БД в память.
 %1</translation>
     </message>
     <message>
-        <location filename="../../../src/database/database.cpp" line="357"/>
+        <location filename="../../../src/database/database.cpp" line="384"/>
         <source>Cannot prepare the database.</source>
         <translation>Не удается подготовить БД.</translation>
     </message>
     <message>
-        <location filename="../../../src/database/database.cpp" line="358"/>
+        <location filename="../../../src/database/database.cpp" line="385"/>
         <source>Cannot prepare the database.
 %1</source>
         <translation>Не удается подготовить базу данных.
 %1</translation>
     </message>
     <message>
-        <location filename="../../../src/database/database.cpp" line="415"/>
+        <location filename="../../../src/database/database.cpp" line="442"/>
         <source>Rollback failed: %1</source>
         <translation>Откат не удался: %1</translation>
     </message>
     <message>
-        <location filename="../../../src/database/database.cpp" line="552"/>
+        <location filename="../../../src/database/database.cpp" line="625"/>
         <source>Database copy failed for %1:
 %2</source>
         <translation>Ошибка при копировании базы данных для %1:
 %2</translation>
     </message>
     <message>
-        <location filename="../../../src/database/database.cpp" line="559"/>
+        <location filename="../../../src/database/database.cpp" line="632"/>
         <source>The live SQLite connection is unavailable.</source>
         <translation>Подключение к SQLite в режиме реального времени недоступно.</translation>
     </message>
     <message>
-        <location filename="../../../src/database/database.cpp" line="562"/>
+        <location filename="../../../src/database/database.cpp" line="635"/>
         <source>The live SQLite connection is closed.</source>
         <translation>Подключение к SQLite в режиме реального времени закрыто.</translation>
     </message>
     <message>
-        <location filename="../../../src/database/database.cpp" line="607"/>
+        <location filename="../../../src/database/database.cpp" line="680"/>
         <source>%1 (copy: %2, finish: %3, close: %4)</source>
         <translation>%1 (копировать: %2, завершить: %3, закрыть: %4)</translation>
     </message>
@@ -1020,9 +1020,9 @@ Expired cookies skipped: %1.</source>
         <translation>Донатить через </translation>
     </message>
     <message>
-        <location filename="../../../src/widgets/donatebutton.cpp" line="28"/>
-        <source>Support development via PayPal</source>
-        <translation>Поддержать разработку через Paypal</translation>
+        <location filename="../../../src/widgets/donatebutton.cpp" line="31"/>
+        <source>Support development via Ko-fi</source>
+        <translation>Поддержать разработку через Ko-fi</translation>
     </message>
 </context>
 <context>
@@ -2266,52 +2266,57 @@ The pending file has been retained at:
         <translation>Замена БД не удалась</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="369"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="370"/>
         <source>Saving data...</source>
         <translation>Сохранение данных...</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="384"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="385"/>
         <source>Shutdown could not finish safely. The application will remain open to preserve its database. Fix the problem and retry.</source>
         <translation>Завершение работы не удалось выполнить безопасно. Приложение останется открытым для сохранения БД. Устраните проблему и повторите попытку.</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="387"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="388"/>
         <source> You can also save a recovery copy to another location.</source>
         <translation> Вы также можете сохранить резервную копию в другом месте.</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="388"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="389"/>
         <source>Database save failed</source>
         <translation>Ошибка при сохранении БД</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="390"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="391"/>
         <source>Retry</source>
         <translation>Повторить</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="392"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="393"/>
         <source>Save recovery copy...</source>
         <translation>Сохранить резервную копию...</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="398"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="399"/>
         <source>Save recovery copy</source>
         <translation>Сохранить резервную копию</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="399"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="400"/>
         <source>All files (*)</source>
         <translation>Все файлы (*)</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="814"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="777"/>
+        <source>Could not open the Ko-fi donation page.</source>
+        <translation>Не могу открыть страницу Ko-fi для донатов.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/app/mainapplication.cpp" line="819"/>
         <source>External Browser</source>
         <translation>Внешний браузер</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="815"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="820"/>
         <source>Could not start the configured browser. Check the custom browser setting in Article View.</source>
         <translation>Не удалось запустить выбранный браузер. Проверьте его настройки в разделе «Просмотр статей».</translation>
     </message>
@@ -2337,14 +2342,9 @@ If you saved it outside the normal database location, restore this copy to %2 be
 Если вы сохранили её вне стандартного расположения, восстановите эту копию в папку %2 перед повторным запуском приложения.</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="772"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="777"/>
         <source>Donate</source>
         <translation>Донаты</translation>
-    </message>
-    <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="772"/>
-        <source>Could not open the PayPal donation page.</source>
-        <translation>Не могу открыть сайт Paypal для донатов.</translation>
     </message>
 </context>
 <context>
@@ -2370,169 +2370,169 @@ If you saved it outside the normal database location, restore this copy to %2 be
         <translation>Не удалось применить настройки ленты</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="86"/>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="93"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="88"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="95"/>
         <source>Could not save folder properties</source>
         <translation>Не удалось сохранить свойства папки</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="107"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="109"/>
         <source>The folder no longer exists.</source>
         <translation>Эта папка больше не существует.</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="197"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="201"/>
         <source>automatic updates disabled</source>
         <translation>автоматические обновления отключены</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="199"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="203"/>
         <source>every second</source>
         <translation>Раз в секунду</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="199"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="203"/>
         <source>every %1 seconds</source>
         <translation>каждые %1 секунд</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="201"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="205"/>
         <source>every minute</source>
         <translation>Раз в минуту</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="201"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="205"/>
         <source>every %1 minutes</source>
         <translation>Каждые %1 минут</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="202"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="206"/>
         <source>every hour</source>
         <translation>Каждый час</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="202"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="206"/>
         <source>every %1 hours</source>
         <translation>Каждые %1 часов</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="208"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="212"/>
         <source>disabled</source>
         <translation>отключено</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="210"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="214"/>
         <source>up to 1 page</source>
         <translation>до 1 страницы</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="211"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="215"/>
         <source>up to %1 pages</source>
         <translation>до %1 станиц</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="246"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="250"/>
         <source>Could not load feeds</source>
         <translation>Ошибка загрузки лент</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="287"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="291"/>
         <source> Canceled.</source>
         <translation> Отменено.</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="289"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="293"/>
         <source>Tried to update: %1 feeds. %2 feeds failed. %3 feeds unchanged. %4 feed icons updated.</source>
         <translation>Попытка обновить: %1 лент. %2 лент не удалось обновить. %3 лент остались без изменений. %4 иконок лент обновлены.</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="315"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="319"/>
         <source> Connecting... 30</source>
         <translation> Подлючаемся... 30</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="355"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="359"/>
         <source>Updating feeds ...</source>
         <translation>Обновляем ленты ...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="364"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="368"/>
         <source> Canceling after the current save.</source>
         <translation> Отменено после текущего сохранения.</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="373"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="377"/>
         <source> Connecting... %1</source>
         <translation> Подлючаемся... %1</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="381"/>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="403"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="385"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="407"/>
         <source> Connected.</source>
         <translation> Подключились.</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="390"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="394"/>
         <source> Connection time out. Favicon unchanged.</source>
         <translation> Время ожидания ответа истекло. Иконка осталась прежней.</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="392"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="396"/>
         <source> Connection failed. Favicon unchanged.</source>
         <translation> Ошибка подключения. Иконка осталась прежней.</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="405"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="409"/>
         <source> Downloaded.</source>
         <translation> Загружено.</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="411"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="415"/>
         <source> Invalid icon data. Favicon unchanged.</source>
         <translation> Неверные данные. Иконка осталась прежней.</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="415"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="419"/>
         <source> Favicon unchanged.</source>
         <translation> Иконка осталась прежней.</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="424"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="428"/>
         <source> Saving new icon...</source>
         <translation> Сохраняем новую иконку...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="428"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="432"/>
         <source> Could not start saving the favicon.</source>
         <translation> Не могу начать сохранять иконку.</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="444"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="448"/>
         <source> Favicon saved.</source>
         <translation> Иконка сохранена.</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="448"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="452"/>
         <source> Could not save the favicon. %1</source>
         <translation> Ошибка сохранения иконки: %1</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="673"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="677"/>
         <source>Queued or updating</source>
         <translation>В очереди или обновляется</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="675"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="679"/>
         <source>Off</source>
         <translation>Отключено</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="681"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="685"/>
         <source>Due</source>
         <translation>К проверке</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="688"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="692"/>
         <source>In %1</source>
         <translation>Через %1</translation>
     </message>
@@ -2575,12 +2575,12 @@ Only feeds with an active global or per-feed update schedule are counted.</sourc
 Учитываются только те ленты, у которых есть активный график обновления — либо глобальный, либо индивидуальный для каждой ленты.</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="697"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="698"/>
         <source>Missing configuration!</source>
         <translation>Отсутствует конфигурация!</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="703"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="704"/>
         <source>Article sharing configuration could not be loaded.
 
 Install %3 and its sharing icons in:
@@ -2597,7 +2597,7 @@ If no installed definition is present, the complete user configuration may be pl
 %2</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="710"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="711"/>
         <source>
 
 Details:
@@ -2608,17 +2608,17 @@ Details:
 %1</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="1571"/>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="1593"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="1578"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="1600"/>
         <location filename="../../../src/mainwindow/mainwindow_settings.cpp" line="426"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1151"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1154"/>
         <source>Hide Categories</source>
         <translation>Скрыть категории</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="1577"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="1584"/>
         <location filename="../../../src/mainwindow/mainwindow_settings.cpp" line="430"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1149"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1152"/>
         <source>Show Categories</source>
         <translation>Показать категории</translation>
     </message>
@@ -2734,35 +2734,35 @@ Details:
     </message>
     <message>
         <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="844"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1110"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1113"/>
         <source>Unread: %1</source>
         <translation>Непрочитанных: %1</translation>
     </message>
     <message>
         <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="845"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1114"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1117"/>
         <source>All: %1</source>
         <translation>Всего: %1</translation>
     </message>
     <message>
         <location filename="../../../src/mainwindow/mainwindow.cpp" line="671"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1120"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1123"/>
         <source>New Articles: %1</source>
         <translation>Новые статьи: %1</translation>
     </message>
     <message>
         <location filename="../../../src/mainwindow/mainwindow.cpp" line="673"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1122"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1125"/>
         <source>Unread Articles: %1</source>
         <translation>Непрочитанные статьи: %1</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1125"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1128"/>
         <source>Menu</source>
         <translation>Меню</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1128"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1131"/>
         <source>All Workspaces</source>
         <translation>Все Рабочие Столы</translation>
     </message>
@@ -2874,7 +2874,6 @@ Details:
     </message>
     <message>
         <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="414"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="414"/>
         <source>Stop Updating Feeds</source>
         <translation>Остановить обновление лент</translation>
     </message>
@@ -2894,7 +2893,6 @@ Details:
         <translation>Отметить текущую статью как прочитанную или непрочитанную</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="421"/>
         <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="421"/>
         <source>Mark All Articles Read</source>
         <translation>Отметить все статьи как прочитанные</translation>
@@ -2949,213 +2947,216 @@ Details:
     </message>
     <message>
         <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="430"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="436"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="437"/>
         <source>Show All</source>
         <translation>Показать все</translation>
     </message>
     <message>
         <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="431"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="437"/>
-        <source>Show New</source>
-        <translation>Показать новые</translation>
+        <source>Hide Disabled Feeds</source>
+        <translation>Скрыть отключённые ленты</translation>
     </message>
     <message>
         <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="432"/>
         <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="438"/>
+        <source>Show New</source>
+        <translation>Показать новые</translation>
+    </message>
+    <message>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="433"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="439"/>
         <source>Show Unread</source>
         <translation>Показать непрочитанные</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="433"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="434"/>
         <source>Show Starred Feeds</source>
         <translation>Показать избранные ленты</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="435"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="436"/>
         <source>Filter News</source>
         <translation>Фильтр статей</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="439"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="440"/>
         <source>Show Starred</source>
         <translation>Показать со звёздочкой</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="440"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="441"/>
         <source>Show Not Starred</source>
         <translation>Показать без звёздочки</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="441"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="442"/>
         <source>Show Unread or Starred</source>
         <translation>Показать непрочитанные или со звёздочкой</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="442"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="443"/>
         <source>Show Last Day</source>
         <translation>Показать за последний день</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="443"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="444"/>
         <source>Show Last 7 Days</source>
         <translation>Показать за последние 7 дней</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="444"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="445"/>
         <source>About...</source>
         <translation>О программе...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="444"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="445"/>
         <source>Show &apos;About&apos; Dialog</source>
         <translation>Показать диалог &apos;О программе&apos;</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="445"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="446"/>
         <source>Check for Updates...</source>
         <translation>Проверить наличие обновлений...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="446"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="447"/>
         <source>Report a Problem...</source>
         <translation>Сообщить о проблеме...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="467"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="468"/>
         <source>Open Article</source>
         <translation>Открыть статью</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="467"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="468"/>
         <source>Open Article Description</source>
         <translation>Открыть описание статьи</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="447"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="447"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="448"/>
         <source>Open</source>
         <translation>Открыть</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="434"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="435"/>
         <source>Show Feeds With Errors</source>
         <translation>Показать ленты с ошибками</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="448"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="449"/>
         <source>Star</source>
         <translation>Звёздочка</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="448"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="449"/>
         <source>Star Article</source>
         <translation>Пометить статью звёздочкой</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="449"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="450"/>
         <source>Delete</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="449"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="450"/>
         <source>Delete Selected Articles</source>
         <translation>Удалить выбранные статьи</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="450"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="451"/>
         <source>Delete All Articles</source>
         <translation>Удалить все статьи</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="450"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="451"/>
         <source>Delete All Articles from List</source>
         <translation>Удалить все статьи из списка</translation>
     </message>
     <message>
         <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="236"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="451"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="452"/>
         <source>Restore</source>
         <translation>Восстановить</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="451"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="452"/>
         <source>Restore Article</source>
         <translation>Восстановить статью</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="485"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="486"/>
         <source>Copy Link</source>
         <translation>Копировать адрес ссылки</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="485"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="486"/>
         <source>Copy Article Link</source>
         <translation>Скопировать ссылку на статью</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="452"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="453"/>
         <source>Restore Last Deleted Article</source>
         <translation>Восстановить последнюю удалённую статью</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="453"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="454"/>
         <source>Mark Read</source>
         <translation>Отметить как прочитанную</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="453"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="454"/>
         <source>Mark Feed Read</source>
         <translation>Отметить ленту прочитанной</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="454"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="454"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="455"/>
         <source>Properties</source>
         <translation>Свойства</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="567"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="568"/>
         <source>&amp;File</source>
         <translation>&amp;Файл</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="568"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="569"/>
         <source>&amp;View</source>
         <translation>&amp;Вид</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="569"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="570"/>
         <source>Fee&amp;ds</source>
         <translation>&amp;Ленты</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="570"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="571"/>
         <source>&amp;News</source>
         <translation>Новос&amp;ти</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="571"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="572"/>
         <source>&amp;Article</source>
         <translation>&amp;Статья</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="572"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="573"/>
         <source>&amp;Tools</source>
         <translation>&amp;Инструменты</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="573"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="574"/>
         <source>&amp;Help</source>
         <translation>Сп&amp;равка</translation>
     </message>
     <message>
         <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="387"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1143"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1146"/>
         <source>Main Toolbar</source>
         <translation>Главная панель</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="574"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="575"/>
         <source>Customize Toolbar</source>
         <translation>Настройка панели инструментов</translation>
     </message>
@@ -3191,7 +3192,7 @@ Details:
     </message>
     <message>
         <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="400"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="575"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="576"/>
         <source>Layout</source>
         <translation>Макет</translation>
     </message>
@@ -3206,12 +3207,12 @@ Details:
         <translation>Газета</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="576"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="577"/>
         <source>Application Theme</source>
         <translation>Тема Оформления</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="577"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="578"/>
         <source>Article Pane Position</source>
         <translation>Расположение окна статьи</translation>
     </message>
@@ -3236,97 +3237,97 @@ Details:
         <translation>Слева</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="455"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="456"/>
         <source>Previous Feed</source>
         <translation>Предыдущая лента</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="456"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="457"/>
         <source>Next Feed</source>
         <translation>Следующая лента</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="457"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="458"/>
         <source>Previous Article</source>
         <translation>Предыдущая статья</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="458"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="459"/>
         <source>Next Article</source>
         <translation>Следующая статья</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="459"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="460"/>
         <source>Article Page Up</source>
         <translation>Прокрутить статью на страницу вверх</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="460"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="461"/>
         <source>Article Page Down</source>
         <translation>Прокрутить статью на страницу вниз</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="482"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="483"/>
         <source>Next Unread Article</source>
         <translation>Следующая непрочитанная статья</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="483"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="484"/>
         <source>Previous Unread Article</source>
         <translation>Предыдущая непрочитанная статья</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="461"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="462"/>
         <source>Switch Focus to Next Panel</source>
         <translation>Перейти к следующей части окна</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="461"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="462"/>
         <source>Switch Focus to Next Panel (Feed Tree, Article List, Article Pane)</source>
         <translation>Перейти к следующей части окна (дерево лент, список статей, окно статьи)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="462"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="463"/>
         <source>Switch Focus to Previous Panel</source>
         <translation>Перейти к предыдущей части окна</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="462"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="463"/>
         <source>Switch Focus to Previous Panel (Feed Tree, Article Pane, Article List)</source>
         <translation>Перейти к предыдущей части окна (дерево лент, окно статьи, список статей)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="463"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="464"/>
         <source>Feeds Pane</source>
         <translation>Окно лент</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="469"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="470"/>
         <source>Minimize to Tray</source>
         <translation>Минимизировать в трей</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="469"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="470"/>
         <source>Minimize Application to Tray</source>
         <translation>Свернуть приложение в трей</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="578"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="579"/>
         <source>Columns</source>
         <translation>Колонки</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="464"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="465"/>
         <source>Number of unread articles</source>
         <translation>Количество непрочитанных статей</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="465"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="466"/>
         <source>Total number of articles</source>
         <translation>Всего статей</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="466"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="467"/>
         <source>Last update</source>
         <translation>Последнее обновление</translation>
     </message>
@@ -3336,13 +3337,12 @@ Details:
         <translation>Использовать Отступ</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="470"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="470"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="471"/>
         <source>Search Feed</source>
         <translation>Поиск ленты</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="579"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="580"/>
         <source>Zoom</source>
         <translation>Масштаб</translation>
     </message>
@@ -3397,12 +3397,12 @@ Details:
         <translation>Предварительный просмотр статьи</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="486"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="487"/>
         <source>Page up (Article)</source>
         <translation>Страница вверх (статья)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="487"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="488"/>
         <source>Page down (Article)</source>
         <translation>Страница вниз (статья)</translation>
     </message>
@@ -3417,7 +3417,7 @@ Details:
         <translation>Сохранить статью как...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="580"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="581"/>
         <source>Show/Hide</source>
         <translation>Показать/скрыть</translation>
     </message>
@@ -3437,95 +3437,93 @@ Details:
         <translation>Строка состояния</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="471"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="471"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="472"/>
         <source>Full Screen</source>
         <translation>Во весь экран</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="472"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="472"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="473"/>
         <source>Stay On Top</source>
         <translation>Поверх всех окон</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1147"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1150"/>
         <source>Categories</source>
         <translation>Категории</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="473"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1153"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="474"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1156"/>
         <source>Label</source>
         <translation>Метка</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="474"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="475"/>
         <source>Show labels menu</source>
         <translation>Показать меню меток</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="475"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="476"/>
         <source>Close Tab</source>
         <translation>Закрыть вкладку</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="476"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="477"/>
         <source>Close Other Tabs</source>
         <translation>Закрыть другие вкладки</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="477"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="478"/>
         <source>Close All Tabs</source>
         <translation>Закрыть все вкладки</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="478"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="479"/>
         <source>Switch to next tab</source>
         <translation>Перейти к следующей вкладке</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="479"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="480"/>
         <source>Switch to previous tab</source>
         <translation>Перейти к предыдущей вкладке</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1155"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1158"/>
         <source>Unread</source>
         <translation>Непрочитанные</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1156"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1159"/>
         <source>Starred</source>
         <translation>Избранные</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1157"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1160"/>
         <source>Deleted</source>
         <translation>Удалённые</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1158"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1161"/>
         <source>Labels</source>
         <translation>Метки</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="480"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="481"/>
         <source>Decrease article list / increase article pane</source>
         <translation>Уменьшить список статей / увеличить окно статьи</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="481"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="482"/>
         <source>Increase article list / decrease article pane</source>
         <translation>Увеличить список статей / уменьшить окно статьи</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="468"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="469"/>
         <source>Find</source>
         <translation>Найти</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="484"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="485"/>
         <source>Open Feed Homepage</source>
         <translation>Открыть Домашнюю Страницу Ленты</translation>
     </message>
@@ -3545,42 +3543,42 @@ Details:
         <translation>Развернуть все папки</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="488"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="489"/>
         <source>Next Folder</source>
         <translation>Следующая папка</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="489"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="490"/>
         <source>Previous Folder</source>
         <translation>Предыдущая папка</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="490"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="491"/>
         <source>Expand Folder</source>
         <translation>Развернуть папку</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="491"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="492"/>
         <source>Settings Page: Labels</source>
         <translation>Страница настроек: метки</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1160"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1163"/>
         <source>Share</source>
         <translation>Поделиться</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="581"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="582"/>
         <source>Sort By</source>
         <translation>Сортировать по</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1162"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1165"/>
         <source>Ascending</source>
         <translation>Возрастанию</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1163"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1166"/>
         <source>Descending</source>
         <translation>Убыванию</translation>
     </message>
@@ -4019,7 +4017,7 @@ Details:
     </message>
     <message>
         <location filename="../../../src/preferences/optionsdialog.cpp" line="48"/>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="36"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="81"/>
         <source>General</source>
         <translation>Общие</translation>
     </message>
@@ -4085,19 +4083,19 @@ Details:
         <translation>Резервные копии БД</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="87"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="86"/>
         <source>Type to search...</source>
         <translation>Печатайте чтобы искать</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="90"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="89"/>
         <source>Search settings:</source>
         <translation>Поиск по настройкам: </translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="108"/>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="462"/>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="547"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="107"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="461"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="546"/>
         <source>Search Results</source>
         <translation>Результаты Поиска</translation>
     </message>
@@ -4183,7 +4181,7 @@ Details:
         <translation>Сохранять БД из памяти на диск каждые</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="47"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="92"/>
         <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="69"/>
         <source>minutes</source>
         <translation>минуты</translation>
@@ -4381,7 +4379,7 @@ Details:
     <message>
         <location filename="../../../src/preferences/pages/browsersettingspage.cpp" line="56"/>
         <location filename="../../../src/preferences/pages/browsersettingspage.cpp" line="88"/>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="142"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="187"/>
         <location filename="../../../src/preferences/pages/notificationssettingspage.cpp" line="97"/>
         <source>Browse...</source>
         <translation>Обзор...</translation>
@@ -4454,94 +4452,94 @@ Details:
         <translation>Загрузки</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="37"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="82"/>
         <source>Automatically update feeds on startup</source>
         <translation>Автоматическое обновление лент при запуске</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="38"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="83"/>
         <source>Refresh enabled feeds immediately when the application starts. Otherwise, overdue scheduled feeds are checked after one minute.</source>
         <translation>Обновить активные ленты сразу при запуске приложения. В противном случае проверка просроченных запланированных лент происходит через минуту.</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="42"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="87"/>
         <source>Automatically update feeds every</source>
         <translation>Автоматическое обновление лент каждые</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="43"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="88"/>
         <source>Time spent with the application closed counts toward the interval. Overdue feeds are refreshed after a one-minute startup grace period.</source>
         <translation>Время, проведённое при закрытом приложении, учитывается при расчёте перерыва. Просроченные ленты обновляются после одноминутного ожидания.</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="47"/>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="158"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="92"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="203"/>
         <location filename="../../../src/preferences/pages/notificationssettingspage.cpp" line="67"/>
         <source>seconds</source>
         <translation>секунд</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="47"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="92"/>
         <source>hours</source>
         <translation>часы</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="54"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="99"/>
         <source>Focus the last opened article</source>
         <translation>Перейти к последней открытой статье</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="56"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="101"/>
         <source>Focus the first article in the list</source>
         <translation>Перейти к первой статье в списке</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="57"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="102"/>
         <source>Focus the first unread article</source>
         <translation>Перейти к первой непрочитанной статье</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="55"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="100"/>
         <source>Open the article</source>
         <translation>Открыть статью</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="58"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="103"/>
         <source>Do nothing</source>
         <translation>Ничего не делать</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="62"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="107"/>
         <source>Automatically mark identical news as read</source>
         <translation>Автоматически отмечать одинаковые статьи как прочитанные</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="66"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="111"/>
         <source>Do not add articles published before this date to the database:</source>
         <translation>Не добавлять в базу статьи, опубликованные до этой даты:</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="93"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="138"/>
         <source>Dec</source>
         <translation>Дек</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="94"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="139"/>
         <source>December</source>
         <translation>Декабрь</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="86"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="131"/>
         <source>Date display format:</source>
         <translation>Формат отображения даты:</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="87"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="132"/>
         <source>time:</source>
         <translation>времени:</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="79"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="124"/>
         <source>Alternating row background colors</source>
         <translation>Чередование цвета фона строк</translation>
     </message>
@@ -4576,200 +4574,293 @@ Details:
         <translation>страниц режиме газеты</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="52"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="97"/>
         <source>Action when opening a feed:</source>
         <translation>Действие при открытии ленты:</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="82"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="127"/>
         <source>Simplified date and time format</source>
         <translation>Упрощённый формат даты и времени</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="124"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="169"/>
         <source>Show All</source>
         <translation>Показать все</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="125"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="170"/>
         <source>Show New</source>
         <translation>Показать новые</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="126"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="171"/>
         <source>Show Unread</source>
         <translation>Показать непрочитанные</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="127"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="172"/>
         <source>Show Starred</source>
         <translation>Показать со звёздочкой</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="128"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="173"/>
         <source>Show Not Starred</source>
         <translation>Показать без звёздочки</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="129"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="174"/>
         <source>Show Unread or Starred</source>
         <translation>Показать непрочитанные и со звёздочкой</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="130"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="175"/>
         <source>Show Last Day</source>
         <translation>Показать за последний день</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="131"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="176"/>
         <source>Show Last 7 Days</source>
         <translation>Показать за последние 7 дней</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="121"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="166"/>
         <source>Default article filter:</source>
         <translation>Фильтр статей по умолчанию:</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="138"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="183"/>
         <source>Article style sheet:</source>
         <translation>Таблица стилей статьи:</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="153"/>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="161"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="198"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="206"/>
         <source>Mark articles as read:</source>
         <translation>Отмечать статьи как прочитанные:</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="155"/>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="161"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="200"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="206"/>
         <source>when selected, after </source>
         <translation>когда выбраны, после </translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="164"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="209"/>
         <source>after switching to another article</source>
         <translation>после перехода к другой статье</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="167"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="212"/>
         <source>Mark displayed news as read when switching feeds</source>
         <translation>Отмечать показанные статьи как прочитанные при переключении ленты</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="169"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="214"/>
         <source>Mark displayed news as read when closing tab</source>
         <translation>Отмечать показанные статьи как прочитанные при закрытии вкладки</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="171"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="216"/>
         <source>Mark displayed news as read on minimize</source>
         <translation>Отмечать показанные статьи как прочитанные при сворачивании окна</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="177"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="222"/>
         <source>starred news</source>
         <translation>статей со звёздочкой</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="178"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="223"/>
         <source>labeled news</source>
         <translation>статей с метками</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="180"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="225"/>
         <source>Change behavior of the &apos;Next Unread Article&apos; action</source>
         <translation>Изменить поведение команды «Следующая непрочитанная статья»</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="175"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="220"/>
         <source>Prevent accidental deletion of:</source>
         <translation>Предотвращать случайное удаление:</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="185"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="230"/>
         <source>Enable cleanup on shutdown</source>
         <translation>Включить очистку при завершении</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="187"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="233"/>
+        <source>Removes old or excess articles from the feed database (and your feed
+lists) when the application exits, using the rules below.
+
+Does not delete feed subscriptions, disk caches, or downloaded files,
+and does not run when closing to the system tray.</source>
+        <translation>Удаляет старые или лишние статьи из базы данных лент (и ваших списков
+лент) при выходе из программы согласно правилам ниже.
+
+Не удаляет подписки на ленты, дисковый кэш или загруженные файлы
+и не выполняется при закрытии в системный трей.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="239"/>
+        <source>Deletes expired articles from the database on shutdown and ignores
+expired incoming articles on later updates. The first successful fetch
+of a new feed is exempt.
+
+Unread, starred, and labeled articles are preserved according to the
+options below. Articles without a usable publication date use their
+received date and keep a minimal database record to prevent reappearance.</source>
+        <translation>Удаляет просроченные статьи из базы данных при завершении работы и
+игнорирует просроченные входящие статьи при следующих обновлениях.
+Первая успешная загрузка новой ленты является исключением.
+
+Непрочитанные статьи, статьи со звёздочкой и статьи с метками
+сохраняются согласно параметрам ниже. Для статей без пригодной даты
+публикации используется дата получения, а в базе данных сохраняется
+минимальная запись для предотвращения повторного появления.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="246"/>
         <source>Maximum article age to keep (days):</source>
         <translation>Максимальный срок хранения статей (дней):</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="187"/>
-        <source>Removes expired articles on shutdown and ignores expired incoming articles on later updates. The first successful fetch of a new feed is exempt. Unread, starred and labeled articles are preserved according to the options below. Articles without a usable publication date use their received date for cleanup and retain a record to prevent reappearance.</source>
-        <translation>При завершении работы удаляет старые статьи, а при следующих обновлениях пропускает новые записи, срок хранения которых уже истёк. Первая успешная загрузка новой ленты выполняется без этого ограничения. Непрочитанные статьи, статьи со звёздочкой и статьи с метками сохраняются согласно настройкам ниже. Если дата публикации неизвестна, используется дата получения. Сведения об удалённой статье сохраняются, чтобы она не появилась снова.</translation>
-    </message>
-    <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="200"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="256"/>
         <source>Raising this limit may cause old articles you have already read or deleted to reappear as new if a feed still lists them.</source>
         <translation>Повышение этого лимита может привести к тому, что старые статьи, которые вы уже прочитали или удалили, снова будут отображаться как новые, если они по-прежнему присутствуют в ленте.</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="209"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="265"/>
         <source>Article age limit warning</source>
         <translation>Предупреждение о возрастных ограничениях статьи</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="212"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="268"/>
         <source>Maximum article age to keep</source>
         <translation>Максимальный срок хранения статьи</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="219"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="275"/>
+        <source>Keeps at most this many articles per feed in the database on shutdown,
+removing the oldest eligible articles first.
+
+Unread, starred, and labeled articles are preserved according to the
+options below. Removed articles keep a minimal database record so they
+do not reappear on later updates.</source>
+        <translation>Оставляет в базе данных не более указанного числа статей для каждой
+ленты при завершении работы, удаляя самые старые подходящие статьи в
+первую очередь.
+
+Непрочитанные статьи, статьи со звёздочкой и статьи с метками
+сохраняются согласно параметрам ниже. Для удалённых статей в базе
+данных сохраняется минимальная запись, чтобы они не появились снова
+при следующих обновлениях.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="281"/>
         <source>Maximum number of articles to keep:</source>
         <translation>Максимальное количество хранимых статей:</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="226"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="289"/>
         <source>Delete read news</source>
         <translation>Удалять прочитанные статьи</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="227"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="289"/>
+        <source>Removes all read articles from the database on shutdown, even if they
+have not reached the age or count limits above.
+
+Starred and labeled articles are still preserved if the options below are
+checked. Removed articles keep a minimal database record to prevent
+reappearance.</source>
+        <translation>Удаляет все прочитанные статьи из базы данных при завершении работы,
+даже если они не достигли ограничений по возрасту или количеству выше.
+
+Статьи со звёздочкой и статьи с метками всё равно сохраняются, если
+отмечены соответствующие параметры ниже. Для удалённых статей в базе
+данных сохраняется минимальная запись для предотвращения повторного
+появления.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="296"/>
         <source>Never delete unread news</source>
         <translation>Никогда не удалять непрочитанные статьи</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="228"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="297"/>
         <source>Never delete starred news</source>
         <translation>Никогда не удалять статьи со звёздочкой</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="229"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="298"/>
         <source>Never delete labeled news</source>
         <translation>Никогда не удалять статьи с метками</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="233"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="302"/>
         <source>Clean up &apos;Deleted&apos;</source>
         <translation>Очищать &apos;Удалённые&apos;</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="234"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="302"/>
+        <source>Empties the &apos;Deleted&apos; bin on shutdown by clearing the stored contents of
+deleted articles from the database, while keeping a minimal record so
+they do not reappear on later updates.</source>
+        <translation>Опустошает корзину «Удалённые» при завершении работы, очищая
+сохранённое содержимое удалённых статей из базы данных, но оставляя
+минимальную запись, чтобы они не появились снова при обновлениях.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="307"/>
         <source>Optimize database on shutdown (slower shutdown)</source>
         <translation>Оптимизировать БД при завершении работы (завершение работы происходит медленнее)</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="241"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="307"/>
+        <source>Shrinks the database file on disk after cleanup by clearing out empty
+space left behind by deleted articles (runs SQLite VACUUM).
+
+Without this, the empty space is simply reused for new articles.
+Enabling it rewrites the entire database file on every exit, making
+shutdown slower and writing more to your SSD, so leave it off unless you
+just cleared a huge backlog and want a smaller file on disk.</source>
+        <translation>Уменьшает размер файла базы данных на диске после очистки, освобождая
+пустое место от удалённых статей (выполняет SQLite VACUUM).
+
+Без этого параметра пустое место просто используется повторно для
+новых статей. Его включение перезаписывает весь файл базы данных при
+каждом выходе, замедляя завершение работы и увеличивая износ SSD,
+поэтому оставьте его выключенным, если только вы не очистили огромный
+объём данных и не хотите уменьшить файл на диске.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="320"/>
         <location filename="../../../src/preferences/pages/notificationssettingspage.cpp" line="44"/>
         <source>Preview</source>
         <translation>Предпросмотр</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="78"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="321"/>
+        <source>Shows which feeds and stored articles would be removed from the
+database on shutdown under the currently selected Clean Up settings.</source>
+        <translation>Показывает, какие ленты и сохранённые статьи будут удалены из базы
+данных при завершении работы с текущими настройками очистки.</translation>
+    </message>
+    <message>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="123"/>
         <source>Display</source>
         <translation>Отображение</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="152"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="197"/>
         <source>Reading</source>
         <translation>Чтение</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="184"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="229"/>
         <source>Clean Up</source>
         <translation>Очистка</translation>
     </message>
@@ -5213,7 +5304,7 @@ Details:
         <translation>Предупреждение: клавиша уже назначена на </translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="310"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="392"/>
         <source>Select Style Sheet File</source>
         <translation>Выберите файл таблицы стилей</translation>
     </message>
@@ -5233,12 +5324,12 @@ Details:
         <translation>Открыть каталог...</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="354"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="436"/>
         <source>Cannot calculate shutdown cleanup preview: %1</source>
         <translation>Не удается рассчитать предварительный просмотр очистки при завершении работы: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="361"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="443"/>
         <source>On shutdown %n article(s) will be deleted.</source>
         <translation>
             <numerusform>При завершении работы будет удалена %n статья.</numerusform>
@@ -5328,9 +5419,9 @@ Details:
         <translation>Ошибка обновления базы данных: %1</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/update/parseobject.cpp" line="1096"/>
-        <location filename="../../../src/feeds/update/parseobject.cpp" line="1153"/>
-        <location filename="../../../src/feeds/update/parseobject.cpp" line="1177"/>
+        <location filename="../../../src/feeds/update/parseobject.cpp" line="1102"/>
+        <location filename="../../../src/feeds/update/parseobject.cpp" line="1159"/>
+        <location filename="../../../src/feeds/update/parseobject.cpp" line="1183"/>
         <source>Database query failed.</source>
         <translation>Ошибка при выполнении запроса к БД.</translation>
     </message>
@@ -5378,17 +5469,17 @@ Details:
 <context>
     <name>QAbstractSpinBox</name>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1187"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1190"/>
         <source>&amp;Step up</source>
         <translation>Шаг вв&amp;ерх</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1188"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1191"/>
         <source>Step &amp;down</source>
         <translation>Шаг вн&amp;из</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1189"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1192"/>
         <source>&amp;Select All</source>
         <translation>&amp;Выделить всё</translation>
     </message>
@@ -5396,22 +5487,22 @@ Details:
 <context>
     <name>QDialogButtonBox</name>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1165"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1168"/>
         <source>Close</source>
         <translation>Закрыть</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1166"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1169"/>
         <source>Cancel</source>
         <translation>Отмена</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1167"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1170"/>
         <source>&amp;Yes</source>
         <translation>&amp;Да</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1168"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1171"/>
         <source>&amp;No</source>
         <translation>&amp;Нет</translation>
     </message>
@@ -5419,37 +5510,37 @@ Details:
 <context>
     <name>QLineEdit</name>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1170"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1173"/>
         <source>&amp;Undo</source>
         <translation>&amp;Отменить действие</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1171"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1174"/>
         <source>&amp;Redo</source>
         <translation>&amp;Повторить действие</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1172"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1175"/>
         <source>Cu&amp;t</source>
         <translation>&amp;Вырезать</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1173"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1176"/>
         <source>&amp;Copy</source>
         <translation>&amp;Копировать</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1174"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1177"/>
         <source>&amp;Paste</source>
         <translation>В&amp;ставить</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1175"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1178"/>
         <source>Delete</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1176"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1179"/>
         <source>Select All</source>
         <translation>Выделить всё</translation>
     </message>
@@ -5457,7 +5548,7 @@ Details:
 <context>
     <name>QMultiInputContext</name>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1191"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1194"/>
         <source>Select IM</source>
         <translation>Выбор режима ввода</translation>
     </message>
@@ -5542,42 +5633,42 @@ Details:
 <context>
     <name>QTextControl</name>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1178"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1181"/>
         <source>&amp;Undo</source>
         <translation>&amp;Отменить действие</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1179"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1182"/>
         <source>&amp;Redo</source>
         <translation>&amp;Повторить действие</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1180"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1183"/>
         <source>Cu&amp;t</source>
         <translation>&amp;Вырезать</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1181"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1184"/>
         <source>&amp;Copy</source>
         <translation>&amp;Копировать</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1182"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1185"/>
         <source>&amp;Paste</source>
         <translation>В&amp;ставить</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1183"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1186"/>
         <source>Delete</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1184"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1187"/>
         <source>Select All</source>
         <translation>Выделить всё</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1185"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1188"/>
         <source>Copy &amp;Link Location</source>
         <translation>Скопировать &amp;адрес ссылки</translation>
     </message>
@@ -5585,22 +5676,22 @@ Details:
 <context>
     <name>QWizard</name>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1193"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1196"/>
         <source>Cancel</source>
         <translation>Отмена</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1194"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1197"/>
         <source>&lt; &amp;Back</source>
         <translation>&lt; &amp;Назад</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1195"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1198"/>
         <source>&amp;Finish</source>
         <translation>&amp;Завершить</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1196"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1199"/>
         <source>&amp;Next &gt;</source>
         <translation>&amp;Далее &gt;</translation>
     </message>
