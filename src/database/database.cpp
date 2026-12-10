@@ -816,23 +816,3 @@ bool Database::sqliteDBMemFile(QSqlDatabase &db, QString &error, bool save,
   qInfo() << "Database copy completed:" << path << (save ? "saved" : "loaded");
   return true;
 }
-
-bool Database::setVacuum(QString &error)
-{
-  error.clear();
-  bool success = false;
-  {
-    QSqlDatabase dbFile = QSqlDatabase::addDatabase("QSQLITE", "vacuum");
-    dbFile.setDatabaseName(mainApp->dbFileName());
-    if (!dbFile.open()) {
-      error = dbFile.lastError().text();
-    } else if (setPragma(dbFile, &error)) {
-      QSqlQuery query(dbFile);
-      success = query.exec("VACUUM");
-      if (!success) error = query.lastError().text();
-    }
-    dbFile.close();
-  }
-  QSqlDatabase::removeDatabase("vacuum");
-  return success;
-}

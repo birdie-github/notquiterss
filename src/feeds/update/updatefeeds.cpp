@@ -1121,8 +1121,7 @@ void UpdateObject::startCleanUp(bool isShutdown, QStringList feedsIdList, QList<
   if (isShutdown) shutdownCleanup_ = ShutdownCleanup::Finished;
 
   Settings settings("Settings");
-  const bool vacuum = !isShutdown || (!mainApp->storeDBMemory() &&
-      settings.value("cleanupOnShutdown", true).toBool() &&
+  const bool vacuum = !isShutdown || (settings.value("cleanupOnShutdown", true).toBool() &&
       settings.value("optimizeDB", false).toBool());
   QString warning;
   if (vacuum) {
@@ -1403,7 +1402,6 @@ void UpdateObject::retryQuitApp(const QString &fileName)
   }
   const qint64 cleanupMs = timer.restart();
   qint64 memdbMs = 0;
-  qint64 vacuumMs = 0;
   if (mainApp->storeDBMemory()) {
     QString error;
     if (!Database::sqliteDBMemFile(db_, error, true, fileName)) {
@@ -1412,27 +1410,14 @@ void UpdateObject::retryQuitApp(const QString &fileName)
       return;
     }
     memdbMs = timer.restart();
-    Settings settings("Settings");
-    if (fileName.isEmpty() && settings.value("cleanupOnShutdown", true).toBool() &&
-        settings.value("optimizeDB", false).toBool()) {
-      QString optimizeError;
-      if (!Database::setVacuum(optimizeError)) {
-        const QString warning = tr("Database saved, but database optimization failed: %1")
-                                .arg(optimizeError);
-        qWarning().noquote() << warning;
-        if (!shutdownCleanupWarning_.isEmpty()) shutdownCleanupWarning_ += '\n';
-        shutdownCleanupWarning_ += warning;
-      }
-      vacuumMs = timer.restart();
-    }
   }
   timer.restart();
   const auto backup = DatabaseBackup::create(db_, DatabaseBackup::Trigger::Exit);
   const qint64 exitBackupMs = timer.elapsed();
   qInfo().noquote() << QStringLiteral(
-      "[perf] UpdateObject::retryQuitApp: total=%1 ms (cleanup=%2, memdbSave=%3, vacuum=%4, exitBackup=%5)")
-      .arg(cleanupMs + memdbMs + vacuumMs + exitBackupMs)
-      .arg(cleanupMs).arg(memdbMs).arg(vacuumMs).arg(exitBackupMs);
+      "[perf] UpdateObject::retryQuitApp: total=%1 ms (cleanup=%2, memdbSave=%3, exitBackup=%4)")
+      .arg(cleanupMs + memdbMs + exitBackupMs)
+      .arg(cleanupMs).arg(memdbMs).arg(exitBackupMs);
   const QString cleanupWarning = shutdownCleanupWarning_;
   QMetaObject::invokeMethod(mainApp, [backup, fileName, cleanupWarning] {
     if (!cleanupWarning.isEmpty())
