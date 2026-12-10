@@ -1,3 +1,11 @@
+Version 0.95.12 beta (2026-12-10)
+* NEW FEATURE: Add an option under Feeds -> Filter Feeds: "Hide Disabled Feeds" which will hide disabled feeds and entire feed folders (if all their feeds are disabled).
+* NEW FEATURE: Add the Chinese localization.
+* CHANGE: Added tooltips (hints) for Options -> Feeds -> the "Clean Up" tab.
+* CHANGE: Replace Paypal with Ko-Fi as the latter doesn't need an account.
+* BUG FIX: Fixed a one second delay when starting minimized to the systray when using Splash Screen.
+* BUG FIX: Address minor issues.
+
 Version 0.95.11 alpha (2026-11-26)
 * NEW FEATURE: Add a search bar to Options (with keyword synonyms and a live Search Results view; press Escape to clear the search before closing).
 * NEW FEATURE: Show permanent Total unread, Total, and auto-updated Feeds counts on the right side of the status bar, while keeping the current selection's Unread and All counts on the left.
