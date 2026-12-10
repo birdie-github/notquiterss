@@ -907,9 +907,12 @@ void MainWindow::setFeedsFilter(bool clicked)
 
   QAction *filterAct = feedsFilterGroup_->checkedAction();
   const QString filterName = filterAct->objectName();
+  const bool hideDisabled = hideDisabledFeeds_->isChecked();
 
   QSet<int> seenIds;
   auto appendWithAncestors = [&](QModelIndex index) {
+    if (hideDisabled && index.isValid() && feedsModel_->updatesDisabled(index))
+      return;
     while (index.isValid()) {
       const int id = feedsModel_->idByIndex(index);
       if (seenIds.contains(id)) break;
@@ -956,7 +959,8 @@ void MainWindow::setFeedsFilter(bool clicked)
   // Set filter
   feedsProxyModel_->setFilter(filterAct->objectName(), idList,
                               findFeeds_->findGroup_->checkedAction()->objectName(),
-                              findFeeds_->text());
+                              findFeeds_->text(),
+                              hideDisabled);
 
   feedsView_->restoreExpanded();
 
@@ -967,8 +971,10 @@ void MainWindow::setFeedsFilter(bool clicked)
     slotFeedClicked(feedsView_->currentIndex());
   }
 
-  if (filterAct->objectName() == "filterFeedsAll_") feedsFilter_->setIcon(QIcon(":/images/filterOff"));
-  else feedsFilter_->setIcon(QIcon(":/images/filterOn"));
+  if (filterAct->objectName() == "filterFeedsAll_" && !hideDisabled)
+    feedsFilter_->setIcon(QIcon(":/images/filterOff"));
+  else
+    feedsFilter_->setIcon(QIcon(":/images/filterOn"));
 
   // Store filter to enable it as "last used filter"
   if (filterAct->objectName() != "filterFeedsAll_")
@@ -1258,7 +1264,8 @@ void MainWindow::feedsColumnVisible(QAction *action)
 void MainWindow::feedsModelReload(bool checkFilter)
 {
   if (checkFilter) {
-    if (feedsFilterGroup_->checkedAction()->objectName() != "filterFeedsAll_") {
+    if ((feedsFilterGroup_->checkedAction()->objectName() != "filterFeedsAll_") ||
+        hideDisabledFeeds_->isChecked()) {
       setFeedsFilter(false);
     }
     slotFeedsViewportUpdate();

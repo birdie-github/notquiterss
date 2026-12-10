@@ -12,7 +12,8 @@ public:
 
   void reset();
   void setFilter(const QString &filterAct, const QList<int> &idList,
-                 const QString &findAct, const QString &findText);
+                 const QString &findAct, const QString &findText,
+                 bool hideDisabled = false);
   QModelIndex mapFromSource(const QModelIndex & sourceIndex) const;
   QModelIndex mapFromSource(int id) const;
   QModelIndex index(int row, int column, const QModelIndex & parent = QModelIndex()) const;
@@ -26,6 +27,7 @@ private:
   QList<int> idList_;
   QString findAct_;
   QString findText_;
+  bool hideDisabled_;
 
 };
 

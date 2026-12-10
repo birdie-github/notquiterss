@@ -534,6 +534,8 @@ void MainWindow::saveSettings()
   stateSettings.setValue("feedSettings/currentId", widget->feedId_);
   stateSettings.setValue("feedSettings/filterName",
                     feedsFilterGroup_->checkedAction()->objectName());
+  stateSettings.setValue("feedSettings/hideDisabled",
+                    hideDisabledFeeds_->isChecked());
   stateSettings.setValue("newsSettings/filterName",
                     newsFilterGroup_->checkedAction()->objectName());
 }
@@ -552,6 +554,7 @@ void MainWindow::loadSettingsFeeds()
       break;
     }
   }
+  hideDisabledFeeds_->setChecked(settings.value("feedSettings/hideDisabled", false).toBool());
   filterName = settings.value("newsSettings/filterName", "filterNewsAll_").toString();
   listActions = newsFilterGroup_->actions();
   for (QAction *action : std::as_const(listActions)) {

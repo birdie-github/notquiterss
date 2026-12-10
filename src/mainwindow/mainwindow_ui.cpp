@@ -428,6 +428,7 @@ const MainWindow::UiBindings::ActionSpec MainWindow::UiBindings::kActions[] = {
   { &MainWindow::optionsAct_,                 "optionsAct",               ":/images/options",                   AddToWindow,                       QT_TR_NOOP("Options..."),                                          QT_TR_NOOP("Open Options Dialog") },
   { &MainWindow::feedsFilter_,                "feedsFilter",              ":/images/filterOff",                 AddToWindow,                       QT_TR_NOOP("Filter Feeds"),                                        nullptr },
   { &MainWindow::filterFeedsAll_,             "filterFeedsAll_",          nullptr,                              Checkable | Checked,               QT_TR_NOOP("Show All"),                                            nullptr },
+  { &MainWindow::hideDisabledFeeds_,          "hideDisabledFeeds_",       nullptr,                              Checkable,                         QT_TR_NOOP("Hide Disabled Feeds"),                                 nullptr },
   { &MainWindow::filterFeedsNew_,             "filterFeedsNew_",          nullptr,                              Checkable,                         QT_TR_NOOP("Show New"),                                            nullptr },
   { &MainWindow::filterFeedsUnread_,          "filterFeedsUnread_",       nullptr,                              Checkable,                         QT_TR_NOOP("Show Unread"),                                         nullptr },
   { &MainWindow::filterFeedsStarred_,         "filterFeedsStarred_",      nullptr,                              Checkable,                         QT_TR_NOOP("Show Starred Feeds"),                                  nullptr },
@@ -911,6 +912,7 @@ void MainWindow::createMenu()
 
   feedsFilterMenu_ = new QMenu(this);
   feedsFilterMenu_->addActions(feedsFilterGroup_->actions());
+  feedsFilterMenu_->insertAction(filterFeedsNew_, hideDisabledFeeds_);
   feedsFilterMenu_->insertSeparator(filterFeedsNew_);
 
   feedsFilter_->setMenu(feedsFilterMenu_);
@@ -1063,6 +1065,7 @@ void MainWindow::createMenu()
   connect(styleGroup_, &QActionGroup::triggered, this, &MainWindow::setStyleApp);
   connect(browserPositionGroup_, &QActionGroup::triggered, this, &MainWindow::setBrowserPosition);
   connect(feedsFilterGroup_, &QActionGroup::triggered, this, [this] { setFeedsFilter(); });
+  connect(hideDisabledFeeds_, &QAction::triggered, this, [this] { setFeedsFilter(); });
   connect(feedsFilter_, &QAction::triggered, this, &MainWindow::slotFeedsFilter);
   connect(feedsColumnsGroup_, &QActionGroup::triggered, this, &MainWindow::feedsColumnVisible);
   connect(feedMenu_, &QMenu::aboutToShow, this, &MainWindow::slotFeedMenuShow);

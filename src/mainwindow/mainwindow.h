@@ -598,6 +598,7 @@ private:
   QAction *filterFeedsUnread_;
   QAction *filterFeedsStarred_;
   QAction *filterFeedsError_;
+  QAction *hideDisabledFeeds_;
 
   QAction *filterNewsAll_;
   QAction *filterNewsNew_;

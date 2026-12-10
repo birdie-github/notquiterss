@@ -71,6 +71,8 @@ void MainWindow::applyBulkFeedSettings(FeedPropertiesDialog *dialog)
   refreshFeedSettings(ids, changes.columns.has_value(),
                       changes.images.has_value() || changes.preloadImages.has_value(),
                       changes.rightToLeft.has_value());
+  if (changes.disabled.has_value() && hideDisabledFeeds_->isChecked())
+    setFeedsFilter(false);
   feedsView_->viewport()->update();
   DatabaseBackup::subscriptionsChanged("apply bulk feed settings");
   emit signalRefreshInfoTray();
@@ -165,6 +167,8 @@ void MainWindow::saveFolderProperties(FeedPropertiesDialog *dialog, int folderId
       tab->setTextTab(properties.general.text);
   }
   refreshFeedSettings({folderId}, columnsChanged, imagesChanged, directionChanged);
+  if (changeDisabled && hideDisabledFeeds_->isChecked())
+    setFeedsFilter(false);
   feedsView_->viewport()->update();
   DatabaseBackup::subscriptionsChanged("save folder properties");
   if (changeDisabled)
@@ -854,6 +858,10 @@ void MainWindow::showFeedPropertiesDlg()
   refreshFeedSettings({feedId}, false,
                       properties.display.displayEmbeddedImages != properties_tmp.display.displayEmbeddedImages || preloadChanged,
                       properties.display.layoutDirection != properties_tmp.display.layoutDirection);
+  if (properties.general.disableUpdate != properties_tmp.general.disableUpdate &&
+      hideDisabledFeeds_->isChecked()) {
+    setFeedsFilter(false);
+  }
   feedsView_->viewport()->update();
   DatabaseBackup::subscriptionsChanged("save feed properties");
   emit signalRefreshInfoTray();
