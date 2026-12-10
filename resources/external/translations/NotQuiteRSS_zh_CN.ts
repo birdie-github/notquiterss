@@ -4834,10 +4834,8 @@ just cleared a huge backlog and want a smaller file on disk.</source>
     </message>
     <message>
         <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="321"/>
-        <source>Shows which feeds and stored articles would be removed from the
-database on shutdown under the currently selected Clean Up settings.</source>
-        <translation>显示在当前所选“清除”设置下，哪些订阅源和已存储的文章将在关闭时
-从数据库中删除。</translation>
+        <source>Shows which articles would be removed on shutdown, grouped by feed.</source>
+        <translation>显示将在关闭时删除的文章，按订阅源分组。</translation>
     </message>
     <message>
         <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="123"/>

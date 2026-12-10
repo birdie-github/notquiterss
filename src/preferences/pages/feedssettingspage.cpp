@@ -319,8 +319,7 @@ FeedsSettingsPage::FeedsSettingsPage(QSqlDatabase db,
           r.addWidget(cleanUpPreviewLabel_);
           cleanUpPreviewButton_ = r.button(OptionsDialog::tr("Preview"));
           cleanUpPreviewButton_->setToolTip(OptionsDialog::tr(
-              "Shows which feeds and stored articles would be removed from the\n"
-              "database on shutdown under the currently selected Clean Up settings."));
+              "Shows which articles would be removed on shutdown, grouped by feed."));
           cleanUpPreviewButton_->setEnabled(false);
           connect(cleanUpPreviewButton_, &QAbstractButton::clicked,
                   this, &FeedsSettingsPage::showCleanUpPreview);
