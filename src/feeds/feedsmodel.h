@@ -61,6 +61,7 @@ public:
   bool isFeedInFolder(int feedId, int folderId) const;
   // Total and disabled descendant feeds; no stored folder restriction.
   QPair<int, int> folderDisabledCounts(int folderId) const;
+  bool updatesDisabled(const QModelIndex &index) const;
   QModelIndex indexSibling(const QModelIndex &index, const QString &fieldName) const;
 
   int rowCount(const QModelIndex &parent = QModelIndex()) const;
@@ -95,7 +96,6 @@ public slots:
   void refresh();
 
 private:
-  bool updatesDisabled(const QModelIndex &index) const;
   void ensureIconDecoded(const UserData *userData) const;
   mutable bool disabledCountsDirty_ = true;
   mutable QHash<int, QPair<int, int>> disabledCounts_;
