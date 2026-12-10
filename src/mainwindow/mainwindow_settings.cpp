@@ -538,7 +538,9 @@ void MainWindow::saveSettings()
 
 
   Settings stateSettings;
-  stateSettings.setValue("GeometryState", saveGeometry());
+  const QByteArray geometry = isHidden() && !trayGeometry_.isEmpty()
+      ? trayGeometry_ : saveGeometry();
+  stateSettings.setValue("GeometryState", geometry);
   stateSettings.setValue("ToolBarsState", saveState());
 
   stateSettings.setValue("MainSplitterState", mainSplitter_->saveState());
