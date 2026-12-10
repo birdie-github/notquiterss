@@ -267,7 +267,9 @@ bool Database::initialization()
     liveDatabaseOptions = "QSQLITE_OPEN_URI;QSQLITE_IMMEDIATE_TRANSACTIONS";
   } else {
     liveDatabaseName = mainApp->dbFileName();
-    liveDatabaseOptions.clear();
+    // Reserve the writer upfront in WAL mode too: upgrading a deferred read
+    // snapshot after another connection commits fails immediately with SQLITE_BUSY.
+    liveDatabaseOptions = "QSQLITE_IMMEDIATE_TRANSACTIONS";
   }
   if (!prepareDatabase()) return false;
 
@@ -300,15 +302,37 @@ void Database::setPragma(QSqlDatabase &db)
   QSqlQuery q(db);
   q.setForwardOnly(true);
   q.exec("PRAGMA encoding = \"UTF-8\"");
-
-  QString sync = settings.value("synchronousDB", "FULL").toString();
-  q.exec(QString("PRAGMA synchronous = %1").arg(sync));
-//  q.exec("PRAGMA journal_mode = MEMORY");
-//  q.exec("PRAGMA temp_store = MEMORY");
-
   q.exec("PRAGMA page_size = 4096");
   q.exec("PRAGMA cache_size = 16384");
+
+  const bool inMemory = mainApp->storeDBMemory();
+  const bool isDiskConnection = !inMemory || !db.databaseName().contains("vfs=memdb");
+  if (isDiskConnection) {
+    // Switch back to DELETE in memory mode so memdb never inherits a WAL
+    // header (0x02,0x02) from feeds.db via sqlite3_backup.
+    const QString targetMode = inMemory ? QStringLiteral("DELETE") : QStringLiteral("WAL");
+    if (!q.exec(QStringLiteral("PRAGMA journal_mode = %1").arg(targetMode))) {
+      qWarning() << "Failed to set SQLite journal_mode to" << targetMode << ":" << q.lastError().text();
+    } else if (q.next() && q.value(0).toString().compare(targetMode, Qt::CaseInsensitive) != 0) {
+      qWarning() << "SQLite journal_mode remained" << q.value(0).toString()
+                 << "instead of" << targetMode;
+    }
+  }
+
+  const QString defaultSync = inMemory ? QStringLiteral("FULL") : QStringLiteral("NORMAL");
+  const QString sync = settings.value("synchronousDB", defaultSync).toString();
+  q.exec(QString("PRAGMA synchronous = %1").arg(sync));
   q.finish();
+}
+
+void Database::shutdown()
+{
+  if (!QSqlDatabase::contains()) return;
+  {
+    QSqlDatabase db = QSqlDatabase::database(QSqlDatabase::defaultConnection, false);
+    if (db.isOpen()) db.close();
+  }
+  QSqlDatabase::removeDatabase(QSqlDatabase::defaultConnection);
 }
 
 bool Database::prepareDatabase()

@@ -65,7 +65,7 @@ constexpr Setting<int> backupKeep = {"Backup/keep", 10};
 
 constexpr Setting<bool> showSplashScreen = {"Settings/showSplashScreen", true};
 constexpr Setting<bool> autoUpdatefeedsStartUp = {"Settings/autoUpdatefeedsStartUp", false};
-constexpr Setting<bool> storeDBMemory = {"Settings/storeDBMemory", true};
+constexpr Setting<bool> storeDBMemory = {"Settings/storeDBMemory", false};
 constexpr Setting<int> saveDBMemFileInterval = {"Settings/saveDBMemFileInterval", 30};
 constexpr Setting<bool> showCloseButtonTab = {"Settings/showCloseButtonTab", true};
 #ifdef NQRSS_ENABLE_DONATE_BUTTON

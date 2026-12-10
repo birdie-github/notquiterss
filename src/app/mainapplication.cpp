@@ -345,6 +345,7 @@ void MainApplication::quitApplication()
   QElapsedTimer timer;
   timer.start();
   delete mainWindow_;
+  Database::shutdown();
   const qint64 mainWindowMs = timer.restart();
   delete networkManager_;
   const qint64 netMs = timer.restart();
