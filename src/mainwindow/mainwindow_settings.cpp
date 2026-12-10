@@ -165,7 +165,7 @@ const MainWindow::SettingBindings::BoolCheckSetting MainWindow::SettingBindings:
   { "emptyWorking",             &MainWindow::emptyWorking_,             true,  OPT_PAGE_WIDGET(traySystemPage, emptyWorking_),          OptionsDialog::PageSystemTray },
   { "autoLoadImages",           &MainWindow::autoLoadImages_,           true,  OPT_PAGE_WIDGET(browserPage, autoLoadImages_),           OptionsDialog::PageBrowser },
   { "askDownloadLocation",      &MainWindow::askDownloadLocation_,      true,  OPT_PAGE_WIDGET(browserPage, askDownloadLocation_),      OptionsDialog::PageBrowser },
-  { "autoUpdatefeeds",          &MainWindow::updateFeedsEnable_,        false, OPT_PAGE_WIDGET(feedsPage, updateFeedsEnable_),          OptionsDialog::PageFeeds },
+  { "autoUpdatefeeds",          &MainWindow::updateFeedsEnable_,        true,  OPT_PAGE_WIDGET(feedsPage, updateFeedsEnable_),          OptionsDialog::PageFeeds },
   { "markReadSwitchingFeed",    &MainWindow::markReadSwitchingFeed_,    false, OPT_PAGE_WIDGET(feedsPage, markReadSwitchingFeed_),      OptionsDialog::PageFeeds },
   { "markReadClosingTab",       &MainWindow::markReadClosingTab_,       false, OPT_PAGE_WIDGET(feedsPage, markReadClosingTab_),         OptionsDialog::PageFeeds },
   { "markReadMinimize",         &MainWindow::markReadMinimize_,         false, OPT_PAGE_WIDGET(feedsPage, markReadMinimize_),           OptionsDialog::PageFeeds },
@@ -217,7 +217,7 @@ const MainWindow::SettingBindings::BoolGroupSetting MainWindow::SettingBindings:
 
 const MainWindow::SettingBindings::IntSpinSetting MainWindow::SettingBindings::kIntSpin[] = {
   { "defaultZoomPages",     &MainWindow::defaultZoomPages_,     100, OPT_PAGE_WIDGET(browserPage, defaultZoomPages_),     OptionsDialog::PageBrowser },
-  { "autoUpdatefeedsTime",  &MainWindow::updateFeedsInterval_,  10,  OPT_PAGE_WIDGET(feedsPage, updateFeedsInterval_),    OptionsDialog::PageFeeds },
+  { "autoUpdatefeedsTime",  &MainWindow::updateFeedsInterval_,  30,  OPT_PAGE_WIDGET(feedsPage, updateFeedsInterval_),    OptionsDialog::PageFeeds },
   { "markNewsReadTime",     &MainWindow::markNewsReadTime_,     0,   OPT_PAGE_WIDGET(feedsPage, markNewsReadTime_),       OptionsDialog::PageFeeds },
   { "maxDayClearUp",        &MainWindow::maxDayCleanUp_,        30,  OPT_PAGE_WIDGET(feedsPage, maxDayCleanUp_),          OptionsDialog::PageFeeds },
   { "maxNewsClearUp",       &MainWindow::maxNewsCleanUp_,       200, OPT_PAGE_WIDGET(feedsPage, maxNewsCleanUp_),         OptionsDialog::PageFeeds },
