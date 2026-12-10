@@ -24,6 +24,7 @@
 #include "app/mainapplication.h"
 #include "mainwindow/mainwindow.h"
 #include "preferences/settings.h"
+#include "projectmetadata.h"
 #include "sqlitedriver.h"
 
 #include <sqlite3.h>
@@ -354,13 +355,15 @@ bool Database::prepareDatabase()
 
         createTables(db);
         createLabels(db);
-        q.prepare("INSERT INTO info(name, value) VALUES ('version', :version)");
-        q.bindValue(":version", version());
-        q.exec();
-        q.prepare("INSERT INTO info(name, value) VALUES('appVersion', :appVersion)");
-        q.bindValue(":appVersion", QCoreApplication::applicationVersion());
-        q.exec();
-        prepared = true;
+        if (createDefaultFeeds(db, error)) {
+          q.prepare("INSERT INTO info(name, value) VALUES ('version', :version)");
+          q.bindValue(":version", version());
+          q.exec();
+          q.prepare("INSERT INTO info(name, value) VALUES('appVersion', :appVersion)");
+          q.bindValue(":appVersion", QCoreApplication::applicationVersion());
+          q.exec();
+          prepared = true;
+        }
       } else {
         qWarning() << "Preparation database";
 
@@ -517,6 +520,52 @@ void Database::createLabels(QSqlDatabase &db)
     int labelId = q.lastInsertId().toInt();
     q.exec(QString("UPDATE labels SET num='%1' WHERE id=='%1'").arg(labelId));
   }
+}
+
+bool Database::createDefaultFeeds(QSqlDatabase &db, QString &error)
+{
+  const auto feeds = ProjectMetadata::defaultFeeds();
+  if (feeds.isEmpty()) return true;
+  if (!db.transaction()) {
+    error = db.lastError().text();
+    qWarning() << "Cannot begin default feed transaction:" << error;
+    return false;
+  }
+
+  QSqlQuery q(db);
+  if (!q.prepare("INSERT INTO feeds(text, title, xmlUrl, htmlUrl, created, parentId, rowToParent) "
+                 "VALUES(?, ?, ?, ?, ?, ?, ?)")) {
+    error = q.lastError().text();
+    qWarning() << "Cannot prepare default feed insertion:" << error;
+    db.rollback();
+    return false;
+  }
+  const QString created = QDateTime::currentDateTimeUtc().toString(Qt::ISODate);
+  int row = 0;
+  for (const auto &feed : feeds) {
+    q.bindValue(0, feed.title);
+    q.bindValue(1, feed.title);
+    q.bindValue(2, feed.feedUrl);
+    q.bindValue(3, feed.websiteUrl);
+    q.bindValue(4, created);
+    q.bindValue(5, 0);
+    q.bindValue(6, row++);
+    if (!q.exec()) {
+      error = q.lastError().text();
+      qWarning() << "Cannot insert default feed:" << error;
+      q.finish();
+      db.rollback();
+      return false;
+    }
+  }
+  q.finish();
+  if (!db.commit()) {
+    error = db.lastError().text();
+    qWarning() << "Cannot commit default feeds:" << error;
+    db.rollback();
+    return false;
+  }
+  return true;
 }
 
 bool Database::addMissingFeedColumns(QSqlQuery &q)

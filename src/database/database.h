@@ -51,6 +51,7 @@ private:
   static bool prepareDatabase();
   static bool upgradeDatabase(QSqlDatabase &db, QString &error);
   static void createLabels(QSqlDatabase &db);
+  static bool createDefaultFeeds(QSqlDatabase &db, QString &error);
   static bool addMissingFeedColumns(QSqlQuery &q);
 
   static QStringList tablesList() {

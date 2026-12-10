@@ -530,7 +530,6 @@ private:
   void initUpdateFeeds();
   int globalFeedIntervalSeconds() const;
   void reloadNotificationFeeds();
-  void addDefaultFeed();
   bool defaultFeedIconsPending_ = false;
 
   int addTab(NewsTabWidget *widget);
