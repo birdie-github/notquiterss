@@ -733,12 +733,11 @@ void MainWindow::showFeedPropertiesDlg()
   q.addBindValue(feedId);
   q.exec();
 
-  indexColumnsStr = columns.columns;
   properties.column.sortBy = columns.sortBy;
   properties.column.sortType = columns.sortOrder;
 
   q.prepare("UPDATE feeds SET columns = ?, sort = ?, sortType = ? WHERE id == ?");
-  q.addBindValue(indexColumnsStr);
+  q.addBindValue(columns.columns);
   q.addBindValue(properties.column.sortBy);
   q.addBindValue(properties.column.sortType);
   q.addBindValue(feedId);
@@ -747,7 +746,7 @@ void MainWindow::showFeedPropertiesDlg()
   QModelIndex indexColumns = feedsModel_->indexSibling(index, "columns");
   QModelIndex indexSort = feedsModel_->indexSibling(index, "sort");
   QModelIndex indexSortType = feedsModel_->indexSibling(index, "sortType");
-  feedsModel_->setData(indexColumns, indexColumnsStr);
+  feedsModel_->setData(indexColumns, columns.columns);
   feedsModel_->setData(indexSort, properties.column.sortBy);
   feedsModel_->setData(indexSortType, properties.column.sortType);
 
