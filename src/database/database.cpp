@@ -279,7 +279,12 @@ bool Database::initialization()
   db.setDatabaseName(liveDatabaseName);
   db.setConnectOptions(liveDatabaseOptions);
   if (db.open()) {
-    setPragma(db);
+    QString pragmaError;
+    if (!setPragma(db, &pragmaError)) {
+      QMessageBox::critical(nullptr, tr("Error"), pragmaError);
+      db.close();
+      return false;
+    }
 
     if (mainApp->storeDBMemory()) {
       QString error;
@@ -297,7 +302,7 @@ bool Database::initialization()
   return false;
 }
 
-void Database::setPragma(QSqlDatabase &db)
+bool Database::setPragma(QSqlDatabase &db, QString *error)
 {
   Settings settings;
   QSqlQuery q(db);
@@ -313,10 +318,30 @@ void Database::setPragma(QSqlDatabase &db)
     // header (0x02,0x02) from feeds.db via sqlite3_backup.
     const QString targetMode = inMemory ? QStringLiteral("DELETE") : QStringLiteral("WAL");
     if (!q.exec(QStringLiteral("PRAGMA journal_mode = %1").arg(targetMode))) {
-      qWarning() << "Failed to set SQLite journal_mode to" << targetMode << ":" << q.lastError().text();
-    } else if (q.next() && q.value(0).toString().compare(targetMode, Qt::CaseInsensitive) != 0) {
-      qWarning() << "SQLite journal_mode remained" << q.value(0).toString()
-                 << "instead of" << targetMode;
+      const QString detail = q.lastError().text();
+      qWarning() << "Failed to set SQLite journal_mode to" << targetMode << ":" << detail;
+      if (inMemory) {
+        if (error) {
+          *error = tr("Cannot switch the database from WAL mode before loading it into memory:\n%1")
+                       .arg(detail);
+        }
+        q.finish();
+        return false;
+      }
+    } else {
+      const QString actual = q.next() ? q.value(0).toString() : QString();
+      if (actual.compare(targetMode, Qt::CaseInsensitive) != 0) {
+        qWarning() << "SQLite journal_mode remained" << actual
+                   << "instead of" << targetMode;
+        if (inMemory) {
+          if (error) {
+            *error = tr("Cannot switch the database from WAL mode before loading it into memory "
+                        "(journal_mode remained %1).").arg(actual.isEmpty() ? tr("unknown") : actual);
+          }
+          q.finish();
+          return false;
+        }
+      }
     }
   }
 
@@ -324,6 +349,7 @@ void Database::setPragma(QSqlDatabase &db)
   const QString sync = settings.value("synchronousDB", defaultSync).toString();
   q.exec(QString("PRAGMA synchronous = %1").arg(sync));
   q.finish();
+  return true;
 }
 
 void Database::shutdown()
@@ -346,35 +372,36 @@ bool Database::prepareDatabase()
     if (!db.open()) {
       error = db.lastError().text();
     } else {
-      setPragma(db);
-      QSqlQuery q(db);
-      q.setForwardOnly(true);
+      if (setPragma(db, &error)) {
+        QSqlQuery q(db);
+        q.setForwardOnly(true);
 
-      if (!mainApp->dbFileExists()) {
-        qWarning() << "Creating database";
+        if (!mainApp->dbFileExists()) {
+          qWarning() << "Creating database";
 
-        createTables(db);
-        createLabels(db);
-        if (createDefaultFeeds(db, error)) {
-          q.prepare("INSERT INTO info(name, value) VALUES ('version', :version)");
-          q.bindValue(":version", version());
-          q.exec();
-          q.prepare("INSERT INTO info(name, value) VALUES('appVersion', :appVersion)");
-          q.bindValue(":appVersion", QCoreApplication::applicationVersion());
-          q.exec();
-          prepared = true;
+          createTables(db);
+          createLabels(db);
+          if (createDefaultFeeds(db, error)) {
+            q.prepare("INSERT INTO info(name, value) VALUES ('version', :version)");
+            q.bindValue(":version", version());
+            q.exec();
+            q.prepare("INSERT INTO info(name, value) VALUES('appVersion', :appVersion)");
+            q.bindValue(":appVersion", QCoreApplication::applicationVersion());
+            q.exec();
+            prepared = true;
+          }
+        } else {
+          qWarning() << "Preparation database";
+
+          prepared = upgradeDatabase(db, error);
+          if (prepared) {
+            ensureIndexes(db);
+            Settings().setValue("VersionDB", version());
+          }
         }
-      } else {
-        qWarning() << "Preparation database";
 
-        prepared = upgradeDatabase(db, error);
-        if (prepared) {
-          ensureIndexes(db);
-          Settings().setValue("VersionDB", version());
-        }
+        q.finish();
       }
-
-      q.finish();
       db.close();
     }
   }
@@ -644,6 +671,25 @@ bool Database::sqliteDBMemFile(QSqlDatabase &db, QString &error, bool save,
     return fail(detail);
   }
 
+  if (!save) {
+    sqlite3_stmt *modeStmt = nullptr;
+    const int prepRc = sqlite3_prepare_v2(file, "PRAGMA journal_mode", -1, &modeStmt, nullptr);
+    const int stepRc = (prepRc == SQLITE_OK) ? sqlite3_step(modeStmt) : prepRc;
+    const char *modeText = (stepRc == SQLITE_ROW)
+        ? reinterpret_cast<const char *>(sqlite3_column_text(modeStmt, 0))
+        : nullptr;
+    const QString mode = QString::fromUtf8(modeText ? modeText : "");
+    const QString modeErr = QString::fromUtf8(sqlite3_errmsg(file));
+    if (modeStmt) sqlite3_finalize(modeStmt);
+    if (stepRc != SQLITE_ROW || mode.compare(QLatin1String("wal"), Qt::CaseInsensitive) == 0) {
+      sqlite3_close(file);
+      return fail(stepRc != SQLITE_ROW
+          ? modeErr
+          : tr("The database is still in WAL mode and cannot be loaded into memory. "
+               "Close any other program using it and try again."));
+    }
+  }
+
   sqlite3 *source = save ? memory : file;
   sqlite3 *target = save ? file : memory;
   sqlite3_backup *copy = sqlite3_backup_init(target, "main", source, "main");
@@ -693,8 +739,7 @@ bool Database::setVacuum(QString &error)
     dbFile.setDatabaseName(mainApp->dbFileName());
     if (!dbFile.open()) {
       error = dbFile.lastError().text();
-    } else {
-      setPragma(dbFile);
+    } else if (setPragma(dbFile, &error)) {
       QSqlQuery query(dbFile);
       success = query.exec("VACUUM");
       if (!success) error = query.lastError().text();

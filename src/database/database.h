@@ -45,7 +45,7 @@ public:
   static bool setVacuum(QString &error);
 
 private:
-  static void setPragma(QSqlDatabase &db);
+  static bool setPragma(QSqlDatabase &db, QString *error = nullptr);
   static void createTables(QSqlDatabase &db);
   static void ensureIndexes(QSqlDatabase &db);
   static bool prepareDatabase();
