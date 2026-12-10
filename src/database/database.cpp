@@ -380,7 +380,7 @@ bool Database::prepareDatabase()
         q.setForwardOnly(true);
         if (!q.exec(QStringLiteral(
                 "SELECT "
-                "COALESCE(SUM(CASE WHEN name NOT LIKE 'sqlite_%' THEN 1 ELSE 0 END), 0), "
+                "COALESCE(SUM(CASE WHEN name NOT GLOB 'sqlite_*' THEN 1 ELSE 0 END), 0), "
                 "COALESCE(SUM(CASE WHEN type='table' AND name IN ('feeds', 'news', 'info') THEN 1 ELSE 0 END), 0) "
                 "FROM sqlite_master")) ||
             !q.next()) {
