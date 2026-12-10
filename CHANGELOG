@@ -1,10 +1,12 @@
 Version 0.95.12 beta (2026-12-10)
-* NEW FEATURE: Add an option under Feeds -> Filter Feeds: "Hide Disabled Feeds" which will hide disabled feeds and entire feed folders (if all their feeds are disabled).
+* NEW FEATURE: Add an option under "Feeds" -> "Filter Feeds": "Hide Disabled Feeds," which will hide disabled feeds and entire feed folders if all of their feeds are disabled.
 * NEW FEATURE: Add the Chinese localization.
-* CHANGE: Added tooltips (hints) for Options -> Feeds -> the "Clean Up" tab.
-* CHANGE: Replace Paypal with Ko-Fi as the latter doesn't need an account.
-* BUG FIX: Fixed a one second delay when starting minimized to the systray when using Splash Screen.
-* BUG FIX: Address minor issues.
+* CHANGE: Feeds are now updated automatically every 30 minutes for new users. Existing installations are untouched.
+* CHANGE: Switch to a disk backend with WAL. This is generally a better option than keeping the DB in RAM and dumping it periodically. Existing installations are untouched.
+* CHANGE: Tooltips (hints) have been added to the "Clean Up" tab in the Options -> Feeds menu.
+* CHANGE: Replace PayPal with Ko-Fi, as the latter doesn't require an account.
+* BUG FIX: Fixed a one-second delay when starting minimized to the systray when using the splash screen.
+* Bug fix: Addressed minor issues.
 
 Version 0.95.11 alpha (2026-11-26)
 * NEW FEATURE: Add a search bar to Options (with keyword synonyms and a live Search Results view; press Escape to clear the search before closing).
