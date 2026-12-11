@@ -578,6 +578,7 @@ bool Database::ensureIndexes(QSqlDatabase &db, QString &error)
   static const char *const indexes[] = {
     "CREATE INDEX IF NOT EXISTS feedId ON news(feedId)",
     "CREATE INDEX IF NOT EXISTS idx_news_feed_state ON news(feedId, deleted, read, new)",
+    "CREATE INDEX IF NOT EXISTS idx_news_title_nocase ON news(title COLLATE NOCASE, feedId)",
     "CREATE INDEX IF NOT EXISTS idx_news_category_state ON news(deleted, starred, read)",
     "CREATE INDEX IF NOT EXISTS idx_feeds_parent_row ON feeds(parentId, rowToParent)",
     "CREATE INDEX IF NOT EXISTS idx_feeds_ex_feed_name ON feeds_ex(feedId, name)",
