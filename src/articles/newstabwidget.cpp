@@ -1038,6 +1038,7 @@ void NewsTabWidget::markAllNewsRead()
 {
   if (type_ >= TabTypeDownloads) return;
   markNewsReadTimer_->stop();
+  if (!applyPendingArticleSearch()) return;
 
   const int cnt = newsModel_->rowCount();
   if (cnt == 0) return;
@@ -1206,6 +1207,7 @@ void NewsTabWidget::deleteNews()
 void NewsTabWidget::deleteAllNewsList()
 {
   if (type_ >= TabTypeDownloads) return;
+  if (!applyPendingArticleSearch()) return;
 
   const int cnt = newsModel_->rowCount();
   if (cnt == 0) return;
@@ -1830,6 +1832,15 @@ void NewsTabWidget::appendSearchFilter(QString &filterStr)
 }
 
 //----------------------------------------------------------------------------
+bool NewsTabWidget::applyPendingArticleSearch()
+{
+  if (mainApp->isClosing()) return false;
+  if (!articleSearchTimer_->isActive()) return true;
+
+  slotFindText();
+  return !newsModel_->lastError().isValid();
+}
+
 void NewsTabWidget::slotFindText()
 {
   if (mainApp->isClosing()) return;
