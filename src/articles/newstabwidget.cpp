@@ -307,8 +307,11 @@ void NewsTabWidget::createNewsList()
   connect(findText_, &QLineEdit::textChanged, this, [this](const QString &text) {
     if (text.isEmpty() || findText_->findGroup_->checkedAction()->objectName() == "findInBrowserAct")
       slotFindText();
-    else
+    else {
+      const bool pending = articleSearchTimer_->isActive();
       articleSearchTimer_->start();
+      if (!pending) updateActionStates();
+    }
   });
   connect(findText_, &FindTextContent::signalSelectFind, this, &NewsTabWidget::slotSelectFind);
   connect(findText_, &QLineEdit::returnPressed, this, &NewsTabWidget::slotSelectFind);
@@ -1036,12 +1039,10 @@ void NewsTabWidget::markNewsRead()
  *----------------------------------------------------------------------------*/
 void NewsTabWidget::markAllNewsRead()
 {
-  if (type_ >= TabTypeDownloads) return;
+  if (!canApplyBulkAction()) return;
   markNewsReadTimer_->stop();
-  if (!applyPendingArticleSearch()) return;
 
   const int cnt = newsModel_->rowCount();
-  if (cnt == 0) return;
 
   QSet<int> feedIds;
   QVector<int> updatedIds;
@@ -1206,11 +1207,9 @@ void NewsTabWidget::deleteNews()
  *----------------------------------------------------------------------------*/
 void NewsTabWidget::deleteAllNewsList()
 {
-  if (type_ >= TabTypeDownloads) return;
-  if (!applyPendingArticleSearch()) return;
+  if (!canApplyBulkAction()) return;
 
   const int cnt = newsModel_->rowCount();
-  if (cnt == 0) return;
 
   QSet<int> feedIds;
   QVector<int> ids;
@@ -1832,15 +1831,6 @@ void NewsTabWidget::appendSearchFilter(QString &filterStr)
 }
 
 //----------------------------------------------------------------------------
-bool NewsTabWidget::applyPendingArticleSearch()
-{
-  if (mainApp->isClosing()) return false;
-  if (!articleSearchTimer_->isActive()) return true;
-
-  slotFindText();
-  return !newsModel_->lastError().isValid();
-}
-
 void NewsTabWidget::slotFindText()
 {
   if (mainApp->isClosing()) return;
@@ -1875,6 +1865,7 @@ void NewsTabWidget::slotFindText()
       currentNewsIdOld = newsId;
       hideArticleContent();
     }
+    updateActionStates();
   }
 }
 //----------------------------------------------------------------------------
@@ -1883,8 +1874,10 @@ void NewsTabWidget::slotSelectFind()
   articleSearchTimer_->stop();
   articleView_->highlightText(QString());
   slotFindText();
-  if (findText_->findGroup_->checkedAction()->objectName() == "findInBrowserAct")
+  if (findText_->findGroup_->checkedAction()->objectName() == "findInBrowserAct") {
     articleView_->highlightText(findText_->text(), true);
+    updateActionStates();
+  }
 }
 //----------------------------------------------------------------------------
 void NewsTabWidget::showArticleContextMenu(const QPoint &p)
@@ -2147,6 +2140,14 @@ void NewsTabWidget::slotShareNews(QAction *action)
   }
 }
 //-----------------------------------------------------------------------------
+bool NewsTabWidget::canApplyBulkAction() const
+{
+  // A pending edit can either narrow or expand the visible list.
+  return type_ < TabTypeDownloads && !mainApp->isClosing() &&
+      !articleSearchTimer_->isActive() && newsModel_->rowCount() > 0 &&
+      !newsModel_->lastError().isValid();
+}
+
 void NewsTabWidget::updateActionStates()
 {
   if (mainWindow_->currentNewsTab != this) return;
@@ -2154,10 +2155,9 @@ void NewsTabWidget::updateActionStates()
   const bool supportsArticles = type_ < TabTypeDownloads;
   const bool hasSelection = supportsArticles &&
       !newsView_->selectionModel()->selectedRows(0).isEmpty();
-  const bool hasNews = supportsArticles && newsModel_->rowCount() > 0;
   const bool hasArticle = supportsArticles &&
       articleView_ && !articleView_->document()->isEmpty();
-  mainWindow_->updateNewsActionStates(hasSelection, hasNews, hasArticle);
+  mainWindow_->updateNewsActionStates(hasSelection, canApplyBulkAction(), hasArticle);
 }
 //-----------------------------------------------------------------------------
 int NewsTabWidget::getUnreadCount(QString countString)

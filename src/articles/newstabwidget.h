@@ -192,7 +192,7 @@ private:
   void notifyFeedsUpdated(const QSet<int> &feedIds);
   void refreshAfterRowRemoval(int previousRow);
 
-  bool applyPendingArticleSearch();
+  bool canApplyBulkAction() const;
   void createNewsList();
   void createArticleWidget();
   int effectivePreloadPages() const;
