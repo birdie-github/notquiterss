@@ -209,6 +209,7 @@ void NewsTabWidget::disconnectObjects()
 {
   disconnect(this);
   if (type_ != TabTypeDownloads) {
+    articleSearchTimer_->stop();
     articleView_->disconnect(this);
     articleView_->disconnectObjects();
   }
@@ -222,7 +223,7 @@ void NewsTabWidget::createNewsList()
   newsView_->setFrameStyle(QFrame::NoFrame);
   newsModel_ = new NewsModel(this, newsView_);
   newsModel_->setTable("news");
-  newsModel_->setFilter("feedId=-1");
+  newsModel_->setFilter(feedFilterStr_);
   newsHeader_ = new NewsHeader(newsModel_, newsView_);
 
   newsView_->setModel(newsModel_);
@@ -277,6 +278,9 @@ void NewsTabWidget::createNewsList()
   newsWidget_->setLayout(newsLayout);
 
   markNewsReadTimer_ = new QTimer(this);
+  articleSearchTimer_ = new QTimer(this);
+  articleSearchTimer_->setSingleShot(true);
+  articleSearchTimer_->setInterval(250);
 
   newspaperHeadHtml_ = Common::readAllFileContents(":/html/newspaper_head");
   newspaperHtml_ = Common::readAllFileContents(":/html/newspaper_description");
@@ -299,7 +303,13 @@ void NewsTabWidget::createNewsList()
   connect(markNewsReadTimer_, &QTimer::timeout, this, &NewsTabWidget::slotMarkReadTimeout);
   connect(newsView_, &QWidget::customContextMenuRequested, this, &NewsTabWidget::showContextMenuNews);
 
-  connect(findText_, &QLineEdit::textChanged, this, &NewsTabWidget::slotFindText);
+  connect(articleSearchTimer_, &QTimer::timeout, this, &NewsTabWidget::slotFindText);
+  connect(findText_, &QLineEdit::textChanged, this, [this](const QString &text) {
+    if (text.isEmpty() || findText_->findGroup_->checkedAction()->objectName() == "findInBrowserAct")
+      slotFindText();
+    else
+      articleSearchTimer_->start();
+  });
   connect(findText_, &FindTextContent::signalSelectFind, this, &NewsTabWidget::slotSelectFind);
   connect(findText_, &QLineEdit::returnPressed, this, &NewsTabWidget::slotSelectFind);
   connect(findText_, &FindTextContent::signalVisible, mainWindow_, &MainWindow::findText);
@@ -1775,8 +1785,11 @@ bool NewsTabWidget::openUrl(const QUrl &url)
   return mainWindow_->openArticleUrl(url);
 }
 //----------------------------------------------------------------------------
-void NewsTabWidget::appendSearchFilter(QString &filterStr) const
+void NewsTabWidget::appendSearchFilter(QString &filterStr)
 {
+  // Navigation and article-list filters apply the current search immediately.
+  articleSearchTimer_->stop();
+
   const QString objectName = findText_->findGroup_->checkedAction()->objectName();
   if (objectName == QLatin1String("findInBrowserAct"))
     return;
@@ -1817,11 +1830,12 @@ void NewsTabWidget::appendSearchFilter(QString &filterStr) const
 }
 
 //----------------------------------------------------------------------------
-void NewsTabWidget::slotFindText(const QString &text)
+void NewsTabWidget::slotFindText()
 {
-  QString objectName = findText_->findGroup_->checkedAction()->objectName();
-  if (objectName == "findInBrowserAct") {
-    articleView_->highlightText(text);
+  if (mainApp->isClosing()) return;
+
+  if (findText_->findGroup_->checkedAction()->objectName() == "findInBrowserAct") {
+    articleView_->highlightText(findText_->text());
   } else {
     int newsId = newsModel_->dataField(newsView_->currentIndex().row(), "id").toInt();
 
@@ -1834,7 +1848,7 @@ void NewsTabWidget::slotFindText(const QString &text)
       filterStr = categoryFilterStr_;
       break;
     default:
-      filterStr = mainWindow_->newsFilterStr;
+      filterStr = feedFilterStr_;
     }
 
     appendSearchFilter(filterStr);
@@ -1855,8 +1869,9 @@ void NewsTabWidget::slotFindText(const QString &text)
 //----------------------------------------------------------------------------
 void NewsTabWidget::slotSelectFind()
 {
+  articleSearchTimer_->stop();
   articleView_->highlightText(QString());
-  slotFindText(findText_->text());
+  slotFindText();
   if (findText_->findGroup_->checkedAction()->objectName() == "findInBrowserAct")
     articleView_->highlightText(findText_->text(), true);
 }

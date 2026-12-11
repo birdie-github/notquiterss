@@ -158,10 +158,10 @@ void MainWindow::setNewsFilter(QAction* pAct, bool clicked)
   }
 
   // Create filter for category or for feed and apply selected news filter
-  newsFilterStr = buildFeedNewsFilter(feedId, pAct);
+  currentNewsTab->feedFilterStr_ = buildFeedNewsFilter(feedId, pAct);
 
   // ... add filter from "search"
-  QString filterStr = newsFilterStr;
+  QString filterStr = currentNewsTab->feedFilterStr_;
   currentNewsTab->appendSearchFilter(filterStr);
 
   newsModel_->setFilter(filterStr);
@@ -562,7 +562,8 @@ void MainWindow::creatFeedTab(int feedId, int feedParId)
     widget->newsIconTitle_->setPixmap(iconTab);
     widget->setTextTab(q.value(0).toString());
 
-    widget->newsModel_->setFilter(buildFeedNewsFilter(feedId, newsFilterGroup_->checkedAction()));
+    widget->feedFilterStr_ = buildFeedNewsFilter(feedId, newsFilterGroup_->checkedAction());
+    widget->newsModel_->setFilter(widget->feedFilterStr_);
 
     if (widget->newsModel_->rowCount() != 0) {
       while (widget->newsModel_->canFetchMore())

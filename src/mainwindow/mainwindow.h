@@ -232,8 +232,6 @@ public:
   int newsLayout_;
   int browserPosition_;
 
-  QString newsFilterStr;
-
   int oldState;
 
   bool hideFeedsOpenTab_;

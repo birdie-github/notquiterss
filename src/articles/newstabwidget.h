@@ -97,7 +97,7 @@ public:
 
   void setTextTab(const QString &text);
   void updateActionStates();
-  void appendSearchFilter(QString &filterStr) const;
+  void appendSearchFilter(QString &filterStr);
 
   void slotShareNews(QAction *action);
 
@@ -113,6 +113,7 @@ public:
   int currentNewsIdOld;
   bool autoLoadImages_;
   int labelId_;
+  QString feedFilterStr_ = QStringLiteral("feedId=-1");
   QString categoryFilterStr_;
 
   FindTextContent *findText_;
@@ -165,7 +166,7 @@ private slots:
 
   void slotTabClose();
 
-  void slotFindText(const QString& text);
+  void slotFindText();
   void slotSelectFind();
 
   void slotNewslLabelClicked(QModelIndex index);
@@ -213,6 +214,7 @@ private:
   QProgressBar *webViewProgress_;
 
   QTimer *markNewsReadTimer_;
+  QTimer *articleSearchTimer_;
 
 
   QUrl linkUrl_;
