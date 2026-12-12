@@ -28,8 +28,10 @@
 #include "statusbarcontroller.h"
 
 #include <QFileInfo>
+#include <QMessageBox>
 #include <QPointer>
 #include <QRegularExpression>
+#include <QSaveFile>
 #include <QTextCodec>
 #include <utility>
 
@@ -888,16 +890,12 @@ void MainWindow::slotSavePageAs()
                                           fileName,
                                           QString(tr("HTML Files (*.%1)") + ";;" + tr("Text files (*.%2)"))
                                           .arg("html").arg("txt"));
-  if (fileName.isNull()) return;
+  if (fileName.isEmpty()) return;
 
-  QFile file(fileName);
-  if (!file.open(QIODevice::WriteOnly)) {
-    statusBar()->showMessage(tr("Save As: could not open file"), 3000);
-    return;
-  }
+  QByteArray payload;
   QFileInfo fileInfo(fileName);
-  if (fileInfo.suffix() == "txt") {
-    file.write(currentNewsTab->articleView_->toPlainText().toUtf8());
+  if (fileInfo.suffix().compare(QLatin1String("txt"), Qt::CaseInsensitive) == 0) {
+    payload = currentNewsTab->articleView_->toPlainText().toUtf8();
   } else {
     QString html = currentNewsTab->articleView_->exportHtml();
     QRegularExpression reg("news_descriptions",
@@ -907,9 +905,30 @@ void MainWindow::slotSavePageAs()
     html = html.remove(reg);
     QTextCodec *codec = QTextCodec::codecForHtml(html.toUtf8(),
                                                  QTextCodec::codecForName("UTF-8"));
-    file.write(codec->fromUnicode(html));
+    payload = codec ? codec->fromUnicode(html) : html.toUtf8();
   }
-  file.close();
+
+  auto failSave = [&](const QString &statusText, const QString &detail) {
+    qWarning() << "Save As failed:" << fileName << detail;
+    statusBar()->showMessage(statusText, 3000);
+    QMessageBox::warning(this, tr("Save As"),
+                         tr("Could not save %1:\n%2").arg(fileName, detail));
+  };
+
+  QSaveFile file(fileName);
+  if (!file.open(QIODevice::WriteOnly)) {
+    failSave(tr("Save As: could not open file"), file.errorString());
+    return;
+  }
+  if (file.write(payload) != payload.size()) {
+    const QString detail = file.errorString();
+    file.cancelWriting();
+    failSave(tr("Save As failed"), detail);
+    return;
+  }
+  if (!file.commit()) {
+    failSave(tr("Save As failed"), file.errorString());
+  }
 }
 
 /** @brief Restore last deleted news

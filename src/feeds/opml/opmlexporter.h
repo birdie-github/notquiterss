@@ -20,13 +20,14 @@
 #define OPMLEXPORTER_H
 
 class QIODevice;
+class QString;
 class QTreeView;
 
 namespace OpmlExporter {
 // Writes the full database feed snapshot, independent of the active filter.
 // appearanceView supplies the existing FeedsModel's presentation dependency.
-// The caller opens and closes output.
-void write(QIODevice &output, QTreeView &appearanceView);
+// The caller opens and commits/closes output.
+[[nodiscard]] bool write(QIODevice &output, QTreeView &appearanceView, QString *error = nullptr);
 }
 
 #endif // OPMLEXPORTER_H

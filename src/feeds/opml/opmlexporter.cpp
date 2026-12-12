@@ -22,13 +22,15 @@
 #include "feeds/feedsmodel.h"
 
 #include <QDateTime>
+#include <QFileDevice>
 #include <QIODevice>
 #include <QStack>
 #include <QTreeView>
 #include <QXmlStreamWriter>
 
-void OpmlExporter::write(QIODevice &output, QTreeView &appearanceView)
+bool OpmlExporter::write(QIODevice &output, QTreeView &appearanceView, QString *error)
 {
+  if (error) error->clear();
   QXmlStreamWriter xml(&output);
   xml.setAutoFormatting(true);
   xml.writeStartDocument();
@@ -78,10 +80,26 @@ void OpmlExporter::write(QIODevice &output, QTreeView &appearanceView)
     }
 
     index = exportTreeView.indexBelow(index);
+    if (xml.hasError()) break;
   }
 
-  xml.writeEndElement(); // </body>
+  if (!xml.hasError()) {
+    xml.writeEndElement(); // </body>
+    xml.writeEndElement(); // </opml>
+    xml.writeEndDocument();
+  }
 
-  xml.writeEndElement(); // </opml>
-  xml.writeEndDocument();
+  if (xml.hasError()) {
+    if (error) {
+      const auto *fileDevice = qobject_cast<const QFileDevice *>(&output);
+      if (fileDevice && fileDevice->error() != QFileDevice::NoError &&
+          !fileDevice->errorString().isEmpty()) {
+        *error = fileDevice->errorString();
+      } else {
+        *error = QCoreApplication::translate("OpmlExporter", "Could not write OPML XML.");
+      }
+    }
+    return false;
+  }
+  return true;
 }

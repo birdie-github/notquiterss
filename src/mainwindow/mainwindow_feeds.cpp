@@ -38,6 +38,8 @@
 #include "trayiconcontroller.h"
 #include "feeds/update/updatefeeds.h"
 
+#include <QMessageBox>
+#include <QSaveFile>
 #include <QSqlError>
 #include <utility>
 
@@ -264,20 +266,37 @@ void MainWindow::slotExportFeeds()
                                                   QString(tr("OPML Files (*.%1)"))
                                                   .arg("opml"));
 
-  if (fileName.isNull()) {
+  if (fileName.isEmpty()) {
     statusBar()->showMessage(tr("Export canceled"), 3000);
     return;
   }
 
-  QFile file(fileName);
+  auto failExport = [&](const QString &statusText, const QString &detail) {
+    qWarning() << "OPML export failed:" << fileName << detail;
+    statusBar()->showMessage(statusText, 3000);
+    QMessageBox::warning(this, tr("Export Feeds"),
+                         tr("Could not export feeds to %1:\n%2").arg(fileName, detail));
+  };
+
+  QSaveFile file(fileName);
   if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-    statusBar()->showMessage(tr("Export: could not open file"), 3000);
+    failExport(tr("Export: could not open file"), file.errorString());
     return;
   }
 
-  OpmlExporter::write(file, *feedsView_);
+  QString error;
+  if (!OpmlExporter::write(file, *feedsView_, &error)) {
+    file.cancelWriting();
+    failExport(tr("Export failed"), error);
+    return;
+  }
 
-  file.close();
+  if (!file.commit()) {
+    failExport(tr("Export failed"), file.errorString());
+    return;
+  }
+
+  statusBar()->showMessage(tr("Feeds exported"), 3000);
 }
 // ----------------------------------------------------------------------------
 void MainWindow::slotFeedsViewportUpdate()
