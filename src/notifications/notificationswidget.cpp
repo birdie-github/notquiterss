@@ -364,9 +364,6 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
         newsItem->iconLabel_->setVisible(showIconFeedNotify);
         newsItem->openExternalBrowserButton_->setVisible(showButtonExBrowserNotify);
         newsItem->deleteButton_->setVisible(showButtonDeleteNotify);
-        newsItem->setDeleteProtected(NewsRetention::isDeleteProtected(
-            mainWindow->notDeleteStarred_, mainWindow->notDeleteLabeled_,
-            q.value(2).toInt(), q.value(3).toString()));
         pageLayout_->addWidget(newsItem);
       }
     }

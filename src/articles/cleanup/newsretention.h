@@ -64,14 +64,22 @@ inline bool isEligible(const Policy &policy, int read, int starred, const QStrin
   return true;
 }
 
+inline QString unprotectedSql(bool protectStarred, bool protectLabeled)
+{
+  QStringList clauses;
+  if (protectStarred) clauses.append(QStringLiteral("starred==0"));
+  if (protectLabeled) {
+    clauses.append(QStringLiteral("(label=='' OR label==',' OR label IS NULL)"));
+  }
+  return clauses.join(QLatin1String(" AND "));
+}
+
 inline QString eligibilitySql(const Policy &policy)
 {
   QStringList clauses;
   if (policy.neverUnreadCleanUp) clauses.append(QStringLiteral("read!=0"));
-  if (policy.neverStarCleanUp) clauses.append(QStringLiteral("starred==0"));
-  if (policy.neverLabelCleanUp) {
-    clauses.append(QStringLiteral("(label=='' OR label==',' OR label IS NULL)"));
-  }
+  const QString protectionSql = unprotectedSql(policy.neverStarCleanUp, policy.neverLabelCleanUp);
+  if (!protectionSql.isEmpty()) clauses.append(protectionSql);
   return clauses.join(QLatin1String(" AND "));
 }
 
