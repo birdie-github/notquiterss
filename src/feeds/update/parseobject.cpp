@@ -353,6 +353,9 @@ bool ParseObject::storeFeed(const QDomDocument &doc, int feedId, int &newCount,
   // Build once per feed update, without adding newly inserted articles to
   // the snapshot: duplicate handling within the incoming feed stays unchanged.
   int articleRow = 0;
+  bool loadedLabels = false;
+  QSet<int> existingLabelIds;
+
   while (q.next()) {
     guidIndex_[q.value(0).toString()].insert(articleRow);
     titleIndex_[q.value(1).toString()].insert(articleRow);
@@ -944,6 +947,9 @@ void ParseObject::applyUserFilter(int feedId, int filterId, UpdateEffects &effec
            arg(feedId)), q)) return;
   }
 
+  bool loadedLabels = false;
+  QSet<int> existingLabelIds;
+
   while (q.next()) {
     if ((q.value(0).toInt() == 0) && isAllFilters) continue;
 
@@ -979,9 +985,22 @@ void ParseObject::applyUserFilter(int feedId, int filterId, UpdateEffects &effec
         qStr1.append(QString("deleteDate='%1'").
                      arg(QDateTime::currentDateTime().toString(Qt::ISODate)));
         break;
-      case 3: // action -> Add Label
-        idLabelsList.append(q1.value(1).toInt());
+      case 3: { // action -> Add Label
+        const int idLabel = q1.value(1).toInt();
+        if (!loadedLabels) {
+          QSqlQuery qLabels(db_);
+          if (!checkQuery(qLabels.exec(QStringLiteral("SELECT id FROM labels")), qLabels))
+            return;
+          while (qLabels.next())
+            existingLabelIds.insert(qLabels.value(0).toInt());
+          if (!checkQuery(!qLabels.lastError().isValid(), qLabels))
+            return;
+          loadedLabels = true;
+        }
+        if (idLabel > 0 && existingLabelIds.contains(idLabel))
+          idLabelsList.append(idLabel);
         break;
+      }
       case 4: // action -> Play Sound
         soundList.append(q1.value(1).toString());
         break;

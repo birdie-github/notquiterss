@@ -8,15 +8,133 @@
 #include "widgets/reorderabletreecontroller.h"
 
 #include <QBuffer>
+#include <QDebug>
 #include <QElapsedTimer>
 #include <QHBoxLayout>
+#include <QHash>
 #include <QHeaderView>
+#include <QList>
+#include <QMessageBox>
+#include <QPointer>
 #include <QPushButton>
+#include <QSet>
 #include <QSqlDatabase>
+#include <QSqlError>
 #include <QSqlQuery>
 #include <QTreeWidget>
 #include <QVBoxLayout>
 #include <utility>
+
+namespace {
+struct DependentFilter {
+  int id = 0;
+  QString name;
+  bool hasOtherActions = false;
+};
+
+bool findDependentFilters(const QSqlDatabase &db, int labelId,
+                          QList<DependentFilter> &dependents, QString &error)
+{
+  dependents.clear();
+  QSqlQuery q(db);
+  if (!q.exec(QStringLiteral(
+          "SELECT f.id, f.name, fa.action, fa.params "
+          "FROM filters f "
+          "JOIN filterActions fa ON fa.idFilter = f.id "
+          "ORDER BY f.num, f.id"))) {
+    error = q.lastError().text();
+    return false;
+  }
+
+  struct FilterInfo {
+    int id = 0;
+    QString name;
+    bool usesLabel = false;
+    bool hasOtherActions = false;
+  };
+  QList<int> order;
+  QHash<int, FilterInfo> byId;
+  while (q.next()) {
+    const int filterId = q.value(0).toInt();
+    auto it = byId.find(filterId);
+    if (it == byId.end()) {
+      it = byId.insert(filterId, FilterInfo{filterId, q.value(1).toString(), false, false});
+      order.append(filterId);
+    }
+    const bool matchesLabel = (q.value(2).toInt() == 3 && q.value(3).toInt() == labelId);
+    if (matchesLabel)
+      it->usesLabel = true;
+    else
+      it->hasOtherActions = true;
+  }
+  if (q.lastError().isValid()) {
+    error = q.lastError().text();
+    return false;
+  }
+
+  for (int filterId : std::as_const(order)) {
+    const FilterInfo &info = byId.value(filterId);
+    if (info.usesLabel)
+      dependents.append(DependentFilter{info.id, info.name, info.hasOtherActions});
+  }
+  return true;
+}
+
+bool removeLabelFilterActions(QSqlDatabase &db, int labelId, QSet<int> &affectedFilterIds)
+{
+  QSqlQuery q(db);
+  if (!q.exec(QStringLiteral("SELECT id, idFilter, action, params FROM filterActions")))
+    return false;
+
+  QList<int> actionIdsToDelete;
+  while (q.next()) {
+    // Compare in C++ so SQLite varchar affinity cannot hide integer/text mismatches.
+    if (q.value(2).toInt() == 3 && q.value(3).toInt() == labelId) {
+      actionIdsToDelete.append(q.value(0).toInt());
+      affectedFilterIds.insert(q.value(1).toInt());
+    }
+  }
+  if (q.lastError().isValid()) return false;
+  q.finish();
+
+  if (actionIdsToDelete.isEmpty()) return true;
+
+  if (!q.prepare(QStringLiteral("DELETE FROM filterActions WHERE id=?")))
+    return false;
+  for (int actionId : std::as_const(actionIdsToDelete)) {
+    q.addBindValue(actionId);
+    if (!q.exec()) return false;
+  }
+  return true;
+}
+
+bool disableEmptyFilters(QSqlDatabase &db, const QSet<int> &affectedFilterIds)
+{
+  if (affectedFilterIds.isEmpty()) return true;
+
+  QSqlQuery checkQuery(db);
+  if (!checkQuery.prepare(QStringLiteral("SELECT 1 FROM filterActions WHERE idFilter=? LIMIT 1")))
+    return false;
+
+  QSqlQuery disableQuery(db);
+  if (!disableQuery.prepare(QStringLiteral("UPDATE filters SET enable=0 WHERE id=?")))
+    return false;
+
+  for (int filterId : affectedFilterIds) {
+    checkQuery.addBindValue(filterId);
+    if (!checkQuery.exec()) return false;
+    const bool hasRemainingActions = checkQuery.next();
+    if (checkQuery.lastError().isValid()) return false;
+    checkQuery.finish();
+
+    if (!hasRemainingActions) {
+      disableQuery.addBindValue(filterId);
+      if (!disableQuery.exec()) return false;
+    }
+  }
+  return true;
+}
+} // namespace
 
 LabelsSettingsPage::LabelsSettingsPage(QWidget *parent,
                                        QVector<OptionSearchEntry> *searchEntries,
@@ -180,7 +298,48 @@ void LabelsSettingsPage::deleteLabel()
 {
   const int labelRow = labelsTree_->currentIndex().row();
   if (labelRow < 0) return;
-  const QString idLabelStr = labelsTree_->topLevelItem(labelRow)->text(0);
+  QTreeWidgetItem *item = labelsTree_->topLevelItem(labelRow);
+  const QString idLabelStr = item->text(0);
+  const QString labelName = item->text(1);
+
+  QList<DependentFilter> dependents;
+  QString queryError;
+  if (!findDependentFilters(QSqlDatabase::database(), idLabelStr.toInt(), dependents, queryError)) {
+    QMessageBox::warning(
+        this, tr("Delete Label"),
+        tr("Could not check article filters for label '%1':\n%2").arg(labelName, queryError));
+    return;
+  }
+
+  if (!dependents.isEmpty()) {
+    constexpr int kMaxListedFilters = 10;
+    QStringList lines;
+    const int listedCount = qMin(dependents.size(), kMaxListedFilters);
+    for (int i = 0; i < listedCount; ++i) {
+      const DependentFilter &filter = dependents.at(i);
+      lines.append(filter.hasOtherActions
+                       ? QStringLiteral("• %1").arg(filter.name)
+                       : tr("• %1 (will be disabled)").arg(filter.name));
+    }
+    if (dependents.size() > kMaxListedFilters)
+      lines.append(tr("...and %1 more").arg(dependents.size() - kMaxListedFilters));
+
+    QPointer<QMessageBox> msgBox = new QMessageBox(this);
+    msgBox->setIcon(QMessageBox::Warning);
+    msgBox->setWindowTitle(tr("Delete Label"));
+    msgBox->setText(
+        tr("Label '%1' is assigned by the following article filter(s):\n\n%2\n\n"
+           "Deleting this label will remove its 'Add Label' action from those filters "
+           "and disable any filter left with no actions. Delete '%1' anyway?")
+            .arg(labelName, lines.join(QLatin1Char('\n'))));
+    msgBox->setStandardButtons(QMessageBox::Yes | QMessageBox::No);
+    msgBox->setDefaultButton(QMessageBox::No);
+    const int result = msgBox->exec();
+    if (!msgBox) return;
+    delete msgBox.data();
+    if (result != QMessageBox::Yes) return;
+  }
+
   markModified(idLabelStr);
   emit labelDeleted(idLabelStr);
   delete labelsTree_->takeTopLevelItem(labelRow);
@@ -189,21 +348,64 @@ void LabelsSettingsPage::deleteLabel()
 void LabelsSettingsPage::apply(QSqlDatabase &db)
 {
   if (!loadLabelsOk_ || idLabels_.isEmpty()) return;
-  db.transaction();
+  if (!db.transaction()) {
+    qWarning() << "Cannot start label settings transaction:" << db.lastError();
+    return;
+  }
   QSqlQuery q(db);
+  QSet<int> affectedFilterIds;
+  bool ok = true;
 
   for (const QString &idLabel : std::as_const(idLabels_)) {
     const QList<QTreeWidgetItem *> treeItems =
         labelsTree_->findItems(idLabel, Qt::MatchFixedString, 0);
     if (treeItems.isEmpty()) {
-      q.exec(QStringLiteral("DELETE FROM labels WHERE id=='%1'").arg(idLabel));
-      q.exec(QStringLiteral("SELECT id, label FROM news WHERE label LIKE '%,%1,%'").arg(idLabel));
+      const int idLabelInt = idLabel.toInt();
+      if (!q.prepare(QStringLiteral("DELETE FROM labels WHERE id=?"))) {
+        ok = false;
+        break;
+      }
+      q.addBindValue(idLabelInt);
+      if (!q.exec()) {
+        ok = false;
+        break;
+      }
+      q.finish();
+
+      if (!q.prepare(QStringLiteral("SELECT id, label FROM news WHERE label LIKE ?"))) {
+        ok = false;
+        break;
+      }
+      q.addBindValue(QStringLiteral("%,%1,%").arg(idLabel));
+      if (!q.exec()) {
+        ok = false;
+        break;
+      }
+      QSqlQuery q1(db);
+      if (!q1.prepare(QStringLiteral("UPDATE news SET label=? WHERE id=?"))) {
+        ok = false;
+        break;
+      }
       while (q.next()) {
         QString strIdLabels = q.value(1).toString();
         strIdLabels.replace(QStringLiteral(",%1,").arg(idLabel), QStringLiteral(","));
-        QSqlQuery q1(db);
-        q1.exec(QStringLiteral("UPDATE news SET label='%1' WHERE id=='%2'")
-                    .arg(strIdLabels).arg(q.value(0).toInt()));
+        q1.addBindValue(strIdLabels);
+        q1.addBindValue(q.value(0).toInt());
+        if (!q1.exec()) {
+          ok = false;
+          break;
+        }
+      }
+      if (!ok || q.lastError().isValid()) {
+        ok = false;
+        break;
+      }
+      q1.finish();
+      q.finish();
+
+      if (!removeLabelFilterActions(db, idLabelInt, affectedFilterIds)) {
+        ok = false;
+        break;
       }
     } else {
       QString nameLabel = treeItems.at(0)->text(1);
@@ -220,31 +422,66 @@ void LabelsSettingsPage::apply(QSqlDatabase &db)
       const QString colorBg = treeItems.at(0)->text(3);
       const int numLabel = treeItems.at(0)->text(4).toInt();
 
-      q.exec(QStringLiteral("SELECT * FROM labels WHERE id=='%1'").arg(idLabel));
-      if (q.next()) {
-        q.prepare(QStringLiteral("UPDATE labels SET name=?, image=?, color_text=?, color_bg=?, num=? WHERE id=?"));
+      if (!q.prepare(QStringLiteral("SELECT id FROM labels WHERE id=?"))) {
+        ok = false;
+        break;
+      }
+      q.addBindValue(idLabel.toInt());
+      if (!q.exec()) {
+        ok = false;
+        break;
+      }
+      const bool exists = q.next();
+      if (q.lastError().isValid()) {
+        ok = false;
+        break;
+      }
+      q.finish();
+
+      if (exists) {
+        if (!q.prepare(QStringLiteral("UPDATE labels SET name=?, image=?, color_text=?, color_bg=?, num=? WHERE id=?"))) {
+          ok = false;
+          break;
+        }
         q.addBindValue(nameLabel);
         q.addBindValue(iconData);
         q.addBindValue(colorText);
         q.addBindValue(colorBg);
         q.addBindValue(numLabel);
-        q.addBindValue(idLabel);
-        q.exec();
+        q.addBindValue(idLabel.toInt());
       } else {
-        q.prepare(QStringLiteral("INSERT INTO labels(id, name, image, color_text, color_bg, num) "
-                                 "VALUES (:id, :name, :image, :color_text, :color_bg, :num)"));
+        if (!q.prepare(QStringLiteral("INSERT INTO labels(id, name, image, color_text, color_bg, num) "
+                                      "VALUES (:id, :name, :image, :color_text, :color_bg, :num)"))) {
+          ok = false;
+          break;
+        }
         q.bindValue(QStringLiteral(":id"), idLabel.toInt());
         q.bindValue(QStringLiteral(":name"), nameLabel);
         q.bindValue(QStringLiteral(":image"), iconData);
         q.bindValue(QStringLiteral(":color_text"), colorText);
         q.bindValue(QStringLiteral(":color_bg"), colorBg);
         q.bindValue(QStringLiteral(":num"), numLabel);
-        q.exec();
       }
+      if (!q.exec()) {
+        ok = false;
+        break;
+      }
+      q.finish();
     }
   }
 
-  db.commit();
+  if (ok && !disableEmptyFilters(db, affectedFilterIds))
+    ok = false;
+
+  q.finish();
+  if (ok && db.commit()) {
+    idLabels_.clear();
+    return;
+  }
+
+  qWarning() << "Failed to apply label settings:" << q.lastError() << db.lastError();
+  if (!db.rollback())
+    qCritical() << "Label settings rollback failed:" << db.lastError();
 }
 
 void LabelsSettingsPage::markModified(const QString &idLabel)

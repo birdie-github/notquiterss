@@ -25,6 +25,7 @@
 #include <QCheckBox>
 #include <QSet>
 #include <QSignalBlocker>
+#include <QVariant>
 
 FilterRulesDialog::FilterRulesDialog(QWidget *parent, int filterId, int feedId)
   : Dialog(parent, Qt::Dialog | Qt::CustomizeWindowHint | Qt::WindowTitleHint |
@@ -241,7 +242,13 @@ void FilterRulesDialog::setData()
       int action = q.value(0).toInt();
       itemAction->comboBox1_->setCurrentIndex(action);
       if (action == 3) {
-        int index = itemAction->comboBox2_->findData(q.value(1).toInt());
+        const int labelId = q.value(1).toInt();
+        int index = itemAction->comboBox2_->findData(labelId);
+        if (index < 0) {
+          itemAction->comboBox2_->insertItem(
+              0, tr("Missing label (#%1)").arg(labelId), QVariant());
+          index = 0;
+        }
         itemAction->comboBox2_->setCurrentIndex(index);
       } else if (action == 4) {
         itemAction->soundPathEdit_->setText(q.value(1).toString());
@@ -271,6 +278,22 @@ void FilterRulesDialog::acceptDialog()
           itemCondition->lineEdit_->text().isEmpty()) {
         itemCondition->lineEdit_->setFocus();
         textWarning_->setText(tr("Please enter a search condition for the article filter."));
+        warningWidget_->setVisible(true);
+        return;
+      }
+    }
+  }
+
+  for (int i = 0; i < actionsLayout_->count() - 2; ++i) {
+    ItemAction *itemAction =
+        qobject_cast<ItemAction *>(actionsLayout_->itemAt(i)->widget());
+    if (!itemAction) continue;
+    if (itemAction->comboBox1_->currentIndex() == 3) {
+      const QVariant labelData = itemAction->comboBox2_->currentData();
+      if (itemAction->comboBox2_->currentIndex() < 0 ||
+          !labelData.isValid() || labelData.toInt() <= 0) {
+        itemAction->comboBox2_->setFocus();
+        textWarning_->setText(tr("Please select a valid label for the article filter."));
         warningWidget_->setVisible(true);
         return;
       }
@@ -428,6 +451,10 @@ ItemAction *FilterRulesDialog::addAction()
           qobject_cast<MainWindow *>(parent()), &MainWindow::slotPlaySound);
   connect(itemAction->addButton_, &QAbstractButton::clicked, this, &FilterRulesDialog::addAction);
   connect(itemAction, &ItemAction::signalDeleteAction, this, &FilterRulesDialog::deleteAction);
+  connect(itemAction->comboBox1_, QOverload<int>::of(&QComboBox::currentIndexChanged),
+          this, [this](int) { warningWidget_->setVisible(false); });
+  connect(itemAction->comboBox2_, QOverload<int>::of(&QComboBox::currentIndexChanged),
+          this, [this](int) { warningWidget_->setVisible(false); });
   return itemAction;
 }
 
