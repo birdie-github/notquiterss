@@ -90,17 +90,12 @@ void FeedReadState::slotRecountCategoryCounts()
 void FeedReadState::slotRecountFeedCounts(int feedId, bool updateViewport)
 {
   auto databaseAccess = Database::backgroundAccess();
-  if (!db_.transaction()) {
-    qWarning() << "Cannot start feed recount transaction:" << db_.lastError();
-    return;
-  }
-
-  QList<int> rollupStarts;
   QList<FeedCountStruct> pendingUpdates;
-  QSqlError sqlError;
-  bool ok = true;
-  {
-    QSqlQuery q(db_);
+  QString error;
+  if (!DbTransaction::run(db_, "Recount feed articles", [&](QSqlQuery &q) {
+    QList<int> rollupStarts;
+    QSqlError sqlError;
+    bool ok = true;
     q.setForwardOnly(true);
 
     int feedParId = 0;
@@ -239,38 +234,25 @@ void FeedReadState::slotRecountFeedCounts(int feedId, bool updateViewport)
         }
       }
     }
-  }
-
-  if (ok && !pendingUpdates.isEmpty()) {
-    QList<FeedCounters::FolderCounts> parentCounts;
-    if (!FeedCounters::rollupParents(db_, rollupStarts, true, false, &parentCounts, &sqlError)) {
-      ok = false;
-    } else {
-      for (const auto &folder : std::as_const(parentCounts)) {
-        FeedCountStruct counts;
-        counts.feedId = folder.feedId;
-        counts.unreadCount = folder.unreadCount;
-        counts.newCount = folder.newCount;
-        counts.undeleteCount = folder.undeleteCount;
-        counts.updated = folder.updated;
-        pendingUpdates.append(counts);
+    if (ok && !pendingUpdates.isEmpty()) {
+      QList<FeedCounters::FolderCounts> parentCounts;
+      if (!FeedCounters::rollupParents(db_, rollupStarts, true, false, &parentCounts, &sqlError)) {
+        ok = false;
+      } else {
+        for (const auto &folder : std::as_const(parentCounts)) {
+          FeedCountStruct counts;
+          counts.feedId = folder.feedId;
+          counts.unreadCount = folder.unreadCount;
+          counts.newCount = folder.newCount;
+          counts.undeleteCount = folder.undeleteCount;
+          counts.updated = folder.updated;
+          pendingUpdates.append(counts);
+        }
       }
     }
-  }
-
-  if (!ok) {
-    qWarning() << "Feed recount failed:" << sqlError;
-    if (!db_.rollback())
-      qCritical() << "Feed recount rollback failed:" << db_.lastError();
-    return;
-  }
-
-  if (!db_.commit()) {
-    qWarning() << "Feed recount commit failed:" << db_.lastError();
-    if (!db_.rollback())
-      qCritical() << "Feed recount rollback failed:" << db_.lastError();
-    return;
-  }
+    if (!ok) error = sqlError.text();
+    return ok;
+  }, &error)) return;
 
   if (pendingUpdates.isEmpty()) return;
 

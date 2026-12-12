@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "backup/databasebackup.h"
+#include "database/transaction.h"
 #include <QSet>
 #include "database.h"
 
@@ -430,14 +431,14 @@ bool Database::prepareDatabase()
 
 bool Database::upgradeDatabase(QSqlDatabase &db, QString &error)
 {
-  QSqlQuery q(db);
+  QSqlQuery readQuery(db);
   const auto readInfo = [&](const QString &name, QVariant &value) {
-    if (!q.prepare("SELECT value FROM info WHERE name=?")) return false;
-    q.addBindValue(name);
-    if (!q.exec()) return false;
-    if (q.next()) value = q.value(0);
-    if (q.lastError().isValid()) return false;
-    q.finish();
+    if (!readQuery.prepare("SELECT value FROM info WHERE name=?")) return false;
+    readQuery.addBindValue(name);
+    if (!readQuery.exec()) return false;
+    if (readQuery.next()) value = readQuery.value(0);
+    if (readQuery.lastError().isValid()) return false;
+    readQuery.finish();
     return true;
   };
 
@@ -445,7 +446,7 @@ bool Database::upgradeDatabase(QSqlDatabase &db, QString &error)
   QVariant appVersion;
   if (!readInfo(QStringLiteral("version"), schemaVersion) ||
       !readInfo(QStringLiteral("appVersion"), appVersion)) {
-    error = q.lastError().text();
+    error = readQuery.lastError().text();
     return false;
   }
 
@@ -454,78 +455,38 @@ bool Database::upgradeDatabase(QSqlDatabase &db, QString &error)
   if (appVersionChanged)
     DatabaseBackup::report(DatabaseBackup::create(db, DatabaseBackup::Trigger::Upgrade), false);
 
-  if (!db.transaction()) {
-    error = db.lastError().text();
-    return false;
-  }
+  return DbTransaction::run(db, "Upgrade database", [&](QSqlQuery &q) {
+    const auto writeInfo = [&](const QString &name, const QVariant &value, bool exists) {
+      if (!q.prepare(exists ? "UPDATE info SET value=? WHERE name=?"
+                            : "INSERT INTO info(value, name) VALUES (?, ?)")) return false;
+      q.addBindValue(value);
+      q.addBindValue(name);
+      return q.exec();
+    };
 
-  const auto writeInfo = [&](const QString &name, const QVariant &value, bool exists) {
-    if (!q.prepare(exists ? "UPDATE info SET value=? WHERE name=?"
-                          : "INSERT INTO info(value, name) VALUES (?, ?)")) return false;
-    q.addBindValue(value);
-    q.addBindValue(name);
-    return q.exec();
-  };
-
-  if (addMissingFeedColumns(q) &&
-      (!appVersionChanged || writeInfo(QStringLiteral("appVersion"), currentAppVersion,
-                                       appVersion.isValid())) &&
-      (schemaVersion.toInt() >= version() ||
-       writeInfo(QStringLiteral("version"), version(), schemaVersion.isValid()))) {
-    q.finish();
-    if (db.commit()) return true;
-    error = db.lastError().text();
-  } else {
-    error = q.lastError().text();
-    q.finish();
-  }
-  if (!db.rollback()) error += '\n' + tr("Rollback failed: %1").arg(db.lastError().text());
-  return false;
+    return addMissingFeedColumns(q) &&
+           (!appVersionChanged || writeInfo(QStringLiteral("appVersion"), currentAppVersion,
+                                            appVersion.isValid())) &&
+           (schemaVersion.toInt() >= version() ||
+            writeInfo(QStringLiteral("version"), version(), schemaVersion.isValid()));
+  }, &error);
 }
 
 bool Database::createDatabase(QSqlDatabase &db, QString &error)
 {
-  if (!db.transaction()) {
-    error = db.lastError().text();
-    return false;
-  }
-
-  auto fail = [&](const QString &detail) {
-    if (!detail.isEmpty()) error = detail;
-    if (!db.rollback()) error += '\n' + tr("Rollback failed: %1").arg(db.lastError().text());
-    return false;
-  };
-
-  if (!createTables(db, error) ||
-      !createLabels(db, error) ||
-      !createDefaultFeeds(db, error)) {
-    return fail(QString());
-  }
-
-  QSqlQuery q(db);
-  auto writeInfo = [&](const QString &name, const QVariant &value) {
-    if (!q.prepare("INSERT INTO info(name, value) VALUES (:name, :value)")) {
-      error = q.lastError().text();
+  return DbTransaction::run(db, "Create database", [&](QSqlQuery &q) {
+    if (!createTables(db, error) || !createLabels(db, error) || !createDefaultFeeds(db, error))
       return false;
-    }
-    q.bindValue(":name", name);
-    q.bindValue(":value", value);
-    if (!q.exec()) {
-      error = q.lastError().text();
-      return false;
-    }
-    q.finish();
-    return true;
-  };
 
-  if (!writeInfo(QStringLiteral("version"), version()) ||
-      !writeInfo(QStringLiteral("appVersion"), QCoreApplication::applicationVersion())) {
-    q.finish();
-    return fail(QString());
-  }
-
-  if (!db.commit()) return fail(db.lastError().text());
-  return true;
+    if (!q.prepare("INSERT INTO info(name, value) VALUES (?, ?)")) return false;
+    auto writeInfo = [&](const QString &name, const QVariant &value) {
+      q.bindValue(0, name);
+      q.bindValue(1, value);
+      return q.exec();
+    };
+    return writeInfo(QStringLiteral("version"), version()) &&
+           writeInfo(QStringLiteral("appVersion"), QCoreApplication::applicationVersion());
+  }, &error);
 }
 
 bool Database::createTables(QSqlDatabase &db, QString &error)

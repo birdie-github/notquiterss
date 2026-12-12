@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "feeds/update/feeddate.h"
+#include "database/transaction.h"
 #include "common/common.h"
 #include <utility>
 #include "newstabwidget.h"
@@ -869,52 +870,28 @@ bool NewsTabWidget::execBatchNewsUpdate(const QString &sqlPrefix,
                                         const QVariantList &bindValues)
 {
   if (ids.isEmpty()) return true;
-  if (!db_.transaction()) {
-    qWarning() << "execBatchNewsUpdate: failed to begin transaction:" << db_.lastError().text();
-    return false;
-  }
-
-  constexpr int batchSize = 500;
-  QSqlQuery q(db_);
-  auto rollback = [&]() {
-    q.finish();
-    if (!db_.rollback()) {
-      qWarning() << "execBatchNewsUpdate: failed to roll back transaction:" << db_.lastError().text();
-    }
-    return false;
-  };
-  for (int offset = 0; offset < ids.size(); offset += batchSize) {
-    const int count = qMin(batchSize, ids.size() - offset);
-    QStringList idStrings;
-    idStrings.reserve(count);
-    for (int i = 0; i < count; ++i) {
-      idStrings.append(QString::number(ids.at(offset + i)));
-    }
-    const QString sql = sqlPrefix + QStringLiteral(" WHERE id IN (") +
-        idStrings.join(QLatin1Char(',')) + QLatin1Char(')');
-    if (bindValues.isEmpty()) {
-      if (!q.exec(sql)) {
-        qWarning() << "execBatchNewsUpdate: exec failed:" << q.lastError().text();
-        return rollback();
+  return DbTransaction::run(db_, "Update article batch", [&](QSqlQuery &q) {
+    constexpr int batchSize = 500;
+    for (int offset = 0; offset < ids.size(); offset += batchSize) {
+      const int count = qMin(batchSize, ids.size() - offset);
+      QStringList idStrings;
+      idStrings.reserve(count);
+      for (int i = 0; i < count; ++i) {
+        idStrings.append(QString::number(ids.at(offset + i)));
       }
-    } else {
-      if (!q.prepare(sql)) {
-        qWarning() << "execBatchNewsUpdate: prepare failed:" << q.lastError().text();
-        return rollback();
+      const QString sql = sqlPrefix + QStringLiteral(" WHERE id IN (") +
+          idStrings.join(QLatin1Char(',')) + QLatin1Char(')');
+      if (bindValues.isEmpty()) {
+        if (!q.exec(sql)) return false;
+      } else {
+        if (!q.prepare(sql)) return false;
+        for (const QVariant &value : bindValues) q.addBindValue(value);
+        if (!q.exec()) return false;
       }
-      for (const QVariant &value : bindValues) q.addBindValue(value);
-      if (!q.exec()) {
-        qWarning() << "execBatchNewsUpdate: bound exec failed:" << q.lastError().text();
-        return rollback();
-      }
+      q.finish();
     }
-    q.finish();
-  }
-  if (!db_.commit()) {
-    qWarning() << "execBatchNewsUpdate: commit failed:" << db_.lastError().text();
-    return rollback();
-  }
-  return true;
+    return true;
+  });
 }
 
 void NewsTabWidget::revertAndRefreshNewsModel()
@@ -1939,55 +1916,35 @@ void NewsTabWidget::setLabelNews(int labelId)
   }
 
   const int idCol = newsModel_->fieldIndex(QStringLiteral("id"));
-  if (!db_.transaction()) {
-    qWarning() << "setLabelNews: failed to begin transaction:" << db_.lastError().text();
-    return;
-  }
-  QSqlQuery q(db_);
-  auto rollback = [&]() {
-    q.finish();
-    if (!db_.rollback()) {
-      qWarning() << "setLabelNews: failed to roll back transaction:" << db_.lastError().text();
-    }
-    revertAndRefreshNewsModel();
-  };
-
-  if (!q.prepare(QStringLiteral("UPDATE news SET label=? WHERE id=?"))) {
-    qWarning() << "setLabelNews: prepare failed:" << q.lastError().text();
-    rollback();
-    return;
-  }
-
   QList<QModelIndex> deselectIndexes;
-  for (int i = cnt - 1; i >= 0; --i) {
-    const QModelIndex index = indexes.at(i);
-    QString strIdLabels = index.data(Qt::EditRole).toString();
-    if (setLabel) {
-      if (strIdLabels.contains(token)) continue;
-      if (strIdLabels.isEmpty()) strIdLabels.append(QLatin1Char(','));
-      strIdLabels.append(QString::number(labelId));
-      strIdLabels.append(QLatin1Char(','));
-    } else {
-      strIdLabels.replace(token, QStringLiteral(","));
-    }
-    newsModel_->setData(index, strIdLabels);
+  bool modelChanged = false;
+  if (!DbTransaction::run(db_, "Set article labels", [&](QSqlQuery &q) {
+    if (!q.prepare(QStringLiteral("UPDATE news SET label=? WHERE id=?"))) return false;
+    for (int i = cnt - 1; i >= 0; --i) {
+      const QModelIndex index = indexes.at(i);
+      QString strIdLabels = index.data(Qt::EditRole).toString();
+      if (setLabel) {
+        if (strIdLabels.contains(token)) continue;
+        if (strIdLabels.isEmpty()) strIdLabels.append(QLatin1Char(','));
+        strIdLabels.append(QString::number(labelId));
+        strIdLabels.append(QLatin1Char(','));
+      } else {
+        strIdLabels.replace(token, QStringLiteral(","));
+      }
+      modelChanged = true;
+      newsModel_->setData(index, strIdLabels);
 
-    const int newsId = newsModel_->index(index.row(), idCol).data(Qt::EditRole).toInt();
-    q.bindValue(0, strIdLabels);
-    q.bindValue(1, newsId);
-    if (!q.exec()) {
-      qWarning() << "setLabelNews: exec failed:" << q.lastError().text();
-      rollback();
-      return;
+      const int newsId = newsModel_->index(index.row(), idCol).data(Qt::EditRole).toInt();
+      q.bindValue(0, strIdLabels);
+      q.bindValue(1, newsId);
+      if (!q.exec()) return false;
+      if (newsId != currentNewsIdOld) {
+        deselectIndexes.append(index);
+      }
     }
-    if (newsId != currentNewsIdOld) {
-      deselectIndexes.append(index);
-    }
-  }
-  q.finish();
-  if (!db_.commit()) {
-    qWarning() << "setLabelNews: commit failed:" << db_.lastError().text();
-    rollback();
+    return true;
+  })) {
+    if (modelChanged) revertAndRefreshNewsModel();
     return;
   }
   for (const QModelIndex &index : std::as_const(deselectIndexes)) {

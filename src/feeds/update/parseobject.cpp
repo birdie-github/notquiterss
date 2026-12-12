@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "feeddate.h"
+#include "database/transaction.h"
 #include "feedxml.h"
 #include "common/logfile.h"
 #include "projectmetadata.h"
@@ -273,30 +274,23 @@ void ParseObject::slotParse(const QByteArray &xmlData, const int &feedId,
   sqlError_ = QSqlError();
   UpdateEffects effects;
   int newCount = 0;
-  bool success = db_.transaction();
-  if (!success) {
-    sqlError_ = db_.lastError();
-  } else {
-    success = storeFeed(doc, feedId, newCount, effects);
-    // storeFeed's queries have been destroyed before commit or rollback.
-    if (success && !db_.commit()) {
-      sqlError_ = db_.lastError();
-      success = false;
-    }
-    if (!success && !db_.rollback())
-      qCritical() << "Feed update rollback failed:" << db_.lastError();
-  }
+  QString error;
+  const bool success = DbTransaction::run(db_, "Store feed", [&](QSqlQuery &) {
+    if (storeFeed(doc, feedId, newCount, effects)) return true;
+    error = sqlError_.text();
+    return false;
+  }, &error);
   guidIndex_.clear();
   titleIndex_.clear();
   publishedIndex_.clear();
   linkIndex_.clear();
 
   if (!success) {
-    qWarning() << "Feed update failed:" << feedId << sqlError_;
+    qWarning() << "Feed update failed:" << feedId << error;
     // The add-feed wizard may immediately clean up its provisional feed.
     if (databaseAccess.owns_lock()) databaseAccess.unlock();
     emit signalFinishUpdate(feedId, false, 0,
-                            "-6 " + tr("Database update failed: %1").arg(sqlError_.text()));
+                            "-6 " + tr("Database update failed: %1").arg(error));
     return;
   }
   publishEffects(effects);
@@ -901,21 +895,17 @@ void ParseObject::runUserFilter(int feedId, int filterId)
 {
   auto databaseAccess = Database::backgroundAccess();
   sqlError_ = QSqlError();
-  if (!db_.transaction()) {
-    qWarning() << "Cannot start article filter transaction:" << db_.lastError();
-    return;
-  }
   UpdateEffects effects;
-  applyUserFilter(feedId, filterId, effects);
-  if (!sqlError_.isValid() && db_.commit()) {
-    publishEffects(effects);
-    emit signalUserFilterApplied(feedId);
-    return;
-  }
-  if (!sqlError_.isValid()) sqlError_ = db_.lastError();
-  qWarning() << "Article filter failed:" << sqlError_;
-  if (!db_.rollback())
-    qCritical() << "Article filter rollback failed:" << db_.lastError();
+  QString error;
+  if (!DbTransaction::run(db_, "Apply article filter", [&](QSqlQuery &) {
+    applyUserFilter(feedId, filterId, effects);
+    if (!sqlError_.isValid()) return true;
+    error = sqlError_.text();
+    return false;
+  }, &error)) return;
+
+  publishEffects(effects);
+  emit signalUserFilterApplied(feedId);
 }
 
 void ParseObject::applyUserFilter(int feedId, int filterId, UpdateEffects &effects,

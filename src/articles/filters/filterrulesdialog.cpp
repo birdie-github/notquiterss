@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "filterrulesdialog.h"
+#include "database/transaction.h"
 #include <utility>
 
 #include "app/mainapplication.h"
@@ -327,130 +328,104 @@ void FilterRulesDialog::acceptDialog()
   if (allFeeds_->isChecked()) strIdFeeds = "*";
 
   QSqlDatabase db = QSqlDatabase::database();
-  if (!db.transaction()) {
-    const QString errorText = db.lastError().text();
-    qWarning() << "Cannot start article filter transaction:" << errorText;
+  int targetFilterId = filterId_;
+  QString errorText;
+  if (!DbTransaction::run(db, "Save article filter", [&](QSqlQuery &q) {
+    if (targetFilterId == -1) {
+      if (!q.prepare(QStringLiteral("INSERT INTO filters (name, type, feeds) VALUES (?, ?, ?)")))
+        return false;
+      q.addBindValue(filterName_->text());
+      q.addBindValue(matchComboBox_->currentIndex());
+      q.addBindValue(strIdFeeds);
+      if (!q.exec()) return false;
+
+      bool idOk = false;
+      targetFilterId = q.lastInsertId().toInt(&idOk);
+      q.finish();
+      if (!idOk || targetFilterId <= 0) {
+        errorText = tr("Could not obtain the new article filter ID.");
+        return false;
+      }
+
+      if (!q.prepare(QStringLiteral("UPDATE filters SET num=? WHERE id=?")))
+        return false;
+      q.addBindValue(targetFilterId);
+      q.addBindValue(targetFilterId);
+      if (!q.exec()) return false;
+      q.finish();
+    } else {
+      if (!q.prepare(QStringLiteral("UPDATE filters SET name=?, type=?, feeds=? WHERE id=?")))
+        return false;
+      q.addBindValue(filterName_->text());
+      q.addBindValue(matchComboBox_->currentIndex());
+      q.addBindValue(strIdFeeds);
+      q.addBindValue(targetFilterId);
+      if (!q.exec()) return false;
+      q.finish();
+
+      if (!q.prepare(QStringLiteral("DELETE FROM filterConditions WHERE idFilter=?")))
+        return false;
+      q.addBindValue(targetFilterId);
+      if (!q.exec()) return false;
+      q.finish();
+
+      if (!q.prepare(QStringLiteral("DELETE FROM filterActions WHERE idFilter=?")))
+        return false;
+      q.addBindValue(targetFilterId);
+      if (!q.exec()) return false;
+      q.finish();
+    }
+
+    if (!q.prepare(QStringLiteral("INSERT INTO filterConditions "
+                                  "(idFilter, field, condition, content) "
+                                  "VALUES (?, ?, ?, ?)")))
+      return false;
+    for (int i = 0; i < conditionLayout_->count() - 2; ++i) {
+      ItemCondition *itemCondition =
+          qobject_cast<ItemCondition *>(conditionLayout_->itemAt(i)->widget());
+      if (!itemCondition) continue;
+      q.addBindValue(targetFilterId);
+      q.addBindValue(itemCondition->comboBox1_->currentIndex());
+      q.addBindValue(itemCondition->comboBox2_->currentIndex());
+      if (itemCondition->comboBox1_->currentIndex() == 4)
+        q.addBindValue(itemCondition->comboBox3_->currentIndex());
+      else
+        q.addBindValue(itemCondition->lineEdit_->text());
+      if (!q.exec()) return false;
+    }
+    q.finish();
+
+    if (!q.prepare(QStringLiteral("INSERT INTO filterActions "
+                                  "(idFilter, action, params) "
+                                  "VALUES (?, ?, ?)")))
+      return false;
+    for (int i = 0; i < actionsLayout_->count() - 2; ++i) {
+      ItemAction *itemAction =
+          qobject_cast<ItemAction *>(actionsLayout_->itemAt(i)->widget());
+      if (!itemAction) continue;
+      const int action = itemAction->comboBox1_->currentIndex();
+      q.addBindValue(targetFilterId);
+      q.addBindValue(action);
+      if (action == 3)
+        q.addBindValue(itemAction->comboBox2_->itemData(itemAction->comboBox2_->currentIndex()));
+      else if (action == 4)
+        q.addBindValue(itemAction->soundPathEdit_->text());
+      else if (action == 5)
+        q.addBindValue(itemAction->colorButton_->toolTip());
+      else
+        q.addBindValue(0);
+      if (!q.exec()) return false;
+    }
+    q.finish();
+    return true;
+  }, &errorText)) {
     QMessageBox::warning(
         this, tr("Save Filter"),
         tr("Could not save the article filter:\n%1").arg(errorText));
     return;
   }
-
-  int targetFilterId = filterId_;
-  QString errorText;
-  bool ok = false;
-  {
-    QSqlQuery q(db);
-    auto recordSqlError = [&]() {
-      errorText = q.lastError().isValid() ? q.lastError().text() : db.lastError().text();
-      return false;
-    };
-
-    ok = [&]() {
-      if (targetFilterId == -1) {
-        if (!q.prepare(QStringLiteral("INSERT INTO filters (name, type, feeds) VALUES (?, ?, ?)")))
-          return recordSqlError();
-        q.addBindValue(filterName_->text());
-        q.addBindValue(matchComboBox_->currentIndex());
-        q.addBindValue(strIdFeeds);
-        if (!q.exec()) return recordSqlError();
-
-        bool idOk = false;
-        targetFilterId = q.lastInsertId().toInt(&idOk);
-        q.finish();
-        if (!idOk || targetFilterId <= 0) {
-          errorText = tr("Could not obtain the new article filter ID.");
-          return false;
-        }
-
-        if (!q.prepare(QStringLiteral("UPDATE filters SET num=? WHERE id=?")))
-          return recordSqlError();
-        q.addBindValue(targetFilterId);
-        q.addBindValue(targetFilterId);
-        if (!q.exec()) return recordSqlError();
-        q.finish();
-      } else {
-        if (!q.prepare(QStringLiteral("UPDATE filters SET name=?, type=?, feeds=? WHERE id=?")))
-          return recordSqlError();
-        q.addBindValue(filterName_->text());
-        q.addBindValue(matchComboBox_->currentIndex());
-        q.addBindValue(strIdFeeds);
-        q.addBindValue(targetFilterId);
-        if (!q.exec()) return recordSqlError();
-        q.finish();
-
-        if (!q.prepare(QStringLiteral("DELETE FROM filterConditions WHERE idFilter=?")))
-          return recordSqlError();
-        q.addBindValue(targetFilterId);
-        if (!q.exec()) return recordSqlError();
-        q.finish();
-
-        if (!q.prepare(QStringLiteral("DELETE FROM filterActions WHERE idFilter=?")))
-          return recordSqlError();
-        q.addBindValue(targetFilterId);
-        if (!q.exec()) return recordSqlError();
-        q.finish();
-      }
-
-      if (!q.prepare(QStringLiteral("INSERT INTO filterConditions "
-                                    "(idFilter, field, condition, content) "
-                                    "VALUES (?, ?, ?, ?)")))
-        return recordSqlError();
-      for (int i = 0; i < conditionLayout_->count() - 2; ++i) {
-        ItemCondition *itemCondition =
-            qobject_cast<ItemCondition *>(conditionLayout_->itemAt(i)->widget());
-        if (!itemCondition) continue;
-        q.addBindValue(targetFilterId);
-        q.addBindValue(itemCondition->comboBox1_->currentIndex());
-        q.addBindValue(itemCondition->comboBox2_->currentIndex());
-        if (itemCondition->comboBox1_->currentIndex() == 4)
-          q.addBindValue(itemCondition->comboBox3_->currentIndex());
-        else
-          q.addBindValue(itemCondition->lineEdit_->text());
-        if (!q.exec()) return recordSqlError();
-      }
-      q.finish();
-
-      if (!q.prepare(QStringLiteral("INSERT INTO filterActions "
-                                    "(idFilter, action, params) "
-                                    "VALUES (?, ?, ?)")))
-        return recordSqlError();
-      for (int i = 0; i < actionsLayout_->count() - 2; ++i) {
-        ItemAction *itemAction =
-            qobject_cast<ItemAction *>(actionsLayout_->itemAt(i)->widget());
-        if (!itemAction) continue;
-        const int action = itemAction->comboBox1_->currentIndex();
-        q.addBindValue(targetFilterId);
-        q.addBindValue(action);
-        if (action == 3)
-          q.addBindValue(itemAction->comboBox2_->itemData(itemAction->comboBox2_->currentIndex()));
-        else if (action == 4)
-          q.addBindValue(itemAction->soundPathEdit_->text());
-        else if (action == 5)
-          q.addBindValue(itemAction->colorButton_->toolTip());
-        else
-          q.addBindValue(0);
-        if (!q.exec()) return recordSqlError();
-      }
-      q.finish();
-      return true;
-    }();
-  }
-
-  if (ok && db.commit()) {
-    filterId_ = targetFilterId;
-    accept();
-    return;
-  }
-
-  if (errorText.isEmpty())
-    errorText = db.lastError().text();
-  qWarning() << "Failed to save article filter:" << errorText;
-  if (!db.rollback())
-    qCritical() << "Article filter rollback failed:" << db.lastError();
-  QMessageBox::warning(
-      this, tr("Save Filter"),
-      tr("Could not save the article filter:\n%1").arg(errorText));
+  filterId_ = targetFilterId;
+  accept();
 }
 
 void FilterRulesDialog::filterNameChanged(const QString &)

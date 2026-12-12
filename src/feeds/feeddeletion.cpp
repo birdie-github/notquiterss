@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "feeddeletion.h"
+#include "database/transaction.h"
 #include "feeds/feedcounters.h"
 
 #include <QCoreApplication>
@@ -14,88 +15,62 @@ bool FeedDeletion::apply(QSqlDatabase db, const QList<int> &ids, QString &error)
 {
   error.clear();
   if (ids.isEmpty()) return true;
-  if (!db.transaction()) {
-    error = db.lastError().text();
-    return false;
-  }
-  QSqlQuery q(db);
-  auto rollback = [&]() {
+  return DbTransaction::run(db, "Delete feeds", [&](QSqlQuery &q) {
+    auto execute = [&](const QString &sql, const QVariantList &values) {
+      if (!q.prepare(sql)) return false;
+      for (const QVariant &value : values) q.addBindValue(value);
+      return q.exec();
+    };
+
+    QQueue<int> pending;
+    for (int id : ids) pending.enqueue(id);
+    QSet<int> removed;
+    QList<int> order;
+    QSet<int> parents;
+    while (!pending.isEmpty()) {
+      const int id = pending.dequeue();
+      // Overlapping selections must neither repeat deletes nor loop forever.
+      if (removed.contains(id)) continue;
+      if (!execute("SELECT parentId FROM feeds WHERE id=?", {id})) return false;
+      if (!q.next()) {
+        error = q.lastError().isValid() ? q.lastError().text()
+            : QCoreApplication::translate("FeedDeletion",
+                "A selected feed or folder no longer exists. Please select it again.");
+        return false;
+      }
+      parents.insert(q.value(0).toInt());
+      removed.insert(id);
+      order.append(id);
+      if (!execute("SELECT id FROM feeds WHERE parentId=?", {id})) return false;
+      while (q.next()) pending.enqueue(q.value(0).toInt());
+      if (q.lastError().isValid()) return false;
+    }
+    for (int id : std::as_const(removed)) parents.remove(id);
+
+    for (auto it = order.crbegin(); it != order.crend(); ++it) {
+      const int id = *it;
+      // Bound per-feed operations avoid expression/parameter limits for a large
+      // subtree. Remove dependent records before their owning feed.
+      for (const char *sql : {"DELETE FROM news_ex WHERE feedId=?",
+                              "DELETE FROM news WHERE feedId=?",
+                              "DELETE FROM feeds_ex WHERE feedId=?",
+                              "DELETE FROM feeds WHERE id=?"}) {
+        if (!execute(QString::fromLatin1(sql), {id})) return false;
+      }
+      if (q.numRowsAffected() != 1) {
+        error = QCoreApplication::translate("FeedDeletion", "A selected feed or folder could not be deleted.");
+        return false;
+      }
+    }
+
     q.finish();
-    if (!db.rollback())
-      error += '\n' + QCoreApplication::translate("FeedDeletion", "Rollback failed: %1")
-          .arg(db.lastError().text());
-    return false;
-  };
-  auto execute = [&](const QString &sql, const QVariantList &values) {
-    if (!q.prepare(sql)) {
-      error = q.lastError().text();
-      return false;
+    for (int parent : std::as_const(parents)) {
+      if (!FeedCounters::renumberSiblings(db, parent, -1, nullptr, &error))
+        return false;
     }
-    for (const QVariant &value : values) q.addBindValue(value);
-    if (!q.exec()) {
-      error = q.lastError().text();
+    const QList<int> startParents(parents.cbegin(), parents.cend());
+    if (!FeedCounters::rollupParents(db, startParents, false, true, nullptr, nullptr, &error))
       return false;
-    }
     return true;
-  };
-  auto fetched = [&]() {
-    if (!q.lastError().isValid()) return true;
-    error = q.lastError().text();
-    return false;
-  };
-
-  QQueue<int> pending;
-  for (int id : ids) pending.enqueue(id);
-  QSet<int> removed;
-  QList<int> order;
-  QSet<int> parents;
-  while (!pending.isEmpty()) {
-    const int id = pending.dequeue();
-    // Overlapping selections must neither repeat deletes nor loop forever.
-    if (removed.contains(id)) continue;
-    if (!execute("SELECT parentId FROM feeds WHERE id=?", {id})) return rollback();
-    if (!q.next()) {
-      error = q.lastError().isValid() ? q.lastError().text()
-          : QCoreApplication::translate("FeedDeletion",
-              "A selected feed or folder no longer exists. Please select it again.");
-      return rollback();
-    }
-    parents.insert(q.value(0).toInt());
-    removed.insert(id);
-    order.append(id);
-    if (!execute("SELECT id FROM feeds WHERE parentId=?", {id})) return rollback();
-    while (q.next()) pending.enqueue(q.value(0).toInt());
-    if (!fetched()) return rollback();
-  }
-  for (int id : std::as_const(removed)) parents.remove(id);
-
-  for (auto it = order.crbegin(); it != order.crend(); ++it) {
-    const int id = *it;
-    // Bound per-feed operations avoid expression/parameter limits for a large
-    // subtree. Remove dependent records before their owning feed.
-    for (const char *sql : {"DELETE FROM news_ex WHERE feedId=?",
-                            "DELETE FROM news WHERE feedId=?",
-                            "DELETE FROM feeds_ex WHERE feedId=?",
-                            "DELETE FROM feeds WHERE id=?"}) {
-      if (!execute(QString::fromLatin1(sql), {id})) return rollback();
-    }
-    if (q.numRowsAffected() != 1) {
-      error = QCoreApplication::translate("FeedDeletion", "A selected feed or folder could not be deleted.");
-      return rollback();
-    }
-  }
-
-  q.finish();
-  for (int parent : std::as_const(parents)) {
-    if (!FeedCounters::renumberSiblings(db, parent, -1, nullptr, &error))
-      return rollback();
-  }
-  const QList<int> startParents(parents.cbegin(), parents.cend());
-  if (!FeedCounters::rollupParents(db, startParents, false, true, nullptr, nullptr, &error))
-    return rollback();
-  if (!db.commit()) {
-    error = db.lastError().text();
-    return rollback();
-  }
-  return true;
+  }, &error);
 }

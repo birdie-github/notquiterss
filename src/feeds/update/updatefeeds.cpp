@@ -588,135 +588,118 @@ void UpdateObject::slotImportFeeds(QByteArray xmlData, bool upgradeHttp)
   int outlineCount = 0;
   int importedFolders = 0;
   int skippedFeeds = 0;
-  QSqlQuery q(db_);
+  QSqlQuery existing(db_);
   QList<int> idsList;
   QList<QString> urlsList;
   QXmlStreamReader xml;
   xml.addData(xmlData);
 
   QHash<QString, int> knownUrls;
-  if (!q.exec("SELECT id, xmlUrl FROM feeds WHERE xmlUrl != ''")) {
+  if (!existing.exec("SELECT id, xmlUrl FROM feeds WHERE xmlUrl != ''")) {
     reportFailure(tr("Could not check existing subscriptions."));
     return;
   }
-  while (q.next()) knownUrls.insert(FeedUrl::identity(FeedUrl::normalize(q.value(1).toString())), q.value(0).toInt());
-  if (q.lastError().isValid()) {
+  while (existing.next()) knownUrls.insert(FeedUrl::identity(FeedUrl::normalize(existing.value(1).toString())), existing.value(0).toInt());
+  if (existing.lastError().isValid()) {
     reportFailure(tr("Could not check existing subscriptions."));
     return;
   }
-  q.finish();
+  existing.finish();
 
-  if (!db_.transaction()) {
-    reportFailure(tr("Could not start the import transaction."));
-    return;
-  }
-  auto failImport = [this, &q, &reportFailure](const QString &error) {
-    q.finish();
-    if (!db_.rollback()) {
-      qCritical() << "Cannot roll back OPML import:" << db_.lastError().text();
-      reportFailure(tr("Import failed: %1. Could not roll back: %2")
-                    .arg(error, db_.lastError().text()));
-      return;
-    }
-    reportFailure(tr("Import failed: %1").arg(error));
-  };
+  QString error;
+  if (!DbTransaction::run(db_, "Import OPML", [&](QSqlQuery &q) {
+    // Store hierarchy of "outline" tags. Next nested outline is pushed to stack.
+    // When it closes, pop it out from stack. Top of stack is the root outline.
+    QStack<int> parentIdsStack;
+    parentIdsStack.push(0);
+    while (!xml.atEnd()) {
+      xml.readNext();
+      if (xml.isStartElement()) {
+        // Search for "outline" only
+        if (xml.name() == QLatin1String("outline")) {
+          qDebug() << outlineCount << "+:" << xml.prefix().toString()
+                   << ":" << xml.name().toString();
 
-  // Store hierarchy of "outline" tags. Next nested outline is pushed to stack.
-  // When it closes, pop it out from stack. Top of stack is the root outline.
-  QStack<int> parentIdsStack;
-  parentIdsStack.push(0);
-  while (!xml.atEnd()) {
-    xml.readNext();
-    if (xml.isStartElement()) {
-      // Search for "outline" only
-      if (xml.name() == QLatin1String("outline")) {
-        qDebug() << outlineCount << "+:" << xml.prefix().toString()
-                 << ":" << xml.name().toString();
+          QString textString(xml.attributes().value("text").toString());
+          QString titleString(xml.attributes().value("title").toString());
+          QString xmlUrlString(xml.attributes().value("xmlUrl").toString());
+          if (textString.isEmpty()) textString = titleString;
 
-        QString textString(xml.attributes().value("text").toString());
-        QString titleString(xml.attributes().value("title").toString());
-        QString xmlUrlString(xml.attributes().value("xmlUrl").toString());
-        if (textString.isEmpty()) textString = titleString;
-
-        //Folder finded
-        if (xmlUrlString.isEmpty()) {
-          int rowToParent = 0;
-          if (!q.exec(QString("SELECT count(id) FROM feeds WHERE parentId='%1'").
-                      arg(parentIdsStack.top()))) { failImport(q.lastError().text()); return; }
-          if (!q.next()) { failImport(q.lastError().text()); return; }
-          rowToParent = q.value(0).toInt();
-
-          q.prepare("INSERT INTO feeds(text, title, xmlUrl, created, f_Expanded, parentId, rowToParent) "
-                    "VALUES (:text, :title, :xmlUrl, :feedCreateTime, 0, :parentId, :rowToParent)");
-          q.bindValue(":text", textString);
-          q.bindValue(":title", textString);
-          q.bindValue(":xmlUrl", "");
-          q.bindValue(":feedCreateTime",
-                      QDateTime::currentDateTimeUtc().toString(Qt::ISODate));
-          q.bindValue(":parentId", parentIdsStack.top());
-          q.bindValue(":rowToParent", rowToParent);
-          if (!q.exec()) { failImport(q.lastError().text()); return; }
-          parentIdsStack.push(q.lastInsertId().toInt());
-          ++importedFolders;
-        }
-        // Feed finded
-        else {
-          QUrl url = FeedUrl::normalize(xmlUrlString);
-          if (upgradeHttp) url = FeedUrl::upgrade(url);
-          xmlUrlString = url.toString();
-          // Compare normalized identities, including HTTP/HTTPS equivalents,
-          // without modifying any existing subscription.
-          const QString identity = FeedUrl::identity(url);
-          const bool isFeedDuplicated = knownUrls.contains(identity);
-          if (isFeedDuplicated) {
-            ++skippedFeeds;
-            qDebug() << "duplicate feed:" << LogFile::urlForLog(QUrl(xmlUrlString)) << textString;
-          } else {
+          //Folder finded
+          if (xmlUrlString.isEmpty()) {
             int rowToParent = 0;
             if (!q.exec(QString("SELECT count(id) FROM feeds WHERE parentId='%1'").
-                        arg(parentIdsStack.top()))) { failImport(q.lastError().text()); return; }
-            if (!q.next()) { failImport(q.lastError().text()); return; }
+                        arg(parentIdsStack.top()))) return false;
+            if (!q.next()) return false;
             rowToParent = q.value(0).toInt();
 
-            q.prepare("INSERT INTO feeds(text, title, description, xmlUrl, htmlUrl, created, parentId, rowToParent) "
-                      "VALUES(?, ?, ?, ?, ?, ?, ?, ?)");
-            q.addBindValue(textString);
-            q.addBindValue(xml.attributes().value("title").toString());
-            q.addBindValue(xml.attributes().value("description").toString());
-            q.addBindValue(xmlUrlString);
-            q.addBindValue(xml.attributes().value("htmlUrl").toString());
-            q.addBindValue(QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs));
-            q.addBindValue(parentIdsStack.top());
-            q.addBindValue(rowToParent);
-            if (!q.exec()) { failImport(q.lastError().text()); return; }
-
-            knownUrls.insert(identity, q.lastInsertId().toInt());
-            idsList.append(q.lastInsertId().toInt());
-            urlsList.append(xmlUrlString);
+            if (!q.prepare("INSERT INTO feeds(text, title, xmlUrl, created, f_Expanded, parentId, rowToParent) "
+                      "VALUES (:text, :title, :xmlUrl, :feedCreateTime, 0, :parentId, :rowToParent)")) return false;
+            q.bindValue(":text", textString);
+            q.bindValue(":title", textString);
+            q.bindValue(":xmlUrl", "");
+            q.bindValue(":feedCreateTime",
+                        QDateTime::currentDateTimeUtc().toString(Qt::ISODate));
+            q.bindValue(":parentId", parentIdsStack.top());
+            q.bindValue(":rowToParent", rowToParent);
+            if (!q.exec()) return false;
+            parentIdsStack.push(q.lastInsertId().toInt());
+            ++importedFolders;
           }
-          parentIdsStack.push(knownUrls.value(identity));
+          // Feed finded
+          else {
+            QUrl url = FeedUrl::normalize(xmlUrlString);
+            if (upgradeHttp) url = FeedUrl::upgrade(url);
+            xmlUrlString = url.toString();
+            // Compare normalized identities, including HTTP/HTTPS equivalents,
+            // without modifying any existing subscription.
+            const QString identity = FeedUrl::identity(url);
+            const bool isFeedDuplicated = knownUrls.contains(identity);
+            if (isFeedDuplicated) {
+              ++skippedFeeds;
+              qDebug() << "duplicate feed:" << LogFile::urlForLog(QUrl(xmlUrlString)) << textString;
+            } else {
+              int rowToParent = 0;
+              if (!q.exec(QString("SELECT count(id) FROM feeds WHERE parentId='%1'").
+                          arg(parentIdsStack.top()))) return false;
+              if (!q.next()) return false;
+              rowToParent = q.value(0).toInt();
+
+              if (!q.prepare("INSERT INTO feeds(text, title, description, xmlUrl, htmlUrl, created, parentId, rowToParent) "
+                        "VALUES(?, ?, ?, ?, ?, ?, ?, ?)")) return false;
+              q.addBindValue(textString);
+              q.addBindValue(xml.attributes().value("title").toString());
+              q.addBindValue(xml.attributes().value("description").toString());
+              q.addBindValue(xmlUrlString);
+              q.addBindValue(xml.attributes().value("htmlUrl").toString());
+              q.addBindValue(QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs));
+              q.addBindValue(parentIdsStack.top());
+              q.addBindValue(rowToParent);
+              if (!q.exec()) return false;
+
+              knownUrls.insert(identity, q.lastInsertId().toInt());
+              idsList.append(q.lastInsertId().toInt());
+              urlsList.append(xmlUrlString);
+            }
+            parentIdsStack.push(knownUrls.value(identity));
+          }
+        }
+      } else if (xml.isEndElement()) {
+        if (xml.name() == QLatin1String("outline")) {
+          parentIdsStack.pop();
+          ++outlineCount;
         }
       }
-    } else if (xml.isEndElement()) {
-      if (xml.name() == QLatin1String("outline")) {
-        parentIdsStack.pop();
-        ++outlineCount;
-      }
+      qDebug() << parentIdsStack;
     }
-    qDebug() << parentIdsStack;
-  }
-  if (xml.error()) {
-    QString error = QString("Import error: Line = %1, Column = %2; Error = %3").
-        arg(xml.lineNumber()).arg(xml.columnNumber()).arg(xml.errorString());
-    qCritical() << error;
-    failImport(error);
-    return;
-  }
-
-  q.finish();
-  if (!db_.commit()) {
-    const QString error = db_.lastError().text();
-    failImport(error);
+    if (xml.error()) {
+      error = QString("Import error: Line = %1, Column = %2; Error = %3").
+          arg(xml.lineNumber()).arg(xml.columnNumber()).arg(xml.errorString());
+      return false;
+    }
+    return true;
+  }, &error)) {
+    reportFailure(tr("Import failed: %1").arg(error));
     return;
   }
   DatabaseBackup::subscriptionsChanged("import OPML");
