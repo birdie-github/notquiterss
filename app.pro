@@ -154,6 +154,7 @@ HEADERS += \
     src/articles/rendering/articleview.h \
     src/database/credentialstore.h \
     src/database/database.h \
+    src/database/transaction.h \
     src/database/pendingdatabase.h \
     src/feeds/feedbulksettings.h \
     src/feeds/feedcounters.h \
