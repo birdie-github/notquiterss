@@ -246,9 +246,29 @@ void LabelsSettingsPage::newLabel()
   for (int i = 0; i < labelsTree_->topLevelItemCount(); ++i) {
     idLabel = qMax(idLabel, labelsTree_->topLevelItem(i)->text(0).toInt());
   }
-  // Keep IDs reserved until pending deletions and their article updates are saved.
+  // Keep IDs reserved until pending deletions and their article updates are saved,
+  // and reserve IDs still referenced by existing filter Add Label actions.
   for (const QString &pendingId : std::as_const(idLabels_)) {
     idLabel = qMax(idLabel, pendingId.toInt());
+  }
+  QSqlQuery q;
+  if (!q.exec(QStringLiteral("SELECT action, params FROM filterActions"))) {
+    qWarning() << "Could not check filterActions for reserved label IDs:" << q.lastError();
+    QMessageBox::warning(
+        this, tr("Create Label"),
+        tr("Could not check existing article filter label references:\n%1").arg(q.lastError().text()));
+    return;
+  }
+  while (q.next()) {
+    if (q.value(0).toInt() == 3)
+      idLabel = qMax(idLabel, q.value(1).toInt());
+  }
+  if (q.lastError().isValid()) {
+    qWarning() << "Could not read filterActions for reserved label IDs:" << q.lastError();
+    QMessageBox::warning(
+        this, tr("Create Label"),
+        tr("Could not check existing article filter label references:\n%1").arg(q.lastError().text()));
+    return;
   }
   ++idLabel;
 

@@ -256,8 +256,11 @@ void FilterRulesDialog::setData()
         itemAction->setColor(q.value(1).toString());
       }
     }
-    if (actionsLayout_->count() == 0)
-      addAction();
+    if (actionsLayout_->count() == 0) {
+      ItemAction *itemAction = addAction();
+      itemAction->comboBox1_->setPlaceholderText(tr("Select an action..."));
+      itemAction->comboBox1_->setCurrentIndex(-1);
+    }
   }
 }
 
@@ -288,7 +291,14 @@ void FilterRulesDialog::acceptDialog()
     ItemAction *itemAction =
         qobject_cast<ItemAction *>(actionsLayout_->itemAt(i)->widget());
     if (!itemAction) continue;
-    if (itemAction->comboBox1_->currentIndex() == 3) {
+    const int action = itemAction->comboBox1_->currentIndex();
+    if (action < 0) {
+      itemAction->comboBox1_->setFocus();
+      textWarning_->setText(tr("Please select an action for the article filter."));
+      warningWidget_->setVisible(true);
+      return;
+    }
+    if (action == 3) {
       const QVariant labelData = itemAction->comboBox2_->currentData();
       if (itemAction->comboBox2_->currentIndex() < 0 ||
           !labelData.isValid() || labelData.toInt() <= 0) {
