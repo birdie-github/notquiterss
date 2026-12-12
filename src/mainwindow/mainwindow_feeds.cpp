@@ -285,7 +285,7 @@ void MainWindow::slotExportFeeds()
   }
 
   QString error;
-  if (!OpmlExporter::write(file, *feedsView_, &error)) {
+  if (!OpmlExporter::write(file, *feedsModel_, &error)) {
     file.cancelWriting();
     failExport(tr("Export failed"), error);
     return;

@@ -24,64 +24,58 @@
 #include <QDateTime>
 #include <QFileDevice>
 #include <QIODevice>
-#include <QStack>
-#include <QTreeView>
+#include <QSet>
 #include <QXmlStreamWriter>
 
-bool OpmlExporter::write(QIODevice &output, QTreeView &appearanceView, QString *error)
+namespace {
+void writeBranch(QXmlStreamWriter &xml, const FeedsModel &model,
+                 const QModelIndex &parent, QSet<int> &visitedFolders)
+{
+  const int rows = model.rowCount(parent);
+  for (int row = 0; row < rows; ++row) {
+    const QModelIndex index = model.index(row, 0, parent);
+    if (model.isFolder(index)) {
+      const int folderId = model.idByIndex(index);
+      if (visitedFolders.contains(folderId)) continue;
+      visitedFolders.insert(folderId);
+      xml.writeStartElement(QStringLiteral("outline"));
+      xml.writeAttribute(QStringLiteral("text"),
+                         model.dataField(index, QStringLiteral("text")).toString());
+      writeBranch(xml, model, index, visitedFolders);
+      if (xml.hasError()) return;
+      xml.writeEndElement();
+    } else {
+      xml.writeEmptyElement(QStringLiteral("outline"));
+      xml.writeAttribute(QStringLiteral("text"),
+                         model.dataField(index, QStringLiteral("text")).toString());
+      xml.writeAttribute(QStringLiteral("type"), QStringLiteral("rss"));
+      xml.writeAttribute(QStringLiteral("htmlUrl"),
+                         model.dataField(index, QStringLiteral("htmlUrl")).toString());
+      xml.writeAttribute(QStringLiteral("xmlUrl"),
+                         model.dataField(index, QStringLiteral("xmlUrl")).toString());
+    }
+    if (xml.hasError()) return;
+  }
+}
+} // namespace
+
+bool OpmlExporter::write(QIODevice &output, const FeedsModel &model, QString *error)
 {
   if (error) error->clear();
   QXmlStreamWriter xml(&output);
   xml.setAutoFormatting(true);
   xml.writeStartDocument();
-  xml.writeStartElement("opml");
-  xml.writeAttribute("version", "2.0");
-  xml.writeStartElement("head");
-  xml.writeTextElement("title", QCoreApplication::applicationName());
-  xml.writeTextElement("dateModified", QDateTime::currentDateTime().toString());
+  xml.writeStartElement(QStringLiteral("opml"));
+  xml.writeAttribute(QStringLiteral("version"), QStringLiteral("2.0"));
+  xml.writeStartElement(QStringLiteral("head"));
+  xml.writeTextElement(QStringLiteral("title"), QCoreApplication::applicationName());
+  xml.writeTextElement(QStringLiteral("dateModified"), QDateTime::currentDateTime().toString());
   xml.writeEndElement(); // </head>
 
-  xml.writeStartElement("body");
-
-  // Create model and view for export
-  // Expand the view to step on every item
-  FeedsModel exportTreeModel;
-  QTreeView exportTreeView;
-  exportTreeView.setModel(&exportTreeModel);
-  exportTreeModel.setView(&appearanceView);
-  exportTreeView.expandAll();
-
-  QModelIndex index = exportTreeModel.index(0, 0);
-  QStack<int> parentIdsStack;
-  parentIdsStack.push(0);
-  while (index.isValid()) {
-    int feedId = exportTreeModel.idByIndex(index);
-    int feedParId = exportTreeModel.paridByIndex(index);
-
-    // Parent differs from previouse one - close folder
-    while (feedParId != parentIdsStack.top()) {
-      xml.writeEndElement();  // "outline" - folder finishes
-      parentIdsStack.pop();
-    }
-
-    // Folder has found. Open it
-    if (exportTreeModel.isFolder(index)) {
-      parentIdsStack.push(feedId);
-      xml.writeStartElement("outline");  // Folder starts
-      xml.writeAttribute("text", exportTreeModel.dataField(index, "text").toString());
-    }
-    // Feed has found. Save it
-    else {
-      xml.writeEmptyElement("outline");
-      xml.writeAttribute("text",    exportTreeModel.dataField(index, "text").toString());
-      xml.writeAttribute("type",    "rss");
-      xml.writeAttribute("htmlUrl", exportTreeModel.dataField(index, "htmlUrl").toString());
-      xml.writeAttribute("xmlUrl",  exportTreeModel.dataField(index, "xmlUrl").toString());
-    }
-
-    index = exportTreeView.indexBelow(index);
-    if (xml.hasError()) break;
-  }
+  xml.writeStartElement(QStringLiteral("body"));
+  QSet<int> visitedFolders;
+  if (!xml.hasError())
+    writeBranch(xml, model, QModelIndex(), visitedFolders);
 
   if (!xml.hasError()) {
     xml.writeEndElement(); // </body>
