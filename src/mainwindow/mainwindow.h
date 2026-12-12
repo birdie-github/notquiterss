@@ -97,8 +97,15 @@ public:
   bool isMinimizeToTray_;
   QSystemTrayIcon *trayIcon() const;
 
+  enum class NotificationDeleteResult {
+    Deleted,
+    Protected,
+    Failed,
+  };
+
   void recountCategoryCounts();
   bool isNewsDeleteProtected(int newsId) const;
+  NotificationDeleteResult deleteNewsInNotification(int feedId, int newsId);
 
   void setToolBarStyle(const QString &styleStr);
   void setToolBarIconSize(QToolBar *toolbar, const QString &iconSizeStr);
@@ -410,7 +417,6 @@ private slots:
   void slotOpenNew(int feedId, int newsId);
   void slotOpenNewBrowser(const QUrl &url);
   void slotMarkReadNewsInNotification(int feedId, int newsId, int read);
-  void slotDeleteNewsInNotification(int feedId, int newsId);
   void slotMarkAllReadNewsInNotification();
 
   void slotFindFeeds(QString);

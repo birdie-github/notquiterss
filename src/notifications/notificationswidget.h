@@ -45,7 +45,6 @@ signals:
   void signalOpenNews(int feedId, int newsId);
   void signalOpenExternalBrowser(const QUrl &url);
   void signalMarkRead(int feedId, int newsId, int read);
-  void signalDeleteNews(int feedId, int newsId);
   void signalMarkAllRead();
 
 protected:

@@ -18,6 +18,7 @@
 * ============================================================ */
 #include "notificationswidget.h"
 #include <utility>
+#include <QPointer>
 #include <QScreen>
 
 #include "app/mainapplication.h"
@@ -496,22 +497,26 @@ void NotificationWidget::slotMarkRead(int feedId, int newsId, int read)
 
 void NotificationWidget::slotDeleteNews(int feedId, int newsId)
 {
-  auto *newsItem = qobject_cast<NewsItem *>(sender());
+  QPointer<NewsItem> newsItem = qobject_cast<NewsItem *>(sender());
   if (!idFeedList_.isEmpty()) {
-    if (const auto *mainWindow = mainApp->mainWindow();
-        mainWindow && mainWindow->isNewsDeleteProtected(newsId)) {
+    auto *mainWindow = mainApp->mainWindow();
+    if (!mainWindow) return;
+
+    const auto result = mainWindow->deleteNewsInNotification(feedId, newsId);
+    if (result == MainWindow::NotificationDeleteResult::Protected) {
       if (newsItem) newsItem->setDeleteProtected(true);
       return;
     }
+    if (result != MainWindow::NotificationDeleteResult::Deleted)
+      return;
   }
-  if (newsItem) newsItem->markDeleted();
 
+  if (newsItem) newsItem->markDeleted();
   cntReadNews_++;
   if (cntReadNews_ == cntAllNews_) {
     emit signalClose();
   }
   idNewsList_.removeOne(newsId);
-  emit signalDeleteNews(feedId, newsId);
 }
 
 void NotificationWidget::slotOpenNew(int feedId, int newsId)

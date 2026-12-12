@@ -93,8 +93,6 @@ void MainWindow::showNotification(bool bShowRecentNews/*=false*/)
           this, &MainWindow::slotOpenNewBrowser);
   connect(notificationWidget, &NotificationWidget::signalMarkRead,
           this, &MainWindow::slotMarkReadNewsInNotification);
-  connect(notificationWidget, &NotificationWidget::signalDeleteNews,
-          this, &MainWindow::slotDeleteNewsInNotification);
   connect(notificationWidget, &NotificationWidget::signalMarkAllRead,
           this, &MainWindow::slotMarkAllReadNewsInNotification);
 
@@ -293,9 +291,10 @@ bool MainWindow::isNewsDeleteProtected(int newsId) const
       q.value(0).toInt(), q.value(1).toString());
 }
 
-void MainWindow::slotDeleteNewsInNotification(int feedId, int newsId)
+MainWindow::NotificationDeleteResult MainWindow::deleteNewsInNotification(int feedId, int newsId)
 {
-  if (isNewsDeleteProtected(newsId)) return;
+  if (isNewsDeleteProtected(newsId))
+    return NotificationDeleteResult::Protected;
 
   const QString deleteDate = QDateTime::currentDateTime().toString(Qt::ISODate);
   QString sql = QStringLiteral(
@@ -308,18 +307,21 @@ void MainWindow::slotDeleteNewsInNotification(int feedId, int newsId)
   QSqlQuery q(db_);
   if (!q.prepare(sql)) {
     qWarning() << "Could not prepare notification delete for article" << newsId << q.lastError();
-    return;
+    return NotificationDeleteResult::Failed;
   }
   q.addBindValue(deleteDate);
   q.addBindValue(newsId);
   if (!q.exec()) {
     qWarning() << "Could not delete article" << newsId << "from notification:" << q.lastError();
-    return;
+    return NotificationDeleteResult::Failed;
   }
   const int affectedRows = q.numRowsAffected();
   q.finish();
-  if (affectedRows <= 0)
-    return;
+  if (affectedRows <= 0) {
+    return isNewsDeleteProtected(newsId)
+        ? NotificationDeleteResult::Protected
+        : NotificationDeleteResult::Failed;
+  }
 
   if (currentNewsTab->type_ < NewsTabWidget::TabTypeDownloads) {
     const int idCol = newsModel_->fieldIndex(QStringLiteral("id"));
@@ -345,6 +347,7 @@ void MainWindow::slotDeleteNewsInNotification(int feedId, int newsId)
 
   slotUpdateStatus(feedId);
   recountCategoryCounts();
+  return NotificationDeleteResult::Deleted;
 }
 
 void MainWindow::slotMarkAllReadNewsInNotification()
