@@ -6,6 +6,8 @@
 #include <QSqlDatabase>
 #include <QString>
 
+class QSqlQuery;
+
 namespace CredentialStore {
 
 struct Entry {
@@ -50,7 +52,7 @@ inline bool save(const QString &server, const QString &username,
 }
 
 // Delete a stored entry by primary key using a prepared statement.
-bool removeById(const QSqlDatabase &db, int id);
+bool removeById(QSqlQuery &q, int id);
 
 } // namespace CredentialStore
 

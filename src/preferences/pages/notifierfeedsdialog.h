@@ -5,6 +5,7 @@
 #include "widgets/dialog.h"
 
 class QSqlDatabase;
+class QSqlQuery;
 class QTreeWidget;
 
 /**
@@ -16,8 +17,8 @@ class NotifierFeedsDialog : public Dialog
 public:
   explicit NotifierFeedsDialog(QWidget *parent = nullptr);
 
-  void load(QSqlDatabase &db, bool defaultIconFeeds);
-  void apply(QSqlDatabase &db);
+  [[nodiscard]] bool load(QSqlDatabase &db, bool defaultIconFeeds, QString &error);
+  [[nodiscard]] bool apply(QSqlDatabase &db, QSqlQuery &q, QString &error);
   bool isLoaded() const { return loadNotifierOk_; }
 
 private:

@@ -98,9 +98,8 @@ bool CredentialStore::save(const QSqlDatabase &db, const QString &server,
   return insertRow(q, server, username, password);
 }
 
-bool CredentialStore::removeById(const QSqlDatabase &db, int id)
+bool CredentialStore::removeById(QSqlQuery &q, int id)
 {
-  QSqlQuery q(db);
   if (!q.prepare(QStringLiteral("DELETE FROM passwords WHERE id=?"))) return false;
   q.addBindValue(id);
   return q.exec();

@@ -35,6 +35,7 @@
 #include "feeds/update/updatefeeds.h"
 #include <QElapsedTimer>
 #include <QScreen>
+#include <QSqlError>
 #include <utility>
 
 namespace {
@@ -762,9 +763,6 @@ void MainWindow::showOptionDlg(int index)
   if (optionsDialog_->isPageSaveEligible(OptionsDialog::PageLabels) &&
       optionsDialog_->labelsPage() && !optionsDialog_->labelsPage()->modifiedIds().isEmpty()) {
     QTreeWidgetItem *labelTreeItem = categoriesTree_->topLevelItem(CategoriesTreeWidget::LabelsItem);
-    while (labelTreeItem->childCount()) {
-      labelTreeItem->removeChild(labelTreeItem->child(0));
-    }
 
     bool closeTab = true;
     int indexTab = -1;
@@ -779,10 +777,16 @@ void MainWindow::showOptionDlg(int index)
     }
 
     QSqlQuery q;
-    q.exec("SELECT id, name, image, currentNews, num, color_bg, color_text FROM labels ORDER BY num");
-    while (q.next()) {
+    // Keep the previous tree and tab if the post-commit reload fails.
+    QList<QTreeWidgetItem *> children;
+    const auto defaults = nameLabels();
+    const auto translated = trNameLabels();
+    const bool loaded = q.exec("SELECT id, name, image, currentNews, num, color_bg, color_text FROM labels ORDER BY num");
+    while (loaded && q.next()) {
       int idLabel = q.value(0).toInt();
       QString nameLabel = q.value(1).toString();
+      if (idLabel > 0 && idLabel <= defaults.size() && defaults.at(idLabel - 1) == nameLabel)
+        nameLabel = translated.at(idLabel - 1);
       QByteArray byteArray = q.value(2).toByteArray();
       QString currentNews = q.value(3).toString();
       QPixmap imageLabel;
@@ -797,17 +801,24 @@ void MainWindow::showOptionDlg(int index)
       childItem->setData(0, CategoriesTreeWidget::NumRole, q.value(4));
       childItem->setData(0, CategoriesTreeWidget::colorBgRole, q.value(5));
       childItem->setData(0, CategoriesTreeWidget::colorTextRole, q.value(6));
-      labelTreeItem->addChild(childItem);
-
-      if (idLabel == tabLabelId) {
-        closeTab = false;
-        NewsTabWidget *widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(indexTab));
-        // Set icon and title for tab has opened
-        widget->newsIconTitle_->setPixmap(imageLabel);
-        widget->setTextTab(nameLabel);
-      }
+      children.append(childItem);
     }
 
+    if (!loaded || q.lastError().isValid()) {
+      qWarning() << "Cannot refresh labels:" << q.lastError();
+      qDeleteAll(children);
+      closeTab = false;
+    } else {
+      qDeleteAll(labelTreeItem->takeChildren());
+      labelTreeItem->addChildren(children);
+      if (auto *child = categoriesTree_->getLabelItem(tabLabelId); indexTab >= 0 && child) {
+        closeTab = false;
+        auto *widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(indexTab));
+        widget->newsIconTitle_->setPixmap(child->icon(0).pixmap(16, 16));
+        widget->setTextTab(child->text(0));
+      }
+      recountCategoryCounts();
+    }
     if (closeTab && (indexTab > 0) && (tabLabelId > 0)) {
       slotCloseTab(indexTab);
     }

@@ -267,13 +267,13 @@ QString FeedReadState::getIdFeedsString(const QSqlDatabase &db, int idFolder, in
   return buildInPredicate(QStringLiteral("feedId"), getIdFeedsInList(db, idFolder), idException);
 }
 
-QString FeedReadState::getIdFeedsString(int idFolder, int idException)
+QString FeedReadState::getIdFeedsString(int idFolder, QString &detail, int idException)
 {
   bool ok;
   QSqlError error;
   const auto ids = getIdFeedsInList(db_, idFolder, &ok, &error);
   if (!ok) {
-    qWarning() << "Cannot resolve folder membership:" << error;
+    detail = error.text();
     return {};
   }
   return buildInPredicate(QStringLiteral("feedId"), ids, idException);
@@ -332,8 +332,9 @@ void FeedReadState::slotSetFeedRead(int readType, int feedId, int idException, Q
                                     bool markAllRead, bool markCurrentNewsRead)
 {
   if (readType != FeedReadSwitchingTab) {
+    QString error;
     if (!DbTransaction::run(db_, "Mark feed read", [&](QSqlQuery &q) {
-      QString scope = getIdFeedsString(feedId, idException);
+      QString scope = getIdFeedsString(feedId, error, idException);
       if (scope.isEmpty()) return false;
       if (scope == "feedId=-1") scope = QStringLiteral("feedId=%1").arg(feedId);
       const QString condition = markAllRead ? QStringLiteral("read!=2") : QStringLiteral("read=1");
@@ -342,7 +343,7 @@ void FeedReadState::slotSetFeedRead(int readType, int feedId, int idException, Q
         return false;
       return !markCurrentNewsRead || q.exec(QStringLiteral(
           "UPDATE news SET read=2 WHERE id IN (SELECT currentNews FROM feeds WHERE id=%1)").arg(feedId));
-    })) return;
+    }, &error)) return;
 
     slotRecountFeedCounts(feedId);
     emit requestCategoryCounts();

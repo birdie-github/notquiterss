@@ -5,7 +5,7 @@
 #include <QVector>
 #include <QWidget>
 
-class QSqlDatabase;
+class QSqlQuery;
 class QTreeWidget;
 struct OptionSearchEntry;
 
@@ -21,7 +21,7 @@ public:
                                  int pageIndex = -1);
 
   void load();
-  void apply(QSqlDatabase &db);
+  [[nodiscard]] bool apply(QSqlQuery &q);
 
 private slots:
   void deleteSelected();

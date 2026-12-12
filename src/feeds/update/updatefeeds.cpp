@@ -873,15 +873,16 @@ void UpdateObject::slotNextUpdateFeed(bool finish)
 void UpdateObject::slotMarkFeedRead(int id, bool isFolder, bool openFeed)
 {
   auto databaseAccess = Database::backgroundAccess();
+  QString error;
   if (!DbTransaction::run(db_, "Mark articles read", [&](QSqlQuery &q) {
-    const QString scope = isFolder ? getIdFeedsString(id) : QStringLiteral("feedId=%1").arg(id);
+    const QString scope = isFolder ? getIdFeedsString(id, error) : QStringLiteral("feedId=%1").arg(id);
     if (scope.isEmpty()) return false;
     const QString mark = isFolder || openFeed
         ? QStringLiteral("UPDATE news SET read=2 WHERE read!=2 AND deleted==0 AND (%1)")
         : QStringLiteral("UPDATE news SET read=1 WHERE read==0 AND (%1)");
     return q.exec(mark.arg(scope)) &&
            q.exec(QStringLiteral("UPDATE news SET new=0 WHERE new==1 AND (%1)").arg(scope));
-  })) return;
+  }, &error)) return;
 
   if (!openFeed || isFolder)
     slotUpdateStatus(id, true);

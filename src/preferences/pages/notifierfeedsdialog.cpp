@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "notifierfeedsdialog.h"
-#include "database/transaction.h"
 #include "feeds/feedselectiontree.h"
 #include "preferences/optionsdialog.h"
 
@@ -9,10 +8,9 @@
 #include <QHash>
 #include <QSignalBlocker>
 #include <QSqlDatabase>
+#include <QSqlError>
 #include <QSqlQuery>
 #include <QTreeWidget>
-#include <QVector>
-#include <utility>
 
 NotifierFeedsDialog::NotifierFeedsDialog(QWidget *parent)
   : Dialog(parent)
@@ -32,9 +30,9 @@ NotifierFeedsDialog::NotifierFeedsDialog(QWidget *parent)
   });
 }
 
-void NotifierFeedsDialog::load(QSqlDatabase &db, bool defaultIconFeeds)
+bool NotifierFeedsDialog::load(QSqlDatabase &db, bool defaultIconFeeds, QString &error)
 {
-  if (loadNotifierOk_) return;
+  if (loadNotifierOk_) return true;
   QElapsedTimer timer;
   timer.start();
 
@@ -43,25 +41,21 @@ void NotifierFeedsDialog::load(QSqlDatabase &db, bool defaultIconFeeds)
     QSqlQuery qNotify(db);
     qNotify.setForwardOnly(true);
     if (!qNotify.exec(QStringLiteral("SELECT feedId, value FROM feeds_ex WHERE name='showNotification'"))) {
-      qWarning() << "Cannot load notification settings:" << qNotify.lastError();
-      return;
+      error = qNotify.lastError().text();
+      return false;
     }
     while (qNotify.next())
       notifyByFeed.insert(qNotify.value(0).toInt(), qNotify.value(1).toInt());
     if (qNotify.lastError().isValid()) {
-      qWarning() << "Cannot read notification settings:" << qNotify.lastError();
-      return;
+      error = qNotify.lastError().text();
+      return false;
     }
   }
 
-  QString treeError;
   if (!FeedSelectionTree::populate(feedsTreeNotify_, db, defaultIconFeeds,
-                                   OptionsDialog::tr("All Feeds"), -1, treeError)) {
-    qWarning().noquote() << treeError;
-    return;
-  }
+                                   OptionsDialog::tr("All Feeds"), -1, error))
+    return false;
 
-  QVector<int> missingFeedIds;
   {
     const QSignalBlocker blocker(feedsTreeNotify_);
     bool allChecked = true;
@@ -70,48 +64,49 @@ void NotifierFeedsDialog::load(QSqlDatabase &db, bool defaultIconFeeds)
       QTreeWidgetItem *item = *it;
       if (item == root) continue;
       const int feedIdInt = item->text(1).toInt();
-      const auto found = notifyByFeed.constFind(feedIdInt);
-      const bool checked = (found != notifyByFeed.constEnd() && found.value() == 1);
-      if (found == notifyByFeed.constEnd()) missingFeedIds.append(feedIdInt);
+      const bool checked = notifyByFeed.value(feedIdInt) == 1;
       item->setCheckState(0, checked ? Qt::Checked : Qt::Unchecked);
       if (!checked) allChecked = false;
     }
     if (root) root->setCheckState(0, allChecked ? Qt::Checked : Qt::Unchecked);
   }
 
-  if (!missingFeedIds.isEmpty()) {
-    if (!DbTransaction::run(db, "Initialize notification settings", [&](QSqlQuery &q) {
-      if (!q.prepare(QStringLiteral(
-              "INSERT INTO feeds_ex(feedId, name, value) VALUES (?, 'showNotification', '0')")))
-        return false;
-      for (int id : std::as_const(missingFeedIds)) {
-        q.bindValue(0, id);
-        if (!q.exec()) return false;
-      }
-      return true;
-    })) return;
-  }
   loadNotifierOk_ = true;
   qInfo().noquote() << QStringLiteral("[perf] OptionsDialog::loadNotifier: %1 ms").arg(timer.elapsed());
+  return true;
 }
 
-void NotifierFeedsDialog::apply(QSqlDatabase &db)
+bool NotifierFeedsDialog::apply(QSqlDatabase &db, QSqlQuery &q, QString &error)
 {
-  if (!loadNotifierOk_) return;
+  if (!loadNotifierOk_) return true;
+  if (!q.prepare(QStringLiteral(
+          "UPDATE feeds_ex SET value=? WHERE feedId=? AND name='showNotification'")))
+    return false;
 
-  feedsTreeNotify_->expandAll();
-  QTreeWidgetItem *treeWidgetItem =
-      feedsTreeNotify_->itemBelow(feedsTreeNotify_->topLevelItem(0));
-  if (!DbTransaction::run(db, "Save notification settings", [&](QSqlQuery &q) {
-    if (!q.prepare(QStringLiteral(
-            "UPDATE feeds_ex SET value=? WHERE feedId=? AND name='showNotification'")))
-      return false;
-    while (treeWidgetItem) {
-      q.bindValue(0, treeWidgetItem->checkState(0) == Qt::Checked ? 1 : 0);
-      q.bindValue(1, treeWidgetItem->text(1).toInt());
-      if (!q.exec()) return false;
-      treeWidgetItem = feedsTreeNotify_->itemBelow(treeWidgetItem);
+  // Only create missing rows on OK, inside the same transaction as the edits.
+  QSqlQuery insert(db);
+  if (!insert.prepare(QStringLiteral(
+          "INSERT INTO feeds_ex(feedId, name, value) VALUES (?, 'showNotification', ?)"))) {
+    error = insert.lastError().text();
+    return false;
+  }
+  const auto *root = feedsTreeNotify_->topLevelItem(0);
+  for (QTreeWidgetItemIterator it(feedsTreeNotify_); *it; ++it) {
+    const auto *item = *it;
+    if (item == root) continue;
+    const int id = item->text(1).toInt();
+    const int checked = item->checkState(0) == Qt::Checked ? 1 : 0;
+    q.bindValue(0, checked);
+    q.bindValue(1, id);
+    if (!q.exec()) return false;
+    if (q.numRowsAffected() == 0) {
+      insert.bindValue(0, id);
+      insert.bindValue(1, checked);
+      if (!insert.exec()) {
+        error = insert.lastError().text();
+        return false;
+      }
     }
-    return true;
-  })) return;
+  }
+  return true;
 }

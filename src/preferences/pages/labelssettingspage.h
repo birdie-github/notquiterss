@@ -10,6 +10,7 @@
 
 class QPushButton;
 class QSqlDatabase;
+class QSqlQuery;
 class QTreeWidget;
 class QTreeWidgetItem;
 struct OptionSearchEntry;
@@ -26,7 +27,7 @@ public:
                               int pageIndex = -1);
 
   void load();
-  void apply(QSqlDatabase &db);
+  [[nodiscard]] bool apply(QSqlDatabase &db, QSqlQuery &q, QString &error);
   const QStringList &modifiedIds() const { return idLabels_; }
 
 signals:

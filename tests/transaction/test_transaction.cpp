@@ -22,6 +22,25 @@ private slots:
     db = QSqlDatabase();
     QSqlDatabase::removeDatabase("transaction-test");
   }
+  void closedConnectionHasDiagnostic() {
+    db.close();
+    QString error;
+    QVERIFY(!DbTransaction::run(db, "closed", [](QSqlQuery &) { return true; }, &error));
+    QVERIFY(!error.trimmed().isEmpty());
+  }
+  void innerFailurePreservesDetailAndRollsBack() {
+    QString error;
+    QVERIFY(!DbTransaction::run(db, "inner failure", [&](QSqlQuery &outer) {
+      if (!outer.exec("INSERT INTO parent VALUES(1)")) return false;
+      QSqlQuery inner(db);
+      if (inner.exec("INSERT INTO missing_table VALUES(1)")) return true;
+      error = inner.lastError().text();
+      return false;
+    }, &error));
+    QVERIFY(error.contains("missing_table"));
+    QSqlQuery q(db);
+    QVERIFY(q.exec("INSERT INTO parent VALUES(1)"));
+  }
   void failedBeginPreservesOuterTransaction() {
     QVERIFY(db.transaction());
     QSqlQuery q(db);

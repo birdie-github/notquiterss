@@ -59,7 +59,7 @@ signals:
   void signalSetFeedsFilter(bool clicked = false);
 
 protected:
-  QString getIdFeedsString(int idFolder, int idException = -1);
+  QString getIdFeedsString(int idFolder, QString &error, int idException = -1);
   QSqlDatabase db_;
 };
 

@@ -21,6 +21,8 @@ template<class Work>
   detail.clear();
   if (!db.transaction()) {
     detail = db.lastError().text();
+    if (detail.trimmed().isEmpty())
+      detail = QCoreApplication::translate("Database", "Could not start the database transaction.");
     qWarning() << operation << "begin failed:" << detail;
     return false;
   }
@@ -31,20 +33,25 @@ template<class Work>
     if (!db.rollback()) {
       const QString reason = db.lastError().text();
       qCritical() << operation << "rollback failed:" << reason;
-      detail += '\n' + QCoreApplication::translate("Database", "Rollback failed: %1").arg(reason);
+      detail += QLatin1Char('\n');
+      detail += reason.trimmed().isEmpty()
+          ? QCoreApplication::translate("Database", "Could not roll back the database transaction.")
+          : QCoreApplication::translate("Database", "Rollback failed: %1").arg(reason);
     }
   });
   {
     QSqlQuery query(db);
     if (!work(query)) {
-      if (detail.isEmpty()) detail = query.lastError().text();
-      if (detail.isEmpty()) detail = QCoreApplication::translate("Database", "Database operation failed.");
+      if (detail.trimmed().isEmpty()) detail = query.lastError().text();
+      if (detail.trimmed().isEmpty()) detail = QCoreApplication::translate("Database", "Database operation failed.");
       qWarning() << operation << "failed:" << detail;
       return false;
     }
   }
   if (!db.commit()) {
     detail = db.lastError().text();
+    if (detail.trimmed().isEmpty())
+      detail = QCoreApplication::translate("Database", "Could not commit the database transaction.");
     qWarning() << operation << "commit failed:" << detail;
     return false;
   }

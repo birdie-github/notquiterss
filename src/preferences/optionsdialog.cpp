@@ -17,6 +17,8 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "optionsdialog.h"
+#include "database/transaction.h"
+#include <QMessageBox>
 
 #include "app/mainapplication.h"
 #include "mainwindow/mainwindow.h"
@@ -244,11 +246,25 @@ void OptionsDialog::acceptDialog()
   if (isPageSaveEligible(PageNetwork) && networkPage_ && !networkPage_->validate()) return;
   if (isPageSaveEligible(PageBrowser) && browserPage_ && !browserPage_->validate()) return;
 
+  const bool labels = isPageSaveEligible(PageLabels) && labelsPage_ &&
+                      !labelsPage_->modifiedIds().isEmpty();
+  const bool notifications = isPageSaveEligible(PageNotifications) &&
+                             feedsNotifierDlg_ && feedsNotifierDlg_->isLoaded();
+  const bool passwords = isPageSaveEligible(PagePasswords) && passwordsPage_;
+  if (labels || notifications || passwords) {
+    QString error;
+    if (!DbTransaction::run(db_, "Save Options", [&](QSqlQuery &q) {
+      return (!labels || labelsPage_->apply(db_, q, error)) &&
+             (!notifications || feedsNotifierDlg_->apply(db_, q, error)) &&
+             (!passwords || passwordsPage_->apply(q));
+    }, &error)) {
+      QMessageBox::warning(this, tr("Options"), tr("Could not save settings:\n%1").arg(error));
+      return;
+    }
+  }
+
   if (isPageSaveEligible(PageGeneral) && generalPage_) generalPage_->save();
   if (isPageSaveEligible(PageNetwork) && networkPage_) networkPage_->save();
-  if (isPageSaveEligible(PageLabels) && labelsPage_) labelsPage_->apply(db_);
-  if (isPageSaveEligible(PageNotifications) && feedsNotifierDlg_) feedsNotifierDlg_->apply(db_);
-  if (isPageSaveEligible(PagePasswords) && passwordsPage_) passwordsPage_->apply(db_);
   accept();
 }
 
@@ -392,7 +408,13 @@ QWidget *OptionsDialog::createNotifierWidget()
 void OptionsDialog::openFeedsNotifierDlg()
 {
   if (!feedsNotifierDlg_) feedsNotifierDlg_ = new NotifierFeedsDialog(this);
-  feedsNotifierDlg_->load(db_, mainApp->mainWindow()->defaultIconFeeds_);
+  QString error;
+  if (!feedsNotifierDlg_->load(db_, mainApp->mainWindow()->defaultIconFeeds_, error)) {
+    QString message = tr("Could not load notification settings.");
+    if (!error.isEmpty()) message += QLatin1Char('\n') + error;
+    QMessageBox::warning(this, tr("Options"), message);
+    return;
+  }
   feedsNotifierDlg_->exec();
 }
 
