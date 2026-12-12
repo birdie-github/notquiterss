@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "common/logfile.h"
+#include "database/transaction.h"
 #include "database/credentialstore.h"
 #include "network/credentialscope.h"
 #include "network/feedurl.h"
@@ -889,31 +890,15 @@ void UpdateObject::slotNextUpdateFeed(bool finish)
 void UpdateObject::slotMarkFeedRead(int id, bool isFolder, bool openFeed)
 {
   auto databaseAccess = Database::backgroundAccess();
-  db_.transaction();
-  QSqlQuery q(db_);
-  QString qStr;
-  if (isFolder) {
-    qStr = QString("UPDATE news SET read=2 WHERE read!=2 AND deleted==0 AND (%1)").
-        arg(getIdFeedsString(id));
-    q.exec(qStr);
-    qStr = QString("UPDATE news SET new=0 WHERE new==1 AND (%1)").
-        arg(getIdFeedsString(id));
-    q.exec(qStr);
-  } else {
-    if (openFeed) {
-      qStr = QString("UPDATE news SET read=2 WHERE feedId=='%1' AND read!=2 AND deleted==0").
-          arg(id);
-      q.exec(qStr);
-    } else {
-      QString qStr = QString("UPDATE news SET read=1 WHERE feedId=='%1' AND read==0").
-          arg(id);
-      q.exec(qStr);
-    }
-    qStr = QString("UPDATE news SET new=0 WHERE feedId=='%1' AND new==1").
-        arg(id);
-    q.exec(qStr);
-  }
-  db_.commit();
+  if (!DbTransaction::run(db_, "Mark articles read", [&](QSqlQuery &q) {
+    const QString scope = isFolder ? getIdFeedsString(id) : QStringLiteral("feedId=%1").arg(id);
+    if (scope.isEmpty()) return false;
+    const QString mark = isFolder || openFeed
+        ? QStringLiteral("UPDATE news SET read=2 WHERE read!=2 AND deleted==0 AND (%1)")
+        : QStringLiteral("UPDATE news SET read=1 WHERE read==0 AND (%1)");
+    return q.exec(mark.arg(scope)) &&
+           q.exec(QStringLiteral("UPDATE news SET new=0 WHERE new==1 AND (%1)").arg(scope));
+  })) return;
 
   if (!openFeed || isFolder)
     slotUpdateStatus(id, true);

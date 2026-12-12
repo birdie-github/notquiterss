@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "mainwindow.h"
+#include "database/transaction.h"
 #include "database/credentialstore.h"
 #include "network/credentialscope.h"
 #include "backup/databasebackup.h"
@@ -696,9 +697,6 @@ void MainWindow::showFeedPropertiesDlg()
     return;
   }
 
-  if (!mainApp->storeDBMemory())
-    db_.transaction();
-
   const auto columns = feedPropertiesDialog->columnSettings();
   properties = feedPropertiesDialog->getFeedProperties();
   delete feedPropertiesDialog;
@@ -706,42 +704,79 @@ void MainWindow::showFeedPropertiesDlg()
   index = feedsModel_->indexById(feedId);
 
   const int preloadMode = properties.display.useGlobalPreload ? -1 : properties.display.preloadPages;
-  QSqlQuery q;
-  q.prepare("UPDATE feeds SET text = ?, xmlUrl = ?, displayOnStartup = ?, "
-            "displayEmbeddedImages = ?, preloadImages = ?, displayNews = ?, layoutDirection = ?, "
-            "label = ?, duplicateNewsMode = ?, addSingleNewsAnyDateOn = ?, avoidedOldSingleNewsDateOn = ?, avoidedOldSingleNewsDate = ?,"
-            " authentication = ?, disableUpdate = ?, "
-            "javaScriptEnable = ? WHERE id == ?");
-  q.addBindValue(properties.general.text);
-  q.addBindValue(properties.general.url);
-  q.addBindValue(properties.general.displayOnStartup);
-  q.addBindValue(properties.display.displayEmbeddedImages);
-  q.addBindValue(preloadMode);
-  q.addBindValue(properties.display.displayNews);
-  q.addBindValue(properties.display.layoutDirection);
-  if (properties.general.starred)
-    q.addBindValue("starred");
-  else
-    q.addBindValue("");
-  q.addBindValue(properties.general.duplicateNewsMode ? 1 : 0);
-  q.addBindValue(properties.general.addSingleNewsAnyDateOn ? 1 : 0);
-  q.addBindValue(properties.general.avoidedOldSingleNewsDateOn ? 1 : 0);
-  q.addBindValue(properties.general.avoidedOldSingleNewsDate);
-  q.addBindValue(properties.authentication.on ? 1 : 0);
-  q.addBindValue(properties.general.disableUpdate ? 1 : 0);
-  q.addBindValue(properties.display.javaScriptEnable);
-  q.addBindValue(feedId);
-  q.exec();
-
   properties.column.sortBy = columns.sortBy;
   properties.column.sortType = columns.sortOrder;
 
-  q.prepare("UPDATE feeds SET columns = ?, sort = ?, sortType = ? WHERE id == ?");
-  q.addBindValue(columns.columns);
-  q.addBindValue(properties.column.sortBy);
-  q.addBindValue(properties.column.sortType);
-  q.addBindValue(feedId);
-  q.exec();
+  // Store inheritance explicitly; matching the global interval is still custom.
+  const int updateMode = properties.general.useGlobalUpdate ? -1 :
+                         (properties.general.updateEnable ? 1 : 0);
+  QString error;
+  if (!DbTransaction::run(db_, "Save feed properties", [&](QSqlQuery &q) {
+    if (!q.prepare("UPDATE feeds SET text = ?, xmlUrl = ?, displayOnStartup = ?, "
+              "displayEmbeddedImages = ?, preloadImages = ?, displayNews = ?, layoutDirection = ?, "
+              "label = ?, duplicateNewsMode = ?, addSingleNewsAnyDateOn = ?, avoidedOldSingleNewsDateOn = ?, avoidedOldSingleNewsDate = ?,"
+              " authentication = ?, disableUpdate = ?, "
+              "javaScriptEnable = ? WHERE id == ?")) return false;
+    q.addBindValue(properties.general.text);
+    q.addBindValue(properties.general.url);
+    q.addBindValue(properties.general.displayOnStartup);
+    q.addBindValue(properties.display.displayEmbeddedImages);
+    q.addBindValue(preloadMode);
+    q.addBindValue(properties.display.displayNews);
+    q.addBindValue(properties.display.layoutDirection);
+    if (properties.general.starred)
+      q.addBindValue("starred");
+    else
+      q.addBindValue("");
+    q.addBindValue(properties.general.duplicateNewsMode ? 1 : 0);
+    q.addBindValue(properties.general.addSingleNewsAnyDateOn ? 1 : 0);
+    q.addBindValue(properties.general.avoidedOldSingleNewsDateOn ? 1 : 0);
+    q.addBindValue(properties.general.avoidedOldSingleNewsDate);
+    q.addBindValue(properties.authentication.on ? 1 : 0);
+    q.addBindValue(properties.general.disableUpdate ? 1 : 0);
+    q.addBindValue(properties.display.javaScriptEnable);
+    q.addBindValue(feedId);
+    if (!q.exec()) return false;
+    if (q.numRowsAffected() != 1) {
+      error = tr("The feed no longer exists.");
+      return false;
+    }
+
+    if (!q.prepare("UPDATE feeds SET columns = ?, sort = ?, sortType = ? WHERE id == ?")) return false;
+    q.addBindValue(columns.columns);
+    q.addBindValue(properties.column.sortBy);
+    q.addBindValue(properties.column.sortType);
+    q.addBindValue(feedId);
+    if (!q.exec()) return false;
+
+    if (!q.prepare("UPDATE feeds SET updateIntervalEnable = ?, updateInterval = ?, "
+              "updateIntervalType = ? WHERE id == ?")) return false;
+    q.addBindValue(updateMode);
+    q.addBindValue(properties.general.updateInterval);
+    q.addBindValue(properties.general.intervalType);
+    q.addBindValue(feedId);
+    if (!q.exec()) return false;
+
+    if (properties.general.image != properties_tmp.general.image) {
+      if (!q.prepare("UPDATE feeds SET image = ? WHERE id == ?")) return false;
+      q.addBindValue(properties.general.image.toBase64());
+      q.addBindValue(feedId);
+      if (!q.exec()) return false;
+    }
+
+    if (feedsModel_->dataField(index, "authentication").toInt() || properties.authentication.on) {
+      if (!CredentialStore::save(db_, CredentialScope::feed(QUrl(properties.general.url)),
+                                 properties.authentication.user, properties.authentication.pass,
+                                 properties.authentication.on)) {
+        error = tr("Could not save feed credentials.");
+        return false;
+      }
+    }
+    return true;
+  }, &error)) {
+    QMessageBox::warning(this, tr("Could not save feed properties"), error);
+    return;
+  }
 
   QModelIndex indexColumns = feedsModel_->indexSibling(index, "columns");
   QModelIndex indexSort = feedsModel_->indexSibling(index, "sort");
@@ -752,12 +787,6 @@ void MainWindow::showFeedPropertiesDlg()
 
   if (currentNewsTab->feedId_ == feedId)
     currentNewsTab->newsHeader_->setColumns(index);
-
-  if (feedsModel_->dataField(index, "authentication").toInt() || properties.authentication.on) {
-    CredentialStore::save(db_, CredentialScope::feed(QUrl(properties.general.url)),
-                          properties.authentication.user, properties.authentication.pass,
-                          properties.authentication.on);
-  }
 
   QPersistentModelIndex indexText    = feedsModel_->indexSibling(index, "text");
   QPersistentModelIndex indexUrl     = feedsModel_->indexSibling(index, "xmlUrl");
@@ -790,17 +819,6 @@ void MainWindow::showFeedPropertiesDlg()
   feedsModel_->setData(indexDisableUpdate, properties.general.disableUpdate ? 1 : 0);
   feedsModel_->setData(indexJavaScript, properties.display.javaScriptEnable);
 
-  // Store inheritance explicitly; matching the global interval is still custom.
-  const int updateMode = properties.general.useGlobalUpdate ? -1 :
-                         (properties.general.updateEnable ? 1 : 0);
-  q.prepare("UPDATE feeds SET updateIntervalEnable = ?, updateInterval = ?, "
-            "updateIntervalType = ? WHERE id == ?");
-  q.addBindValue(updateMode);
-  q.addBindValue(properties.general.updateInterval);
-  q.addBindValue(properties.general.intervalType);
-  q.addBindValue(feedId);
-  q.exec();
-
   QPersistentModelIndex indexUpdateEnable   = feedsModel_->indexSibling(index, "updateIntervalEnable");
   QPersistentModelIndex indexUpdateInterval = feedsModel_->indexSibling(index, "updateInterval");
   QPersistentModelIndex indexIntervalType   = feedsModel_->indexSibling(index, "updateIntervalType");
@@ -809,10 +827,6 @@ void MainWindow::showFeedPropertiesDlg()
   feedsModel_->setData(indexIntervalType, properties.general.intervalType);
 
   if (properties.general.image != properties_tmp.general.image) {
-    q.prepare("UPDATE feeds SET image = ? WHERE id == ?");
-    q.addBindValue(properties.general.image.toBase64());
-    q.addBindValue(feedId);
-    q.exec();
     slotIconFeedUpdate(feedId, properties.general.image);
   }
 
@@ -825,8 +839,6 @@ void MainWindow::showFeedPropertiesDlg()
     }
   }
 
-  if (!mainApp->storeDBMemory())
-    db_.commit();
   const bool preloadChanged =
       properties.display.useGlobalPreload != properties_tmp.display.useGlobalPreload ||
       (!properties.display.useGlobalPreload &&

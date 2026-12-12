@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "feedreadstate.h"
+#include "database/transaction.h"
 #include <utility>
 #include "database/database.h"
 #include "feeds/feedcounters.h"
@@ -286,7 +287,14 @@ QString FeedReadState::getIdFeedsString(const QSqlDatabase &db, int idFolder, in
 
 QString FeedReadState::getIdFeedsString(int idFolder, int idException)
 {
-  return getIdFeedsString(db_, idFolder, idException);
+  bool ok;
+  QSqlError error;
+  const auto ids = getIdFeedsInList(db_, idFolder, &ok, &error);
+  if (!ok) {
+    qWarning() << "Cannot resolve folder membership:" << error;
+    return {};
+  }
+  return buildInPredicate(QStringLiteral("feedId"), ids, idException);
 }
 
 QList<int> FeedReadState::getIdFeedsInList(const QSqlDatabase &db, int idFolder,
@@ -341,33 +349,18 @@ QList<int> FeedReadState::getIdFeedsInList(const QSqlDatabase &db, int idFolder,
 void FeedReadState::slotSetFeedRead(int readType, int feedId, int idException, QList<int> idNewsList,
                                     bool markAllRead, bool markCurrentNewsRead)
 {
-  QSqlDatabase db = db_;
-  QSqlQuery q(db);
-
   if (readType != FeedReadSwitchingTab) {
-    db.transaction();
-    QString idFeedsStr = getIdFeedsString(feedId, idException);
-    if (markAllRead) {
-      if (idFeedsStr == "feedId=-1") {
-        q.exec(QString("UPDATE news SET read=2 WHERE feedId='%1' AND read!=2").arg(feedId));
-      } else {
-        q.exec(QString("UPDATE news SET read=2 WHERE (%1) AND read!=2").arg(idFeedsStr));
-      }
-    } else {
-      if (idFeedsStr == "feedId=-1") {
-        q.exec(QString("UPDATE news SET read=2 WHERE feedId='%1' AND read=1").arg(feedId));
-      } else {
-        q.exec(QString("UPDATE news SET read=2 WHERE (%1) AND read=1").arg(idFeedsStr));
-      }
-    }
-    if (idFeedsStr == "feedId=-1") {
-      q.exec(QString("UPDATE news SET new=0 WHERE feedId='%1' AND new=1").arg(feedId));
-    } else {
-      q.exec(QString("UPDATE news SET new=0 WHERE (%1) AND new=1").arg(idFeedsStr));
-    }
-    if (markCurrentNewsRead)
-      q.exec(QString("UPDATE news SET read=2 WHERE id IN (SELECT currentNews FROM feeds WHERE id='%1')").arg(feedId));
-    db.commit();
+    if (!DbTransaction::run(db_, "Mark feed read", [&](QSqlQuery &q) {
+      QString scope = getIdFeedsString(feedId, idException);
+      if (scope.isEmpty()) return false;
+      if (scope == "feedId=-1") scope = QStringLiteral("feedId=%1").arg(feedId);
+      const QString condition = markAllRead ? QStringLiteral("read!=2") : QStringLiteral("read=1");
+      if (!q.exec(QStringLiteral("UPDATE news SET read=2 WHERE (%1) AND %2").arg(scope, condition)) ||
+          !q.exec(QStringLiteral("UPDATE news SET new=0 WHERE (%1) AND new=1").arg(scope)))
+        return false;
+      return !markCurrentNewsRead || q.exec(QStringLiteral(
+          "UPDATE news SET read=2 WHERE id IN (SELECT currentNews FROM feeds WHERE id=%1)").arg(feedId));
+    })) return;
 
     slotRecountFeedCounts(feedId);
     emit requestCategoryCounts();
@@ -376,10 +369,10 @@ void FeedReadState::slotSetFeedRead(int readType, int feedId, int idException, Q
   } else {
     if (!idNewsList.isEmpty()) {
       const QString idStr = buildInPredicate(QStringLiteral("id"), idNewsList);
-      db.transaction();
-      q.exec(QStringLiteral("UPDATE news SET read=2 WHERE (%1) AND read==1").arg(idStr));
-      q.exec(QStringLiteral("UPDATE news SET new=0 WHERE (%1) AND new==1").arg(idStr));
-      db.commit();
+      if (!DbTransaction::run(db_, "Mark tab articles read", [&](QSqlQuery &q) {
+        return q.exec(QStringLiteral("UPDATE news SET read=2 WHERE (%1) AND read==1").arg(idStr)) &&
+               q.exec(QStringLiteral("UPDATE news SET new=0 WHERE (%1) AND new==1").arg(idStr));
+      })) return;
     }
 
     if (feedId > -1)

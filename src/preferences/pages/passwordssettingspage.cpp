@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "passwordssettingspage.h"
+#include "database/transaction.h"
 
 #include "database/credentialstore.h"
 #include "preferences/optionsdialog.h"
@@ -69,13 +70,14 @@ void PasswordsSettingsPage::load()
 void PasswordsSettingsPage::apply(QSqlDatabase &db)
 {
   if (!loadPasswordsOk_) return;
-  db.transaction();
-  for (int i = 0; i < passTree_->topLevelItemCount(); ++i) {
-    if (passTree_->topLevelItem(i)->isHidden()) {
-      CredentialStore::removeById(db, passTree_->topLevelItem(i)->text(0).toInt());
+  if (!DbTransaction::run(db, "Remove saved passwords", [&](QSqlQuery &) {
+    for (int i = 0; i < passTree_->topLevelItemCount(); ++i) {
+      const auto *item = passTree_->topLevelItem(i);
+      if (item->isHidden() && !CredentialStore::removeById(db, item->text(0).toInt()))
+        return false;
     }
-  }
-  db.commit();
+    return true;
+  })) return;
 }
 
 void PasswordsSettingsPage::deleteSelected()
