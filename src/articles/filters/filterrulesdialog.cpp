@@ -256,11 +256,8 @@ void FilterRulesDialog::setData()
         itemAction->setColor(q.value(1).toString());
       }
     }
-    if (actionsLayout_->count() == 0) {
-      ItemAction *itemAction = addAction();
-      itemAction->comboBox1_->setPlaceholderText(tr("Select an action..."));
-      itemAction->comboBox1_->setCurrentIndex(-1);
-    }
+    if (actionsLayout_->count() == 0)
+      addPlaceholderAction();
   }
 }
 
@@ -468,10 +465,17 @@ ItemAction *FilterRulesDialog::addAction()
   return itemAction;
 }
 
+void FilterRulesDialog::addPlaceholderAction()
+{
+  ItemAction *itemAction = addAction();
+  itemAction->comboBox1_->setPlaceholderText(tr("Select an action..."));
+  itemAction->comboBox1_->setCurrentIndex(-1);
+}
+
 void FilterRulesDialog::deleteAction(ItemAction *item)
 {
   delete item;
   if (actionsLayout_->count() == 2) {
-    addAction();
+    addPlaceholderAction();
   }
 }

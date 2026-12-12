@@ -47,6 +47,7 @@ private slots:
 
 private:
   void setData();
+  void addPlaceholderAction();
 
   QCheckBox *allFeeds_;
   QTreeWidget *feedsTree_;
