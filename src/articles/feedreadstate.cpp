@@ -24,7 +24,23 @@
 #include <QQueue>
 #include <QSet>
 #include <QSqlDriver>
+#include <QStringList>
 #include <QThread>
+
+namespace {
+QString buildInPredicate(const QString &column, const QList<int> &ids, int excludeId = -1)
+{
+  QStringList literals;
+  literals.reserve(ids.size());
+  for (int id : ids) {
+    if (id == excludeId) continue;
+    literals.append(QString::number(id));
+  }
+  if (literals.isEmpty())
+    return column + QStringLiteral("=-1");
+  return column + QStringLiteral(" IN (") + literals.join(QLatin1Char(',')) + QLatin1Char(')');
+}
+} // namespace
 
 FeedReadState::FeedReadState(QObject *parent)
   : QObject(parent)
@@ -265,14 +281,7 @@ void FeedReadState::slotRecountFeedCounts(int feedId, bool updateViewport)
 
 QString FeedReadState::getIdFeedsString(const QSqlDatabase &db, int idFolder, int idException)
 {
-  const QList<int> idList = getIdFeedsInList(db, idFolder);
-  QString str;
-  for (int id : idList) {
-    if (id == idException) continue;
-    if (!str.isEmpty()) str.append(QLatin1String(" OR "));
-    str.append(QStringLiteral("feedId=%1").arg(id));
-  }
-  return str.isEmpty() ? QStringLiteral("feedId=-1") : str;
+  return buildInPredicate(QStringLiteral("feedId"), getIdFeedsInList(db, idFolder), idException);
 }
 
 QString FeedReadState::getIdFeedsString(int idFolder, int idException)
@@ -365,16 +374,11 @@ void FeedReadState::slotSetFeedRead(int readType, int feedId, int idException, Q
 
     slotRefreshInfoTray();
   } else {
-    QString idStr;
-    for (int newsId : std::as_const(idNewsList)) {
-      if (!idStr.isEmpty()) idStr.append(" OR ");
-      idStr.append(QString("id='%1'").arg(newsId));
-    }
-
     if (!idNewsList.isEmpty()) {
+      const QString idStr = buildInPredicate(QStringLiteral("id"), idNewsList);
       db.transaction();
-      q.exec(QString("UPDATE news SET read=2 WHERE (%1) AND read==1").arg(idStr));
-      q.exec(QString("UPDATE news SET new=0 WHERE (%1) AND new==1").arg(idStr));
+      q.exec(QStringLiteral("UPDATE news SET read=2 WHERE (%1) AND read==1").arg(idStr));
+      q.exec(QStringLiteral("UPDATE news SET new=0 WHERE (%1) AND new==1").arg(idStr));
       db.commit();
     }
 
