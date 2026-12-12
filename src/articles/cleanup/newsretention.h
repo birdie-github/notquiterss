@@ -48,11 +48,19 @@ inline bool expired(const QString &published, const QDateTime &limit)
   return limit.isValid() && date.isValid() && date < limit;
 }
 
+inline bool isDeleteProtected(bool protectStarred, bool protectLabeled,
+                              int starred, const QString &label)
+{
+  if (protectStarred && starred != 0) return true;
+  if (protectLabeled && !label.isEmpty() && label != QLatin1String(",")) return true;
+  return false;
+}
+
 inline bool isEligible(const Policy &policy, int read, int starred, const QString &label)
 {
   if (policy.neverUnreadCleanUp && read == 0) return false;
-  if (policy.neverStarCleanUp && starred != 0) return false;
-  if (policy.neverLabelCleanUp && !label.isEmpty() && label != QLatin1String(",")) return false;
+  if (isDeleteProtected(policy.neverStarCleanUp, policy.neverLabelCleanUp, starred, label))
+    return false;
   return true;
 }
 

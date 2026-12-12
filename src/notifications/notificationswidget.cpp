@@ -21,6 +21,7 @@
 #include <QScreen>
 
 #include "app/mainapplication.h"
+#include "articles/cleanup/newsretention.h"
 #include "notificationsfeeditem.h"
 #include "notificationsnewsitem.h"
 #include "preferences/optionsdialog.h"
@@ -266,7 +267,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
 
       int cntNewNews = 0;
 
-      qStr = QString("SELECT id, title FROM news WHERE new=1 AND feedId=='%1' ORDER BY received DESC").
+      qStr = QString("SELECT id, title, starred, label FROM news WHERE new=1 AND feedId=='%1' ORDER BY received DESC").
           arg(idFeed);
       q.exec(qStr);
       while (q.next()) {
@@ -305,6 +306,9 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
         newsItem->iconLabel_->setVisible(showIconFeedNotify);
         newsItem->openExternalBrowserButton_->setVisible(showButtonExBrowserNotify);
         newsItem->deleteButton_->setVisible(showButtonDeleteNotify);
+        newsItem->setDeleteProtected(NewsRetention::isDeleteProtected(
+            mainWindow->notDeleteStarred_, mainWindow->notDeleteLabeled_,
+            q.value(2).toInt(), q.value(3).toString()));
         pageLayout_->addWidget(newsItem);
 
         connect(newsItem, &NewsItem::signalMarkRead, this, &NotificationWidget::slotMarkRead);
@@ -360,6 +364,9 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
         newsItem->iconLabel_->setVisible(showIconFeedNotify);
         newsItem->openExternalBrowserButton_->setVisible(showButtonExBrowserNotify);
         newsItem->deleteButton_->setVisible(showButtonDeleteNotify);
+        newsItem->setDeleteProtected(NewsRetention::isDeleteProtected(
+            mainWindow->notDeleteStarred_, mainWindow->notDeleteLabeled_,
+            q.value(2).toInt(), q.value(3).toString()));
         pageLayout_->addWidget(newsItem);
       }
     }
@@ -492,6 +499,16 @@ void NotificationWidget::slotMarkRead(int feedId, int newsId, int read)
 
 void NotificationWidget::slotDeleteNews(int feedId, int newsId)
 {
+  auto *newsItem = qobject_cast<NewsItem *>(sender());
+  if (!idFeedList_.isEmpty()) {
+    if (const auto *mainWindow = mainApp->mainWindow();
+        mainWindow && mainWindow->isNewsDeleteProtected(newsId)) {
+      if (newsItem) newsItem->setDeleteProtected(true);
+      return;
+    }
+  }
+  if (newsItem) newsItem->markDeleted();
+
   cntReadNews_++;
   if (cntReadNews_ == cntAllNews_) {
     emit signalClose();

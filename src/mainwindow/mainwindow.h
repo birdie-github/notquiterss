@@ -98,6 +98,7 @@ public:
   QSystemTrayIcon *trayIcon() const;
 
   void recountCategoryCounts();
+  bool isNewsDeleteProtected(int newsId) const;
 
   void setToolBarStyle(const QString &styleStr);
   void setToolBarIconSize(QToolBar *toolbar, const QString &iconSizeStr);

@@ -18,7 +18,9 @@
 * ============================================================ */
 #include "mainwindow.h"
 #include "app/mainapplication.h"
+#include "articles/cleanup/newsretention.h"
 #include "preferences/settings.h"
+#include <QDebug>
 #include <utility>
 
 #if defined(Q_OS_WIN)
@@ -254,8 +256,30 @@ void MainWindow::slotMarkReadNewsInNotification(int feedId, int newsId, int read
   recountCategoryCounts();
 }
 
+bool MainWindow::isNewsDeleteProtected(int newsId) const
+{
+  if (!notDeleteStarred_ && !notDeleteLabeled_) return false;
+
+  QSqlQuery q(db_);
+  if (!q.prepare(QStringLiteral("SELECT starred, label FROM news WHERE id=?"))) {
+    qWarning() << "Could not prepare delete protection check for article" << newsId << q.lastError();
+    return true;
+  }
+  q.addBindValue(newsId);
+  if (!q.exec()) {
+    qWarning() << "Could not check delete protection for article" << newsId << q.lastError();
+    return true;
+  }
+  if (!q.next()) return false;
+  return NewsRetention::isDeleteProtected(
+      notDeleteStarred_, notDeleteLabeled_,
+      q.value(0).toInt(), q.value(1).toString());
+}
+
 void MainWindow::slotDeleteNewsInNotification(int feedId, int newsId)
 {
+  if (isNewsDeleteProtected(newsId)) return;
+
   mainApp->sqlQueryExec(QString("UPDATE news SET new=0, read=2, deleted=1, deleteDate='%1' WHERE id=='%2'").
                arg(QDateTime::currentDateTime().toString(Qt::ISODate)).
                arg(newsId));

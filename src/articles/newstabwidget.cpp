@@ -857,15 +857,11 @@ NewsTabWidget::SelectedBatch NewsTabWidget::collectNewsBatch(
 bool NewsTabWidget::isDeleteProtected(int row, int starredCol, int labelCol) const
 {
   if (type_ == TabTypeDel) return false;
-  if (mainWindow_->notDeleteStarred_ &&
-      newsModel_->index(row, starredCol).data(Qt::EditRole).toInt()) {
-    return true;
-  }
-  if (mainWindow_->notDeleteLabeled_) {
-    const QString labelStr = newsModel_->index(row, labelCol).data(Qt::EditRole).toString();
-    if (!labelStr.isEmpty() && labelStr != QLatin1String(",")) return true;
-  }
-  return false;
+  return NewsRetention::isDeleteProtected(
+      mainWindow_->notDeleteStarred_,
+      mainWindow_->notDeleteLabeled_,
+      newsModel_->index(row, starredCol).data(Qt::EditRole).toInt(),
+      newsModel_->index(row, labelCol).data(Qt::EditRole).toString());
 }
 
 bool NewsTabWidget::execBatchNewsUpdate(const QString &sqlPrefix,

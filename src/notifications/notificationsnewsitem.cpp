@@ -91,6 +91,31 @@ void NewsItem::setColorText(const QString &color, const QString &linkColor)
                             arg(color).arg(linkColor));
 }
 
+void NewsItem::setDeleteProtected(bool protectedDeletion)
+{
+  if (protectedDeletion) {
+    deleteButton_->setIcon(QIcon(QStringLiteral(":/images/padlock")));
+    deleteButton_->setToolTip(tr("Protected from deletion (starred or labeled)"));
+    deleteButton_->setCursor(Qt::ArrowCursor);
+    deleteButton_->setAttribute(Qt::WA_AlwaysShowToolTips);
+    deleteButton_->setEnabled(false);
+  } else {
+    deleteButton_->setIcon(QIcon(QStringLiteral(":/images/editClear")));
+    deleteButton_->setToolTip(tr("Delete News"));
+    deleteButton_->unsetCursor();
+    deleteButton_->setAttribute(Qt::WA_AlwaysShowToolTips, false);
+    deleteButton_->setEnabled(true);
+  }
+}
+
+void NewsItem::markDeleted()
+{
+  QFont font = textLabel_->font();
+  font.setBold(false);
+  textLabel_->setFont(font);
+  setDisabled(true);
+}
+
 bool NewsItem::eventFilter(QObject *obj, QEvent *event)
 {
   if ((event->type() == QEvent::MouseButtonPress) && isEnabled()) {
@@ -144,9 +169,5 @@ void NewsItem::markRead()
 
 void NewsItem::deleteNews()
 {
-  QFont font = textLabel_->font();
-  font.setBold(false);
-  textLabel_->setFont(font);
-  setDisabled(true);
   emit signalDeleteNews(feedId_, newsId_);
 }

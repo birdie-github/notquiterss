@@ -34,6 +34,8 @@ public:
   void setText(const QString &text);
   void setFontText(const QFont & font);
   void setColorText(const QString &color, const QString &linkColor);
+  void setDeleteProtected(bool protectedDeletion);
+  void markDeleted();
 
   QLabel *iconLabel_;
   ToolButton *readButton_;
