@@ -309,6 +309,9 @@ bool ParseObject::storeFeed(const QDomDocument &doc, int feedId, int &newCount,
 {
   // extract feed id, duplicate news mode and date to avoid from feed table
   parseFeedId_ = feedId;
+  firstInsertedId_ = 0;
+  lastInsertedId_ = 0;
+  insertedCount_ = 0;
   QString feedUrl;
   duplicateNewsMode_ = false;
   addSingleNewsAnyDate_ = false;
@@ -377,7 +380,22 @@ bool ParseObject::storeFeed(const QDomDocument &doc, int feedId, int &newCount,
   q.finish();
 
   if (feedChanged_) {
-    applyUserFilter(feedId, -1, effects);
+    if (insertedCount_ <= 0 || firstInsertedId_ <= 0 ||
+        lastInsertedId_ < firstInsertedId_ ||
+        (lastInsertedId_ - firstInsertedId_) != (insertedCount_ - 1)) {
+      qWarning() << "Inserted article ID range invariant violated for feed" << feedId
+                 << "first=" << firstInsertedId_
+                 << "last=" << lastInsertedId_
+                 << "count=" << insertedCount_;
+      if (!sqlError_.isValid()) {
+        sqlError_ = QSqlError(
+            QString(),
+            tr("Inserted article ID range check failed while filtering feed."),
+            QSqlError::StatementError);
+      }
+      return false;
+    }
+    applyUserFilter(feedId, -1, effects, firstInsertedId_, lastInsertedId_);
     if (sqlError_.isValid()) return false;
     newCount = recountFeedCounts(feedId, feedUrl, updated, lastBuildDate, effects);
   }
@@ -801,7 +819,28 @@ void ParseObject::insertParsedNews(const ParsedNewsItem &newsItem)
   q.addBindValue(read ? 0 : 1);
   q.addBindValue(read ? 2 : 0);
   if (!checkQuery(q.exec(), q)) return;
+  bool idOk = false;
+  const QVariant lastInsertId = q.lastInsertId();
+  const qint64 insertedId = lastInsertId.toLongLong(&idOk);
   q.finish();
+  if (!idOk || insertedId <= 0 ||
+      (insertedCount_ > 0 && insertedId <= lastInsertedId_)) {
+    qWarning() << "Unexpected inserted article ID sequence for feed" << parseFeedId_
+               << "id=" << lastInsertId
+               << "lastInsertedId=" << lastInsertedId_
+               << "insertedCount=" << insertedCount_;
+    if (!sqlError_.isValid()) {
+      sqlError_ = QSqlError(
+          QString(),
+          tr("Unexpected inserted article ID sequence while updating feed."),
+          QSqlError::StatementError);
+    }
+    return;
+  }
+  if (insertedCount_ == 0)
+    firstInsertedId_ = insertedId;
+  lastInsertedId_ = insertedId;
+  ++insertedCount_;
 
   const QDateTime itemDate = QDateTime::fromString(newsItem.updated, Qt::ISODate);
   if (lastBuildDate_ < itemDate)
@@ -878,8 +917,21 @@ void ParseObject::runUserFilter(int feedId, int filterId)
     qCritical() << "Article filter rollback failed:" << db_.lastError();
 }
 
-void ParseObject::applyUserFilter(int feedId, int filterId, UpdateEffects &effects)
+void ParseObject::applyUserFilter(int feedId, int filterId, UpdateEffects &effects,
+                                 qint64 firstNewsId, qint64 lastNewsId)
 {
+  const bool hasRange = (firstNewsId != -1 || lastNewsId != -1);
+  if (hasRange && (firstNewsId <= 0 || lastNewsId < firstNewsId)) {
+    qWarning() << "Invalid article ID range for filter:" << firstNewsId << lastNewsId;
+    if (!sqlError_.isValid()) {
+      sqlError_ = QSqlError(
+          QString(),
+          tr("Invalid article ID range while filtering feed."),
+          QSqlError::StatementError);
+    }
+    return;
+  }
+
   QSqlQuery q(db_);
   bool isAllFilters = true;
 
@@ -947,6 +999,11 @@ void ParseObject::applyUserFilter(int feedId, int filterId, UpdateEffects &effec
       qStr.append(qStr1);
 
     whereStr = QString(" WHERE feedId='%1' AND deleted=0").arg(feedId);
+    if (hasRange) {
+      whereStr.append(QStringLiteral(" AND id BETWEEN %1 AND %2")
+                          .arg(firstNewsId)
+                          .arg(lastNewsId));
+    }
 
     qStr2.clear();
     switch (filterType) {

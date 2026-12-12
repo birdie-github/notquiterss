@@ -116,7 +116,8 @@ private:
     QList<FilterEffects> filters;
   };
   bool storeFeed(const QDomDocument &doc, int feedId, int &newCount, UpdateEffects &effects);
-  void applyUserFilter(int feedId, int filterId, UpdateEffects &effects);
+  void applyUserFilter(int feedId, int filterId, UpdateEffects &effects,
+                       qint64 firstNewsId = -1, qint64 lastNewsId = -1);
   bool checkQuery(bool success, const QSqlQuery &query);
   void publishEffects(const UpdateEffects &effects);
   void parseAtom(const QString &feedUrl, const QDomDocument &doc);
@@ -148,6 +149,9 @@ private:
   int parseFeedId_;
   bool duplicateNewsMode_;
   bool feedChanged_;
+  qint64 firstInsertedId_ = 0;
+  qint64 lastInsertedId_ = 0;
+  qint64 insertedCount_ = 0;
   // Updated in this object's thread, between feed parses.
   bool markIdenticalNewsRead_ = true;
   bool avoidOldNews_ = false;
