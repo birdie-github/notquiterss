@@ -19,7 +19,10 @@
 #include "newsfiltersdialog.h"
 
 #include "app/mainapplication.h"
+#include "database/transaction.h"
 #include <QPointer>
+#include <QSignalBlocker>
+#include <QTimer>
 #include "filterrulesdialog.h"
 #include "feeds/update/parseobject.h"
 #include "preferences/settings.h"
@@ -48,17 +51,18 @@ NewsFiltersDialog::NewsFiltersDialog(QWidget *parent)
   filtersTree_->setHeaderLabels(treeItem);
 
   QSqlQuery q;
-  QString qStr = QString("SELECT id, name, feeds, enable, num FROM filters ORDER BY num");
-  q.exec(qStr);
-  while (q.next()) {
-    QSqlQuery q1;
+  bool needsOrderRepair = false;
+  bool loaded = q.exec("SELECT id, name, feeds, enable, num, COALESCE(NULLIF(num, 0), id) AS position "
+                       "FROM filters ORDER BY position");
+  while (loaded && q.next()) {
+    if (q.value(4).toInt() == 0) needsOrderRepair = true;
     const QString strNameFeeds = feedScopeText(q.value(2).toString());
 
     treeItem.clear();
     treeItem << q.value(0).toString()
              << q.value(1).toString()
              << strNameFeeds
-             << q.value(4).toString();
+             << q.value(5).toString();
     QTreeWidgetItem *treeWidgetItem = new QTreeWidgetItem(treeItem);
     if (q.value(3).toInt() == 1)
       treeWidgetItem->setCheckState(1, Qt::Checked);
@@ -66,16 +70,22 @@ NewsFiltersDialog::NewsFiltersDialog(QWidget *parent)
       treeWidgetItem->setCheckState(1, Qt::Unchecked);
     treeWidgetItem->setToolTip(2, strNameFeeds);
     filtersTree_->addTopLevelItem(treeWidgetItem);
-
-    if (q.value(4).toInt() == 0) {
-      qStr = QString("UPDATE filters SET num='%1' WHERE id=='%1'").
-          arg(q.value(0).toInt());
-      q1.exec(qStr);
-      treeWidgetItem->setText(3, q.value(0).toString());
-    }
+  }
+  if (loaded && !q.lastError().isValid() && needsOrderRepair) {
+    q.finish();
+    loaded = q.exec("UPDATE filters SET num=id WHERE num=0 OR num IS NULL");
+  }
+  if (!loaded || q.lastError().isValid()) {
+    const QString listError = q.lastError().text();
+    filtersTree_->clear();
+    filtersTree_->setDisabled(true);
+    QTimer::singleShot(0, this, [this, listError] {
+      QMessageBox::warning(this, tr("News Filters"), listError);
+    });
   }
 
   QPushButton *newButton = new QPushButton(tr("Create..."), this);
+  newButton->setEnabled(filtersTree_->isEnabled());
   connect(newButton, &QAbstractButton::clicked, this, &NewsFiltersDialog::newFilter);
   QPushButton *editButton = new QPushButton(tr("Edit..."), this);
   connect(editButton, &QAbstractButton::clicked, this, &NewsFiltersDialog::editFilter);
@@ -113,17 +123,26 @@ NewsFiltersDialog::NewsFiltersDialog(QWidget *parent)
   new ReorderableTreeController(
       filtersTree_, moveUpButton, moveDownButton, nullptr,
       {editButton, deleteButton, runFilterButton},
-      [](QTreeWidgetItem *moved, QTreeWidgetItem *other) {
+      [this](QTreeWidgetItem *moved, QTreeWidgetItem *other) {
+        QSqlDatabase db = QSqlDatabase::database();
+        QString error;
+        if (!DbTransaction::run(db, "Reorder article filters", [&](QSqlQuery &q) {
+          if (!q.prepare(QStringLiteral("UPDATE filters SET num=? WHERE id=?"))) return false;
+          for (QTreeWidgetItem *item : {moved, other}) {
+            q.bindValue(0, (item == moved ? other : moved)->text(3).toInt());
+            q.bindValue(1, item->text(0).toInt());
+            if (!q.exec() || q.numRowsAffected() != 1) return false;
+          }
+          return true;
+        }, &error)) {
+          QMessageBox::warning(this, tr("News Filters"),
+                               tr("Could not reorder the filters.\n%1").arg(error));
+          return false;
+        }
         const QString numMoved = moved->text(3);
         moved->setText(3, other->text(3));
         other->setText(3, numMoved);
-        QSqlQuery q;
-        q.prepare(QStringLiteral("UPDATE filters SET num=? WHERE id=?"));
-        for (QTreeWidgetItem *item : {moved, other}) {
-          q.bindValue(0, item->text(3).toInt());
-          q.bindValue(1, item->text(0).toInt());
-          q.exec();
-        }
+        return true;
       });
   connect(filtersTree_, &QAbstractItemView::doubleClicked, this, &NewsFiltersDialog::editFilter);
   connect(filtersTree_, &QTreeWidget::itemChanged, this, &NewsFiltersDialog::slotItemChanged);
@@ -147,16 +166,21 @@ void NewsFiltersDialog::newFilter()
   delete filterRulesDialog.data();
 
   QSqlQuery q;
-  QString qStr = QString("SELECT name, feeds, enable FROM filters WHERE id=='%1'").
+  QString qStr = QString("SELECT name, feeds, enable, num FROM filters WHERE id=='%1'").
       arg(filterId);
-  q.exec(qStr);
-  if (q.next()) {
+  if (!q.exec(qStr) || !q.next()) {
+    QMessageBox::warning(this, tr("News Filters"),
+                         tr("The filter was saved but could not be reloaded.\n%1").arg(q.lastError().text()));
+    return;
+  }
+  {
     const QString strNameFeeds = feedScopeText(q.value(1).toString());
 
     QStringList treeItem;
     treeItem << QString::number(filterId)
              << q.value(0).toString()
-             << strNameFeeds;
+             << strNameFeeds
+             << q.value(3).toString();
     QTreeWidgetItem *treeWidgetItem = new QTreeWidgetItem(treeItem);
     if (q.value(2).toInt() == 1)
       treeWidgetItem->setCheckState(1, Qt::Checked);
@@ -164,8 +188,6 @@ void NewsFiltersDialog::newFilter()
       treeWidgetItem->setCheckState(1, Qt::Unchecked);
     treeWidgetItem->setToolTip(2, strNameFeeds);
     filtersTree_->addTopLevelItem(treeWidgetItem);
-
-    treeWidgetItem->setText(3, q.value(0).toString());
   }
 
   filtersTree_->setCurrentItem(
@@ -193,10 +215,15 @@ void NewsFiltersDialog::editFilter()
   QSqlQuery q;
   QString qStr = QString("SELECT name, feeds FROM filters WHERE id=='%1'").
       arg(filterId);
-  q.exec(qStr);
-  if (q.next()) {
+  if (!q.exec(qStr) || !q.next()) {
+    QMessageBox::warning(this, tr("News Filters"),
+                         tr("The filter was saved but could not be reloaded.\n%1").arg(q.lastError().text()));
+    return;
+  }
+  {
     const QString strNameFeeds = feedScopeText(q.value(1).toString());
 
+    const QSignalBlocker blocker(filtersTree_);
     filtersTree_->topLevelItem(filterRow)->setText(0, QString::number(filterId));
     filtersTree_->topLevelItem(filterRow)->setText(1, q.value(0).toString());
     filtersTree_->topLevelItem(filterRow)->setText(2, strNameFeeds);
@@ -222,11 +249,18 @@ void NewsFiltersDialog::deleteFilter()
   int filterRow = filtersTree_->currentIndex().row();
   int filterId = filtersTree_->topLevelItem(filterRow)->text(0).toInt();
 
-  QSqlQuery q;
-  q.exec(QString("DELETE FROM filters WHERE id='%1'").arg(filterId));
-  q.exec(QString("DELETE FROM filterConditions WHERE idFilter='%1'").arg(filterId));
-  q.exec(QString("DELETE FROM filterActions WHERE idFilter='%1'").arg(filterId));
-  q.finish();
+  QSqlDatabase db = QSqlDatabase::database();
+  QString error;
+  if (!DbTransaction::run(db, "Delete article filter", [&](QSqlQuery &q) {
+    return q.exec(QStringLiteral("DELETE FROM filterConditions WHERE idFilter=%1").arg(filterId))
+        && q.exec(QStringLiteral("DELETE FROM filterActions WHERE idFilter=%1").arg(filterId))
+        && q.exec(QStringLiteral("DELETE FROM filters WHERE id=%1").arg(filterId))
+        && q.numRowsAffected() == 1;
+  }, &error)) {
+    QMessageBox::warning(this, tr("Delete Filter"),
+                         tr("Could not delete the filter.\n%1").arg(error));
+    return;
+  }
 
   delete filtersTree_->takeTopLevelItem(filterRow);
 }
@@ -283,7 +317,15 @@ void NewsFiltersDialog::slotItemChanged(QTreeWidgetItem *item, int column)
     QSqlQuery q;
     QString qStr = QString("UPDATE filters SET enable='%1' WHERE id=='%2'").
         arg(enable).arg(item->text(0).toInt());
-    q.exec(qStr);
+    if (q.exec(qStr) && q.numRowsAffected() == 1) return;
+
+    const QSignalBlocker blocker(filtersTree_);
+    item->setCheckState(1, enable ? Qt::Unchecked : Qt::Checked);
+    const QString error = q.lastError().text();
+    QTimer::singleShot(0, this, [this, error] {
+      QMessageBox::warning(this, tr("News Filters"),
+                           tr("Could not change the filter state.\n%1").arg(error));
+    });
   }
 }
 

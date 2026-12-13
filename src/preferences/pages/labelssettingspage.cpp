@@ -173,6 +173,7 @@ LabelsSettingsPage::LabelsSettingsPage(QWidget *parent,
         const QString numMoved = moved->text(4);
         moved->setText(4, other->text(4));
         other->setText(4, numMoved);
+        return true;
       });
   connect(labelsTree_, &QAbstractItemView::doubleClicked,
           this, &LabelsSettingsPage::editLabel);

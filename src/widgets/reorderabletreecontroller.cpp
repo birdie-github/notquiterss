@@ -70,9 +70,7 @@ void ReorderableTreeController::moveCurrent(int delta)
 
   QTreeWidgetItem *moved = tree_->topLevelItem(row);
   QTreeWidgetItem *other = tree_->topLevelItem(target);
-  if (onSwapped_) {
-    onSwapped_(moved, other);
-  }
+  if (onSwapped_ && !onSwapped_(moved, other)) return;
   const int col = qMax(0, tree_->currentColumn());
   // Removing and reinserting the neighbor preserves currentItem() and focus.
   QTreeWidgetItem *neighbor = tree_->takeTopLevelItem(target);

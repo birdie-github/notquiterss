@@ -31,6 +31,7 @@
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
+#include <QTimer>
 #include <QVariant>
 
 FilterRulesDialog::FilterRulesDialog(QWidget *parent, int filterId, int feedId)
@@ -52,7 +53,7 @@ FilterRulesDialog::FilterRulesDialog(QWidget *parent, int filterId, int feedId)
   if (!FeedSelectionTree::populate(feedsTree_, QSqlDatabase::database(),
                                   mainApp->mainWindow()->defaultIconFeeds_,
                                   tr("Select all current feeds"), feedId, treeError)) {
-    QMessageBox::warning(this, tr("Could not load feeds"), treeError);
+    loadFailed(treeError);
   }
 
   if (feedId != -1) {
@@ -184,7 +185,7 @@ FilterRulesDialog::FilterRulesDialog(QWidget *parent, int filterId, int feedId)
 
   pageLayout->addWidget(mainSpliter);
 
-  setData();
+  if (!loadFailed_) setData();
 
   filterName_->setFocus();
   filterName_->selectAll();
@@ -194,6 +195,18 @@ FilterRulesDialog::FilterRulesDialog(QWidget *parent, int filterId, int feedId)
   connect(filterName_, &QLineEdit::textChanged, this, &FilterRulesDialog::filterNameChanged);
 }
 
+void FilterRulesDialog::loadFailed(const QString &detail)
+{
+  if (loadFailed_) return;
+  loadFailed_ = true;
+  // Feed and label loading can run before the buttons have been created.
+  QTimer::singleShot(0, this, [this, detail] {
+    buttonBox->button(QDialogButtonBox::Ok)->setEnabled(false);
+    QMessageBox::warning(this, tr("Filter Rules"),
+                         tr("Could not load the complete filter. Saving is disabled.\n%1").arg(detail));
+  });
+}
+
 void FilterRulesDialog::setData()
 {
   if (filterId_ == -1) return;
@@ -201,8 +214,11 @@ void FilterRulesDialog::setData()
   QSqlQuery q;
   QString qStr = QString("SELECT name, type, feeds FROM filters WHERE id=='%1'").
       arg(filterId_);
-  q.exec(qStr);
-  if (q.next()) {
+  if (!q.exec(qStr)) return loadFailed(q.lastError().text());
+  if (!q.next())
+    return loadFailed(q.lastError().isValid() ? q.lastError().text()
+                                              : tr("The filter no longer exists."));
+  {
     filterName_->setText(q.value(0).toString());
 
     matchComboBox_->setCurrentIndex(q.value(1).toInt());
@@ -226,7 +242,7 @@ void FilterRulesDialog::setData()
     qStr = QString("SELECT field, condition, content "
                    "FROM filterConditions WHERE idFilter=='%1' ORDER BY content").
         arg(filterId_);
-    q.exec(qStr);
+    if (!q.exec(qStr)) return loadFailed(q.lastError().text());
     while (q.next()) {
       ItemCondition *itemCondition = addCondition();
       itemCondition->comboBox1_->setCurrentIndex(q.value(0).toInt());
@@ -236,13 +252,14 @@ void FilterRulesDialog::setData()
       else
         itemCondition->lineEdit_->setText(q.value(2).toString());
     }
+    if (q.lastError().isValid()) return loadFailed(q.lastError().text());
     if (conditionLayout_->count() == 0)
       addCondition();
 
     qStr = QString("SELECT action, params "
                    "FROM filterActions WHERE idFilter=='%1'").
         arg(filterId_);
-    q.exec(qStr);
+    if (!q.exec(qStr)) return loadFailed(q.lastError().text());
     while (q.next()) {
       ItemAction *itemAction = addAction();
       int action = q.value(0).toInt();
@@ -262,6 +279,7 @@ void FilterRulesDialog::setData()
         itemAction->setColor(q.value(1).toString());
       }
     }
+    if (q.lastError().isValid()) return loadFailed(q.lastError().text());
     if (actionsLayout_->count() == 0)
       addPlaceholderAction();
   }
@@ -269,6 +287,7 @@ void FilterRulesDialog::setData()
 
 void FilterRulesDialog::acceptDialog()
 {
+  if (loadFailed_) return;
   if (filterName_->text().isEmpty()) {
     filterName_->setFocus();
     textWarning_->setText(tr("Please enter a name for the filter."));
@@ -361,6 +380,10 @@ void FilterRulesDialog::acceptDialog()
       q.addBindValue(strIdFeeds);
       q.addBindValue(targetFilterId);
       if (!q.exec()) return false;
+      if (q.numRowsAffected() != 1) {
+        errorText = tr("The filter could not be updated.");
+        return false;
+      }
       q.finish();
 
       if (!q.prepare(QStringLiteral("DELETE FROM filterConditions WHERE idFilter=?")))
@@ -481,7 +504,8 @@ ItemAction *FilterRulesDialog::addAction()
   ItemAction *itemAction = new ItemAction(this);
 
   QSqlQuery q;
-  q.exec("SELECT id, name, image FROM labels ORDER BY num");
+  if (!q.exec("SELECT id, name, image FROM labels ORDER BY num"))
+    loadFailed(q.lastError().text());
   while (q.next()) {
     int idLabel = q.value(0).toInt();
     QString nameLabel = q.value(1).toString();
@@ -495,6 +519,8 @@ ItemAction *FilterRulesDialog::addAction()
 
     itemAction->comboBox2_->addItem(QIcon(imageLabel), nameLabel, idLabel);
   }
+
+  if (q.lastError().isValid()) loadFailed(q.lastError().text());
 
   actionsLayout_->addWidget(itemAction);
   actionsLayout_->addStretch();

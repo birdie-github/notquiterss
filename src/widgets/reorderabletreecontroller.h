@@ -18,7 +18,8 @@ class ReorderableTreeController : public QObject
 {
   Q_OBJECT
 public:
-  using SwapCallback = std::function<void(QTreeWidgetItem *moved, QTreeWidgetItem *other)>;
+  // Return false to leave the rows in place.
+  using SwapCallback = std::function<bool(QTreeWidgetItem *moved, QTreeWidgetItem *other)>;
 
   ReorderableTreeController(QTreeWidget *tree,
                             QAbstractButton *moveUpButton,

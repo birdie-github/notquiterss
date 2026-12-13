@@ -47,6 +47,8 @@ private slots:
 
 private:
   void setData();
+  void loadFailed(const QString &detail);
+  bool loadFailed_ = false;
   void addPlaceholderAction();
 
   QCheckBox *allFeeds_;
