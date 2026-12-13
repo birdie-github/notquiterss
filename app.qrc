@@ -7,7 +7,6 @@
         <file alias="images/triangleL.png">resources/embedded/icons/triangleL.png</file>
         <file alias="images/triangleR.png">resources/embedded/icons/triangleR.png</file>
         <file alias="markRead">resources/embedded/icons/markRead.png</file>
-        <file alias="images/triangleT.png">resources/embedded/icons/triangleT.png</file>
         <file alias="bulletRead">resources/embedded/icons/bulletRead.png</file>
         <file alias="bulletUnread">resources/embedded/icons/bulletUnread.png</file>
         <file alias="images/column.png">resources/embedded/icons/column.png</file>
@@ -33,8 +32,6 @@
         <file alias="images/noicon.png">resources/embedded/icons/noicon.png</file>
         <file alias="preferencesFeed">resources/embedded/icons/preferencesFeed.png</file>
         <file alias="editClear">resources/embedded/icons/editClear.png</file>
-        <file alias="backPage">resources/embedded/icons/back_page.png</file>
-        <file alias="forwardPage">resources/embedded/icons/forward_page.png</file>
         <file alias="homePage">resources/embedded/icons/house.png</file>
         <file alias="openBrowser">resources/embedded/icons/world_go.png</file>
         <file alias="addT">resources/embedded/icons/add_t.png</file>
@@ -42,9 +39,6 @@
         <file alias="warning">resources/embedded/icons/warning.png</file>
         <file alias="close">resources/embedded/icons/close.png</file>
         <file alias="closeHover">resources/embedded/icons/close_hover.png</file>
-        <file alias="webPage">resources/embedded/icons/world.png</file>
-        <file alias="addFolder">resources/embedded/icons/folder_add.png</file>
-        <file alias="deleteFolder">resources/embedded/icons/folder_delete.png</file>
         <file alias="moveDown">resources/embedded/icons/arrow_down.png</file>
         <file alias="moveLeft">resources/embedded/icons/arrow_left.png</file>
         <file alias="moveRight">resources/embedded/icons/arrow_right.png</file>
@@ -73,7 +67,6 @@
         <file alias="label_5">resources/embedded/icons/label_yellow.png</file>
         <file alias="save_as">resources/embedded/icons/save_as.png</file>
         <file alias="images/share.png">resources/embedded/icons/share.png</file>
-        <file alias="images/tab_go.png">resources/embedded/icons/tab_go.png</file>
         <file alias="copy">resources/embedded/icons/page_copy.png</file>
         <file alias="bulletMinus">resources/embedded/icons/bullet_toggle_minus.png</file>
         <file alias="bulletPlus">resources/embedded/icons/bullet_toggle_plus.png</file>
@@ -81,7 +74,6 @@
         <file alias="images/folder_unread.png">resources/embedded/icons/folder_unread.png</file>
         <file alias="download">resources/embedded/icons/download.png</file>
         <file alias="list_clear">resources/embedded/icons/list_clear.png</file>
-        <file alias="bulletError">resources/embedded/icons/bullet_error.png</file>
         <file alias="bulletUpdate">resources/embedded/icons/bullet_update.png</file>
         <file alias="play">resources/embedded/icons/control_play.png</file>
         <file alias="menu">resources/embedded/icons/menu.png</file>
@@ -90,7 +82,6 @@
         <file alias="layout_newspaper">resources/embedded/icons/layout_newspaper.png</file>
         <file alias="cleanup">resources/embedded/icons/cleanup.png</file>
         <file alias="application256">resources/external/icons/256x256/notquiterss.png</file>
-        <file alias="applicationNewNews">resources/embedded/icons/quiterss128_NewNews.png</file>
         <file alias="images/bullet_down.png">resources/embedded/icons/bullet_down.png</file>
         <file alias="loading_dark">resources/embedded/icons/loading_dark.gif</file>
         <file alias="kofi">resources/embedded/icons/kofi.png</file>
