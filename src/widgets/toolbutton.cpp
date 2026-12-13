@@ -3,7 +3,6 @@
 #ifdef Q_OS_MAC
 ToolButton::ToolButton(QWidget *parent)
   : QPushButton(parent)
-  , autoRise_(false)
   , buttonFixedSize_(18, 18)
 {
 }
@@ -16,16 +15,10 @@ void ToolButton::setIconSize(const QSize &size)
 
 void ToolButton::setAutoRaise(bool enable)
 {
-  autoRise_ = enable;
   setFlat(enable);
   if (enable) {
     setFixedSize(buttonFixedSize_);
   }
-}
-
-bool ToolButton::autoRaise() const
-{
-  return autoRise_;
 }
 #else
 ToolButton::ToolButton(QWidget *parent)

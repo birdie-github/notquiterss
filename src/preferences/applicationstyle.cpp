@@ -239,10 +239,8 @@ QPalette ApplicationStyles::palette(const ApplicationStyle &style, const QPalett
   if (!style.paletteColors.contains(QPalette::BrightText))
     result.setColor(QPalette::BrightText,
                     text.lightness() > base.lightness() ? QColor(Qt::white) : QColor(Qt::black));
-#if QT_VERSION >= QT_VERSION_CHECK(5, 12, 0)
   QColor placeholder = mix(text, base, 55);
   result.setColor(QPalette::PlaceholderText, placeholder);
-#endif
 #if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
   result.setColor(QPalette::Accent, result.color(QPalette::Highlight));
 #endif

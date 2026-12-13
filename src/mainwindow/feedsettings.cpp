@@ -515,8 +515,6 @@ void MainWindow::showFeedPropertiesDlg()
   properties.display.useGlobalPreload = (preloadVal < 0);
   properties.display.globalPreloadDescription = imagePreloadDescription();
   properties.display.preloadPages = preloadVal < 0 ? preloadNewspaperPages_ : qBound(0, preloadVal, 10);
-  properties.display.javaScriptEnable =
-      feedsModel_->dataField(index, "javaScriptEnable").toInt();
   properties.display.displayNews = feedsModel_->dataField(index, "displayNews").toInt();
   properties.display.layoutDirection =
       feedsModel_->dataField(index, "layoutDirection").toInt();
@@ -715,8 +713,7 @@ void MainWindow::showFeedPropertiesDlg()
     if (!q.prepare("UPDATE feeds SET text = ?, xmlUrl = ?, displayOnStartup = ?, "
               "displayEmbeddedImages = ?, preloadImages = ?, displayNews = ?, layoutDirection = ?, "
               "label = ?, duplicateNewsMode = ?, addSingleNewsAnyDateOn = ?, avoidedOldSingleNewsDateOn = ?, avoidedOldSingleNewsDate = ?,"
-              " authentication = ?, disableUpdate = ?, "
-              "javaScriptEnable = ? WHERE id == ?")) return false;
+              " authentication = ?, disableUpdate = ? WHERE id == ?")) return false;
     q.addBindValue(properties.general.text);
     q.addBindValue(properties.general.url);
     q.addBindValue(properties.general.displayOnStartup);
@@ -734,7 +731,6 @@ void MainWindow::showFeedPropertiesDlg()
     q.addBindValue(properties.general.avoidedOldSingleNewsDate);
     q.addBindValue(properties.authentication.on ? 1 : 0);
     q.addBindValue(properties.general.disableUpdate ? 1 : 0);
-    q.addBindValue(properties.display.javaScriptEnable);
     q.addBindValue(feedId);
     if (!q.exec()) return false;
     if (q.numRowsAffected() != 1) {
@@ -802,7 +798,6 @@ void MainWindow::showFeedPropertiesDlg()
   QModelIndex indexavoidedOldSingleNewsDate = feedsModel_->indexSibling(index, "avoidedOldSingleNewsDate");
   QModelIndex indexAuthentication = feedsModel_->indexSibling(index, "authentication");
   QModelIndex indexDisableUpdate = feedsModel_->indexSibling(index, "disableUpdate");
-  QModelIndex indexJavaScript = feedsModel_->indexSibling(index, "javaScriptEnable");
   feedsModel_->setData(indexText, properties.general.text);
   feedsModel_->setData(indexUrl, properties.general.url);
   feedsModel_->setData(indexStartup, properties.general.displayOnStartup);
@@ -817,7 +812,6 @@ void MainWindow::showFeedPropertiesDlg()
   feedsModel_->setData(indexavoidedOldSingleNewsDate, properties.general.avoidedOldSingleNewsDate);
   feedsModel_->setData(indexAuthentication, properties.authentication.on ? 1 : 0);
   feedsModel_->setData(indexDisableUpdate, properties.general.disableUpdate ? 1 : 0);
-  feedsModel_->setData(indexJavaScript, properties.display.javaScriptEnable);
 
   QPersistentModelIndex indexUpdateEnable   = feedsModel_->indexSibling(index, "updateIntervalEnable");
   QPersistentModelIndex indexUpdateInterval = feedsModel_->indexSibling(index, "updateInterval");

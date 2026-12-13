@@ -54,16 +54,6 @@ private:
   static bool createLabels(QSqlDatabase &db, QString &error);
   static bool createDefaultFeeds(QSqlDatabase &db, QString &error);
   static bool addMissingFeedColumns(QSqlQuery &q);
-
-  static QStringList tablesList() {
-    QStringList tables;
-    tables << "feeds" << "news" << "feeds_ex"
-           << "news_ex" << "filters" << "filterConditions"
-           << "filterActions" << "filters_ex" << "labels"
-           << "passwords" << "info";
-    return tables;
-  }
-
 };
 
 #endif // DATABASE_H

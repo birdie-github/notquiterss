@@ -46,9 +46,6 @@ public:
     }
     return 0;
   }
-  int labelsCount() const {
-    return topLevelItem(LabelsItem)->childCount();
-  }
 
 signals:
   void signalMiddleClicked();

@@ -697,7 +697,6 @@ private:
   QMenu *browserMenu_;
   QMenu *toolsMenu_;
   QMenu *helpMenu_;
-  QMenu *newsContextMenu_;
   QMenu *feedsFilterMenu_;
   QMenu *newsFilterMenu_;
   QMenu *feedsColumnsMenu_;

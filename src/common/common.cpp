@@ -18,18 +18,8 @@
 * ============================================================ */
 #include "common.h"
 
-#include <QtCore>
-#include <QApplication>
-#if defined Q_OS_WIN
-#include <windows.h>
-#else
-#include <time.h>
-#include <unistd.h>
-#endif
-
-#ifdef Q_OS_MAC
-#include <CoreServices/CoreServices.h>
-#endif
+#include <QFile>
+#include <QFileInfo>
 
 bool Common::removePath(const QString &path)
 {
@@ -46,42 +36,6 @@ bool Common::removePath(const QString &path)
     result = QFile::remove(path);
   }
   return result;
-}
-
-/** @brief Matches domain (assumes both pattern and domain not starting with dot)
- * @param pattern = domain to be matched
- * @param domain = site domain
- *----------------------------------------------------------------------------*/
-bool Common::matchDomain(const QString &pattern, const QString &domain)
-{
-  if (pattern == domain) {
-    return true;
-  }
-
-  if (!domain.endsWith(pattern)) {
-    return false;
-  }
-
-  int index = domain.indexOf(pattern);
-
-  return index > 0 && domain[index - 1] == QLatin1Char('.');
-}
-
-QString Common::filterCharsFromFilename(const QString &name)
-{
-  QString value = name;
-
-  value.replace(QLatin1Char('/'), QLatin1Char('-'));
-  value.remove(QLatin1Char('\\'));
-  value.remove(QLatin1Char(':'));
-  value.remove(QLatin1Char('*'));
-  value.remove(QLatin1Char('?'));
-  value.remove(QLatin1Char('"'));
-  value.remove(QLatin1Char('<'));
-  value.remove(QLatin1Char('>'));
-  value.remove(QLatin1Char('|'));
-
-  return value;
 }
 
 QString Common::ensureUniqueFilename(const QString &name, const QString &appendFormat)
@@ -124,40 +78,4 @@ QByteArray Common::readAllFileByteContents(const QString &filename)
   }
 
   return QByteArray();
-}
-
-void Common::sleep(int ms)
-{
-#if defined(Q_OS_WIN)
-  Sleep(DWORD(ms));
-#else
-  struct timespec ts = { ms / 1000, (ms % 1000) * 1000 * 1000 };
-  nanosleep(&ts, nullptr);
-#endif
-}
-
-QString Common::operatingSystem()
-{
-  return QSysInfo::prettyProductName();
-}
-
-QString Common::cpuArchitecture()
-{
-  return QSysInfo::currentCpuArchitecture();
-}
-
-QString Common::operatingSystemLong()
-{
-  QString os = Common::operatingSystem();
-#ifdef Q_OS_UNIX
-    if (QGuiApplication::platformName() == QL1S("xcb"))
-        os.prepend(QL1S("X11; "));
-    else if (QGuiApplication::platformName().startsWith(QL1S("wayland")))
-        os.prepend(QL1S("Wayland; "));
-#endif
-
-  const QString arch = cpuArchitecture();
-  if (arch.isEmpty())
-    return os;
-  return os + QSL(" ") + arch;
 }

@@ -14,10 +14,8 @@ public:
   void setIconSize(const QSize &size);
 
   void setAutoRaise(bool enable);
-  bool autoRaise() const;
 
 private:
-  bool autoRise_;
   QSize buttonFixedSize_;
 
 };

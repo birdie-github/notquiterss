@@ -7,7 +7,6 @@
 #include <QBoxLayout>
 #include <QCheckBox>
 #include <QComboBox>
-#include <QFrame>
 #include <QGridLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
@@ -221,18 +220,6 @@ OptionsPageBuilder::OptionsPageBuilder(QWidget *container, QBoxLayout *layout,
 {
 }
 
-QFrame *OptionsPageBuilder::buildFrame(int page,
-                                       QVector<OptionSearchEntry> *entries,
-                                       const PageFn &fn)
-{
-  auto *frame = new QFrame();
-  frame->setFrameStyle(QFrame::StyledPanel | QFrame::Plain);
-  auto *layout = new QVBoxLayout(frame);
-  OptionsPageBuilder builder(frame, layout, page, -1, entries);
-  fn(builder);
-  return frame;
-}
-
 QWidget *OptionsPageBuilder::buildWidget(int page, int subTab,
                                          QVector<OptionSearchEntry> *entries,
                                          const PageFn &fn)
@@ -252,15 +239,6 @@ void OptionsPageBuilder::populateTabs(
     tabWidget->addTab(buildWidget(page, i, entries, tabs.at(i).second),
                       tabs.at(i).first);
   }
-}
-
-QTabWidget *OptionsPageBuilder::buildTabs(
-    int page, QVector<OptionSearchEntry> *entries,
-    const QList<QPair<QString, PageFn>> &tabs)
-{
-  auto *tabWidget = new QTabWidget();
-  populateTabs(tabWidget, page, entries, tabs);
-  return tabWidget;
 }
 
 void OptionsPageBuilder::bindEnabled(QAbstractButton *toggle,

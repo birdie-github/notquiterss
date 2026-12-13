@@ -61,7 +61,6 @@ public slots:
   void expandAll();
   void collapseAll();
   QPersistentModelIndex selectIndex();
-  void updateCurrentIndex(const QModelIndex &index);
 
 signals:
   // Emitted after a navigation command updates the selection.

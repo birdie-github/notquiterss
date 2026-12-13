@@ -84,7 +84,6 @@ public:
   FeedsSettingsPage *feedsPage() const { return feedsPage_; }
   LabelsSettingsPage *labelsPage() const { return labelsPage_; }
   NotificationsSettingsPage *notifierPage() const { return notifierPage_; }
-  PasswordsSettingsPage *passwordsPage() const { return passwordsPage_; }
   LanguageSettingsPage *languagePage() const { return languagePage_; }
   FontsColorsSettingsPage *fontsColorsPage() const { return fontsColorsPage_; }
   ShortcutsSettingsPage *shortcutsPage() const { return shortcutsPage_; }

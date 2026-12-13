@@ -887,17 +887,6 @@ QPersistentModelIndex FeedsView::selectIndex()
   return sourceModel_->indexById(selectId_);
 }
 
-/** @brief Update cursor without list scrolling
- *---------------------------------------------------------------------------*/
-void FeedsView::updateCurrentIndex(const QModelIndex &index)
-{
-  setUpdatesEnabled(false);
-  int topRow = verticalScrollBar()->value();
-  setCurrentIndex(index);
-  verticalScrollBar()->setValue(topRow);
-  setUpdatesEnabled(true);
-}
-
 // ----------------------------------------------------------------------------
 void FeedsView::handleDrop(QDropEvent *e)
 {

@@ -34,7 +34,6 @@ public:
 
   void download(const QNetworkRequest &request);
   void handleUnsupportedContent(QNetworkReply *reply, bool askDownloadLocation);
-  void startExternalApp(const QString &executable, const QUrl &url);
   void retranslateStrings();
 
 public slots:

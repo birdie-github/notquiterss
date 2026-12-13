@@ -16,7 +16,6 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
-#include "common/logfile.h"
 #include "downloadmanager.h"
 #include <utility>
 
@@ -178,29 +177,6 @@ QString DownloadManager::getFileName(QNetworkReply* reply)
   name.replace(QRegularExpression("[;:<>?\"]", QRegularExpression::DotMatchesEverythingOption), "_");
 
   return name;
-}
-
-void DownloadManager::startExternalApp(const QString &executable, const QUrl &url)
-{
-  if (!NetworkPolicy::isHttpUrl(url)) {
-    QMessageBox::warning(this, tr("Download failed"), tr("Only HTTP and HTTPS downloads are supported."));
-    return;
-  }
-  QStringList arguments;
-  arguments.append(url.toEncoded());
-
-  qInfo() << "Opening" << LogFile::urlForLog(url) << "using" << executable;
-  bool success = QProcess::startDetached(executable, arguments);
-
-  if (!success) {
-    QString info = "<ul><li><b>%1</b>%2</li><li><b>%3</b>%4</li></ul>";
-    info = info.arg(tr("Executable: "), executable,
-                    tr("Arguments: "), arguments.join(QLatin1String(" ")));
-
-    QMessageBox::critical(this,
-                          QObject::tr("Could not start external program"),
-                          QObject::tr("Could not start external program. %1").arg(info));
-  }
 }
 
 void DownloadManager::itemCreated(QListWidgetItem* item, DownloadItem* downItem)

@@ -18,7 +18,6 @@ class QAbstractButton;
 class QBoxLayout;
 class QCheckBox;
 class QComboBox;
-class QFrame;
 class QGridLayout;
 class QGroupBox;
 class QHBoxLayout;
@@ -140,16 +139,12 @@ public:
                      int page, int subTab = -1,
                      QVector<OptionSearchEntry> *entries = nullptr);
 
-  static QFrame *buildFrame(int page, QVector<OptionSearchEntry> *entries,
-                            const PageFn &fn);
   static QWidget *buildWidget(int page, int subTab,
                               QVector<OptionSearchEntry> *entries,
                               const PageFn &fn);
   static void populateTabs(QTabWidget *tabWidget, int page,
                            QVector<OptionSearchEntry> *entries,
                            const QList<QPair<QString, PageFn>> &tabs);
-  static QTabWidget *buildTabs(int page, QVector<OptionSearchEntry> *entries,
-                               const QList<QPair<QString, PageFn>> &tabs);
 
   static void bindEnabled(QAbstractButton *toggle,
                           std::initializer_list<QWidget *> dependents);

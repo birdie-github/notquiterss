@@ -43,7 +43,6 @@ public slots:
   void stopRequest();
 
 signals:
-  void startTimer();
   void signalConnecting(QString resultKey, int secondsLeft);
   void signalConnected(QString resultKey);
   void signalIconRecived(QString resultKey, QByteArray byteArray, QString format);

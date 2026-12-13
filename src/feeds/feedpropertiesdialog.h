@@ -78,7 +78,6 @@ typedef struct {
     bool loadMoviesAndOtherContent; //!< Flag to load media content
     bool openLink; //!< Flag to open news link
     int layoutDirection; //!< LTR or RTL layout
-    int javaScriptEnable;
   } display;
 
   //! Columns properties
@@ -142,7 +141,6 @@ public:
                        const QString &nextCheck);
   void setFolderDisabledCounts(int total, int disabled);
   bool folderDisableChanged() const;
-  bool isFaviconUpdateRunning() const { return faviconUpdateRunning_; }
   void startFaviconUpdate(int totalFeeds);
   void appendFaviconLog(const QString &text, bool newLine = true);
   void updateFaviconStatusText(const QString &text, bool finalizeStatus = false);

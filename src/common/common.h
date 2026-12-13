@@ -24,18 +24,6 @@
 #include <QRegularExpression>
 #include <QDir>
 
-#ifndef QSL
-#define QSL(x) QStringLiteral(x)
-#endif
-
-#ifndef QL1S
-#define QL1S(x) QLatin1String(x)
-#endif
-
-#ifndef QL1C
-#define QL1C(x) QLatin1Char(x)
-#endif
-
 namespace Common
 {
 
@@ -64,18 +52,10 @@ namespace Common
   }
 
   bool removePath(const QString &path);
-  bool matchDomain(const QString &pattern, const QString &domain);
-  QString filterCharsFromFilename(const QString &name);
   QString ensureUniqueFilename(const QString &name, const QString &appendFormat = QString("(%1)"));
 
   QString readAllFileContents(const QString &filename);
   QByteArray readAllFileByteContents(const QString &filename);
-
-  void sleep(int ms);
-
-  QString operatingSystem();
-  QString cpuArchitecture();
-  QString operatingSystemLong();
 }
 
 #endif // COMMON_H
