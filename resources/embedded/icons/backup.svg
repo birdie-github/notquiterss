@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="100" y2="0">
+      <stop offset="0%" stop-color="#1565c9"/>
+      <stop offset="35%" stop-color="#369af0"/>
+      <stop offset="100%" stop-color="#145cbe"/>
+    </linearGradient>
+    <linearGradient id="top" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="41">
+      <stop offset="0%" stop-color="#8bdcff"/>
+      <stop offset="100%" stop-color="#46abf6"/>
+    </linearGradient>
+    <linearGradient id="shield" gradientUnits="userSpaceOnUse" x1="78" y1="52" x2="97" y2="121">
+      <stop offset="0%" stop-color="#48d898"/>
+      <stop offset="100%" stop-color="#099660"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(0 76)">
+  <path d="M5 0 H99 V22 C99 48 5 48 5 22Z" fill="url(#blue)"/>
+  <path d="M5 0 C5 26 99 26 99 0 V6 C99 32 5 32 5 6Z" fill="#cfefff"/>
+  </g>
+  <g transform="translate(0 49)">
+  <path d="M5 0 H99 V22 C99 48 5 48 5 22Z" fill="url(#blue)"/>
+  <path d="M5 0 C5 26 99 26 99 0 V6 C99 32 5 32 5 6Z" fill="#cfefff"/>
+  </g>
+  <g transform="translate(0 22)">
+  <path d="M5 0 H99 V22 C99 48 5 48 5 22Z" fill="url(#blue)"/>
+  <path d="M5 0 C5 26 99 26 99 0 V6 C99 32 5 32 5 6Z" fill="#cfefff"/>
+  </g>
+  <path d="M5 22 C5 -3 99 -3 99 22 C99 48 5 48 5 22Z" fill="url(#top)"/>
+  <path d="M122 72 V82 Q122 106 90 121 Q58 106 58 82 V63 Q76 61 90 52 Q104 61 122 63Z" fill="url(#shield)" stroke="#f4fcff" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M74 85 L85 96 L106 74" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

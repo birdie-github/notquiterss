@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="paper" gradientUnits="userSpaceOnUse" x1="0" y1="13" x2="0" y2="94">
+      <stop offset="0%" stop-color="#e0e2e4"/>
+      <stop offset="40%" stop-color="#f3f4f5"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="crease" gradientUnits="userSpaceOnUse" x1="70" y1="37" x2="87" y2="21">
+      <stop offset="0%" stop-color="#9fa4a6"/>
+      <stop offset="100%" stop-color="#c7cccc"/>
+    </linearGradient>
+    <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="70" y1="34" x2="83" y2="21">
+      <stop offset="0%" stop-color="#dee3e5"/>
+      <stop offset="70%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f5f7f7"/>
+    </linearGradient>
+    <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="65" y1="56" x2="111" y2="120">
+      <stop offset="0%" stop-color="#377731"/>
+      <stop offset="100%" stop-color="#4a854a"/>
+    </linearGradient>
+    <linearGradient id="green" gradientUnits="userSpaceOnUse" x1="0" y1="62" x2="0" y2="114">
+      <stop offset="0%" stop-color="#c8df9f"/>
+      <stop offset="21%" stop-color="#afce80"/>
+      <stop offset="68%" stop-color="#90c04f"/>
+      <stop offset="100%" stop-color="#82ba36"/>
+    </linearGradient>
+    <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="88" cy="90" r="35">
+      <stop offset="0%" stop-color="#ffffcb" stop-opacity="0"/>
+      <stop offset="62%" stop-color="#ffffcb" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#ffffbc" stop-opacity=".39"/>
+    </radialGradient>
+  </defs>
+  <path d="M6 0 H70 Q73 0 76 3 L101 28 Q104 31 104 34 V107 Q104 112 99 112 H5 Q0 112 0 107 V6 Q0 0 6 0Z" fill="#000000" opacity=".19" transform="translate(0 8)"/>
+  <path d="M6 0 H70 Q73 0 76 3 L101 28 Q104 31 104 34 V107 Q104 112 99 112 H5 Q0 112 0 107 V6 Q0 0 6 0Z" fill="#abaeae"/>
+  <path d="M7 6 H71 L98 33 V106 H6 V7Z" fill="#ffffff"/>
+  <path d="M15 15 H57 V46 H90 V98 H15Z" fill="url(#paper)"/>
+  <path d="M64 8 L97 35 V43 H68 Q62 43 62 37Z" fill="#48535b" opacity=".14"/>
+  <path d="M64 6 H71 L98 33 V39 H68 Q64 39 64 35Z" fill="url(#crease)"/>
+  <path d="M69 6 H71 L98 33 V34 H69Z" fill="url(#fold)"/>
+  <path d="M63 56 H113 Q120 56 120 63 V113 Q120 120 113 120 H63 Q56 120 56 113 V63 Q56 56 63 56Z" fill="#000000" opacity=".19" transform="translate(0 8)"/>
+  <path d="M63 56 H113 Q120 56 120 63 V113 Q120 120 113 120 H63 Q56 120 56 113 V63 Q56 56 63 56Z" fill="url(#rim)"/>
+  <path d="M66 63 H110 Q113 63 113 66 V110 Q113 113 110 113 H66 Q63 113 63 110 V66 Q63 63 66 63Z" fill="url(#green)"/>
+  <path d="M66 63 H110 Q113 63 113 66 V110 Q113 113 110 113 H66 Q63 113 63 110 V66 Q63 63 66 63Z" fill="url(#glow)"/>
+  <path d="M72 72 H104 L92 84 L105 97 L97 105 L84 92 L72 104Z" fill="#ffffff"/>
+</svg>
