@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="red" gradientUnits="userSpaceOnUse" x1="0" y1="7" x2="0" y2="105">
+      <stop offset="0%" stop-color="#e44629"/>
+      <stop offset="53%" stop-color="#f05d45"/>
+      <stop offset="100%" stop-color="#ff7866"/>
+    </linearGradient>
+    <linearGradient id="bevel" gradientUnits="userSpaceOnUse" x1="0" y1="7" x2="0" y2="105">
+      <stop offset="0%" stop-color="#fac7ba"/>
+      <stop offset="45%" stop-color="#f69e90"/>
+      <stop offset="100%" stop-color="#ff7a66"/>
+    </linearGradient>
+  </defs>
+  <path d="M12 17 L25 4 Q32 -3 39 4 L64 29 L89 4 Q96 -3 103 4 L116 17 Q123 24 116 31 L91 56 L116 81 Q123 88 116 95 L103 108 Q96 115 89 108 L64 83 L39 108 Q32 115 25 108 L12 95 Q5 88 12 81 L37 56 L12 31 Q5 24 12 17Z" fill="#000000" opacity=".19" transform="translate(0 8)"/>
+  <path d="M12 17 L25 4 Q32 -3 39 4 L64 29 L89 4 Q96 -3 103 4 L116 17 Q123 24 116 31 L91 56 L116 81 Q123 88 116 95 L103 108 Q96 115 89 108 L64 83 L39 108 Q32 115 25 108 L12 95 Q5 88 12 81 L37 56 L12 31 Q5 24 12 17Z" fill="#c44030"/>
+  <path d="M32 6 L64 38 L96 6 L114 24 L82 56 L114 88 L96 106 L64 74 L32 106 L14 88 L46 56 L14 24Z" fill="url(#bevel)"/>
+  <path d="M32 12 L64 44 L96 12 L108 24 L76 56 L108 88 L96 100 L64 68 L32 100 L20 88 L52 56 L20 24Z" fill="url(#red)"/>
+</svg>
