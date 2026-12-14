@@ -34,6 +34,7 @@
 #include "common/logfile.h"
 #include <cstdio>
 #include <QElapsedTimer>
+#include <QTimer>
 
 #include <QScreen>
 #include <QVersionNumber>
@@ -42,6 +43,44 @@
 #include <QThread>
 #include <QDrag>
 #include "articles/rendering/articlecontent.h"
+
+namespace {
+class FirstPaintTimer final : public QObject
+{
+public:
+  explicit FirstPaintTimer(QWidget *window) : QObject(window)
+  {
+    window->installEventFilter(this);
+  }
+
+private:
+  bool eventFilter(QObject *window, QEvent *event) override
+  {
+    if (event->type() == QEvent::Show) {
+      timer_.start();
+    } else if (event->type() == QEvent::Hide) {
+      timer_.invalidate();
+    } else if (event->type() == QEvent::Paint && timer_.isValid()) {
+      window->removeEventFilter(this);
+      const qint64 beforePaint = timer_.nsecsElapsed();
+      // Child widgets paint after the main window. Sample on the next
+      // event-loop turn to include their work in the first frame estimate.
+      QTimer::singleShot(0, this, [this, beforePaint] {
+        const qint64 elapsed = timer_.nsecsElapsed();
+        qInfo().noquote() << QStringLiteral(
+            "[perf] MainWindow::firstPaint: showToPaint=%1 ms, paintToNextTurn=%2 ms, total=%3 ms")
+            .arg(beforePaint / 1e6, 0, 'f', 2)
+            .arg((elapsed - beforePaint) / 1e6, 0, 'f', 2)
+            .arg(elapsed / 1e6, 0, 'f', 2);
+        deleteLater();
+      });
+    }
+    return false;
+  }
+
+  QElapsedTimer timer_;
+};
+} // namespace
 
 MainApplication::MainApplication(int &argc, char **argv)
   : QtSingleApplication(argc, argv)
@@ -152,6 +191,7 @@ MainApplication::MainApplication(int &argc, char **argv)
   setProgressSplashScreen(100);
   const qint64 restoreMs = stepTimer.restart();
 
+  new FirstPaintTimer(mainWindow_);
   if (!mainWindow_->startingTray_ || !mainWindow_->showTrayIcon_) {
     mainWindow_->show();
   }
