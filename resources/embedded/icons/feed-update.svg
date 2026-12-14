@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="120">
+      <stop offset="0%" stop-color="#ff9800"/>
+      <stop offset="56%" stop-color="#ff9500"/>
+      <stop offset="68%" stop-color="#f57b00"/>
+      <stop offset="100%" stop-color="#eb6d00"/>
+    </linearGradient>
+    <linearGradient id="bevel" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="0" y2="116">
+      <stop offset="0%" stop-color="#ffebb1"/>
+      <stop offset="55%" stop-color="#ffca69"/>
+      <stop offset="100%" stop-color="#ff9320"/>
+    </linearGradient>
+    <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="0" y1="15" x2="0" y2="115">
+      <stop offset="0%" stop-color="#ffcc7c"/>
+      <stop offset="50%" stop-color="#ffb34e"/>
+      <stop offset="100%" stop-color="#ff9115"/>
+    </linearGradient>
+  </defs>
+  <path d="M44 12 Q44 8 48 8 H80 Q84 8 84 12 V72 H101 Q106 72 103 77 L67 118 Q64 122 61 118 L25 77 Q22 72 27 72 H44Z" fill="#000000" opacity="0.12" transform="translate(0 3)"/>
+  <path d="M44 12 Q44 8 48 8 H80 Q84 8 84 12 V72 H101 Q106 72 103 77 L67 118 Q64 122 61 118 L25 77 Q22 72 27 72 H44Z" fill="#000000" opacity="0.08" transform="translate(0 6)"/>
+  <path d="M44 12 Q44 8 48 8 H80 Q84 8 84 12 V72 H101 Q106 72 103 77 L67 118 Q64 122 61 118 L25 77 Q22 72 27 72 H44Z" fill="url(#rim)"/>
+  <path d="M48 12 H80 V76 H99 L64 115 L29 76 H48Z" fill="url(#bevel)"/>
+  <path d="M52 16 H76 V76 Q76 80 80 80 H91 L64 112 L37 80 H48 Q52 80 52 76Z" fill="url(#face)"/>
+</svg>

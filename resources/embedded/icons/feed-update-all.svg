@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="120">
+      <stop offset="0%" stop-color="#ff9900"/>
+      <stop offset="50%" stop-color="#ff9700"/>
+      <stop offset="100%" stop-color="#f88700"/>
+    </linearGradient>
+    <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="0" y1="7" x2="0" y2="118">
+      <stop offset="0%" stop-color="#ff8f00"/>
+      <stop offset="45%" stop-color="#ffad32"/>
+      <stop offset="100%" stop-color="#ffda8b"/>
+    </linearGradient>
+    <linearGradient id="shine" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="0" y2="55">
+      <stop offset="0%" stop-color="#ffefbd"/>
+      <stop offset="100%" stop-color="#ffb23b"/>
+    </linearGradient>
+    <radialGradient id="curve" gradientUnits="userSpaceOnUse" cx="64" cy="60" r="60">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="75%" stop-color="#ffdb83" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#ffe5a0" stop-opacity=".55"/>
+    </radialGradient>
+    <radialGradient id="inside" gradientUnits="userSpaceOnUse" cx="64" cy="60" r="35">
+      <stop offset="0%" stop-color="#fff6d0" stop-opacity=".9"/>
+      <stop offset="55%" stop-color="#ffe9ac" stop-opacity=".6"/>
+      <stop offset="100%" stop-color="#ffb935" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="reverse" gradientUnits="userSpaceOnUse" x1="0" y1="116" x2="0" y2="10">
+      <stop offset="0%" stop-color="#ff9500"/>
+      <stop offset="49%" stop-color="#ffae34"/>
+      <stop offset="100%" stop-color="#ffd885"/>
+    </linearGradient>
+  </defs>
+  <g>
+  <path d="M8 8 H52 Q56 8 56 12 V57 Q56 63 51 59 L43 51 C37 64 46 79 60 82 Q64 83 64 87 V116 Q64 121 59 120 C6 115 -16 60 17 26 L6 15 Q1 8 8 8Z" fill="#000000" opacity="0.1" transform="translate(0 4)"/>
+  <path d="M8 8 H52 Q56 8 56 12 V57 Q56 63 51 59 L43 51 C37 64 46 79 60 82 Q64 83 64 87 V116 Q64 121 59 120 C6 115 -16 60 17 26 L6 15 Q1 8 8 8Z" fill="#000000" opacity="0.07" transform="translate(0 6)"/>
+  <path d="M8 8 H52 Q56 8 56 12 V57 Q56 63 51 59 L43 51 C37 64 46 79 60 82 Q64 83 64 87 V116 Q64 121 59 120 C6 115 -16 60 17 26 L6 15 Q1 8 8 8Z" fill="#000000" opacity="0.045" transform="translate(0 8)"/>
+  </g>
+  <g transform="translate(128 120) rotate(180)">
+  <path d="M8 8 H52 Q56 8 56 12 V57 Q56 63 51 59 L43 51 C37 64 46 79 60 82 Q64 83 64 87 V116 Q64 121 59 120 C6 115 -16 60 17 26 L6 15 Q1 8 8 8Z" fill="#000000" opacity="0.1" transform="translate(0 -4)"/>
+  <path d="M8 8 H52 Q56 8 56 12 V57 Q56 63 51 59 L43 51 C37 64 46 79 60 82 Q64 83 64 87 V116 Q64 121 59 120 C6 115 -16 60 17 26 L6 15 Q1 8 8 8Z" fill="#000000" opacity="0.07" transform="translate(0 -6)"/>
+  <path d="M8 8 H52 Q56 8 56 12 V57 Q56 63 51 59 L43 51 C37 64 46 79 60 82 Q64 83 64 87 V116 Q64 121 59 120 C6 115 -16 60 17 26 L6 15 Q1 8 8 8Z" fill="#000000" opacity="0.045" transform="translate(0 -8)"/>
+  </g>
+  <g>
+  <path d="M8 8 H52 Q56 8 56 12 V57 Q56 63 51 59 L43 51 C37 64 46 79 60 82 Q64 83 64 87 V116 Q64 121 59 120 C6 115 -16 60 17 26 L6 15 Q1 8 8 8Z" fill="url(#edge)"/>
+  <path d="M12 12 H52 V54 L42 44 C30 62 42 83 60 86 V116 C9 110 -10 60 23 26Z" fill="url(#face)"/>
+  <path d="M12 12 H52 V54 L42 44 C30 62 42 83 60 86 V116 C9 110 -10 60 23 26Z" fill="url(#curve)"/>
+  <path d="M12 12 H52 V54 L42 44 C30 62 42 83 60 86 V116 C9 110 -10 60 23 26Z" fill="url(#inside)"/>
+  <path d="M12 12 H52 V54 L48 50 V16 H16Z" fill="url(#shine)"/>
+  </g>
+  <g transform="translate(128 120) rotate(180)">
+  <path d="M8 8 H52 Q56 8 56 12 V57 Q56 63 51 59 L43 51 C37 64 46 79 60 82 Q64 83 64 87 V116 Q64 121 59 120 C6 115 -16 60 17 26 L6 15 Q1 8 8 8Z" fill="url(#edge)"/>
+  <path d="M12 12 H52 V54 L42 44 C30 62 42 83 60 86 V116 C9 110 -10 60 23 26Z" fill="url(#reverse)"/>
+  <path d="M12 12 H52 V54 L42 44 C30 62 42 83 60 86 V116 C9 110 -10 60 23 26Z" fill="url(#curve)"/>
+  <path d="M12 12 H52 V54 L42 44 C30 62 42 83 60 86 V116 C9 110 -10 60 23 26Z" fill="url(#inside)"/>
+  <path d="M12 12 H52 V54 L48 50 V16 H16Z" fill="url(#shine)" opacity=".6"/>
+  </g>
+</svg>
