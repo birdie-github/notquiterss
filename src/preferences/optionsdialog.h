@@ -99,16 +99,12 @@ public:
 
   void loadActionShortcut(QList<QAction *> actions, const QStringList *list);
 
-signals:
-  void signalCategoriesTreeKeyUpDownPressed();
-
 protected:
   bool eventFilter(QObject *obj, QEvent *event) override;
   void keyPressEvent(QKeyEvent *event) override;
 
 private slots:
-  void slotCategoriesItemClicked(QTreeWidgetItem* item, int);
-  void slotCategoriesTreeKeyUpDownPressed();
+  void showCategory(QTreeWidgetItem *item);
   void searchTextChanged(const QString &text);
   void acceptDialog();
   void closeDialog();

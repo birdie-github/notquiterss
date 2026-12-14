@@ -150,9 +150,7 @@ OptionsDialog::OptionsDialog(QWidget *parent)
   connect(buttonBox, &QDialogButtonBox::accepted, this, &OptionsDialog::acceptDialog);
   connect(this, &QDialog::finished, this, &OptionsDialog::closeDialog);
 
-  connect(categoriesTree_, &QTreeWidget::itemPressed, this, &OptionsDialog::slotCategoriesItemClicked);
-  connect(this, &OptionsDialog::signalCategoriesTreeKeyUpDownPressed,
-          this, &OptionsDialog::slotCategoriesTreeKeyUpDownPressed, Qt::QueuedConnection);
+  connect(categoriesTree_, &QTreeWidget::currentItemChanged, this, &OptionsDialog::showCategory);
   connect(searchEdit_, &QLineEdit::textChanged, this, &OptionsDialog::searchTextChanged);
   connect(searchPanel_, &OptionsSearchPanel::entryActivated,
           this, &OptionsDialog::jumpToSearchEntry);
@@ -163,7 +161,6 @@ OptionsDialog::OptionsDialog(QWidget *parent)
     searchEdit_->selectAll();
   });
 
-  categoriesTree_->installEventFilter(this);
   searchEdit_->installEventFilter(this);
   searchPanel_->resultsTree()->installEventFilter(this);
 
@@ -311,10 +308,6 @@ bool OptionsDialog::eventFilter(QObject *obj, QEvent *event)
         return true;
       }
       return false;
-    }
-    if (obj == categoriesTree_ &&
-        (keyEvent->key() == Qt::Key_Up || keyEvent->key() == Qt::Key_Down)) {
-      emit signalCategoriesTreeKeyUpDownPressed();
     }
     return false;
   }
@@ -465,12 +458,7 @@ QWidget *OptionsDialog::createBackupWidget()
   return backupWidget_;
 }
 
-void OptionsDialog::slotCategoriesTreeKeyUpDownPressed()
-{
-  slotCategoriesItemClicked(categoriesTree_->currentItem(), 1);
-}
-
-void OptionsDialog::slotCategoriesItemClicked(QTreeWidgetItem *item, int)
+void OptionsDialog::showCategory(QTreeWidgetItem *item)
 {
   if (!item) return;
   if (item == searchCategoryItem_) {
@@ -511,7 +499,6 @@ void OptionsDialog::setCurrentItem(int index)
 {
   if (index < 0 || index >= categoryItems_.size()) return;
   categoriesTree_->setCurrentItem(categoryItems_.at(index), 1);
-  slotCategoriesTreeKeyUpDownPressed();
 }
 
 void OptionsDialog::buildSearchIndex()
@@ -564,13 +551,11 @@ void OptionsDialog::searchTextChanged(const QString &text)
   buildSearchIndex();
 
   searchCategoryItem_->setHidden(false);
-  categoriesTree_->setCurrentItem(searchCategoryItem_, 1);
-  contentLabel_->setText(tr("Search Results"));
-  contentStack_->setCurrentWidget(searchPanel_);
-
-  searchPanel_->updateResults(query, searchEntries_, [this](const OptionSearchEntry &entry) {
-    return searchEntrySection(entry);
-  });
+  // Editing the query while viewing results does not change the current item.
+  if (categoriesTree_->currentItem() == searchCategoryItem_)
+    showCategory(searchCategoryItem_);
+  else
+    categoriesTree_->setCurrentItem(searchCategoryItem_, 1);
 }
 
 void OptionsDialog::jumpToSearchEntry(int entryIndex)
