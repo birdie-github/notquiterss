@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="16" height="16">
+  <defs>
+    <linearGradient id="outerBorder" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#568700"/>
+      <stop offset="50%" stop-color="#457000"/>
+      <stop offset="100%" stop-color="#355900"/>
+    </linearGradient>
+    <linearGradient id="innerRim" x1="10%" y1="0%" x2="90%" y2="100%">
+      <stop offset="0%" stop-color="#d8ff59"/>
+      <stop offset="50%" stop-color="#a8ec0c"/>
+      <stop offset="100%" stop-color="#76bd00"/>
+    </linearGradient>
+    <radialGradient id="badgeFill" cx="42%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#b4f518"/>
+      <stop offset="55%" stop-color="#84d400"/>
+      <stop offset="100%" stop-color="#5ca300"/>
+    </radialGradient>
+    <radialGradient id="topSpec" cx="35%" cy="22%" r="45%">
+      <stop offset="0%" stop-color="#f4ffbd" stop-opacity="0.85"/>
+      <stop offset="60%" stop-color="#d4ff59" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#9be800" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <g>
+    <!-- Outer round dark green border -->
+    <circle cx="32" cy="32" r="28.5" fill="url(#outerBorder)"/>
+    <!-- Inner round bright lime rim -->
+    <circle cx="32" cy="32" r="26.2" fill="url(#innerRim)"/>
+    <!-- Core circular badge -->
+    <circle cx="32" cy="32" r="23.2" fill="url(#badgeFill)"/>
+    <!-- Glossy upper highlight -->
+    <ellipse cx="32" cy="18" rx="15" ry="9" fill="url(#topSpec)"/>
+    <!-- White plus sign -->
+    <path d="M 28.5 16 H 35.5 A 1 1 0 0 1 36.5 17 V 27.5 H 47 A 1 1 0 0 1 48 28.5 V 35.5 A 1 1 0 0 1 47 36.5 H 36.5 V 47 A 1 1 0 0 1 35.5 48 H 28.5 A 1 1 0 0 1 27.5 47 V 36.5 H 17 A 1 1 0 0 1 16 35.5 V 28.5 A 1 1 0 0 1 17 27.5 H 27.5 V 17 A 1 1 0 0 1 28.5 16 Z"
+          fill="#ffffff" stroke="#568700" stroke-width="0.8" stroke-opacity="0.35"/>
+  </g>
+</svg>

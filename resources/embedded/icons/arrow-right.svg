@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="16" height="16">
+  <defs>
+    <linearGradient id="outerBorder" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#568700"/>
+      <stop offset="50%" stop-color="#457000"/>
+      <stop offset="100%" stop-color="#355900"/>
+    </linearGradient>
+    <linearGradient id="innerRim" x1="10%" y1="0%" x2="90%" y2="100%">
+      <stop offset="0%" stop-color="#d8ff59"/>
+      <stop offset="50%" stop-color="#a8ec0c"/>
+      <stop offset="100%" stop-color="#76bd00"/>
+    </linearGradient>
+    <linearGradient id="mainFill" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#9be800"/>
+      <stop offset="55%" stop-color="#7fd100"/>
+      <stop offset="100%" stop-color="#5ca300"/>
+    </linearGradient>
+    <linearGradient id="glossOverlay" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#eaff9e" stop-opacity="0.72"/>
+      <stop offset="65%" stop-color="#c4f73b" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#9be800" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <g>
+    <!-- 1. Outer dark green border -->
+    <path d="M 59.3 30.2
+             L 40.3 14.7
+             A 2.5 2.5 0 0 0 36 16.5
+             V 22
+             H 6
+             A 2.5 2.5 0 0 0 3.5 24.5
+             V 39.5
+             A 2.5 2.5 0 0 0 6 42
+             H 36
+             V 47.5
+             A 2.5 2.5 0 0 0 40.3 49.3
+             L 59.3 33.8
+             A 2.3 2.3 0 0 0 59.3 30.2 Z"
+          fill="url(#outerBorder)"/>
+
+    <!-- 2. Inner bright lime rim -->
+    <path d="M 57.3 30.9
+             L 40.1 16.8
+             A 1.3 1.3 0 0 0 38 17.8
+             V 24
+             H 7
+             A 1.5 1.5 0 0 0 5.5 25.5
+             V 38.5
+             A 1.5 1.5 0 0 0 7 40
+             H 38
+             V 46.2
+             A 1.3 1.3 0 0 0 40.1 47.2
+             L 57.3 33.1
+             A 1.4 1.4 0 0 0 57.3 30.9 Z"
+          fill="url(#innerRim)"/>
+
+    <!-- 3. Core arrow fill -->
+    <path d="M 55.2 31.3
+             L 42 20.1
+             A 0.9 0.9 0 0 0 40.5 20.8
+             V 26.5
+             H 9
+             A 1 1 0 0 0 8 27.5
+             V 36.5
+             A 1 1 0 0 0 9 37.5
+             H 40.5
+             V 43.2
+             A 0.9 0.9 0 0 0 42 43.9
+             L 55.2 32.7
+             A 0.9 0.9 0 0 0 55.2 31.3 Z"
+          fill="url(#mainFill)"/>
+
+    <!-- 4. Upper sheen along shaft & head -->
+    <path d="M 55.2 31.3
+             L 42 20.1
+             A 0.9 0.9 0 0 0 40.5 20.8
+             V 26.5
+             H 9
+             A 1 1 0 0 0 8 27.5
+             V 32
+             H 55.6
+             A 0.9 0.9 0 0 0 55.2 31.3 Z"
+          fill="url(#glossOverlay)"/>
+  </g>
+</svg>

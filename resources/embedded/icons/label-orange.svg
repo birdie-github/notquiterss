@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="16" height="16">
+  <defs>
+    <!-- Multi-stop gradient (top-left light to bottom-right deep) -->
+    <linearGradient id="innerBoxGrad" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#ffd43b"/>
+      <stop offset="28%" stop-color="#ffb300"/>
+      <stop offset="68%" stop-color="#eb8900"/>
+      <stop offset="100%" stop-color="#c26700"/>
+    </linearGradient>
+
+    <!-- Subtle inner sheen across the upper half of the rectangle -->
+    <linearGradient id="innerSheen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Light grey tag body with a transparent eyelet and dark charcoal outline -->
+  <path d="M 38 4 H 56 A 4 4 0 0 1 60 8 V 26 L 26 60 A 4 4 0 0 1 20.3 60 L 4 43.7 A 4 4 0 0 1 4 38 Z M 42 16.5 A 5.5 5.5 0 1 0 53 16.5 A 5.5 5.5 0 1 0 42 16.5 Z"
+        fill="#dce1e6" fill-rule="evenodd"/>
+  <path d="M 38 4 H 56 A 4 4 0 0 1 60 8 V 26 L 26 60 A 4 4 0 0 1 20.3 60 L 4 43.7 A 4 4 0 0 1 4 38 Z"
+        fill="none" stroke="#454d54" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Aligned inner label box with multi-stop gradient -->
+  <g transform="translate(27.5, 36.5) rotate(-45)">
+    <rect x="-15.5" y="-9.5" width="31" height="19" rx="2" ry="2"
+          fill="url(#innerBoxGrad)" stroke="#454d54" stroke-width="2.4"/>
+    <!-- Subtle glossy upper-edge sheen inside the border -->
+    <rect x="-14.2" y="-8.2" width="28.4" height="8" rx="1" ry="1"
+          fill="url(#innerSheen)"/>
+  </g>
+
+  <!-- Eyelet ring around the transparent hole -->
+  <circle cx="47.5" cy="16.5" r="5.5" fill="none" stroke="#454d54" stroke-width="2.7"/>
+</svg>
