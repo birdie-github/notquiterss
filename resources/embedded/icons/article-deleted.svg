@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="metal" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="124" y2="0">
+      <stop offset="0%" stop-color="#85888d"/>
+      <stop offset="15%" stop-color="#dedfe0"/>
+      <stop offset="41%" stop-color="#999ca0"/>
+      <stop offset="80%" stop-color="#e3e4e5"/>
+      <stop offset="100%" stop-color="#b7babd"/>
+    </linearGradient>
+    <linearGradient id="slot" gradientUnits="userSpaceOnUse" x1="0" y1="55" x2="0" y2="111">
+      <stop offset="0%" stop-color="#77797e"/>
+      <stop offset="55%" stop-color="#47494e"/>
+      <stop offset="100%" stop-color="#6c6e73"/>
+    </linearGradient>
+    <linearGradient id="page" gradientUnits="userSpaceOnUse" x1="52" y1="6" x2="112" y2="44">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="58%" stop-color="#d0f1ff"/>
+      <stop offset="100%" stop-color="#f7fdff"/>
+    </linearGradient>
+    <linearGradient id="lip" gradientUnits="userSpaceOnUse" x1="0" y1="32" x2="0" y2="61">
+      <stop offset="0%" stop-color="#f8fbfe"/>
+      <stop offset="60%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#bdc4ca"/>
+    </linearGradient>
+    <radialGradient id="well" gradientUnits="userSpaceOnUse" cx="80" cy="49" r="44">
+      <stop offset="0%" stop-color="#dae1e7"/>
+      <stop offset="70%" stop-color="#adb8c2"/>
+      <stop offset="100%" stop-color="#89959f"/>
+    </radialGradient>
+    <linearGradient id="lid" gradientUnits="userSpaceOnUse" x1="6" y1="0" x2="51" y2="0">
+      <stop offset="0%" stop-color="#afb3b7"/>
+      <stop offset="40%" stop-color="#eff1f3"/>
+      <stop offset="70%" stop-color="#c5c8cb"/>
+      <stop offset="100%" stop-color="#8d9094"/>
+    </linearGradient>
+    <linearGradient id="cover" gradientUnits="userSpaceOnUse" x1="0" y1="46" x2="0" y2="112">
+      <stop offset="0%" stop-color="#eceeef"/>
+      <stop offset="40%" stop-color="#c4c7c9"/>
+      <stop offset="100%" stop-color="#8b9094"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 36 H126 L121 104 C120 124 40 124 38 104Z" fill="#000000" opacity=".19" transform="translate(0 8)"/>
+  <path d="M32 36 H126 L121 104 C120 124 40 124 38 104Z" fill="#91969b"/>
+  <path d="M37 40 H121 L116 103 C112 117 47 117 43 103Z" fill="url(#metal)"/>
+  <path d="M56 61 v40" fill="none" stroke="#f5f6f7" stroke-width="9" stroke-linecap="round" opacity=".58"/>
+  <path d="M55 59 v40" fill="none" stroke="url(#slot)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M74 65 v40" fill="none" stroke="#f5f6f7" stroke-width="9" stroke-linecap="round" opacity=".58"/>
+  <path d="M73 63 v40" fill="none" stroke="url(#slot)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M92 64 v40" fill="none" stroke="#f5f6f7" stroke-width="9" stroke-linecap="round" opacity=".58"/>
+  <path d="M91 62 v40" fill="none" stroke="url(#slot)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M109 60 v40" fill="none" stroke="#f5f6f7" stroke-width="9" stroke-linecap="round" opacity=".58"/>
+  <path d="M108 58 v40" fill="none" stroke="url(#slot)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M31 36 A48 19 0 1 0 127 36 A48 19 0 1 0 31 36Z" fill="#909ba6"/>
+  <path d="M34 36 A45 16 0 1 0 124 36 A45 16 0 1 0 34 36Z" fill="#f4f8fb"/>
+  <path d="M39 36 A40 12 0 1 0 119 36 A40 12 0 1 0 39 36Z" fill="url(#well)"/>
+  <path d="M54 44 L49 10 Q49 7 53 7 L96 1 Q101 0 101 5 L107 44 Q83 54 54 44Z" fill="#1763ad"/>
+  <path d="M59 46 L54 12 L96 6 L102 46 Q83 52 59 46Z" fill="url(#page)"/>
+  <path d="M68 21 L89 36 M86 18 L71 39" fill="none" stroke="#0647a4" stroke-width="6" stroke-linecap="round"/>
+  <path d="M31 36 C31 61 127 61 127 36 V43 C127 69 31 69 31 43Z" fill="#919ba4"/>
+  <path d="M32 35 C34 53 124 53 126 35 V41 C123 63 35 63 32 41Z" fill="url(#lip)"/>
+  <path d="M27 46 Q59 44 60 78 Q61 111 44 115 L32 112Z" fill="#222b38" opacity=".23"/>
+  <path d="M22 40 H34 C66 40 66 119 34 119 H22 C-7 119 -7 40 22 40Z" fill="#97999b"/>
+  <path d="M22 46 H34 C57 46 57 113 34 113 H22Z" fill="url(#lid)"/>
+  <path d="M23 45 C46 45 46 114 23 114 C-1 114 -1 45 23 45Z" fill="url(#cover)" stroke="#a4a7aa" stroke-width="4"/>
+  <path d="M22 50 Q4 61 10 92 Q8 62 22 50Z" fill="#ffffff"/>
+  <path d="M23 67 L15 71 Q13 72 13 75 V88 Q13 92 17 91 L24 89" fill="none" stroke="#767a7e" stroke-width="7" stroke-linecap="round"/>
+  <path d="M23 65 L15 69 Q13 70 13 73 V86 Q13 90 17 89 L24 87" fill="none" stroke="#f0f2f3" stroke-width="4" stroke-linecap="round"/>
+</svg>

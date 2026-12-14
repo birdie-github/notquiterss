@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="104">
+      <stop offset="0%" stop-color="#989898"/>
+      <stop offset="60%" stop-color="#858585"/>
+      <stop offset="100%" stop-color="#777777"/>
+    </linearGradient>
+    <linearGradient id="short" gradientUnits="userSpaceOnUse" x1="43" y1="73" x2="29" y2="87">
+      <stop offset="0%" stop-color="#bdbdbd"/>
+      <stop offset="12%" stop-color="#e5e5e5"/>
+      <stop offset="28%" stop-color="#fcfcfc"/>
+      <stop offset="46%" stop-color="#e0e0e0"/>
+      <stop offset="72%" stop-color="#bebebe"/>
+      <stop offset="93%" stop-color="#b1b1b1"/>
+      <stop offset="100%" stop-color="#cbcbcb"/>
+    </linearGradient>
+    <linearGradient id="long" gradientUnits="userSpaceOnUse" x1="43" y1="73" x2="57" y2="87">
+      <stop offset="0%" stop-color="#bdbdbd"/>
+      <stop offset="12%" stop-color="#e5e5e5"/>
+      <stop offset="28%" stop-color="#fcfcfc"/>
+      <stop offset="46%" stop-color="#e0e0e0"/>
+      <stop offset="72%" stop-color="#bebebe"/>
+      <stop offset="93%" stop-color="#b1b1b1"/>
+      <stop offset="100%" stop-color="#cbcbcb"/>
+    </linearGradient>
+  </defs>
+  <path d="M4 58 L15 47 Q20 42 26 47 L43 63 L84 21 Q89 16 95 21 L108 34 Q114 40 108 46 L49 105 Q43 110 37 104 L4 71 Q-2 65 4 58Z" fill="#000000" opacity=".2" transform="translate(0 5)"/>
+  <path d="M4 58 L15 47 Q20 42 26 47 L43 63 L84 21 Q89 16 95 21 L108 34 Q114 40 108 46 L49 105 Q43 110 37 104 L4 71 Q-2 65 4 58Z" fill="url(#edge)"/>
+  <path d="M7 64 L20 50 L43 73 V101Z" fill="url(#short)"/>
+  <path d="M43 73 L90 26 L104 40 L43 101Z" fill="url(#long)"/>
+</svg>

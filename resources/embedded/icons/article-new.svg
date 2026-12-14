@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="gold" gradientUnits="userSpaceOnUse" cx="60" cy="60" r="26">
+      <stop offset="0%" stop-color="#fffcb0"/>
+      <stop offset="26%" stop-color="#f6de83"/>
+      <stop offset="60%" stop-color="#dda132"/>
+      <stop offset="100%" stop-color="#d39117"/>
+    </radialGradient>
+  </defs>
+  <path d="M56 34 Q60 31 64 34 L65 48 L76 41 L79 44 L72 55 L86 56 Q89 60 86 64 L72 65 L79 76 L76 79 L65 72 L64 86 Q60 89 56 86 L55 72 L44 79 L41 76 L48 65 L34 64 Q31 60 34 56 L48 55 L41 44 L44 41 L55 48Z" fill="url(#gold)"/>
+</svg>
