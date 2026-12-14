@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="paper" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="67">
+      <stop offset="0%" stop-color="#afd7e7"/>
+      <stop offset="85%" stop-color="#deeff7"/>
+      <stop offset="100%" stop-color="#ecf8ff"/>
+    </linearGradient>
+    <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="53" y1="24" x2="64" y2="14">
+      <stop offset="0%" stop-color="#b3d8e9"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(48 24)">
+  <path d="M5 0 H56 L80 24 V91 Q80 96 75 96 H5 Q0 96 0 91 V5 Q0 0 5 0Z" fill="#000000" opacity=".19" transform="translate(0 8)"/>
+  <path d="M5 0 H56 L80 24 V91 Q80 96 75 96 H5 Q0 96 0 91 V5 Q0 0 5 0Z" fill="#1f7fb6"/>
+  <path d="M7 7 H53 L73 27 V89 H7Z" fill="#ffffff"/>
+  <path d="M14 14 H42 V38 H66 V80 H14Z" fill="url(#paper)"/>
+  <path d="M14 64 H66 V80 H14Z" fill="#afd6e6"/>
+  <path d="M48 6 H53 L74 27 V33 H52 Q48 33 48 29Z" fill="#1b79b1"/>
+  <path d="M54 8 L72 26 H54Z" fill="url(#fold)"/>
+  </g>
+  <g transform="translate(0 0)">
+  <path d="M5 0 H56 L80 24 V91 Q80 96 75 96 H5 Q0 96 0 91 V5 Q0 0 5 0Z" fill="#000000" opacity=".19" transform="translate(0 8)"/>
+  <path d="M5 0 H56 L80 24 V91 Q80 96 75 96 H5 Q0 96 0 91 V5 Q0 0 5 0Z" fill="#1f7fb6"/>
+  <path d="M7 7 H53 L73 27 V89 H7Z" fill="#ffffff"/>
+  <path d="M14 14 H42 V38 H66 V80 H14Z" fill="url(#paper)"/>
+  <path d="M14 64 H66 V80 H14Z" fill="#afd6e6"/>
+  <path d="M48 6 H53 L74 27 V33 H52 Q48 33 48 29Z" fill="#1b79b1"/>
+  <path d="M54 8 L72 26 H54Z" fill="url(#fold)"/>
+  </g>
+</svg>

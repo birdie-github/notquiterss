@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="wall" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="112">
+      <stop offset="0%" stop-color="#fffcdf"/>
+      <stop offset="50%" stop-color="#e4e9d4"/>
+      <stop offset="100%" stop-color="#c4d0be"/>
+    </linearGradient>
+    <linearGradient id="roof" gradientUnits="userSpaceOnUse" x1="0" y1="1" x2="0" y2="64">
+      <stop offset="0%" stop-color="#b8760a"/>
+      <stop offset="100%" stop-color="#824200"/>
+    </linearGradient>
+    <linearGradient id="door" gradientUnits="userSpaceOnUse" x1="0" y1="58" x2="0" y2="112">
+      <stop offset="0%" stop-color="#eed9b4"/>
+      <stop offset="100%" stop-color="#d79526"/>
+    </linearGradient>
+    <linearGradient id="oak" gradientUnits="userSpaceOnUse" x1="0" y1="70" x2="0" y2="110">
+      <stop offset="0%" stop-color="#a96100"/>
+      <stop offset="100%" stop-color="#d99a2a"/>
+    </linearGradient>
+    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="54" y1="32" x2="72" y2="48">
+      <stop offset="0%" stop-color="#57a6e9"/>
+      <stop offset="100%" stop-color="#0043a3"/>
+    </linearGradient>
+  </defs>
+  <path d="M16 50 L64 6 L112 50 V115 Q112 120 107 120 H21 Q16 120 16 115Z" fill="#000000" opacity=".19" transform="translate(0 8)"/>
+  <path d="M16 50 L64 6 L112 50 V115 Q112 120 107 120 H21 Q16 120 16 115Z" fill="#898e95"/>
+  <path d="M22 50 L64 13 L106 50 V112 H22Z" fill="url(#wall)"/>
+  <path d="M23 52 L64 15 L105 52 V65 L64 26 L23 65Z" fill="#87501c" opacity=".2"/>
+  <path d="M24 96 H104 V102 H24Z" fill="#fafff9"/>
+  <path d="M80 22 V2 H104 V42Z" fill="#919aa6"/>
+  <path d="M86 26 V7 H98 V36Z" fill="url(#wall)"/>
+  <path d="M8 54 L59 2 Q64 -2 69 2 L120 54 V65 L64 12 L8 65Z" fill="url(#roof)"/>
+  <path d="M18 52 L64 6 L110 52 L64 11Z" fill="#f7c261" opacity=".65"/>
+  <path d="M55 31 H73 V49 H55Z" fill="url(#sky)"/>
+  <path d="M40 112 V61 Q40 56 45 56 H83 Q88 56 88 61 V112Z" fill="#995303"/>
+  <path d="M46 63 H82 V112 H46Z" fill="url(#door)"/>
+  <path d="M54 70 H74 V112 H54Z" fill="url(#oak)"/>
+  <circle cx="71" cy="92" r="2.6" fill="#ffe69b"/>
+  <path d="M37 112 H91 V120 H37Z" fill="#696f78"/>
+</svg>

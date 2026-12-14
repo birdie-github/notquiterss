@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bar" gradientUnits="userSpaceOnUse" x1="0" y1="24" x2="0" y2="103">
+      <stop offset="0%" stop-color="#358aca"/>
+      <stop offset="46%" stop-color="#1664aa"/>
+      <stop offset="100%" stop-color="#2c88c9"/>
+    </linearGradient>
+    <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="-6" y1="-20" x2="5" y2="20">
+      <stop offset="0%" stop-color="#207fc3"/>
+      <stop offset="100%" stop-color="#084e97"/>
+    </linearGradient>
+    <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="-6" cy="-8" r="26">
+      <stop offset="0%" stop-color="#b7efff"/>
+      <stop offset="27%" stop-color="#65caff"/>
+      <stop offset="67%" stop-color="#289aef"/>
+      <stop offset="100%" stop-color="#1370cf"/>
+    </radialGradient>
+  </defs>
+  <path d="M96 24 L27 62 L96 100" fill="none" stroke="url(#bar)" stroke-width="13" stroke-linejoin="round"/>
+  <path d="M96 21 L22 61 L96 97" fill="none" stroke="#83d6ff" stroke-width="3" opacity=".65"/>
+  <g transform="translate(96 24)">
+  <circle cx="0" cy="5" r="21" fill="#11243b" opacity=".18"/>
+  <circle cx="0" cy="0" r="21" fill="url(#rim)"/>
+  <circle cx="0" cy="0" r="17.5" fill="url(#glow)"/>
+  <path d="M-14 -6 Q-7 -20 7 -14 Q-5 -16 -14 -6Z" fill="#ffffff" opacity=".78"/>
+  </g>
+  <g transform="translate(27 62)">
+  <circle cx="0" cy="5" r="21" fill="#11243b" opacity=".18"/>
+  <circle cx="0" cy="0" r="21" fill="url(#rim)"/>
+  <circle cx="0" cy="0" r="17.5" fill="url(#glow)"/>
+  <path d="M-14 -6 Q-7 -20 7 -14 Q-5 -16 -14 -6Z" fill="#ffffff" opacity=".78"/>
+  </g>
+  <g transform="translate(96 100)">
+  <circle cx="0" cy="5" r="21" fill="#11243b" opacity=".18"/>
+  <circle cx="0" cy="0" r="21" fill="url(#rim)"/>
+  <circle cx="0" cy="0" r="17.5" fill="url(#glow)"/>
+  <path d="M-14 -6 Q-7 -20 7 -14 Q-5 -16 -14 -6Z" fill="#ffffff" opacity=".78"/>
+  </g>
+</svg>

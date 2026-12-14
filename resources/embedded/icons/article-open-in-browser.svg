@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="sea" gradientUnits="userSpaceOnUse" cx="37" cy="32" r="79">
+      <stop offset="0%" stop-color="#caefff"/>
+      <stop offset="45%" stop-color="#66c5ff"/>
+      <stop offset="80%" stop-color="#23a5ef"/>
+      <stop offset="100%" stop-color="#1283cb"/>
+    </radialGradient>
+    <linearGradient id="land" gradientUnits="userSpaceOnUse" x1="42" y1="8" x2="64" y2="93">
+      <stop offset="0%" stop-color="#d0ff31"/>
+      <stop offset="43%" stop-color="#92dc00"/>
+      <stop offset="85%" stop-color="#acef00"/>
+      <stop offset="100%" stop-color="#74b800"/>
+    </linearGradient>
+    <radialGradient id="light" gradientUnits="userSpaceOnUse" cx="31" cy="27" r="46">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".86"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity=".31"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="arrow" gradientUnits="userSpaceOnUse" x1="0" y1="54" x2="0" y2="116">
+      <stop offset="0%" stop-color="#96b800"/>
+      <stop offset="56%" stop-color="#a0ca00"/>
+      <stop offset="100%" stop-color="#ace800"/>
+    </linearGradient>
+    <linearGradient id="round" gradientUnits="userSpaceOnUse" x1="0" y1="70" x2="0" y2="98">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="24%" stop-color="#ffffc0" stop-opacity=".59"/>
+      <stop offset="51%" stop-color="#ffffb4" stop-opacity=".24"/>
+      <stop offset="100%" stop-color="#639200" stop-opacity=".18"/>
+    </linearGradient>
+  </defs>
+  <circle cx="56" cy="56" r="56" fill="#000000" opacity=".19" transform="translate(0 8)"/>
+  <circle cx="56" cy="56" r="56" fill="#167fbb"/>
+  <circle cx="56" cy="56" r="49" fill="url(#sea)"/>
+  <path d="M31 14 Q53 1 78 12 L74 22 L84 29 L95 28 Q103 40 105 57 L96 55 L88 40 L81 38 L73 28 L61 27 L55 34 L71 36 L77 48 L67 54 L71 61 L60 70 L50 86 Q44 89 43 81 L41 68 L33 60 L36 46 L45 40 L35 39 L32 33 L42 28 L44 22 L52 18 L59 22 L65 16 L52 12 L41 17Z" fill="url(#land)"/>
+  <path d="M7 55 L18 60 L22 71 L13 78 Q7 68 7 55Z" fill="url(#land)"/>
+  <circle cx="56" cy="56" r="49" fill="url(#light)"/>
+  <path d="M54 64 H80 V55 Q80 45 89 49 L126 79 Q130 84 125 89 L90 118 Q80 123 80 114 V104 H54 Q48 104 48 98 V70 Q48 64 54 64Z" fill="#000000" opacity=".19" transform="translate(0 8)"/>
+  <path d="M54 64 H80 V55 Q80 45 89 49 L126 79 Q130 84 125 89 L90 118 Q80 123 80 114 V104 H54 Q48 104 48 98 V70 Q48 64 54 64Z" fill="#478900"/>
+  <path d="M55 71 H84 Q87 71 87 68 V56 L120 84 L87 112 V100 Q87 97 84 97 H55Z" fill="url(#arrow)"/>
+  <path d="M55 71 H84 Q87 71 87 68 V56 L120 84 L87 112 V100 Q87 97 84 97 H55Z" fill="url(#round)"/>
+  <path d="M87 56 L120 84 L87 112 V105 L113 84 L87 63Z" fill="#ffffbe" opacity=".49"/>
+</svg>
