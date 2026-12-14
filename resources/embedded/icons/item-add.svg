@@ -1,122 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32">
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 128 128">
   <defs>
-    <!-- Outer dark olive-green border -->
-    <linearGradient id="outerBorder" x1="15%" y1="0%" x2="85%" y2="100%">
-      <stop offset="0%" stop-color="#568700"/>
-      <stop offset="50%" stop-color="#457000"/>
-      <stop offset="100%" stop-color="#355900"/>
+    <linearGradient id="green" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="116">
+      <stop offset="0%" stop-color="#baff11"/>
+      <stop offset="27%" stop-color="#97e007"/>
+      <stop offset="51%" stop-color="#88cd0f"/>
+      <stop offset="73%" stop-color="#6ab909"/>
+      <stop offset="100%" stop-color="#4da000"/>
     </linearGradient>
-
-    <!-- Inner bright yellow-green rim inside the dark outline -->
-    <linearGradient id="innerRim" x1="10%" y1="0%" x2="90%" y2="100%">
-      <stop offset="0%" stop-color="#d8ff59"/>
-      <stop offset="50%" stop-color="#a8ec0c"/>
-      <stop offset="100%" stop-color="#76bd00"/>
+    <linearGradient id="bevel" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="116">
+      <stop offset="0%" stop-color="#efffdb"/>
+      <stop offset="12%" stop-color="#d6ff77"/>
+      <stop offset="37%" stop-color="#b7ff00"/>
+      <stop offset="64%" stop-color="#90d909"/>
+      <stop offset="100%" stop-color="#52a506"/>
     </linearGradient>
-
-    <!-- Main plus body gradient -->
-    <linearGradient id="mainFill" x1="20%" y1="0%" x2="80%" y2="100%">
-      <stop offset="0%" stop-color="#9be800"/>
-      <stop offset="55%" stop-color="#7fd100"/>
-      <stop offset="100%" stop-color="#5ca300"/>
+    <linearGradient id="lift" gradientUnits="userSpaceOnUse" x1="0" y1="48" x2="0" y2="60">
+      <stop offset="0%" stop-color="#c2ff00" stop-opacity=".91"/>
+      <stop offset="47%" stop-color="#b1f900" stop-opacity=".19"/>
+      <stop offset="100%" stop-color="#a8eb00" stop-opacity="0"/>
     </linearGradient>
-
-    <!-- Upper glossy highlight overlay -->
-    <linearGradient id="glossOverlay" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#eaff9e" stop-opacity="0.72"/>
-      <stop offset="65%" stop-color="#c4f73b" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#9be800" stop-opacity="0"/>
-    </linearGradient>
-
   </defs>
-
-  <g>
-    <!-- 1. Outer dark green border -->
-    <path d="M 24.5 3.5
-             H 39.5
-             A 2.5 2.5 0 0 1 42 6
-             V 22
-             H 58
-             A 2.5 2.5 0 0 1 60.5 24.5
-             V 39.5
-             A 2.5 2.5 0 0 1 58 42
-             H 42
-             V 58
-             A 2.5 2.5 0 0 1 39.5 60.5
-             H 24.5
-             A 2.5 2.5 0 0 1 22 58
-             V 42
-             H 6
-             A 2.5 2.5 0 0 1 3.5 39.5
-             V 24.5
-             A 2.5 2.5 0 0 1 6 22
-             H 22
-             V 6
-             A 2.5 2.5 0 0 1 24.5 3.5 Z"
-          fill="url(#outerBorder)"/>
-
-    <!-- 2. Inner bright lime rim -->
-    <path d="M 25.5 5.5
-             H 38.5
-             A 1.5 1.5 0 0 1 40 7
-             V 24
-             H 57
-             A 1.5 1.5 0 0 1 58.5 25.5
-             V 38.5
-             A 1.5 1.5 0 0 1 57 40
-             H 40
-             V 57
-             A 1.5 1.5 0 0 1 38.5 58.5
-             H 25.5
-             A 1.5 1.5 0 0 1 24 57
-             V 40
-             H 7
-             A 1.5 1.5 0 0 1 5.5 38.5
-             V 25.5
-             A 1.5 1.5 0 0 1 7 24
-             H 24
-             V 7
-             A 1.5 1.5 0 0 1 25.5 5.5 Z"
-          fill="url(#innerRim)"/>
-
-    <!-- 3. Core cross fill -->
-    <path d="M 27.5 8
-             H 36.5
-             A 1 1 0 0 1 37.5 9
-             V 26.5
-             H 55
-             A 1 1 0 0 1 56 27.5
-             V 36.5
-             A 1 1 0 0 1 55 37.5
-             H 37.5
-             V 55
-             A 1 1 0 0 1 36.5 56
-             H 27.5
-             A 1 1 0 0 1 26.5 55
-             V 37.5
-             H 9
-             A 1 1 0 0 1 8 36.5
-             V 27.5
-             A 1 1 0 0 1 9 26.5
-             H 26.5
-             V 9
-             A 1 1 0 0 1 27.5 8 Z"
-          fill="url(#mainFill)"/>
-
-    <!-- 4. Subtle top sheen across the upper portion -->
-    <path d="M 27.5 8
-             H 36.5
-             A 1 1 0 0 1 37.5 9
-             V 26.5
-             H 55
-             A 1 1 0 0 1 56 27.5
-             V 34
-             H 8
-             V 27.5
-             A 1 1 0 0 1 9 26.5
-             H 26.5
-             V 9
-             A 1 1 0 0 1 27.5 8 Z"
-          fill="url(#glossOverlay)"/>
-  </g>
+  <path d="M56 4 H76 Q84 4 84 12 V44 H116 Q124 44 124 52 V72 Q124 80 116 80 H84 V112 Q84 120 76 120 H56 Q48 120 48 112 V80 H16 Q8 80 8 72 V52 Q8 44 16 44 H48 V12 Q48 4 56 4Z" fill="#000000" opacity=".09" transform="translate(0 5)" stroke="#000000" stroke-width="6"/>
+  <path d="M49 116 H83 Q83 124 76 124 H56 Q49 124 49 116" fill="#000000" opacity=".18"/>
+  <path d="M56 4 H76 Q84 4 84 12 V44 H116 Q124 44 124 52 V72 Q124 80 116 80 H84 V112 Q84 120 76 120 H56 Q48 120 48 112 V80 H16 Q8 80 8 72 V52 Q8 44 16 44 H48 V12 Q48 4 56 4Z" fill="#3b7a00"/>
+  <path d="M56 8 H76 Q80 8 80 12 V48 H116 Q120 48 120 52 V72 Q120 76 116 76 H80 V112 Q80 116 76 116 H56 Q52 116 52 112 V76 H16 Q12 76 12 72 V52 Q12 48 16 48 H52 V12 Q52 8 56 8Z" fill="url(#bevel)"/>
+  <path d="M59 12 H73 Q76 12 76 15 V45 Q76 52 83 52 H113 Q116 52 116 55 V76 H82 Q76 76 76 82 V112 H56 V82 Q56 76 50 76 H16 V55 Q16 52 19 52 H49 Q56 52 56 45 V15 Q56 12 59 12Z" fill="url(#green)"/>
+  <path d="M13 52 Q13 48 17 48 H51 L59 60 H13Z M119 52 Q119 48 115 48 H81 L73 60 H119Z" fill="url(#lift)"/>
 </svg>

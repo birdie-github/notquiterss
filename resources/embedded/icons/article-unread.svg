@@ -1,35 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="16" height="16">
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
   <defs>
-    <linearGradient id="outerBorder" x1="15%" y1="0%" x2="85%" y2="100%">
-      <stop offset="0%" stop-color="#568700"/>
-      <stop offset="50%" stop-color="#457000"/>
-      <stop offset="100%" stop-color="#355900"/>
+    <linearGradient id="green" gradientUnits="userSpaceOnUse" x1="0" y1="39" x2="0" y2="81">
+      <stop offset="0%" stop-color="#a2d441"/>
+      <stop offset="47%" stop-color="#7ebd00"/>
+      <stop offset="100%" stop-color="#96d300"/>
     </linearGradient>
-    <linearGradient id="innerRim" x1="10%" y1="0%" x2="90%" y2="100%">
-      <stop offset="0%" stop-color="#d8ff59"/>
-      <stop offset="50%" stop-color="#a8ec0c"/>
-      <stop offset="100%" stop-color="#76bd00"/>
+    <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="68" cy="65" r="26">
+      <stop offset="0%" stop-color="#e2ffae" stop-opacity="0"/>
+      <stop offset="57%" stop-color="#e2ffae" stop-opacity="0"/>
+      <stop offset="82%" stop-color="#e2ffae" stop-opacity=".48"/>
+      <stop offset="100%" stop-color="#fdffe4" stop-opacity=".85"/>
+    </radialGradient>
+    <linearGradient id="shade" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="82">
+      <stop offset="0%" stop-color="#aad549" stop-opacity="0"/>
+      <stop offset="48%" stop-color="#85c300" stop-opacity=".16"/>
+      <stop offset="80%" stop-color="#8ccb00" stop-opacity=".98"/>
+      <stop offset="100%" stop-color="#9bd70a" stop-opacity="1"/>
     </linearGradient>
-    <radialGradient id="mainFill" cx="42%" cy="32%" r="65%">
-      <stop offset="0%" stop-color="#b4f518"/>
-      <stop offset="55%" stop-color="#84d400"/>
-      <stop offset="100%" stop-color="#5ca300"/>
-    </radialGradient>
-    <radialGradient id="topSpec" cx="40%" cy="25%" r="50%">
-      <stop offset="0%" stop-color="#f4ffbd" stop-opacity="0.82"/>
-      <stop offset="65%" stop-color="#d4ff59" stop-opacity="0.2"/>
-      <stop offset="100%" stop-color="#9be800" stop-opacity="0"/>
-    </radialGradient>
   </defs>
-
-  <g>
-    <!-- Outer round dark green border -->
-    <circle cx="32" cy="32" r="19" fill="url(#outerBorder)"/>
-    <!-- Inner round bright lime rim -->
-    <circle cx="32" cy="32" r="16.2" fill="url(#innerRim)"/>
-    <!-- Core round bullet fill -->
-    <circle cx="32" cy="32" r="13.2" fill="url(#mainFill)"/>
-    <!-- Upper specular highlight -->
-    <ellipse cx="32" cy="24.5" rx="8.5" ry="4.5" fill="url(#topSpec)"/>
-  </g>
+  <circle cx="68" cy="60" r="28.6" fill="#000000" opacity=".19" transform="translate(0 8)"/>
+  <circle cx="68" cy="60" r="28.6" fill="#478900"/>
+  <circle cx="68" cy="60" r="21.2" fill="url(#green)"/>
+  <circle cx="68" cy="60" r="21.2" fill="url(#glow)"/>
+  <circle cx="68" cy="60" r="21.2" fill="url(#shade)"/>
 </svg>

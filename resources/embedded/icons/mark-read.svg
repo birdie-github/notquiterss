@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="104">
+      <stop offset="0%" stop-color="#99af00"/>
+      <stop offset="46%" stop-color="#9dc400"/>
+      <stop offset="100%" stop-color="#9cda00"/>
+    </linearGradient>
+    <linearGradient id="bevel" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="105">
+      <stop offset="0%" stop-color="#f0fa9a"/>
+      <stop offset="38%" stop-color="#cbf151"/>
+      <stop offset="63%" stop-color="#afe921"/>
+      <stop offset="100%" stop-color="#98d800"/>
+    </linearGradient>
+    <linearGradient id="lower" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="105">
+      <stop offset="0%" stop-color="#779f00"/>
+      <stop offset="100%" stop-color="#83bf00"/>
+    </linearGradient>
+    <linearGradient id="back" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="0" y2="92">
+      <stop offset="0%" stop-color="#899f00"/>
+      <stop offset="100%" stop-color="#8bc000"/>
+    </linearGradient>
+    <linearGradient id="backLight" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="0" y2="90">
+      <stop offset="0%" stop-color="#bccc56"/>
+      <stop offset="70%" stop-color="#a8d527"/>
+      <stop offset="100%" stop-color="#91c500"/>
+    </linearGradient>
+    <linearGradient id="front" gradientUnits="userSpaceOnUse" x1="0" y1="36" x2="0" y2="114">
+      <stop offset="0%" stop-color="#99ae00"/>
+      <stop offset="100%" stop-color="#99d900"/>
+    </linearGradient>
+    <linearGradient id="frontLight" gradientUnits="userSpaceOnUse" x1="0" y1="36" x2="0" y2="114">
+      <stop offset="0%" stop-color="#d2e265"/>
+      <stop offset="50%" stop-color="#b1dc1e"/>
+      <stop offset="100%" stop-color="#9adb00"/>
+    </linearGradient>
+  </defs>
+  <g>
+  <path d="M6 61 L21 46 Q24 43 27 46 L48 67 L101 14 Q104 11 107 14 L122 29 Q125 32 122 35 L51 106 Q48 109 45 106 L6 67 Q3 64 6 61Z" fill="#000000" opacity="0.075" transform="translate(0 8)"/>
+  <path d="M6 61 L21 46 Q24 43 27 46 L48 67 L101 14 Q104 11 107 14 L122 29 Q125 32 122 35 L51 106 Q48 109 45 106 L6 67 Q3 64 6 61Z" fill="#000000" opacity="0.08" transform="translate(0 6)"/>
+  <path d="M6 61 L21 46 Q24 43 27 46 L48 67 L101 14 Q104 11 107 14 L122 29 Q125 32 122 35 L51 106 Q48 109 45 106 L6 67 Q3 64 6 61Z" fill="#000000" opacity="0.08" transform="translate(0 4)"/>
+  <path d="M6 61 L21 46 Q24 43 27 46 L48 67 L101 14 Q104 11 107 14 L122 29 Q125 32 122 35 L51 106 Q48 109 45 106 L6 67 Q3 64 6 61Z" fill="#478900"/>
+  <path d="M10 63 L23 50 Q24 49 25 50 L46 71 Q48 73 50 71 L103 18 Q104 17 105 18 L118 31 Q119 32 118 33 L49 102 Q48 103 47 102 L10 65 Q9 64 10 63Z" fill="url(#face)"/>
+  <path d="M14 64 L24 54 L44 74 Q48 78 52 74 L104 22 L114 32" fill="none" stroke="url(#bevel)" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" opacity="0.13"/>
+  <path d="M14 64 L24 54 L44 74 Q48 78 52 74 L104 22 L114 32" fill="none" stroke="url(#bevel)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" opacity="0.25"/>
+  <path d="M14 64 L24 54 L44 74 Q48 78 52 74 L104 22 L114 32" fill="none" stroke="url(#bevel)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" opacity="0.42"/>
+  <path d="M14 64 L24 54 L44 74 Q48 78 52 74 L104 22 L114 32" fill="none" stroke="url(#bevel)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.52"/>
+  <path d="M12 65 L46 99 Q48 101 50 99 L116 33" fill="none" stroke="url(#lower)" stroke-width="7" opacity="0.18"/>
+  <path d="M12 65 L46 99 Q48 101 50 99 L116 33" fill="none" stroke="url(#lower)" stroke-width="4" opacity="0.26"/>
+  <path d="M12 65 L46 99 Q48 101 50 99 L116 33" fill="none" stroke="url(#lower)" stroke-width="2" opacity="0.38"/>
+  </g>
+</svg>

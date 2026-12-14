@@ -1,101 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="16" height="16">
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
   <defs>
-    <linearGradient id="outerBorder" x1="15%" y1="0%" x2="85%" y2="100%">
-      <stop offset="0%" stop-color="#568700"/>
-      <stop offset="50%" stop-color="#457000"/>
-      <stop offset="100%" stop-color="#355900"/>
+    <linearGradient id="lime" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="112">
+      <stop offset="0%" stop-color="#98b700"/>
+      <stop offset="38%" stop-color="#9bc300"/>
+      <stop offset="100%" stop-color="#a3e400"/>
     </linearGradient>
-    <linearGradient id="innerRim" x1="10%" y1="0%" x2="90%" y2="100%">
-      <stop offset="0%" stop-color="#d8ff59"/>
-      <stop offset="50%" stop-color="#a8ec0c"/>
-      <stop offset="100%" stop-color="#76bd00"/>
+    <linearGradient id="tip" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="59" y2="0">
+      <stop offset="0%" stop-color="#ffffdf" stop-opacity=".81"/>
+      <stop offset="42%" stop-color="#ffffaa" stop-opacity=".18"/>
+      <stop offset="100%" stop-color="#ffffaa" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="mainFill" x1="20%" y1="0%" x2="80%" y2="100%">
-      <stop offset="0%" stop-color="#9be800"/>
-      <stop offset="55%" stop-color="#7fd100"/>
-      <stop offset="100%" stop-color="#5ca300"/>
+    <linearGradient id="blend" gradientUnits="userSpaceOnUse" x1="28" y1="0" x2="59" y2="0">
+      <stop offset="0%" stop-color="#9dbf00" stop-opacity="1"/>
+      <stop offset="24%" stop-color="#9dbf00" stop-opacity=".87"/>
+      <stop offset="64%" stop-color="#9dbf00" stop-opacity=".22"/>
+      <stop offset="100%" stop-color="#a0c100" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="glossOverlay" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#eaff9e" stop-opacity="0.72"/>
-      <stop offset="65%" stop-color="#c4f73b" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#9be800" stop-opacity="0"/>
+    <linearGradient id="light" gradientUnits="userSpaceOnUse" x1="0" y1="23" x2="0" y2="112">
+      <stop offset="0%" stop-color="#ffffda" stop-opacity=".66"/>
+      <stop offset="44%" stop-color="#ffffac" stop-opacity=".44"/>
+      <stop offset="100%" stop-color="#ffffa0" stop-opacity="0"/>
     </linearGradient>
   </defs>
-
-  <g>
-    <!-- 1. Outer dark green border -->
-    <path d="M 4.7 19.2
-             L 21.7 5.2
-             A 2.3 2.3 0 0 1 25.5 7
-             V 12
-             H 34
-             C 48.5 12 58.5 22 58.5 36.5
-             V 57
-             A 2.5 2.5 0 0 1 56 59.5
-             H 42
-             A 2.5 2.5 0 0 1 39.5 57
-             V 36.5
-             C 39.5 32.5 37.5 30.5 33.5 30.5
-             H 25.5
-             V 35.5
-             A 2.3 2.3 0 0 1 21.7 37.3
-             L 4.7 23.3
-             A 2.5 2.5 0 0 1 4.7 19.2 Z"
-          fill="url(#outerBorder)"/>
-
-    <!-- 2. Inner bright lime rim -->
-    <path d="M 6.7 20.1
-             L 21.9 7.5
-             A 1.3 1.3 0 0 1 23.8 8.5
-             V 14
-             H 34
-             C 47.2 14 56.5 23.3 56.5 36.5
-             V 56
-             A 1.5 1.5 0 0 1 55 57.5
-             H 43
-             A 1.5 1.5 0 0 1 41.5 56
-             V 36.5
-             C 41.5 31.3 38.7 28.5 33.5 28.5
-             H 23.8
-             V 34
-             A 1.3 1.3 0 0 1 21.9 35
-             L 6.7 22.4
-             A 1.4 1.4 0 0 1 6.7 20.1 Z"
-          fill="url(#innerRim)"/>
-
-    <!-- 3. Core arrow fill -->
-    <path d="M 8.9 20.6
-             L 20.2 11.2
-             A 0.9 0.9 0 0 1 21.5 11.9
-             V 16.5
-             H 34
-             C 45.8 16.5 54 24.7 54 36.5
-             V 54
-             A 1 1 0 0 1 53 55
-             H 45
-             A 1 1 0 0 1 44 54
-             V 36.5
-             C 44 29.8 40.2 26 33.5 26
-             H 21.5
-             V 30.6
-             A 0.9 0.9 0 0 1 20.2 31.3
-             L 8.9 21.9
-             A 0.9 0.9 0 0 1 8.9 20.6 Z"
-          fill="url(#mainFill)"/>
-
-    <!-- 4. Upper sheen across bend & head -->
-    <path d="M 8.9 20.6
-             L 20.2 11.2
-             A 0.9 0.9 0 0 1 21.5 11.9
-             V 16.5
-             H 34
-             C 43.2 16.5 50.4 21.7 52.9 29.5
-             H 41.9
-             C 39.9 27.1 37.1 26 33.5 26
-             H 21.5
-             V 22
-             H 8.5
-             A 0.9 0.9 0 0 1 8.9 20.6 Z"
-          fill="url(#glossOverlay)"/>
-  </g>
+  <path d="M8 32 Q8 28 11 25 L35 2 Q39 0 43 0 Q48 0 48 6 V16 H75 C102 16 120 35 120 63 V114 Q120 120 114 120 H94 Q88 120 88 114 V65 Q88 48 72 48 H48 V58 Q48 64 42 64 Q38 64 35 62 L11 39 Q8 36 8 32Z" fill="#000000" opacity=".19" transform="translate(0 8)"/>
+  <path d="M8 32 Q8 28 11 25 L35 2 Q39 0 43 0 Q48 0 48 6 V16 H75 C102 16 120 35 120 63 V114 Q120 120 114 120 H94 Q88 120 88 114 V65 Q88 48 72 48 H48 V58 Q48 64 42 64 Q38 64 35 62 L11 39 Q8 36 8 32Z" fill="#478900"/>
+  <path d="M17 29 L37 9 Q41 6 41 11 V20 Q41 23 45 23 H75 C98 23 113 39 113 63 V110 Q113 113 110 113 H98 Q95 113 95 110 V64 Q95 41 73 41 H45 Q41 41 41 45 V53 Q41 58 37 55 L17 35 Q14 32 17 29Z" fill="url(#lime)"/>
+  <path d="M33 30 H74 C94 30 106 43 106 63 V105" fill="none" stroke="url(#light)" stroke-width="13" stroke-linecap="round" opacity="0.19"/>
+  <path d="M33 30 H74 C94 30 106 43 106 63 V105" fill="none" stroke="url(#light)" stroke-width="11" stroke-linecap="round" opacity="0.21"/>
+  <path d="M33 30 H74 C94 30 106 43 106 63 V105" fill="none" stroke="url(#light)" stroke-width="9" stroke-linecap="round" opacity="0.24"/>
+  <path d="M33 30 H74 C94 30 106 43 106 63 V105" fill="none" stroke="url(#light)" stroke-width="7" stroke-linecap="round" opacity="0.26"/>
+  <path d="M33 30 H74 C94 30 106 43 106 63 V105" fill="none" stroke="url(#light)" stroke-width="5" stroke-linecap="round" opacity="0.26"/>
+  <path d="M33 30 H74 C94 30 106 43 106 63 V105" fill="none" stroke="url(#light)" stroke-width="3" stroke-linecap="round" opacity="0.18"/>
+  <path d="M25 21 H55 V41 H25Z" fill="url(#blend)"/>
+  <path d="M17 29 L37 9 Q41 6 41 11 V15 L24 32 L41 49 V53 Q41 58 37 55 L17 35 Q14 32 17 29Z" fill="url(#tip)"/>
 </svg>
