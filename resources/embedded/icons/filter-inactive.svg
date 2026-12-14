@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="120">
+      <stop offset="0%" stop-color="#898989"/>
+      <stop offset="25%" stop-color="#6e6e6e"/>
+      <stop offset="68%" stop-color="#6f6f6f"/>
+      <stop offset="100%" stop-color="#7b7b7b"/>
+    </linearGradient>
+    <linearGradient id="cone" gradientUnits="userSpaceOnUse" x1="15" y1="66" x2="114" y2="42">
+      <stop offset="0%" stop-color="#e2e2e2"/>
+      <stop offset="21%" stop-color="#c0c0c0"/>
+      <stop offset="38%" stop-color="#c2c2c2"/>
+      <stop offset="65%" stop-color="#a1a1a1"/>
+      <stop offset="88%" stop-color="#8c8c8c"/>
+      <stop offset="100%" stop-color="#bcbcbc"/>
+    </linearGradient>
+    <linearGradient id="throat" gradientUnits="userSpaceOnUse" x1="54" y1="0" x2="74" y2="0">
+      <stop offset="0%" stop-color="#fdfdfd"/>
+      <stop offset="24%" stop-color="#e6e6e6"/>
+      <stop offset="52%" stop-color="#a9a9a9"/>
+      <stop offset="75%" stop-color="#909090"/>
+      <stop offset="100%" stop-color="#9b9b9b"/>
+    </linearGradient>
+    <linearGradient id="lip" gradientUnits="userSpaceOnUse" x1="5" y1="12" x2="122" y2="28">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="23%" stop-color="#cccccc"/>
+      <stop offset="40%" stop-color="#f2f2f2"/>
+      <stop offset="75%" stop-color="#d6d6d6"/>
+      <stop offset="100%" stop-color="#b1b1b1"/>
+    </linearGradient>
+    <linearGradient id="bowl" gradientUnits="userSpaceOnUse" x1="14" y1="0" x2="114" y2="0">
+      <stop offset="0%" stop-color="#4a4a4a"/>
+      <stop offset="25%" stop-color="#737373"/>
+      <stop offset="55%" stop-color="#969696"/>
+      <stop offset="78%" stop-color="#777777"/>
+      <stop offset="100%" stop-color="#515151"/>
+    </linearGradient>
+    <linearGradient id="gleam" gradientUnits="userSpaceOnUse" x1="20" y1="36" x2="56" y2="72">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".7"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="shine" gradientUnits="userSpaceOnUse" x1="0" y1="76" x2="0" y2="111">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#ffffff" stop-opacity=".9"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="join" gradientUnits="userSpaceOnUse" x1="0" y1="68" x2="0" y2="88">
+      <stop offset="0%" stop-color="#bababa" stop-opacity="0"/>
+      <stop offset="51%" stop-color="#bababa" stop-opacity=".98"/>
+      <stop offset="100%" stop-color="#bababa" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 16 C0 -5 128 -5 128 16 V30 Q128 35 124 39 L82 81 Q80 83 80 86 V116 Q80 120 76 120 H70 Q66 120 63 117 L50 104 Q48 102 48 99 V86 Q48 83 46 81 L4 39 Q0 35 0 30Z" fill="#000000" opacity=".19" transform="translate(0 8)"/>
+  <path d="M0 16 C0 -5 128 -5 128 16 V30 Q128 35 124 39 L82 81 Q80 83 80 86 V116 Q80 120 76 120 H70 Q66 120 63 117 L50 104 Q48 102 48 99 V86 Q48 83 46 81 L4 39 Q0 35 0 30Z" fill="url(#rim)"/>
+  <path d="M7 23 H121 V32 L76 76 Q73 79 73 84 V110 L55 98 V84 Q55 79 52 76 L7 32Z" fill="url(#cone)"/>
+  <path d="M7 31 L24 37 L57 80 L53 78Z" fill="url(#gleam)"/>
+  <path d="M55 81 Q64 77 73 81 V111 L55 98Z" fill="url(#throat)"/>
+  <path d="M45 68 H83 L75 78 Q73 80 73 84 V88 H55 V84 Q55 80 53 78Z" fill="url(#join)"/>
+  <path d="M55 77 L63 78 V103 L55 98Z" fill="url(#shine)"/>
+  <path d="M6 16 C6 3 122 3 122 16 V28 C122 45 6 45 6 28Z" fill="url(#lip)"/>
+  <path d="M13 21 C13 10 115 10 115 21 C115 37 13 37 13 21Z" fill="url(#bowl)"/>
+  <path d="M13 21 C17 32 109 35 115 21 C115 38 13 38 13 21Z" fill="#f3f3f3" opacity=".64"/>
+</svg>
