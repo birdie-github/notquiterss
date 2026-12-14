@@ -178,25 +178,6 @@ QHeaderView::up-arrow {
     image: url(:/images/images/sortIndicatorA.png);
 }
 
-#webViewProgress_ {
-    border: 1px solid var(--header_border);
-    border-left: none;
-    border-right: none;
-    border-bottom: none;
-    text-align: center;
-    background: var(--webview_progress_bg);
-    color: var(--text);
-}
-
-#webViewProgress_::chunk {
-    background: var(--webview_progress_chunk);
-    width: 10px;
-}
-
-#webViewProgressLabel_ {
-    color: var(--text);
-}
-
 #contentLabel_ {
     background: var(--content_label_bg);
     color: var(--text);
