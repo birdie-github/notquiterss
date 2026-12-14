@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="disk" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="107">
+      <stop offset="0%" stop-color="#007fd3"/>
+      <stop offset="52%" stop-color="#35a3e4"/>
+      <stop offset="100%" stop-color="#70c1f0"/>
+    </linearGradient>
+    <linearGradient id="lip" gradientUnits="userSpaceOnUse" x1="0" y1="7" x2="0" y2="105">
+      <stop offset="0%" stop-color="#d9f2ff"/>
+      <stop offset="100%" stop-color="#79c5f6"/>
+    </linearGradient>
+    <linearGradient id="label" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="54">
+      <stop offset="0%" stop-color="#d7e4f1"/>
+      <stop offset="100%" stop-color="#f6fcff"/>
+    </linearGradient>
+    <linearGradient id="writing" gradientUnits="userSpaceOnUse" x1="32" y1="0" x2="80" y2="0">
+      <stop offset="0%" stop-color="#797979"/>
+      <stop offset="100%" stop-color="#a2a3a5"/>
+    </linearGradient>
+    <linearGradient id="field" gradientUnits="userSpaceOnUse" x1="0" y1="72" x2="0" y2="111">
+      <stop offset="0%" stop-color="#d5dce1"/>
+      <stop offset="19%" stop-color="#e8eaeb"/>
+      <stop offset="56%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <path d="M10 0 H102 Q112 0 112 10 V102 Q112 112 102 112 H10 Q0 112 0 102 V10 Q0 0 10 0Z" fill="#000000" opacity=".19" transform="translate(0 8)"/>
+  <path d="M10 0 H102 Q112 0 112 10 V102 Q112 112 102 112 H10 Q0 112 0 102 V10 Q0 0 10 0Z" fill="#107fb6"/>
+  <path d="M11 7 H101 Q105 7 105 11 V104 H7 V11 Q7 7 11 7Z" fill="url(#lip)"/>
+  <path d="M15 12 H97 V105 H15Z" fill="url(#disk)"/>
+  <path d="M24 7 H88 V49 Q88 56 81 56 H31 Q24 56 24 49Z" fill="#ffffff"/>
+  <path d="M30 14 H82 V49 H30Z" fill="url(#label)"/>
+  <path d="M32 24 H64 V31 H32Z M72 24 H80 V31 H72Z M32 40 H48 V47 H32Z M56 40 H80 V47 H56Z" fill="url(#writing)"/>
+  <path d="M24 112 V72 Q24 64 32 64 H82 V112Z" fill="#d4d3da"/>
+  <path d="M24 105 V72 Q24 64 32 64 H82 V105Z" fill="#fafbff"/>
+  <path d="M32 73 H48 V91 H32Z" fill="#e0e6ee"/>
+  <path d="M45 64 H123 Q128 64 128 69 V115 Q128 120 123 120 H45 Q40 120 40 115 V69 Q40 64 45 64Z" fill="#000000" opacity=".19" transform="translate(0 8)"/>
+  <path d="M45 64 H123 Q128 64 128 69 V115 Q128 120 123 120 H45 Q40 120 40 115 V69 Q40 64 45 64Z" fill="#126fa9"/>
+  <path d="M47 71 H121 V113 H47Z" fill="#ffffff"/>
+  <path d="M51 76 H117 V109 H51Z" fill="url(#field)"/>
+  <path d="M57 80 H79 V85 H71 V99 H79 V104 H57 V99 H65 V85 H57Z" fill="#555554"/>
+</svg>

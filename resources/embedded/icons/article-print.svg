@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="case" gradientUnits="userSpaceOnUse" x1="0" y1="38" x2="0" y2="98">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="30%" stop-color="#e4e5e8"/>
+      <stop offset="42%" stop-color="#f9fafa"/>
+      <stop offset="47%" stop-color="#c2c3c7"/>
+      <stop offset="100%" stop-color="#d0d1d4"/>
+    </linearGradient>
+    <linearGradient id="plate" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="89">
+      <stop offset="0%" stop-color="#66686a"/>
+      <stop offset="46%" stop-color="#9c9da0"/>
+      <stop offset="50%" stop-color="#606265"/>
+      <stop offset="71%" stop-color="#848689"/>
+      <stop offset="100%" stop-color="#afb0b3"/>
+    </linearGradient>
+    <linearGradient id="paper" gradientUnits="userSpaceOnUse" x1="0" y1="13" x2="0" y2="39">
+      <stop offset="0%" stop-color="#b9ddff"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="output" gradientUnits="userSpaceOnUse" x1="0" y1="93" x2="0" y2="113">
+      <stop offset="0%" stop-color="#b9e4ff"/>
+      <stop offset="100%" stop-color="#f6ffff"/>
+    </linearGradient>
+    <linearGradient id="sides" gradientUnits="userSpaceOnUse" x1="7" y1="0" x2="121" y2="0">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".65"/>
+      <stop offset="15%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="85%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity=".65"/>
+    </linearGradient>
+  </defs>
+  <path d="M24 36 V28 Q24 24 28 24 H100 Q104 24 104 28 V36Z" fill="#77787a"/>
+  <path d="M8 32 H120 Q128 32 128 40 V96 Q128 104 120 104 H8 Q0 104 0 96 V40 Q0 32 8 32Z" fill="#000000" opacity=".19" transform="translate(0 8)"/>
+  <path d="M8 32 H120 Q128 32 128 40 V96 Q128 104 120 104 H8 Q0 104 0 96 V40 Q0 32 8 32Z" fill="#808082"/>
+  <path d="M11 39 H117 Q121 39 121 43 V93 Q121 97 117 97 H11 Q7 97 7 93 V43 Q7 39 11 39Z" fill="url(#case)"/>
+  <path d="M11 39 H117 Q121 39 121 43 V93 Q121 97 117 97 H11 Q7 97 7 93 V43 Q7 39 11 39Z" fill="url(#sides)"/>
+  <path d="M32 43 V6 Q32 0 38 0 H90 Q96 0 96 6 V43Z" fill="#4983b8"/>
+  <path d="M39 7 H89 V42 H39Z" fill="#f6ffff"/>
+  <path d="M45 14 H83 V41 H45Z" fill="url(#paper)"/>
+  <path d="M24 40 H104 V73 Q104 87 90 87 H38 Q24 87 24 73Z" fill="url(#plate)"/>
+  <path d="M7 64 H121" fill="none" stroke="#55575b" stroke-width="2" opacity=".4"/>
+  <path d="M23 99 V93 Q23 87 28 87 H100 Q105 87 105 93 V99Z" fill="#535558"/>
+  <path d="M32 94 H96 V114 Q96 120 90 120 H38 Q32 120 32 114Z" fill="#000000" opacity=".19" transform="translate(0 8)"/>
+  <path d="M32 94 H96 V114 Q96 120 90 120 H38 Q32 120 32 114Z" fill="#4983b8"/>
+  <path d="M39 94 H89 V113 H39Z" fill="#f6ffff"/>
+  <path d="M45 94 H83 V109 H45Z" fill="url(#output)"/>
+  <path d="M32 91 H96 V96 H32Z" fill="#97999b"/>
+</svg>

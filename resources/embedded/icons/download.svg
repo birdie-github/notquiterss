@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="frame" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="120">
+      <stop offset="0%" stop-color="#4893c9"/>
+      <stop offset="31%" stop-color="#428abf"/>
+      <stop offset="37%" stop-color="#536d8b"/>
+      <stop offset="100%" stop-color="#516d8b"/>
+    </linearGradient>
+    <linearGradient id="header" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="33">
+      <stop offset="0%" stop-color="#9bcbea"/>
+      <stop offset="30%" stop-color="#80b5db"/>
+      <stop offset="38%" stop-color="#4a95cf"/>
+      <stop offset="100%" stop-color="#71bef2"/>
+    </linearGradient>
+    <linearGradient id="paper" gradientUnits="userSpaceOnUse" x1="0" y1="48" x2="0" y2="94">
+      <stop offset="0%" stop-color="#e4e3e2"/>
+      <stop offset="47%" stop-color="#f8f5f2"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="54" x2="0" y2="99">
+      <stop offset="0%" stop-color="#b5dcf6"/>
+      <stop offset="45%" stop-color="#79bff0"/>
+      <stop offset="100%" stop-color="#6ab7ec"/>
+    </linearGradient>
+    <radialGradient id="light" gradientUnits="userSpaceOnUse" cx="58" cy="60" r="23">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".48"/>
+      <stop offset="44%" stop-color="#ffffff" stop-opacity=".24"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path d="M22 0 H106 Q112 0 112 6 V114 Q112 120 106 120 H22 Q16 120 16 114 V6 Q16 0 22 0Z" fill="#000000" opacity=".19" transform="translate(0 8)"/>
+  <path d="M22 0 H106 Q112 0 112 6 V114 Q112 120 106 120 H22 Q16 120 16 114 V6 Q16 0 22 0Z" fill="url(#frame)"/>
+  <path d="M23 7 H105 V33 H23Z" fill="#a5d7f7"/>
+  <path d="M30 8 H98 V32 H30Z" fill="url(#header)"/>
+  <path d="M23 40 H105 V113 H23Z" fill="#ffffff"/>
+  <path d="M31 48 H97 V105 H31Z" fill="url(#paper)"/>
+  <path d="M48 53 Q48 48 53 48 H75 Q80 48 80 53 V64 H92 Q99 64 94 71 L68 102 Q64 106 60 102 L34 71 Q29 64 36 64 H48Z" fill="#2874af"/>
+  <path d="M54 55 H74 V70 H86 L64 96 L42 70 H54Z" fill="url(#sky)"/>
+  <path d="M54 55 H74 V70 H86 L64 96 L42 70 H54Z" fill="url(#light)"/>
+</svg>
