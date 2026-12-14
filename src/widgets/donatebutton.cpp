@@ -25,7 +25,7 @@ qreal kofiWidth(const QPixmap &logo, const QFontMetrics &metrics, qreal logoHeig
 
 DonateButton::DonateButton(QWidget *parent)
     : QPushButton(parent),
-      logo_(QStringLiteral(":/images/kofi"))
+      logo_(QStringLiteral(":/icons/kofi"))
 {
     setText(caption() + QStringLiteral("Ko-fi"));
     setToolTip(QCoreApplication::translate("DonateButton", "Support development via Ko-fi"));

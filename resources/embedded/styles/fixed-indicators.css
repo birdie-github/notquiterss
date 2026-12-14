@@ -30,13 +30,13 @@ QRadioButton::indicator, QMenu::indicator:exclusive {
 }
 QCheckBox::indicator:checked, QGroupBox::indicator:checked,
 QMenu::indicator:non-exclusive:checked, QTreeView::indicator:checked {
-    image: url(:/style/indicators/check-%2.png);
+    image: url(:/icons/indicators/checkbox-checked-%2);
 }
 QRadioButton::indicator:checked, QMenu::indicator:exclusive:checked {
-    image: url(:/style/indicators/dot-%2.png);
+    image: url(:/icons/indicators/radio-button-checked-%2);
 }
 QCheckBox::indicator:indeterminate, QTreeView::indicator:indeterminate {
-    image: url(:/style/indicators/mixed-%2.png);
+    image: url(:/icons/indicators/checkbox-indeterminate-%2);
 }
 QCheckBox::indicator:hover, QGroupBox::indicator:hover,
 QRadioButton::indicator:hover {
@@ -55,14 +55,14 @@ QTreeView::indicator:disabled {
 QCheckBox::indicator:checked:disabled, QGroupBox::indicator:checked:disabled,
 QMenu::indicator:non-exclusive:checked:disabled,
 QTreeView::indicator:checked:disabled {
-    image: url(:/style/indicators/check-%2-disabled.png);
+    image: url(:/icons/indicators/checkbox-checked-%2-disabled);
 }
 QRadioButton::indicator:checked:disabled, QMenu::indicator:exclusive:checked:disabled {
-    image: url(:/style/indicators/dot-%2-disabled.png);
+    image: url(:/icons/indicators/radio-button-checked-%2-disabled);
 }
 QCheckBox::indicator:indeterminate:disabled,
 QTreeView::indicator:indeterminate:disabled {
-    image: url(:/style/indicators/mixed-%2-disabled.png);
+    image: url(:/icons/indicators/checkbox-indeterminate-%2-disabled);
 }
 
 /* Styling just QMenu::indicator selects Qt's legacy shaded-check-column path.

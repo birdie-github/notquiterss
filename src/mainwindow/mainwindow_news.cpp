@@ -173,8 +173,8 @@ void MainWindow::setNewsFilter(QAction* pAct, bool clicked)
   currentNewsTab->loadNewspaper();
 
   // Set icon right before user click
-  if (pAct->objectName() == "filterNewsAll_") newsFilter_->setIcon(QIcon(":/images/filterOff"));
-  else newsFilter_->setIcon(QIcon(":/images/filterOn"));
+  if (pAct->objectName() == "filterNewsAll_") newsFilter_->setIcon(QIcon(":/icons/filter-inactive"));
+  else newsFilter_->setIcon(QIcon(":/icons/filter-active"));
 
   // Set focus on previous displayed feed, if user click has been
   if (clicked) {
@@ -460,10 +460,10 @@ void MainWindow::setNewsLayout(QAction *action)
   newsLayout_ = action->data().toInt();
   switch (newsLayout_) {
   case 1:
-    layoutToggle_->setIcon(QIcon(":/images/layout_newspaper"));
+    layoutToggle_->setIcon(QIcon(":/icons/layout-newspaper"));
     break;
   default:
-    layoutToggle_->setIcon(QIcon(":/images/layout_classic"));
+    layoutToggle_->setIcon(QIcon(":/icons/layout-classic"));
   }
   currentNewsTab->setNewsLayout();
 }
@@ -553,10 +553,10 @@ void MainWindow::creatFeedTab(int feedId, int feedParId)
     QPixmap iconTab;
     QByteArray byteArray = q.value(1).toByteArray();
     if (!isFeed) {
-      iconTab.load(":/images/folder");
+      iconTab.load(":/icons/folder");
     } else {
       if (byteArray.isNull() || defaultIconFeeds_) {
-        iconTab.load(":/images/feed");
+        iconTab.load(":/icons/feed-default");
       } else if (isFeed) {
         iconTab.loadFromData(QByteArray::fromBase64(byteArray));
       }

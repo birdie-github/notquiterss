@@ -73,7 +73,7 @@ AboutDialog::AboutDialog(QWidget *parent) :
 <head><style>a { color: blue; text-decoration: none; }</style></head>
 <body>
 <center>
-  <img src=":/images/application256" width="128" height="128">
+  <img src=":/icons/application-256" width="128" height="128">
   <br><b>%1</b>
   <p>%2%3</p>
   <br>%4

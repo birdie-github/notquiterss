@@ -225,7 +225,7 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
   } else if (role == Qt::DecorationRole) {
     if (indexColumnOf("text") == index.column()) {
       if (isFolder(index)) {
-        static const QPixmap folderPixmap(QStringLiteral(":/images/folder"));
+        static const QPixmap folderPixmap(QStringLiteral(":/icons/folder"));
         return folderPixmap;
       } else {
         const UserData *userData = static_cast<const UserData*>(index.internalPointer());
@@ -241,7 +241,7 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
             QImage resultImage = userData->customIconImage;
             QImage image;
             if (statusCode == 1)
-              image.load(":/images/bulletUpdate");
+              image.load(":/icons/feed-update-overlay");
             QPainter resultPainter(&resultImage);
             resultPainter.setCompositionMode(QPainter::CompositionMode_SourceOver);
             resultPainter.drawImage(0, 0, image);
@@ -250,13 +250,13 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
           }
         }
         if (statusCode == 0) {
-          static const QPixmap feedPixmap(QStringLiteral(":/images/feed"));
+          static const QPixmap feedPixmap(QStringLiteral(":/icons/feed-default"));
           return feedPixmap;
         }
-        QImage resultImage(":/images/feed");
+        QImage resultImage(":/icons/feed-default");
         QImage image;
         if (statusCode == 1)
-          image.load(":/images/bulletUpdate");
+          image.load(":/icons/feed-update-overlay");
 
         QPainter resultPainter(&resultImage);
         resultPainter.setCompositionMode(QPainter::CompositionMode_SourceOver);
@@ -427,14 +427,14 @@ QPixmap FeedsModel::feedIcon(const QModelIndex &index) const
   if (!index.isValid())
     return QPixmap();
   if (isFolder(index)) {
-    static const QPixmap folderPixmap(QStringLiteral(":/images/folder"));
+    static const QPixmap folderPixmap(QStringLiteral(":/icons/folder"));
     return folderPixmap;
   }
   const UserData *userData = static_cast<const UserData*>(index.internalPointer());
   ensureIconDecoded(userData);
   if (!userData->customIconPixmap.isNull())
     return userData->customIconPixmap;
-  static const QPixmap feedPixmap(QStringLiteral(":/images/feed"));
+  static const QPixmap feedPixmap(QStringLiteral(":/icons/feed-default"));
   return feedPixmap;
 }
 

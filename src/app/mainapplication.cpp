@@ -91,7 +91,7 @@ MainApplication::MainApplication(int &argc, char **argv)
     }
   }
 
-  setWindowIcon(QIcon(":/images/application256"));
+  setWindowIcon(QIcon(":/icons/application-256"));
   setQuitOnLastWindowClosed(false);
 
   QElapsedTimer stepTimer;

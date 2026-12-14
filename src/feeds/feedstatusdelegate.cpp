@@ -10,7 +10,7 @@
 #include <cmath>
 FeedStatusDelegate::FeedStatusDelegate(QTreeView *view)
   : QStyledItemDelegate(view), view_(view), frame_(new QTimer(this)),
-    disabledMarker_(new QSvgRenderer(QStringLiteral(":/images/disabledFeed"), this))
+    disabledMarker_(new QSvgRenderer(QStringLiteral(":/icons/feed-disabled"), this))
 {
   clock_.start();
   frame_->setSingleShot(true);
@@ -61,7 +61,7 @@ void FeedStatusDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
         style->drawControl(QStyle::CE_ItemViewItem, &background, &samplePainter, opt.widget);
       }
       const QRectF marker(icon.left(), icon.bottom() + 1 - side, side, side);
-      // Centre lines and stroke widths follow disabled-feed.svg's 100x100
+      // Centre lines and stroke widths follow feed-disabled.svg's 100x100
       // geometry. Add one logical pixel on each side of its red strokes.
       painter->translate(marker.topLeft());
       painter->setPen(QPen(sample.pixelColor(0, 0), side * 0.18052 + 2.0,

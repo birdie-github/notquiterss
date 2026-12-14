@@ -33,7 +33,7 @@ SearchLineEdit::SearchLineEdit(const QString &defaultButtonIcon,
 
   clearButton_ = new QToolButton(this);
   clearButton_->setFocusPolicy(Qt::NoFocus);
-  const QPixmap clearPixmap(QStringLiteral(":/images/editClear"));
+  const QPixmap clearPixmap(QStringLiteral(":/icons/clear"));
   clearButton_->setIcon(QIcon(clearPixmap));
   clearButton_->setIconSize(clearPixmap.size());
   clearButton_->setCursor(Qt::ArrowCursor);

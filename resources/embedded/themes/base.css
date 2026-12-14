@@ -169,13 +169,13 @@ QHeaderView::section:hover {
 QHeaderView::down-arrow {
     subcontrol-origin: padding;
     subcontrol-position: center top;
-    image: url(:/images/images/sortIndicatorD.png);
+    image: url(:/icons/sort-arrow-down);
 }
 
 QHeaderView::up-arrow {
     subcontrol-origin: padding;
     subcontrol-position: center top;
-    image: url(:/images/images/sortIndicatorA.png);
+    image: url(:/icons/sort-arrow-up);
 }
 
 #contentLabel_ {

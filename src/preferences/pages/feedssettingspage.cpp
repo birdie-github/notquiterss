@@ -257,7 +257,7 @@ FeedsSettingsPage::FeedsSettingsPage(QSqlDatabase db,
               "Raising this limit may cause old articles you have already read or deleted "
               "to reappear as new if a feed still lists them.");
           maxDayCleanUpWarning_ = new QToolButton();
-          maxDayCleanUpWarning_->setIcon(QIcon(QStringLiteral(":/images/warning")));
+          maxDayCleanUpWarning_->setIcon(QIcon(QStringLiteral(":/icons/warning")));
           maxDayCleanUpWarning_->setIconSize(QSize(16, 16));
           maxDayCleanUpWarning_->setAutoRaise(true);
           maxDayCleanUpWarning_->setCursor(Qt::PointingHandCursor);

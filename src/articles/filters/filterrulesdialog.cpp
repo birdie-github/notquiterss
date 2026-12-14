@@ -163,7 +163,7 @@ FilterRulesDialog::FilterRulesDialog(QWidget *parent, int filterId, int feedId)
   mainSpliter->addWidget(scopeWidget);
 
   QLabel *iconWarning = new QLabel(this);
-  iconWarning->setPixmap(QPixmap(":/images/warning"));
+  iconWarning->setPixmap(QPixmap(":/icons/warning"));
   textWarning_ = new QLabel(this);
   QFont font = textWarning_->font();
   font.setBold(true);

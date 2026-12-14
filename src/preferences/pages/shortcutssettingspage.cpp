@@ -194,9 +194,9 @@ void ShortcutsSettingsPage::load()
       auto *item = new QStandardItem(treeItem.at(i));
       if (i == 0) {
         if (pAction->icon().isNull()) {
-          item->setIcon(QIcon(QStringLiteral(":/images/images/noicon.png")));
+          item->setIcon(QIcon(QStringLiteral(":/icons/action-icon-placeholder")));
         } else if (pAction->objectName() == QLatin1String("autoLoadImagesToggle")) {
-          item->setIcon(QIcon(QStringLiteral(":/images/imagesOn")));
+          item->setIcon(QIcon(QStringLiteral(":/icons/image-auto-load-enabled")));
           item->setText(OptionsDialog::tr("Load images"));
         } else {
           item->setIcon(pAction->icon());

@@ -38,7 +38,7 @@ NewsHeader::NewsHeader(NewsModel *model, QWidget *parent)
   connect(columnVisibleActGroup_, &QActionGroup::triggered, this, &NewsHeader::slotColumnVisible);
 
   buttonColumnView_ = new QPushButton(this);
-  buttonColumnView_->setIcon(QIcon(":/images/images/column.png"));
+  buttonColumnView_->setIcon(QIcon(":/icons/article-column-chooser"));
   buttonColumnView_->setObjectName("buttonColumnView");
   buttonColumnView_->setFlat(true);
   buttonColumnView_->setCursor(Qt::ArrowCursor);
@@ -102,10 +102,10 @@ void NewsHeader::applyIconHeaders()
   model_->setHeaderData(model_->fieldIndex("feedId"), Qt::Horizontal, "", Qt::DisplayRole);
   model_->setHeaderData(model_->fieldIndex("read"), Qt::Horizontal, "", Qt::DisplayRole);
   model_->setHeaderData(model_->fieldIndex("read"), Qt::Horizontal,
-                        QPixmap(":/images/readSection"), Qt::DecorationRole);
+                        QPixmap(":/icons/article-read-status-column"), Qt::DecorationRole);
   model_->setHeaderData(model_->fieldIndex("starred"), Qt::Horizontal, "", Qt::DisplayRole);
   model_->setHeaderData(model_->fieldIndex("starred"), Qt::Horizontal,
-                        QPixmap(":/images/starSection"), Qt::DecorationRole);
+                        QPixmap(":/icons/article-starred-column"), Qt::DecorationRole);
 }
 
 bool NewsHeader::isIconColumn(int logicalIdx) const

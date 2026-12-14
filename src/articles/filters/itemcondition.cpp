@@ -40,11 +40,11 @@ ItemCondition::ItemCondition(QWidget * parent)
   currentIndexChanged(comboBox1_->currentIndex());
 
   addButton_ = new ToolButton(this);
-  addButton_->setIcon(QIcon(":/images/addT"));
+  addButton_->setIcon(QIcon(":/icons/item-add-small"));
   addButton_->setToolTip(tr("Add Condition"));
   addButton_->setAutoRaise(true);
   deleteButton_ = new ToolButton(this);
-  deleteButton_->setIcon(QIcon(":/images/deleteT"));
+  deleteButton_->setIcon(QIcon(":/icons/filter-row-remove"));
   deleteButton_->setToolTip(tr("Delete Condition"));
   deleteButton_->setAutoRaise(true);
 

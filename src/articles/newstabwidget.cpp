@@ -93,7 +93,7 @@ NewsTabWidget::NewsTabWidget(QWidget *parent, TabType type, int feedId, int feed
   feedsProxyModel_ = mainWindow_->feedsProxyModel_;
 
   newsIconTitle_ = new QLabel();
-  newsIconMovie_ = new QMovie(":/images/loading");
+  newsIconMovie_ = new QMovie(":/icons/article-loading-light");
   newsIconTitle_->setMovie(newsIconMovie_);
   newsTextTitle_ = new QLabel();
   newsTextTitle_->setTextFormat(Qt::PlainText);
@@ -105,9 +105,9 @@ NewsTabWidget::NewsTabWidget(QWidget *parent, TabType type, int feedId, int feed
   closeButton_->setStyleSheet(
         "QToolButton { background-color: transparent;"
         "border: none; padding: 0px;"
-        "image: url(:/images/close); }"
+        "image: url(:/icons/close); }"
         "QToolButton:hover {"
-        "image: url(:/images/closeHover); }"
+        "image: url(:/icons/close-hover); }"
         );
   connect(closeButton_, &QAbstractButton::clicked, this, &NewsTabWidget::slotTabClose);
 
@@ -390,7 +390,7 @@ void NewsTabWidget::refreshAppearance(bool reloadArticle)
   const QColor background = qApp->palette().color(QPalette::Base);
   const QString divider = qApp->palette().color(QPalette::Mid).name();
   newsIconMovie_->setFileName(background.lightness() < 128
-      ? ":/images/loading_dark" : ":/images/loading");
+      ? ":/icons/article-loading-dark" : ":/icons/article-loading-light");
 
   newsPanelWidget_->setStyleSheet(
         QString("#newsPanelWidget_ {border-bottom: 1px solid %1;}").arg(divider));
@@ -567,7 +567,7 @@ void NewsTabWidget::setAutoLoadImages(bool apply)
   mainWindow_->autoLoadImagesToggle_->setText(autoLoadImages_ ? tr("Hide Images") : tr("Load Images"));
   mainWindow_->autoLoadImagesToggle_->setToolTip(autoLoadImages_ ?
       tr("Hide images in this article pane") : tr("Load images in this article pane"));
-  mainWindow_->autoLoadImagesToggle_->setIcon(QIcon(autoLoadImages_ ? ":/images/imagesOn" : ":/images/imagesOff"));
+  mainWindow_->autoLoadImagesToggle_->setIcon(QIcon(autoLoadImages_ ? ":/icons/image-auto-load-enabled" : ":/icons/image-auto-load-disabled"));
   if (apply) {
     if (mainWindow_->newsLayout_ == 1) loadNewspaper(RefreshWithPos);
     else updateArticleView(newsView_->currentIndex());
@@ -1511,13 +1511,13 @@ void NewsTabWidget::loadNewspaper(int refresh)
     const int feedId = newsModel_->dataField(idx, "feedId").toInt();
     const QModelIndex feedIndex = feedsModel_->indexById(feedId);
 
-    QString iconStr = "qrc:/images/bulletRead";
+    QString iconStr = "qrc:/icons/article-read";
     QString titleStyle = "read";
     if (newsModel_->dataField(idx, "new").toInt() == 1) {
-      iconStr = "qrc:/images/bulletNew";
+      iconStr = "qrc:/icons/article-new";
       titleStyle = "unread";
     } else if (newsModel_->dataField(idx, "read").toInt() == 0) {
-      iconStr = "qrc:/images/bulletUnread";
+      iconStr = "qrc:/icons/article-unread";
       titleStyle = "unread";
     }
     const QString readImg = QString("<a href=\"quiterss://read.action.ui?#%1\" title='%3'>"
@@ -1529,7 +1529,7 @@ void NewsTabWidget::loadNewspaper(int refresh)
       const QByteArray byteArray = feedsModel_->dataField(feedIndex, "image").toByteArray();
       const QString iconHtml = !byteArray.isEmpty()
           ? (QString("<img width='16' height='16' class='quiterss-img' src=\"data:image/png;base64,") % byteArray % "\"/>")
-          : QString("<img width='16' height='16' class='quiterss-img' src=\"qrc:/images/feed\"/>");
+          : QString("<img width='16' height='16' class='quiterss-img' src=\"qrc:/icons/feed-default\"/>");
       feedIconIt = feedIconHtmlById.insert(feedId, iconHtml);
     }
     const QString &feedImg = feedIconIt.value();
@@ -1548,27 +1548,27 @@ void NewsTabWidget::loadNewspaper(int refresh)
         .arg(newsId, getHtmlLabels(idx));
 
     iconStr = (newsModel_->dataField(idx, "starred").toInt() == 1)
-        ? QStringLiteral("qrc:/images/starOn")
-        : QStringLiteral("qrc:/images/starOff");
+        ? QStringLiteral("qrc:/icons/article-starred")
+        : QStringLiteral("qrc:/icons/article-unstarred");
     const QString starAction = QString("<span class=\"star-action\">"
                                        "<a href=\"quiterss://star.action.ui?#%1\" title='%3'>"
                                        "<img width='16' height='16' class='quiterss-img' id=\"starAction%1\" src=\"%2\"/></a></span>").
         arg(newsId, iconStr, tr("Star Article"));
     const QString labelsMenu = QString("<span class=\"labels-menu\">"
                                        "<a href=\"quiterss://labels.menu.ui?#%1\" title='%2'>"
-                                       "<img width='16' height='16' class='quiterss-img' id=\"labelsMenu%1\" src=\"qrc:/images/label_5\"/></a></span>").
+                                       "<img width='16' height='16' class='quiterss-img' id=\"labelsMenu%1\" src=\"qrc:/icons/label-yellow\"/></a></span>").
         arg(newsId, tr("Label"));
     const QString shareMenu = QString("<span class=\"share-menu\">"
                                       "<a href=\"quiterss://share.menu.ui?#%1\" title='%2'>"
-                                      "<img width='16' height='16' class='quiterss-img' id=\"shareMenu%1\" src=\"qrc:/images/images/share.png\"/></a></span>").
+                                      "<img width='16' height='16' class='quiterss-img' id=\"shareMenu%1\" src=\"qrc:/icons/share\"/></a></span>").
         arg(newsId, tr("Share"));
     const QString openBrowserAction = QString("<span class=\"open-browser\">"
                                               "<a href=\"quiterss://open.browser.ui?#%1\" title='%2'>"
-                                              "<img width='16' height='16' class='quiterss-img' id=\"openBrowser%1\" src=\"qrc:/images/openBrowser\"/></a></span>").
+                                              "<img width='16' height='16' class='quiterss-img' id=\"openBrowser%1\" src=\"qrc:/icons/article-open-in-browser\"/></a></span>").
         arg(newsId, tr("Open"));
     const QString deleteAction = QString("<span class=\"delete-action\">"
                                          "<a href=\"quiterss://delete.action.ui?#%1\" title='%2'>"
-                                         "<img width='16' height='16' class='quiterss-img' id=\"deleteAction%1\" src=\"qrc:/images/delete\"/></a></span>").
+                                         "<img width='16' height='16' class='quiterss-img' id=\"deleteAction%1\" src=\"qrc:/icons/item-delete\"/></a></span>").
         arg(newsId, tr("Delete"));
     const QString actionNews = starAction % " &nbsp; " % labelsMenu % " &nbsp; " % shareMenu %
         " &nbsp; " % openBrowserAction % " &nbsp; " % deleteAction;

@@ -347,11 +347,11 @@ void MainWindow::loadSettings()
   switch (newsLayout_) {
   case 1:
     newspaperLayoutAct_->setChecked(true);
-    layoutToggle_->setIcon(QIcon(":/images/layout_newspaper"));
+    layoutToggle_->setIcon(QIcon(":/icons/layout-newspaper"));
     break;
   default:
     classicLayoutAct_->setChecked(true);
-    layoutToggle_->setIcon(QIcon(":/images/layout_classic"));
+    layoutToggle_->setIcon(QIcon(":/icons/layout-classic"));
   }
   connect(layoutGroup_, &QActionGroup::triggered, this, QOverload<QAction*>::of(&MainWindow::setNewsLayout));
 
@@ -423,11 +423,11 @@ void MainWindow::loadSettings()
   bool showCategories = stateSettings.value("NewsCategoriesTreeVisible", true).toBool();
   categoriesTree_->setVisible(showCategories);
   if (showCategories) {
-    showCategoriesButton_->setIcon(QIcon(":/images/images/panel_hide.png"));
+    showCategoriesButton_->setIcon(QIcon(":/icons/categories-pane-hide"));
     showCategoriesButton_->setToolTip(tr("Hide Categories"));
     feedsSplitter_->restoreState(feedsWidgetSplitterState_);
   } else {
-    showCategoriesButton_->setIcon(QIcon(":/images/images/panel_show.png"));
+    showCategoriesButton_->setIcon(QIcon(":/icons/categories-pane-show"));
     showCategoriesButton_->setToolTip(tr("Show Categories"));
     QList <int> sizes;
     sizes << virtualDesktopSize().height() << 20;

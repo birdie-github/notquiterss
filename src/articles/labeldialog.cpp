@@ -28,7 +28,7 @@ LabelDialog::LabelDialog(QWidget *parent)
 
   QMenu *iconMenu = new QMenu(this);
   for (int i = 0; i < 6; i++) {
-    iconMenu->addAction(QIcon(QString(":/images/label_%1").arg(i+1)),
+    iconMenu->addAction(QIcon(MainWindow::defaultLabelIcon(i)),
                         MainWindow::trNameLabels().at(i));
   }
   iconMenu->addSeparator();

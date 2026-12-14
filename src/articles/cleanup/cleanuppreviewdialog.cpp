@@ -389,7 +389,7 @@ void CleanUpPreviewDialog::populateFeedsTree()
           if (folderCount > 0) {
             folderItem->setText(0, title);
             folderItem->setText(1, QStringLiteral("(%1)").arg(folderCount));
-            folderItem->setIcon(0, QIcon(QStringLiteral(":/images/folder")));
+            folderItem->setIcon(0, QIcon(QStringLiteral(":/icons/folder")));
             folderItem->setData(0, kItemTypeRole, FolderItem);
             folderItem->setData(0, kFeedIdRole, id);
             styleRow(folderItem, false, false);
@@ -410,7 +410,7 @@ void CleanUpPreviewDialog::populateFeedsTree()
             feedItem->setText(1, QStringLiteral("(%1)").arg(count));
             QPixmap icon = feedsModel->feedIcon(idx);
             if (icon.isNull() || mainWindow->defaultIconFeeds_) {
-              icon.load(QStringLiteral(":/images/feed"));
+              icon.load(QStringLiteral(":/icons/feed-default"));
             }
             feedItem->setIcon(0, icon);
             feedItem->setData(0, kItemTypeRole, FeedItem);
@@ -436,7 +436,7 @@ void CleanUpPreviewDialog::populateFeedsTree()
     auto *deletedItem = new QTreeWidgetItem();
     deletedItem->setText(0, tr("Deleted"));
     deletedItem->setText(1, QStringLiteral("(%1)").arg(plan_.deletedBinIds.size()));
-    deletedItem->setIcon(0, QIcon(QStringLiteral(":/images/images/trash.png")));
+    deletedItem->setIcon(0, QIcon(QStringLiteral(":/icons/article-deleted")));
     deletedItem->setData(0, kItemTypeRole, DeletedBinItem);
     deletedItem->setData(0, kFeedIdRole, -1);
     styleRow(deletedItem, true, hasFeedItemsAbove);

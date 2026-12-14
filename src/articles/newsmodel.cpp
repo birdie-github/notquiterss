@@ -41,17 +41,17 @@ QVariant NewsModel::data(const QModelIndex &index, int role) const
 
   if (role == Qt::DecorationRole) {
     if (QSqlTableModel::fieldIndex("read") == index.column()) {
-      static const QPixmap bulletNew(QStringLiteral(":/images/bulletNew"));
-      static const QPixmap bulletUnread(QStringLiteral(":/images/bulletUnread"));
-      static const QPixmap bulletRead(QStringLiteral(":/images/bulletRead"));
+      static const QPixmap bulletNew(QStringLiteral(":/icons/article-new"));
+      static const QPixmap bulletUnread(QStringLiteral(":/icons/article-unread"));
+      static const QPixmap bulletRead(QStringLiteral(":/icons/article-read"));
       if (1 == QSqlTableModel::index(index.row(), fieldIndex("new")).data(Qt::EditRole).toInt())
         return bulletNew;
       else if (0 == index.data(Qt::EditRole).toInt())
         return bulletUnread;
       else return bulletRead;
     } else if (QSqlTableModel::fieldIndex("starred") == index.column()) {
-      static const QPixmap starOff(QStringLiteral(":/images/starOff"));
-      static const QPixmap starOn(QStringLiteral(":/images/starOn"));
+      static const QPixmap starOff(QStringLiteral(":/icons/article-unstarred"));
+      static const QPixmap starOn(QStringLiteral(":/icons/article-starred"));
       if (0 == index.data(Qt::EditRole).toInt())
         return starOff;
       else return starOn;

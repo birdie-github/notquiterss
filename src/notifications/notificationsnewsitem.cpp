@@ -34,16 +34,16 @@ NewsItem::NewsItem(int idFeed, int idNews, int width, QWidget * parent)
   textLabel_->setStyleSheet("QLabel:hover {color: #1155CC;}");
 
   readButton_ = new ToolButton(this);
-  readButton_->setIcon(QIcon(":/images/bulletUnread"));
+  readButton_->setIcon(QIcon(":/icons/article-unread"));
   readButton_->setToolTip(tr("Mark Read/Unread"));
   readButton_->setAutoRaise(true);
 
   openExternalBrowserButton_ = new ToolButton(this);
-  openExternalBrowserButton_->setIcon(QIcon(":/images/openBrowser"));
+  openExternalBrowserButton_->setIcon(QIcon(":/icons/article-open-in-browser"));
   openExternalBrowserButton_->setAutoRaise(true);
 
   deleteButton_ = new ToolButton(this);
-  deleteButton_->setIcon(QIcon(":/images/editClear"));
+  deleteButton_->setIcon(QIcon(":/icons/clear"));
   deleteButton_->setToolTip(tr("Delete News"));
   deleteButton_->setAutoRaise(true);
 
@@ -94,13 +94,13 @@ void NewsItem::setColorText(const QString &color, const QString &linkColor)
 void NewsItem::setDeleteProtected(bool protectedDeletion)
 {
   if (protectedDeletion) {
-    deleteButton_->setIcon(QIcon(QStringLiteral(":/images/padlock")));
+    deleteButton_->setIcon(QIcon(QStringLiteral(":/icons/padlock")));
     deleteButton_->setToolTip(tr("Protected from deletion (starred or labeled)"));
     deleteButton_->setCursor(Qt::ArrowCursor);
     deleteButton_->setAttribute(Qt::WA_AlwaysShowToolTips);
     deleteButton_->setEnabled(false);
   } else {
-    deleteButton_->setIcon(QIcon(QStringLiteral(":/images/editClear")));
+    deleteButton_->setIcon(QIcon(QStringLiteral(":/icons/clear")));
     deleteButton_->setToolTip(tr("Delete News"));
     deleteButton_->unsetCursor();
     deleteButton_->setAttribute(Qt::WA_AlwaysShowToolTips, false);
@@ -120,7 +120,7 @@ bool NewsItem::eventFilter(QObject *obj, QEvent *event)
 {
   if ((event->type() == QEvent::MouseButtonPress) && isEnabled()) {
     read_ = 1;
-    readButton_->setIcon(QIcon(":/images/bulletRead"));
+    readButton_->setIcon(QIcon(":/icons/article-read"));
     QFont font = textLabel_->font();
     font.setBold(false);
     textLabel_->setFont(font);
@@ -133,7 +133,7 @@ bool NewsItem::eventFilter(QObject *obj, QEvent *event)
 void NewsItem::openExternalBrowser()
 {
   read_ = 1;
-  readButton_->setIcon(QIcon(":/images/bulletRead"));
+  readButton_->setIcon(QIcon(":/icons/article-read"));
   QFont font = textLabel_->font();
   font.setBold(false);
   textLabel_->setFont(font);
@@ -156,11 +156,11 @@ void NewsItem::markRead()
   QFont font = textLabel_->font();
   read_ = !read_;
   if (read_) {
-    readButton_->setIcon(QIcon(":/images/bulletRead"));
+    readButton_->setIcon(QIcon(":/icons/article-read"));
     font.setBold(false);
   }
   else {
-    readButton_->setIcon(QIcon(":/images/bulletUnread"));
+    readButton_->setIcon(QIcon(":/icons/article-unread"));
     font.setBold(true);
   }
   textLabel_->setFont(font);

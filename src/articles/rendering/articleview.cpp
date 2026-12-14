@@ -253,9 +253,9 @@ bool ArticleView::updateArticleReadState(int newsId, bool isNew, bool isRead) {
 
   const QString readHref = QStringLiteral("quiterss://read.action.ui?#%1").arg(newsId);
   const QString iconUrl = isNew
-      ? QStringLiteral("qrc:/images/bulletNew")
-      : (!isRead ? QStringLiteral("qrc:/images/bulletUnread")
-                 : QStringLiteral("qrc:/images/bulletRead"));
+      ? QStringLiteral("qrc:/icons/article-new")
+      : (!isRead ? QStringLiteral("qrc:/icons/article-unread")
+                 : QStringLiteral("qrc:/icons/article-read"));
   const int targetWeight = (isNew || !isRead) ? QFont::Bold : QFont::Normal;
 
   for (QTextBlock block = document()->findBlock(startPos);
@@ -326,8 +326,8 @@ bool ArticleView::updateArticleStarState(int newsId, bool isStarred) {
 
   const QString starHref = QStringLiteral("quiterss://star.action.ui?#%1").arg(newsId);
   const QString iconUrl = isStarred
-      ? QStringLiteral("qrc:/images/starOn")
-      : QStringLiteral("qrc:/images/starOff");
+      ? QStringLiteral("qrc:/icons/article-starred")
+      : QStringLiteral("qrc:/icons/article-unstarred");
 
   for (QTextBlock block = document()->findBlock(startPos);
        block.isValid() && block.position() < endPos;
@@ -358,7 +358,7 @@ bool ArticleView::updateArticleStarState(int newsId, bool isStarred) {
 
 QVariant ArticleView::loadResource(int type, const QUrl &url) {
   if (type != QTextDocument::ImageResource) return QByteArray();
-  const bool icon = url.scheme() == "qrc" && url.path().startsWith("/images/");
+  const bool icon = url.scheme() == "qrc" && url.path().startsWith("/icons/");
   const bool inlineImage = ArticleContent::isInlineImage(url);
   const bool allowed = icon || inlineImage ||
       (allowedImages_.contains(url) && ArticleContent::isRemoteImage(url));

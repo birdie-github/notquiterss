@@ -100,7 +100,7 @@ class ResourceTests(unittest.TestCase):
                 seen.add(alias)
                 if file.text.startswith('resources/'):
                     self.assertIsNotNone(file.get('alias'))
-        self.assertIn('/images/application256', seen)
+        self.assertIn('/icons/application-256', seen)
         self.assertIn('/html/description', seen)
         self.assertIn('/style/system', seen)
 

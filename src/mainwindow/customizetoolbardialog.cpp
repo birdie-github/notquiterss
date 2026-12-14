@@ -68,14 +68,14 @@ CustomizeToolbarDialog::CustomizeToolbarDialog(QWidget *parent, QToolBar *toolba
     QTreeWidgetItem *item = new QTreeWidgetItem(treeItem);
 
     if (pAction->icon().isNull())
-      item->setIcon(0, QIcon(":/images/images/noicon.png"));
+      item->setIcon(0, QIcon(":/icons/action-icon-placeholder"));
     else {
       if (pAction->objectName() == "autoLoadImagesToggle") {
-        item->setIcon(0, QIcon(":/images/imagesOn"));
+        item->setIcon(0, QIcon(":/icons/image-auto-load-enabled"));
         item->setText(0, tr("Load images"));
       } else if ((pAction->objectName() == "feedsFilter") ||
                  (pAction->objectName() == "newsFilter")) {
-        item->setIcon(0, QIcon(":/images/filterOn"));
+        item->setIcon(0, QIcon(":/icons/filter-active"));
       } else item->setIcon(0, pAction->icon());
     }
 
@@ -311,17 +311,17 @@ void CustomizeToolbarDialog::showMenuAddButton()
         action->setObjectName(pAction->objectName());
 
         if (pAction->objectName() == "autoLoadImagesToggle") {
-          action->setIcon(QIcon(":/images/imagesOn"));
+          action->setIcon(QIcon(":/icons/image-auto-load-enabled"));
           action->setText(tr("Load images"));
         } else if ((pAction->objectName() == "feedsFilter") ||
                    (pAction->objectName() == "newsFilter")) {
-          action->setIcon(QIcon(":/images/filterOn"));
+          action->setIcon(QIcon(":/icons/filter-active"));
         } else action->setIcon(pAction->icon());
       }
     }
   }
   addButtonMenu_->addSeparator();
-  QAction *action = addButtonMenu_->addAction(QIcon(":/images/images/noicon.png"),
+  QAction *action = addButtonMenu_->addAction(QIcon(":/icons/action-icon-placeholder"),
                                               tr("Separator"));
   action->setObjectName("Separator");
 }
@@ -362,7 +362,7 @@ void CustomizeToolbarDialog::defaultShortcut()
       QTreeWidgetItem *item = new QTreeWidgetItem(treeItem);
       item->setText(0, tr("Separator"));
       item->setText(1, "Separator");
-      item->setIcon(0, QIcon(":/images/images/noicon.png"));
+      item->setIcon(0, QIcon(":/icons/action-icon-placeholder"));
       item->setBackground(0, qApp->palette().brush(QPalette::Midlight));
       shortcutTree_->addTopLevelItem(item);
     } else {
@@ -375,14 +375,14 @@ void CustomizeToolbarDialog::defaultShortcut()
             QTreeWidgetItem *item = new QTreeWidgetItem(treeItem);
 
             if (pAction->icon().isNull())
-              item->setIcon(0, QIcon(":/images/images/noicon.png"));
+              item->setIcon(0, QIcon(":/icons/action-icon-placeholder"));
             else {
               if (pAction->objectName() == "autoLoadImagesToggle") {
-                item->setIcon(0, QIcon(":/images/imagesOn"));
+                item->setIcon(0, QIcon(":/icons/image-auto-load-enabled"));
                 item->setText(0, tr("Load images"));
               } else if ((pAction->objectName() == "feedsFilter") ||
                          (pAction->objectName() == "newsFilter")) {
-                item->setIcon(0, QIcon(":/images/filterOn"));
+                item->setIcon(0, QIcon(":/icons/filter-active"));
               } else item->setIcon(0, pAction->icon());
             }
             shortcutTree_->addTopLevelItem(item);

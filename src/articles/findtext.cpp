@@ -21,26 +21,26 @@
 #include <QAction>
 
 FindTextContent::FindTextContent(QWidget *parent)
-  : SearchLineEdit(QStringLiteral(":/images/selectFindInNews"), true, parent)
+  : SearchLineEdit(QStringLiteral(":/icons/article-search-list-selector"), true, parent)
 {
   findInNewsAct_ = addSearchAction(QStringLiteral("findInNewsAct"),
-                                   QStringLiteral(":/images/findInNews"),
-                                   QStringLiteral(":/images/selectFindInNews"),
+                                   QStringLiteral(":/icons/article-search-list"),
+                                   QStringLiteral(":/icons/article-search-list-selector"),
                                    true);
   findTitleAct_ = addSearchAction(QStringLiteral("findTitleAct"),
-                                  QStringLiteral(":/images/findInNews"),
+                                  QStringLiteral(":/icons/article-search-list"),
                                   QString(), false, true);
   findAuthorAct_ = addSearchAction(QStringLiteral("findAuthorAct"),
-                                   QStringLiteral(":/images/findInNews"));
+                                   QStringLiteral(":/icons/article-search-list"));
   findCategoryAct_ = addSearchAction(QStringLiteral("findCategoryAct"),
-                                     QStringLiteral(":/images/findInNews"));
+                                     QStringLiteral(":/icons/article-search-list"));
   findContentAct_ = addSearchAction(QStringLiteral("findContentAct"),
-                                    QStringLiteral(":/images/findInNews"));
+                                    QStringLiteral(":/icons/article-search-list"));
   findLinkAct_ = addSearchAction(QStringLiteral("findLinkAct"),
-                                 QStringLiteral(":/images/findInNews"));
+                                 QStringLiteral(":/icons/article-search-list"));
   findInBrowserAct_ = addSearchAction(QStringLiteral("findInBrowserAct"),
-                                      QStringLiteral(":/images/findText"),
-                                      QStringLiteral(":/images/selectFindInBrowser"),
+                                      QStringLiteral(":/icons/article-search-current"),
+                                      QStringLiteral(":/icons/article-search-current-selector"),
                                       false, true);
   setPlaceholderLabel(tr("Search Articles"));
 }

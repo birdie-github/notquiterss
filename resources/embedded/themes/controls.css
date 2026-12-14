@@ -208,7 +208,7 @@ QComboBox::drop-down {
 }
 
 QComboBox::down-arrow {
-    image: url(:/images/images/bullet_down.png);
+    image: url(:/icons/combo-box-down-arrow);
 }
 
 QComboBox::down-arrow:on {

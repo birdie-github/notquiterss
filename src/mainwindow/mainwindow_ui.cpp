@@ -187,7 +187,7 @@ void MainWindow::createToolBarNull()
 {
   pushButtonNull_ = new QPushButton(this);
   pushButtonNull_->setObjectName("pushButtonNull");
-  pushButtonNull_->setIcon(QIcon(":/images/images/triangleR.png"));
+  pushButtonNull_->setIcon(QIcon(":/icons/feed-pane-toggle-right"));
   pushButtonNull_->setFixedWidth(6);
   pushButtonNull_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
   pushButtonNull_->setFocusPolicy(Qt::NoFocus);
@@ -250,7 +250,7 @@ void MainWindow::createTabBarWidget()
 {
   mainMenuButton_ = new ToolButton(this);
   mainMenuButton_->setObjectName("mainMenuButton");
-  mainMenuButton_->setIcon(QIcon(":/images/menu"));
+  mainMenuButton_->setIcon(QIcon(":/icons/main-menu"));
 
   tabBar_ = new TabBar();
   // The enclosing row draws the separator across the tabs and side controls.
@@ -373,15 +373,15 @@ struct MainWindow::UiBindings {
 };
 
 const MainWindow::UiBindings::ActionSpec MainWindow::UiBindings::kActions[] = {
-  { &MainWindow::addAct_,                     "newAct",                   ":/images/add",                       AddToWindow,                       QT_TR_NOOP("&Add"),                                                QT_TR_NOOP("Add New Feed") },
-  { &MainWindow::addFeedAct_,                 "addFeedAct",               ":/images/feed",                      AddToWindow,                       QT_TR_NOOP("&Feed..."),                                            QT_TR_NOOP("Add New Feed") },
-  { &MainWindow::addFeedTrayAct_,             nullptr,                    ":/images/feed",                      NoFlags,                           QT_TR_NOOP("Add Feed..."),                                         nullptr },
-  { &MainWindow::addFolderAct_,               "addFolderAct",             ":/images/folder",                    AddToWindow,                       QT_TR_NOOP("F&older..."),                                          QT_TR_NOOP("Add New Folder") },
+  { &MainWindow::addAct_,                     "newAct",                   ":/icons/item-add",                   AddToWindow,                       QT_TR_NOOP("&Add"),                                                QT_TR_NOOP("Add New Feed") },
+  { &MainWindow::addFeedAct_,                 "addFeedAct",               ":/icons/feed-default",               AddToWindow,                       QT_TR_NOOP("&Feed..."),                                            QT_TR_NOOP("Add New Feed") },
+  { &MainWindow::addFeedTrayAct_,             nullptr,                    ":/icons/feed-default",               NoFlags,                           QT_TR_NOOP("Add Feed..."),                                         nullptr },
+  { &MainWindow::addFolderAct_,               "addFolderAct",             ":/icons/folder",                     AddToWindow,                       QT_TR_NOOP("F&older..."),                                          QT_TR_NOOP("Add New Folder") },
   { &MainWindow::openFeedNewTabAct_,          "openNewTabAct",            nullptr,                              AddToWindow,                       QT_TR_NOOP("Open in New Tab"),                                     nullptr },
-  { &MainWindow::deleteFeedAct_,              "deleteFeedAct",            ":/images/delete",                    AddToWindow,                       QT_TR_NOOP("&Delete..."),                                          QT_TR_NOOP("Delete Selected Feed") },
-  { &MainWindow::importFeedsAct_,             "importFeedsAct",           ":/images/importFeeds",               AddToWindow,                       QT_TR_NOOP("&Import Feeds..."),                                    QT_TR_NOOP("Import Feeds from OPML File") },
-  { &MainWindow::exportFeedsAct_,             "exportFeedsAct",           ":/images/exportFeeds",               AddToWindow,                       QT_TR_NOOP("&Export Feeds..."),                                    QT_TR_NOOP("Export Feeds to OPML File") },
-  { &MainWindow::createBackupAct_,            "createBackupAct",          ":/images/backup",                    AddToWindow,                       QT_TR_NOOP("&Create Backup..."),                                   nullptr },
+  { &MainWindow::deleteFeedAct_,              "deleteFeedAct",            ":/icons/item-delete",                AddToWindow,                       QT_TR_NOOP("&Delete..."),                                          QT_TR_NOOP("Delete Selected Feed") },
+  { &MainWindow::importFeedsAct_,             "importFeedsAct",           ":/icons/feed-import",                AddToWindow,                       QT_TR_NOOP("&Import Feeds..."),                                    QT_TR_NOOP("Import Feeds from OPML File") },
+  { &MainWindow::exportFeedsAct_,             "exportFeedsAct",           ":/icons/feed-export",                AddToWindow,                       QT_TR_NOOP("&Export Feeds..."),                                    QT_TR_NOOP("Export Feeds to OPML File") },
+  { &MainWindow::createBackupAct_,            "createBackupAct",          ":/icons/backup",                     AddToWindow,                       QT_TR_NOOP("&Create Backup..."),                                   nullptr },
   { &MainWindow::showMenuBarAct_,             nullptr,                    nullptr,                              Checkable,                         QT_TR_NOOP("S&how Menu Bar"),                                      nullptr },
   { &MainWindow::exitAct_,                    "exitAct",                  nullptr,                              AddToWindow,                       QT_TR_NOOP("E&xit"),                                               nullptr },
   { &MainWindow::mainToolbarToggle_,          nullptr,                    nullptr,                              Checkable,                         QT_TR_NOOP("Main Toolbar"),                                        nullptr },
@@ -395,45 +395,45 @@ const MainWindow::UiBindings::ActionSpec MainWindow::UiBindings::kActions[] = {
   { &MainWindow::toolBarHideAct_,             nullptr,                    nullptr,                              NoFlags,                           QT_TR_NOOP("Hide Toolbar"),                                        nullptr },
   { &MainWindow::customizeFeedsToolbarAct_,   "customizeFeedsToolbarAct", nullptr,                              NoFlags,                           QT_TR_NOOP("Feeds Toolbar..."),                                    nullptr },
   { &MainWindow::customizeNewsToolbarAct_,    "customizeNewsToolbarAct",  nullptr,                              NoFlags,                           QT_TR_NOOP("News Toolbar..."),                                     nullptr },
-  { &MainWindow::classicLayoutAct_,           "classicLayoutAct_",        ":/images/layout_classic",            Checkable,                         QT_TR_NOOP("Classic"),                                             nullptr },
-  { &MainWindow::newspaperLayoutAct_,         "newspaperLayoutAct_",      ":/images/layout_newspaper",          Checkable,                         QT_TR_NOOP("Newspaper"),                                           nullptr },
-  { &MainWindow::layoutToggle_,               "layoutToggle",             ":/images/layout_classic",            AddToWindow,                       QT_TR_NOOP("Layout"),                                              nullptr },
+  { &MainWindow::classicLayoutAct_,           "classicLayoutAct_",        ":/icons/layout-classic",             Checkable,                         QT_TR_NOOP("Classic"),                                             nullptr },
+  { &MainWindow::newspaperLayoutAct_,         "newspaperLayoutAct_",      ":/icons/layout-newspaper",           Checkable,                         QT_TR_NOOP("Newspaper"),                                           nullptr },
+  { &MainWindow::layoutToggle_,               "layoutToggle",             ":/icons/layout-classic",             AddToWindow,                       QT_TR_NOOP("Layout"),                                              nullptr },
   { &MainWindow::topBrowserPositionAct_,      nullptr,                    nullptr,                              Checkable,                         QT_TR_NOOP("Top"),                                                 nullptr },
   { &MainWindow::bottomBrowserPositionAct_,   nullptr,                    nullptr,                              Checkable,                         QT_TR_NOOP("Bottom"),                                              nullptr },
   { &MainWindow::rightBrowserPositionAct_,    nullptr,                    nullptr,                              Checkable,                         QT_TR_NOOP("Right"),                                               nullptr },
   { &MainWindow::leftBrowserPositionAct_,     nullptr,                    nullptr,                              Checkable,                         QT_TR_NOOP("Left"),                                                nullptr },
-  { &MainWindow::autoLoadImagesToggle_,       "autoLoadImagesToggle",     ":/images/imagesOn",                  AddToWindow,                       nullptr,                                                           nullptr },
-  { &MainWindow::printAct_,                   "printAct",                 ":/images/printer",                   AddToWindow,                       QT_TR_NOOP("Print..."),                                            QT_TR_NOOP("Print Article") },
-  { &MainWindow::printPreviewAct_,            "printPreviewAct",          ":/images/printer",                   AddToWindow,                       QT_TR_NOOP("Print Preview..."),                                    QT_TR_NOOP("Preview Article") },
-  { &MainWindow::savePageAsAct_,              "savePageAsAct",            ":/images/save_as",                   AddToWindow,                       QT_TR_NOOP("Save As..."),                                          QT_TR_NOOP("Save Article As...") },
-  { &MainWindow::zoomInAct_,                  "zoomInAct",                ":/images/zoomIn",                    AddToWindow,                       QT_TR_NOOP("Zoom In"),                                             QT_TR_NOOP("Zoom in") },
-  { &MainWindow::zoomOutAct_,                 "zoomOutAct",               ":/images/zoomOut",                   AddToWindow,                       QT_TR_NOOP("Zoom Out"),                                            QT_TR_NOOP("Zoom out") },
+  { &MainWindow::autoLoadImagesToggle_,       "autoLoadImagesToggle",     ":/icons/image-auto-load-enabled",    AddToWindow,                       nullptr,                                                           nullptr },
+  { &MainWindow::printAct_,                   "printAct",                 ":/icons/article-print",              AddToWindow,                       QT_TR_NOOP("Print..."),                                            QT_TR_NOOP("Print Article") },
+  { &MainWindow::printPreviewAct_,            "printPreviewAct",          ":/icons/article-print",              AddToWindow,                       QT_TR_NOOP("Print Preview..."),                                    QT_TR_NOOP("Preview Article") },
+  { &MainWindow::savePageAsAct_,              "savePageAsAct",            ":/icons/article-save-as",            AddToWindow,                       QT_TR_NOOP("Save As..."),                                          QT_TR_NOOP("Save Article As...") },
+  { &MainWindow::zoomInAct_,                  "zoomInAct",                ":/icons/zoom-in",                    AddToWindow,                       QT_TR_NOOP("Zoom In"),                                             QT_TR_NOOP("Zoom in") },
+  { &MainWindow::zoomOutAct_,                 "zoomOutAct",               ":/icons/zoom-out",                   AddToWindow,                       QT_TR_NOOP("Zoom Out"),                                            QT_TR_NOOP("Zoom out") },
   { &MainWindow::zoomTo100Act_,               "zoomTo100Act",             nullptr,                              AddToWindow,                       QT_TR_NOOP("100%"),                                                QT_TR_NOOP("Reset zoom") },
-  { &MainWindow::updateFeedAct_,              "updateFeedAct",            ":/images/updateFeed",                AddToWindow,                       nullptr,                                                           nullptr },
-  { &MainWindow::updateAllFeedsAct_,          "updateAllFeedsAct",        ":/images/updateAllFeeds",            AddToWindow,                       QT_TR_NOOP("Update All"),                                          QT_TR_NOOP("Update All Feeds") },
-  { &MainWindow::stopUpdateAct_,              "stopUpdateAct",            ":/images/close",                     AddToWindow,                       QT_TR_NOOP("Stop Updating Feeds"),                                 QT_TR_NOOP("Stop Updating Feeds") },
-  { &MainWindow::markAllFeedsRead_,           "markAllFeedRead",          ":/images/markReadAll",               AddToWindow,                       QT_TR_NOOP("Mark All Feeds Read"),                                 nullptr },
+  { &MainWindow::updateFeedAct_,              "updateFeedAct",            ":/icons/feed-update",                AddToWindow,                       nullptr,                                                           nullptr },
+  { &MainWindow::updateAllFeedsAct_,          "updateAllFeedsAct",        ":/icons/feed-update-all",            AddToWindow,                       QT_TR_NOOP("Update All"),                                          QT_TR_NOOP("Update All Feeds") },
+  { &MainWindow::stopUpdateAct_,              "stopUpdateAct",            ":/icons/close",                      AddToWindow,                       QT_TR_NOOP("Stop Updating Feeds"),                                 QT_TR_NOOP("Stop Updating Feeds") },
+  { &MainWindow::markAllFeedsRead_,           "markAllFeedRead",          ":/icons/mark-read-all",              AddToWindow,                       QT_TR_NOOP("Mark All Feeds Read"),                                 nullptr },
   { &MainWindow::indentationFeedsTreeAct_,    nullptr,                    nullptr,                              Checkable,                         QT_TR_NOOP("Enable Indentation"),                                  nullptr },
   { &MainWindow::sortedByTitleFeedsTreeAct_,  nullptr,                    nullptr,                              NoFlags,                           QT_TR_NOOP("Sort by Name"),                                        nullptr },
-  { &MainWindow::collapseAllFoldersAct_,      "collapseAllFolderAct",     ":/images/bulletMinus",               AddToWindow,                       QT_TR_NOOP("Collapse All Folders"),                                nullptr },
-  { &MainWindow::expandAllFoldersAct_,        "expandAllFolderAct",       ":/images/bulletPlus",                AddToWindow,                       QT_TR_NOOP("Expand All Folders"),                                  nullptr },
-  { &MainWindow::markNewsRead_,               "markNewsRead",             ":/images/markRead",                  AddToWindow,                       QT_TR_NOOP("Mark Article Read/Unread"),                            QT_TR_NOOP("Mark Current Article Read/Unread") },
-  { &MainWindow::markAllNewsRead_,            "markAllNewsRead",          ":/images/markReadAll",               AddToWindow,                       QT_TR_NOOP("Mark All Articles Read"),                              QT_TR_NOOP("Mark All Articles Read") },
-  { &MainWindow::showDownloadManagerAct_,     "showDownloadManagerAct",   ":/images/download",                  AddToWindow,                       QT_TR_NOOP("Downloads"),                                           nullptr },
-  { &MainWindow::showCleanUpWizardAct_,       "showCleanUpWizardAct",     ":/images/cleanup",                   AddToWindow,                       QT_TR_NOOP("Clean Up..."),                                         nullptr },
-  { &MainWindow::setNewsFiltersAct_,          "setNewsFiltersAct",        ":/images/filterOff",                 AddToWindow,                       QT_TR_NOOP("Article Filters..."),                                  nullptr },
+  { &MainWindow::collapseAllFoldersAct_,      "collapseAllFolderAct",     ":/icons/folder-collapse-all",        AddToWindow,                       QT_TR_NOOP("Collapse All Folders"),                                nullptr },
+  { &MainWindow::expandAllFoldersAct_,        "expandAllFolderAct",       ":/icons/folder-expand-all",          AddToWindow,                       QT_TR_NOOP("Expand All Folders"),                                  nullptr },
+  { &MainWindow::markNewsRead_,               "markNewsRead",             ":/icons/mark-read",                  AddToWindow,                       QT_TR_NOOP("Mark Article Read/Unread"),                            QT_TR_NOOP("Mark Current Article Read/Unread") },
+  { &MainWindow::markAllNewsRead_,            "markAllNewsRead",          ":/icons/mark-read-all",              AddToWindow,                       QT_TR_NOOP("Mark All Articles Read"),                              QT_TR_NOOP("Mark All Articles Read") },
+  { &MainWindow::showDownloadManagerAct_,     "showDownloadManagerAct",   ":/icons/download",                   AddToWindow,                       QT_TR_NOOP("Downloads"),                                           nullptr },
+  { &MainWindow::showCleanUpWizardAct_,       "showCleanUpWizardAct",     ":/icons/cleanup",                    AddToWindow,                       QT_TR_NOOP("Clean Up..."),                                         nullptr },
+  { &MainWindow::setNewsFiltersAct_,          "setNewsFiltersAct",        ":/icons/filter-inactive",            AddToWindow,                       QT_TR_NOOP("Article Filters..."),                                  nullptr },
   { &MainWindow::bulkFeedSettingsAct_,        "bulkFeedSettingsAct",      nullptr,                              AddToWindow,                       QT_TR_NOOP("Bulk configure feeds..."),                             nullptr },
   { &MainWindow::websiteCookiesAct_,          "websiteCookiesAct",        nullptr,                              AddToWindow,                       QT_TR_NOOP("Website cookies…"),                                    nullptr },
-  { &MainWindow::setFilterNewsAct_,           "setFilterNewsAct",         ":/images/filterOff",                 AddToWindow,                       QT_TR_NOOP("Filter Articles..."),                                  nullptr },
-  { &MainWindow::optionsAct_,                 "optionsAct",               ":/images/options",                   AddToWindow,                       QT_TR_NOOP("Options..."),                                          QT_TR_NOOP("Open Options Dialog") },
-  { &MainWindow::feedsFilter_,                "feedsFilter",              ":/images/filterOff",                 AddToWindow,                       QT_TR_NOOP("Filter Feeds"),                                        nullptr },
+  { &MainWindow::setFilterNewsAct_,           "setFilterNewsAct",         ":/icons/filter-inactive",            AddToWindow,                       QT_TR_NOOP("Filter Articles..."),                                  nullptr },
+  { &MainWindow::optionsAct_,                 "optionsAct",               ":/icons/options",                    AddToWindow,                       QT_TR_NOOP("Options..."),                                          QT_TR_NOOP("Open Options Dialog") },
+  { &MainWindow::feedsFilter_,                "feedsFilter",              ":/icons/filter-inactive",            AddToWindow,                       QT_TR_NOOP("Filter Feeds"),                                        nullptr },
   { &MainWindow::filterFeedsAll_,             "filterFeedsAll_",          nullptr,                              Checkable | Checked,               QT_TR_NOOP("Show All"),                                            nullptr },
   { &MainWindow::hideDisabledFeeds_,          "hideDisabledFeeds_",       nullptr,                              Checkable,                         QT_TR_NOOP("Hide Disabled Feeds"),                                 nullptr },
   { &MainWindow::filterFeedsNew_,             "filterFeedsNew_",          nullptr,                              Checkable,                         QT_TR_NOOP("Show New"),                                            nullptr },
   { &MainWindow::filterFeedsUnread_,          "filterFeedsUnread_",       nullptr,                              Checkable,                         QT_TR_NOOP("Show Unread"),                                         nullptr },
   { &MainWindow::filterFeedsStarred_,         "filterFeedsStarred_",      nullptr,                              Checkable,                         QT_TR_NOOP("Show Starred Feeds"),                                  nullptr },
   { &MainWindow::filterFeedsError_,           "filterFeedsError_",        nullptr,                              Checkable,                         QT_TR_NOOP("Show Feeds With Errors"),                              nullptr },
-  { &MainWindow::newsFilter_,                 "newsFilter",               ":/images/filterOff",                 AddToWindow,                       QT_TR_NOOP("Filter News"),                                         nullptr },
+  { &MainWindow::newsFilter_,                 "newsFilter",               ":/icons/filter-inactive",            AddToWindow,                       QT_TR_NOOP("Filter News"),                                         nullptr },
   { &MainWindow::filterNewsAll_,              "filterNewsAll_",           nullptr,                              Checkable | Checked,               QT_TR_NOOP("Show All"),                                            nullptr },
   { &MainWindow::filterNewsNew_,              "filterNewsNew_",           nullptr,                              Checkable,                         QT_TR_NOOP("Show New"),                                            nullptr },
   { &MainWindow::filterNewsUnread_,           "filterNewsUnread_",        nullptr,                              Checkable,                         QT_TR_NOOP("Show Unread"),                                         nullptr },
@@ -445,14 +445,14 @@ const MainWindow::UiBindings::ActionSpec MainWindow::UiBindings::kActions[] = {
   { &MainWindow::aboutAct_,                   "AboutAct_",                nullptr,                              NoFlags,                           QT_TR_NOOP("About..."),                                            QT_TR_NOOP("Show 'About' Dialog") },
   { &MainWindow::updateAppAct_,               "UpdateApp_",               nullptr,                              NoFlags,                           QT_TR_NOOP("Check for Updates..."),                                nullptr },
   { &MainWindow::reportProblemAct_,           "reportProblemAct_",        nullptr,                              NoFlags,                           QT_TR_NOOP("Report a Problem..."),                                 nullptr },
-  { &MainWindow::openInExternalBrowserAct_,   "openInExternalBrowserAct", ":/images/openBrowser",               AddToWindow,                       QT_TR_NOOP("Open"),                                                QT_TR_NOOP("Open") },
-  { &MainWindow::markStarAct_,                "markStarAct",              ":/images/starOn",                    AddToWindow,                       QT_TR_NOOP("Star"),                                                QT_TR_NOOP("Star Article") },
-  { &MainWindow::deleteNewsAct_,              "deleteNewsAct",            ":/images/delete",                    AddToWindow,                       QT_TR_NOOP("Delete"),                                              QT_TR_NOOP("Delete Selected Articles") },
+  { &MainWindow::openInExternalBrowserAct_,   "openInExternalBrowserAct", ":/icons/article-open-in-browser",    AddToWindow,                       QT_TR_NOOP("Open"),                                                QT_TR_NOOP("Open") },
+  { &MainWindow::markStarAct_,                "markStarAct",              ":/icons/article-starred",            AddToWindow,                       QT_TR_NOOP("Star"),                                                QT_TR_NOOP("Star Article") },
+  { &MainWindow::deleteNewsAct_,              "deleteNewsAct",            ":/icons/item-delete",                AddToWindow,                       QT_TR_NOOP("Delete"),                                              QT_TR_NOOP("Delete Selected Articles") },
   { &MainWindow::deleteAllNewsAct_,           "deleteAllNewsAct",         nullptr,                              AddToWindow,                       QT_TR_NOOP("Delete All Articles"),                                 QT_TR_NOOP("Delete All Articles from List") },
-  { &MainWindow::restoreNewsAct_,             "restoreNewsAct",           ":/images/images/arrow_turn_left.png",NoFlags,                           QT_TR_NOOP("Restore"),                                             QT_TR_NOOP("Restore Article") },
-  { &MainWindow::restoreLastNewsAct_,         "restoreLastNewsAct",       ":/images/images/arrow_turn_left.png",AddToWindow,                       QT_TR_NOOP("Restore Last Deleted Article"),                        nullptr },
-  { &MainWindow::markFeedRead_,               "markFeedRead",             ":/images/markRead",                  AddToWindow,                       QT_TR_NOOP("Mark Read"),                                           QT_TR_NOOP("Mark Feed Read") },
-  { &MainWindow::feedProperties_,             "feedProperties",           ":/images/preferencesFeed",           AddToWindow,                       QT_TR_NOOP("Properties"),                                          QT_TR_NOOP("Properties") },
+  { &MainWindow::restoreNewsAct_,             "restoreNewsAct",           ":/icons/article-restore",            NoFlags,                           QT_TR_NOOP("Restore"),                                             QT_TR_NOOP("Restore Article") },
+  { &MainWindow::restoreLastNewsAct_,         "restoreLastNewsAct",       ":/icons/article-restore",            AddToWindow,                       QT_TR_NOOP("Restore Last Deleted Article"),                        nullptr },
+  { &MainWindow::markFeedRead_,               "markFeedRead",             ":/icons/mark-read",                  AddToWindow,                       QT_TR_NOOP("Mark Read"),                                           QT_TR_NOOP("Mark Feed Read") },
+  { &MainWindow::feedProperties_,             "feedProperties",           ":/icons/feed-properties",            AddToWindow,                       QT_TR_NOOP("Properties"),                                          QT_TR_NOOP("Properties") },
   { &MainWindow::feedKeyUpAct_,               "feedKeyUp",                nullptr,                              AddToWindow,                       QT_TR_NOOP("Previous Feed"),                                       nullptr },
   { &MainWindow::feedKeyDownAct_,             "feedKeyDownAct",           nullptr,                              AddToWindow,                       QT_TR_NOOP("Next Feed"),                                           nullptr },
   { &MainWindow::newsKeyUpAct_,               "newsKeyUpAct",             nullptr,                              AddToWindow,                       QT_TR_NOOP("Previous Article"),                                    nullptr },
@@ -468,8 +468,8 @@ const MainWindow::UiBindings::ActionSpec MainWindow::UiBindings::kActions[] = {
   { &MainWindow::openDescriptionNewsAct_,     "openDescriptionNewsAct",   nullptr,                              AddToWindow,                       QT_TR_NOOP("Open Article"),                                        QT_TR_NOOP("Open Article Description") },
   { &MainWindow::findTextAct_,                "findTextAct",              nullptr,                              AddToWindow,                       QT_TR_NOOP("Find"),                                                nullptr },
   { &MainWindow::placeToTrayAct_,             "placeToTrayAct",           nullptr,                              AddToWindow,                       QT_TR_NOOP("Minimize to Tray"),                                    QT_TR_NOOP("Minimize Application to Tray") },
-  { &MainWindow::findFeedAct_,                "findFeedAct",              ":/images/images/findFeed.png",       AddToWindow | Checkable,           QT_TR_NOOP("Search Feed"),                                         QT_TR_NOOP("Search Feed") },
-  { &MainWindow::fullScreenAct_,              "fullScreenAct",            ":/images/images/fullScreen.png",     AddToWindow,                       QT_TR_NOOP("Full Screen"),                                         QT_TR_NOOP("Full Screen") },
+  { &MainWindow::findFeedAct_,                "findFeedAct",              ":/icons/feed-search",                AddToWindow | Checkable,           QT_TR_NOOP("Search Feed"),                                         QT_TR_NOOP("Search Feed") },
+  { &MainWindow::fullScreenAct_,              "fullScreenAct",            ":/icons/full-screen",                AddToWindow,                       QT_TR_NOOP("Full Screen"),                                         QT_TR_NOOP("Full Screen") },
   { &MainWindow::stayOnTopAct_,               "stayOnTopAct",             nullptr,                              AddToWindow | Checkable,           QT_TR_NOOP("Stay On Top"),                                         QT_TR_NOOP("Stay On Top") },
   { &MainWindow::newsLabelAction_,            "newsLabelAction",          nullptr,                              AddToWindow,                       QT_TR_NOOP("Label"),                                               nullptr },
   { &MainWindow::showLabelsMenuAct_,          "showLabelsMenuAct",        nullptr,                              AddToWindow,                       QT_TR_NOOP("Show labels menu"),                                    nullptr },
@@ -480,10 +480,10 @@ const MainWindow::UiBindings::ActionSpec MainWindow::UiBindings::kActions[] = {
   { &MainWindow::prevTabAct_,                 "prevTabAct",               nullptr,                              AddToWindow,                       QT_TR_NOOP("Switch to previous tab"),                              nullptr },
   { &MainWindow::reduceNewsListAct_,          "reduceNewsListAct",        nullptr,                              AddToWindow,                       QT_TR_NOOP("Decrease article list / increase article pane"),       nullptr },
   { &MainWindow::increaseNewsListAct_,        "increaseNewsListAct",      nullptr,                              AddToWindow,                       QT_TR_NOOP("Increase article list / decrease article pane"),       nullptr },
-  { &MainWindow::nextUnreadNewsAct_,          "nextUnreadNewsAct",        ":/images/moveDown",                  AddToWindow,                       QT_TR_NOOP("Next Unread Article"),                                 nullptr },
-  { &MainWindow::prevUnreadNewsAct_,          "prevUnreadNewsAct",        ":/images/moveUp",                    AddToWindow,                       QT_TR_NOOP("Previous Unread Article"),                             nullptr },
-  { &MainWindow::openHomeFeedAct_,            "openHomeFeedsAct",         ":/images/homePage",                  AddToWindow,                       QT_TR_NOOP("Open Feed Homepage"),                                  nullptr },
-  { &MainWindow::copyLinkAct_,                "copyLinkAct",              ":/images/copy",                      AddToWindow,                       QT_TR_NOOP("Copy Link"),                                           QT_TR_NOOP("Copy Article Link") },
+  { &MainWindow::nextUnreadNewsAct_,          "nextUnreadNewsAct",        ":/icons/arrow-down",                 AddToWindow,                       QT_TR_NOOP("Next Unread Article"),                                 nullptr },
+  { &MainWindow::prevUnreadNewsAct_,          "prevUnreadNewsAct",        ":/icons/arrow-up",                   AddToWindow,                       QT_TR_NOOP("Previous Unread Article"),                             nullptr },
+  { &MainWindow::openHomeFeedAct_,            "openHomeFeedsAct",         ":/icons/feed-homepage-open",         AddToWindow,                       QT_TR_NOOP("Open Feed Homepage"),                                  nullptr },
+  { &MainWindow::copyLinkAct_,                "copyLinkAct",              ":/icons/article-link-copy",          AddToWindow,                       QT_TR_NOOP("Copy Link"),                                           QT_TR_NOOP("Copy Article Link") },
   { &MainWindow::articlePageUpAct_,           "pageUpWebViewAct",         nullptr,                              AddToWindow,                       QT_TR_NOOP("Page up (Article)"),                                   nullptr },
   { &MainWindow::articlePageDownAct_,         "pageDownWebViewAct",       nullptr,                              AddToWindow,                       QT_TR_NOOP("Page down (Article)"),                                 nullptr },
   { &MainWindow::nextFolderAct_,              "nextFolderAct",            nullptr,                              AddToWindow,                       QT_TR_NOOP("Next Folder"),                                         nullptr },
@@ -946,7 +946,7 @@ void MainWindow::createMenu()
   newsLabelMenu_ = new QMenu(this);
   newsLabelMenu_->addActions(newsLabelGroup_->actions());
   newsLabelMenuAction_ = new QAction(this);
-  newsLabelMenuAction_->setIcon(QIcon(":/images/label_3"));
+  newsLabelMenuAction_->setIcon(QIcon(":/icons/label-orange"));
   newsLabelAction_->setMenu(newsLabelMenu_);
   newsLabelMenuAction_->setMenu(newsLabelMenu_);
 
@@ -954,7 +954,7 @@ void MainWindow::createMenu()
   shareMenu_->addActions(shareGroup_->actions());
   shareMenuAct_ = new QAction(this);
   shareMenuAct_->setObjectName("shareMenuAct");
-  shareMenuAct_->setIcon(QIcon(":/images/images/share.png"));
+  shareMenuAct_->setIcon(QIcon(":/icons/share"));
   shareMenuAct_->setMenu(shareMenu_);
   this->addAction(shareMenuAct_);
 
@@ -1000,7 +1000,7 @@ void MainWindow::createMenu()
   browserZoomGroup_->addAction(zoomTo100Act_);
 
   browserZoomMenu_ = new QMenu(this);
-  browserZoomMenu_->setIcon(QIcon(":/images/zoom"));
+  browserZoomMenu_->setIcon(QIcon(":/icons/zoom"));
   browserZoomMenu_->addActions(browserZoomGroup_->actions());
   browserZoomMenu_->insertSeparator(zoomTo100Act_);
 

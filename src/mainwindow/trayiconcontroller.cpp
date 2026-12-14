@@ -17,7 +17,7 @@ TrayIconController::TrayIconController(QWidget *menuParent, QAction *showWindowA
                                        QAction *markAllFeedsReadAction, QAction *optionsAction,
                                        QAction *exitAction, QObject *parent)
   : QObject(parent)
-  , trayIcon_(new QSystemTrayIcon(QIcon(":/images/application256"), this))
+  , trayIcon_(new QSystemTrayIcon(QIcon(":/icons/application-256"), this))
   , trayMenu_(new QMenu(menuParent))
 {
   trayIcon_->setToolTip(QGuiApplication::applicationDisplayName());
@@ -70,13 +70,13 @@ void TrayIconController::showMessage(const QString &title, const QString &messag
 
 void TrayIconController::showDefaultIcon()
 {
-  trayIcon_->setIcon(QIcon(":/images/application256"));
+  trayIcon_->setIcon(QIcon(":/icons/application-256"));
 }
 
 void TrayIconController::showNewNewsIcon()
 {
   // Derive the notification state from the current application artwork.
-  QPixmap icon(":/images/application256");
+  QPixmap icon(":/icons/application-256");
   {
     QPainter painter(&icon);
     painter.setRenderHint(QPainter::Antialiasing);

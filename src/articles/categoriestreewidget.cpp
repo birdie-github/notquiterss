@@ -52,22 +52,22 @@ CategoriesTreeWidget::CategoriesTreeWidget(QWidget * parent)
   treeItem.clear();
   treeItem << tr("Unread") << QString::number(NewsTabWidget::TabTypeUnread) << "-1";
   QTreeWidgetItem *treeWidgetItem = new QTreeWidgetItem(treeItem);
-  treeWidgetItem->setIcon(0, QIcon(":/images/images/folder_unread.png"));
+  treeWidgetItem->setIcon(0, QIcon(":/icons/folder-unread"));
   addTopLevelItem(treeWidgetItem);
   treeItem.clear();
   treeItem << tr("Starred") << QString::number(NewsTabWidget::TabTypeStar) << "-1";
   treeWidgetItem = new QTreeWidgetItem(treeItem);
-  treeWidgetItem->setIcon(0, QIcon(":/images/images/folder_star.png"));
+  treeWidgetItem->setIcon(0, QIcon(":/icons/folder-starred"));
   addTopLevelItem(treeWidgetItem);
   treeItem.clear();
   treeItem << tr("Deleted") << QString::number(NewsTabWidget::TabTypeDel) << "-1";
   treeWidgetItem = new QTreeWidgetItem(treeItem);
-  treeWidgetItem->setIcon(0, QIcon(":/images/images/trash.png"));
+  treeWidgetItem->setIcon(0, QIcon(":/icons/article-deleted"));
   addTopLevelItem(treeWidgetItem);
   treeItem.clear();
   treeItem << tr("Labels") << QString::number(NewsTabWidget::TabTypeLabel) << "0";
   treeWidgetItem = new QTreeWidgetItem(treeItem);
-  treeWidgetItem->setIcon(0, QIcon(":/images/label_3"));
+  treeWidgetItem->setIcon(0, QIcon(":/icons/label-orange"));
   addTopLevelItem(treeWidgetItem);
 
   QSqlQuery q;

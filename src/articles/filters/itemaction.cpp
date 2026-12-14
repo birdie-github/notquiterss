@@ -39,7 +39,7 @@ ItemAction::ItemAction(QWidget * parent)
   selectionSound_->setToolTip(tr("Browse"));
   selectionSound_->setAutoRaise(true);
   playSound_ = new ToolButton(this);
-  playSound_->setIcon(QIcon(":/images/play"));
+  playSound_->setIcon(QIcon(":/icons/sound-preview"));
   playSound_->setToolTip(tr("Play"));
   playSound_->setAutoRaise(true);
   QHBoxLayout *soundLayout = new QHBoxLayout();
@@ -58,11 +58,11 @@ ItemAction::ItemAction(QWidget * parent)
   colorButton_->setVisible(false);
 
   addButton_ = new ToolButton(this);
-  addButton_->setIcon(QIcon(":/images/addT"));
+  addButton_->setIcon(QIcon(":/icons/item-add-small"));
   addButton_->setToolTip(tr("Add Action"));
   addButton_->setAutoRaise(true);
   deleteButton_ = new ToolButton(this);
-  deleteButton_->setIcon(QIcon(":/images/deleteT"));
+  deleteButton_->setIcon(QIcon(":/icons/filter-row-remove"));
   deleteButton_->setToolTip(tr("Delete Action"));
   deleteButton_->setAutoRaise(true);
 

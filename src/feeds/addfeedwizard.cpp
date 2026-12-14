@@ -149,7 +149,7 @@ QWizardPage *AddFeedWizard::createUrlFeedPage()
   authentication_->setLayout(authenticationLayout);
 
   QLabel *iconWarning = new QLabel(this);
-  iconWarning->setPixmap(QPixmap(":/images/warning"));
+  iconWarning->setPixmap(QPixmap(":/icons/warning"));
   textWarning = new QLabel(this);
   textWarning->setTextFormat(Qt::PlainText);
   textWarning->setWordWrap(true);
@@ -213,7 +213,7 @@ QWizardPage *AddFeedWizard::createNameFeedPage()
   }
 
   ToolButton *newFolderButton = new ToolButton(this);
-  newFolderButton->setIcon(QIcon(":/images/addT"));
+  newFolderButton->setIcon(QIcon(":/icons/item-add-small"));
   newFolderButton->setToolTip(tr("New Folder..."));
   newFolderButton->setAutoRaise(true);
 
@@ -601,7 +601,7 @@ void AddFeedWizard::newFolder()
   if (!treeItems.isEmpty()) {
     auto *treeWidgetItem = new QTreeWidgetItem(QStringList{folderText, QString::number(folderId)});
     treeWidgetItem->setData(0, FeedSelectionTree::IsFeedRole, false);
-    treeWidgetItem->setIcon(0, QIcon(QStringLiteral(":/images/folder")));
+    treeWidgetItem->setIcon(0, QIcon(QStringLiteral(":/icons/folder")));
     treeItems.at(0)->addChild(treeWidgetItem);
     foldersTree_->setCurrentItem(treeWidgetItem);
   }

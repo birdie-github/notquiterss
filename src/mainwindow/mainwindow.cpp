@@ -895,7 +895,7 @@ void MainWindow::showDownloadManager(bool activate)
     widget = new NewsTabWidget(this, NewsTabWidget::TabTypeDownloads);
     indexTab = addTab(widget);
     QPixmap iconTab;
-    iconTab.load(":/images/download");
+    iconTab.load(":/icons/download");
     widget->newsIconTitle_->setPixmap(iconTab);
     widget->retranslateStrings();
   }

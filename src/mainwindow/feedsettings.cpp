@@ -486,9 +486,9 @@ void MainWindow::showFeedPropertiesDlg()
     icon.loadFromData(QByteArray::fromBase64(byteArray));
     feedPropertiesDialog->setWindowIcon(icon);
   } else if (isFeed) {
-    feedPropertiesDialog->setWindowIcon(QPixmap(":/images/feed"));
+    feedPropertiesDialog->setWindowIcon(QPixmap(":/icons/feed-default"));
   } else {
-    feedPropertiesDialog->setWindowIcon(QPixmap(":/images/folder"));
+    feedPropertiesDialog->setWindowIcon(QPixmap(":/icons/folder"));
   }
   properties.general.image = QByteArray::fromBase64(byteArray);
 

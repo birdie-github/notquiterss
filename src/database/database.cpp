@@ -567,7 +567,7 @@ bool Database::createLabels(QSqlDatabase &db, QString &error)
       return false;
     }
     q.bindValue(":name", MainWindow::nameLabels().at(i));
-    q.bindValue(":image", Common::readAllFileByteContents(QString(":/images/label_%1").arg(i+1)));
+    q.bindValue(":image", Common::readAllFileByteContents(MainWindow::defaultLabelIcon(i)));
     if (!q.exec()) {
       error = q.lastError().text();
       q.finish();

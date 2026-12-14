@@ -34,7 +34,7 @@ DownloadManager::DownloadManager(QWidget *parent)
   listWidget_ = new QListWidget();
   listWidget_->setFrameStyle(QFrame::NoFrame);
 
-  listClaerAct_ = new QAction(QIcon(":/images/list_clear"), tr("Clear"), this);
+  listClaerAct_ = new QAction(QIcon(":/icons/download-list-clear"), tr("Clear"), this);
 
   QToolBar *toolBar = new QToolBar(this);
   toolBar->setObjectName("newsToolBar");

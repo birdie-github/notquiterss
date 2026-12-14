@@ -120,7 +120,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
   if (blueColor < 0) blueColor = 0;
 
   iconTitle_ = new QLabel(this);
-  QPixmap titleIcon(":/images/application64");
+  QPixmap titleIcon(":/icons/application-64");
   const qreal iconScale = devicePixelRatioF();
   const int iconPixels = qRound(16 * iconScale);
   titleIcon = titleIcon.scaled(iconPixels, iconPixels, Qt::KeepAspectRatio,
@@ -135,9 +135,9 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
   closeButton_->setToolTip(tr("Close"));
   closeButton_->setStyleSheet(
         "QToolButton { border: none; padding: 0px; background: none; "
-        "image: url(:/images/close); }"
+        "image: url(:/icons/close); }"
         "QToolButton:hover {"
-        "image: url(:/images/closeHover); }");
+        "image: url(:/icons/close-hover); }");
 
   QHBoxLayout *titleLayout = new QHBoxLayout();
   titleLayout->setContentsMargins(4, 4, 4, 4);
@@ -160,17 +160,17 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
 
   ToolButton *markAllReadButton_ = new ToolButton(this);
   markAllReadButton_->setToolTip(tr("Mark All News Read"));
-  markAllReadButton_->setIcon(QIcon(":/images/markReadAll"));
+  markAllReadButton_->setIcon(QIcon(":/icons/mark-read-all"));
   markAllReadButton_->setAutoRaise(true);
   markAllReadButton_->setStyleSheet("background: none;");
   prevButton_ = new ToolButton(this);
-  prevButton_->setIcon(QIcon(":/images/moveLeft"));
+  prevButton_->setIcon(QIcon(":/icons/arrow-left"));
   prevButton_->setToolTip(tr("Previous Page"));
   prevButton_->setEnabled(false);
   prevButton_->setAutoRaise(true);
   prevButton_->setStyleSheet("background: none;");
   nextButton_ = new ToolButton(this);
-  nextButton_->setIcon(QIcon(":/images/moveRight"));
+  nextButton_->setIcon(QIcon(":/icons/arrow-right"));
   nextButton_->setToolTip(tr("Next Page"));
   nextButton_->setAutoRaise(true);
   nextButton_->setStyleSheet("background: none;");
@@ -245,7 +245,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
         if (!byteArray.isNull()) {
           icon.loadFromData(QByteArray::fromBase64(byteArray));
         } else {
-          icon.load(":/images/feed");
+          icon.load(":/icons/feed-default");
         }
       } else {
         continue;
@@ -331,7 +331,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
         } else countItems++;
 
         FeedItem *feedItem = new FeedItem(widthList, this);
-        feedItem->setIcon(QPixmap(":/images/feed"));
+        feedItem->setIcon(QPixmap(":/icons/feed-default"));
         feedItem->setFontTitle(QFont(fontFamily, fontSize, -1, true));
         feedItem->setColorText(textColor);
         feedItem->setTitle(QString("Title Feed %1").arg(i+1), 9);
@@ -345,7 +345,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
             countItems = 2;
 
             FeedItem *feedItem = new FeedItem(widthList, this);
-            feedItem->setIcon(QPixmap(":/images/feed"));
+            feedItem->setIcon(QPixmap(":/icons/feed-default"));
             feedItem->setFontTitle(QFont(fontFamily, fontSize, -1, true));
             feedItem->setColorText(textColor);
             feedItem->setTitle(QString("Title Feed %1").arg(i+1), 9);
@@ -359,7 +359,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
         newsItem->setFontText(QFont(fontFamily, fontSize, QFont::Bold));
         newsItem->setColorText(textColor, linkColor);
         newsItem->setText("Test News Test News Test News Test News Test News");
-        newsItem->iconLabel_->setPixmap(QPixmap(":/images/feed"));
+        newsItem->iconLabel_->setPixmap(QPixmap(":/icons/feed-default"));
         newsItem->iconLabel_->setToolTip(QString("Title Feed %1").arg(i+1));
         newsItem->readButton_->setVisible(showButtonMarkReadNotify);
         newsItem->iconLabel_->setVisible(showIconFeedNotify);
