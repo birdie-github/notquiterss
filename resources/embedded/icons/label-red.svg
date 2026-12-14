@@ -1,36 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="16" height="16">
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
   <defs>
-    <!-- Multi-stop gradient (top-left light to bottom-right deep) -->
-    <linearGradient id="innerBoxGrad" x1="15%" y1="0%" x2="85%" y2="100%">
-      <stop offset="0%" stop-color="#ff5c5c"/>
-      <stop offset="28%" stop-color="#f02626"/>
-      <stop offset="68%" stop-color="#cc1212"/>
-      <stop offset="100%" stop-color="#990808"/>
+    <linearGradient id="frame" gradientUnits="userSpaceOnUse" x1="30" y1="97" x2="110" y2="13">
+      <stop offset="0%" stop-color="#898989"/>
+      <stop offset="73%" stop-color="#878989"/>
+      <stop offset="90%" stop-color="#adadad"/>
+      <stop offset="100%" stop-color="#aaaaaa"/>
     </linearGradient>
-
-    <!-- Subtle inner sheen across the upper half of the rectangle -->
-    <linearGradient id="innerSheen" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>
-      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    <linearGradient id="paper" gradientUnits="userSpaceOnUse" x1="24" y1="103" x2="106" y2="18">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="41%" stop-color="#f2f4f6"/>
+      <stop offset="73%" stop-color="#e8e9ec"/>
+      <stop offset="100%" stop-color="#f4f5f6"/>
+    </linearGradient>
+    <linearGradient id="cap" gradientUnits="userSpaceOnUse" x1="0" y1="13" x2="0" y2="61">
+      <stop offset="0%" stop-color="#c7c9cb"/>
+      <stop offset="75%" stop-color="#dedfe1"/>
+      <stop offset="100%" stop-color="#edeef0"/>
+    </linearGradient>
+    <linearGradient id="ring" gradientUnits="userSpaceOnUse" x1="84" y1="19" x2="101" y2="39">
+      <stop offset="0%" stop-color="#89898a"/>
+      <stop offset="49%" stop-color="#787879"/>
+      <stop offset="100%" stop-color="#9c9b9d"/>
+    </linearGradient>
+    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="0" y1="-23" x2="0" y2="23">
+      <stop offset="0%" stop-color="#e72a2a"/>
+      <stop offset="56%" stop-color="#d21c1c"/>
+      <stop offset="100%" stop-color="#c01616"/>
+    </linearGradient>
+    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="-17" x2="0" y2="17">
+      <stop offset="0%" stop-color="#ff7272"/>
+      <stop offset="30%" stop-color="#ff4444"/>
+      <stop offset="64%" stop-color="#ff3f3f"/>
+      <stop offset="100%" stop-color="#ef2828"/>
     </linearGradient>
   </defs>
-
-  <!-- Light grey tag body with a transparent eyelet and dark charcoal outline -->
-  <path d="M 38 4 H 56 A 4 4 0 0 1 60 8 V 26 L 26 60 A 4 4 0 0 1 20.3 60 L 4 43.7 A 4 4 0 0 1 4 38 Z M 42 16.5 A 5.5 5.5 0 1 0 53 16.5 A 5.5 5.5 0 1 0 42 16.5 Z"
-        fill="#dce1e6" fill-rule="evenodd"/>
-  <path d="M 38 4 H 56 A 4 4 0 0 1 60 8 V 26 L 26 60 A 4 4 0 0 1 20.3 60 L 4 43.7 A 4 4 0 0 1 4 38 Z"
-        fill="none" stroke="#454d54" stroke-width="3" stroke-linejoin="round"/>
-
-  <!-- Aligned inner label box with multi-stop gradient -->
-  <g transform="translate(27.5, 36.5) rotate(-45)">
-    <rect x="-15.5" y="-9.5" width="31" height="19" rx="2" ry="2"
-          fill="url(#innerBoxGrad)" stroke="#454d54" stroke-width="2.4"/>
-    <!-- Subtle glossy upper-edge sheen inside the border -->
-    <rect x="-14.2" y="-8.2" width="28.4" height="8" rx="1" ry="1"
-          fill="url(#innerSheen)"/>
+  <path d="M0 79 L40 115 L120 39 V49 Q120 55 116 59 L51 124 Q40 133 30 123 L5 98 Q0 93 0 87Z" fill="#000000" opacity=".2"/>
+  <path d="M4 69 L69 4 Q73 0 79 0 H107 Q120 0 120 13 V41 Q120 47 116 51 L51 116 Q40 125 30 115 L5 90 Q-5 80 4 69Z M85 28 A7 7 0 1 0 99 28 A7 7 0 1 0 85 28Z" fill="url(#frame)" fill-rule="evenodd"/>
+  <path d="M10 74 L75 9 Q77 7 81 7 H106 Q113 7 113 14 V40 Q113 44 110 46 L46 110 Q40 116 34 110 L10 86 Q4 80 10 74Z M85 28 A7 7 0 1 0 99 28 A7 7 0 1 0 85 28Z" fill="url(#paper)" fill-rule="evenodd"/>
+  <path d="M63 30 L80 13 H105 Q107 13 107 15 V40 L90 57Z M85 28 A7 7 0 1 0 99 28 A7 7 0 1 0 85 28Z" fill="url(#cap)" fill-rule="evenodd"/>
+  <path d="M80 28 A12 12 0 1 0 104 28 A12 12 0 1 0 80 28Z M85 28 A7 7 0 1 0 99 28 A7 7 0 1 0 85 28Z" fill="url(#ring)" fill-rule="evenodd"/>
+  <g transform="translate(52 68) rotate(-45) scale(1 .85)">
+  <path d="M-28 -23 H28 Q35 -23 35 -16 V16 Q35 23 28 23 H-28 Q-35 23 -35 16 V-16 Q-35 -23 -28 -23Z" fill="url(#edge)"/>
+  <path d="M-26 -18 H26 Q30 -18 30 -14 V14 Q30 18 26 18 H-26 Q-30 18 -30 14 V-14 Q-30 -18 -26 -18Z" fill="url(#ink)"/>
   </g>
-
-  <!-- Eyelet ring around the transparent hole -->
-  <circle cx="47.5" cy="16.5" r="5.5" fill="none" stroke="#454d54" stroke-width="2.7"/>
 </svg>
