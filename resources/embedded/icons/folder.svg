@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="binding" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="96">
+      <stop offset="0%" stop-color="#d69b46"/>
+      <stop offset="45%" stop-color="#c8872c"/>
+      <stop offset="100%" stop-color="#d29843"/>
+    </linearGradient>
+    <linearGradient id="lining" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="90">
+      <stop offset="0%" stop-color="#fffde1"/>
+      <stop offset="55%" stop-color="#fff1ae"/>
+      <stop offset="100%" stop-color="#e2ad53"/>
+    </linearGradient>
+    <linearGradient id="inside" gradientUnits="userSpaceOnUse" x1="42" y1="11" x2="47" y2="72">
+      <stop offset="0%" stop-color="#f8cf5e"/>
+      <stop offset="50%" stop-color="#ffdf79"/>
+      <stop offset="76%" stop-color="#eec465"/>
+      <stop offset="100%" stop-color="#c48a36"/>
+    </linearGradient>
+    <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="0" y1="33" x2="0" y2="96">
+      <stop offset="0%" stop-color="#c98931"/>
+      <stop offset="54%" stop-color="#dda84e"/>
+      <stop offset="100%" stop-color="#cb8a36"/>
+    </linearGradient>
+    <linearGradient id="lip" gradientUnits="userSpaceOnUse" x1="0" y1="39" x2="0" y2="90">
+      <stop offset="0%" stop-color="#fff8d5"/>
+      <stop offset="38%" stop-color="#fff8cf"/>
+      <stop offset="76%" stop-color="#ffedac"/>
+      <stop offset="100%" stop-color="#fffba6"/>
+    </linearGradient>
+    <linearGradient id="front" gradientUnits="userSpaceOnUse" x1="0" y1="46" x2="0" y2="89">
+      <stop offset="0%" stop-color="#f9d160"/>
+      <stop offset="46%" stop-color="#fcdd78"/>
+      <stop offset="76%" stop-color="#ffe786"/>
+      <stop offset="100%" stop-color="#fff59a"/>
+    </linearGradient>
+    <linearGradient id="right" gradientUnits="userSpaceOnUse" x1="103" y1="52" x2="119" y2="57">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#fff9dc" stop-opacity=".52"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(0 16)">
+  <path d="M0 87 H112 L111 98 Q110 104 104 104 H7 Q0 104 0 98Z" fill="#000000" opacity=".19"/>
+  <path d="M0 8 Q0 0 8 0 H40 Q44 0 47 4 L51 8 H105 Q112 8 112 16 V87 L105 96 H7 Q0 96 0 89Z" fill="url(#binding)"/>
+  <path d="M5.5 9 Q5.5 5.5 10 5.5 H40 L47 13.5 H103 Q106.5 13.5 106.5 17 V87 H5.5Z" fill="url(#lining)"/>
+  <path d="M14 14 H37 L44 22 H99 V81 H14Z" fill="url(#inside)"/>
+  <path d="M10 86 L18 51 Q20 44 27 44 H51 L65 31 Q69 28 74 28 H105 V81Z" fill="#ae670e" opacity=".14"/>
+  <path d="M5 90 L17 55 Q19 48 26 48 H51 Q54 48 57 45 L67 35 Q70 32 76 32 H121 Q130 32 127 42 L112 90 Q110 96 104 96 H8 Q4 96 5 90Z" fill="url(#fold)"/>
+  <path d="M13 90.5 L22 57 Q23 53.5 28 53.5 H53 Q57 53.5 60 50.5 L71 39.5 Q73 37.5 77 37.5 H119 Q123 37.5 121.5 42 L108 87 Q107 90.5 103 90.5Z" fill="url(#lip)"/>
+  <path d="M22 90.5 L31 64 Q32 62 35 62 H56 Q61 62 65 58 L75 48 Q77 46 81 46 H112 L100 90.5Z" fill="url(#front)"/>
+  <path d="M22 90.5 L31 64 Q32 62 35 62 H56 Q61 62 65 58 L75 48 Q77 46 81 46 H112 L100 90.5Z" fill="url(#right)"/>
+  <path d="M25 56 Q26 54 31 54 H53 Q57 54 60 51 L71 40 Q73 38 78 38 H118 L116 41 H78 Q75 41 73 43 L62 54 Q59 57 54 57 H25Z" fill="#fffef0" opacity=".7"/>
+  </g>
+</svg>
