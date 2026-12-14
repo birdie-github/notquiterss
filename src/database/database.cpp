@@ -567,7 +567,13 @@ bool Database::createLabels(QSqlDatabase &db, QString &error)
       return false;
     }
     q.bindValue(":name", MainWindow::nameLabels().at(i));
-    q.bindValue(":image", Common::readAllFileByteContents(MainWindow::defaultLabelIcon(i)));
+    const QString path = MainWindow::defaultLabelIcon(i);
+    const QByteArray png = Common::labelIconPng(Common::readAllFileByteContents(path));
+    if (png.isEmpty()) {
+      error = QStringLiteral("Could not prepare default label icon %1 as PNG").arg(path);
+      return false;
+    }
+    q.bindValue(":image", png);
     if (!q.exec()) {
       error = q.lastError().text();
       q.finish();

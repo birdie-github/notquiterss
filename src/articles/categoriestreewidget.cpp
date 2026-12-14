@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "categoriestreewidget.h"
+#include "common/common.h"
 #include "widgets/delegatewithoutfocus.h"
 #include "newstabwidget.h"
 
@@ -75,7 +76,7 @@ CategoriesTreeWidget::CategoriesTreeWidget(QWidget * parent)
   while (q.next()) {
     int idLabel = q.value(0).toInt();
     QString nameLabel = q.value(1).toString();
-    QByteArray byteArray = q.value(2).toByteArray();
+    const QByteArray byteArray = Common::labelIconPng(q.value(2).toByteArray());
     QString currentNews = q.value(3).toString();
     QPixmap imageLabel;
     if (!byteArray.isNull())
@@ -85,7 +86,7 @@ CategoriesTreeWidget::CategoriesTreeWidget(QWidget * parent)
              << QString::number(idLabel) << currentNews;
     QTreeWidgetItem *childItem = new QTreeWidgetItem(treeItem);
     childItem->setIcon(0, QIcon(imageLabel));
-    childItem->setData(0, ImageRole, q.value(2));
+    childItem->setData(0, ImageRole, byteArray);
     childItem->setData(0, NumRole, q.value(4));
     childItem->setData(0, colorBgRole, q.value(5));
     childItem->setData(0, colorTextRole, q.value(6));

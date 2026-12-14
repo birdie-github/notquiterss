@@ -54,6 +54,7 @@ namespace Common
   bool removePath(const QString &path);
   QString ensureUniqueFilename(const QString &name, const QString &appendFormat = QString("(%1)"));
 
+  QByteArray labelIconPng(const QByteArray &data);
   QString readAllFileContents(const QString &filename);
   QByteArray readAllFileByteContents(const QString &filename);
 }

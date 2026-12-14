@@ -18,6 +18,8 @@
 * ============================================================ */
 #include "common.h"
 
+#include <QBuffer>
+#include <QImage>
 #include <QFile>
 #include <QFileInfo>
 
@@ -60,6 +62,21 @@ QString Common::ensureUniqueFilename(const QString &name, const QString &appendF
     i++;
   }
   return tmpFileName;
+}
+
+// Article HTML embeds label icons as PNG. Some databases contain the
+// original SVG bytes from the bundled labels instead.
+QByteArray Common::labelIconPng(const QByteArray &data)
+{
+  if (data.isEmpty() || data.startsWith("\x89PNG\r\n\x1a\n"))
+    return data;
+
+  const QImage image = QImage::fromData(data);
+  QByteArray png;
+  QBuffer buffer(&png);
+  if (image.isNull() || !buffer.open(QIODevice::WriteOnly) || !image.save(&buffer, "PNG"))
+    return {};
+  return png;
 }
 
 QString Common::readAllFileContents(const QString &filename)

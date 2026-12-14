@@ -787,7 +787,7 @@ void MainWindow::showOptionDlg(int index)
       QString nameLabel = q.value(1).toString();
       if (idLabel > 0 && idLabel <= defaults.size() && defaults.at(idLabel - 1) == nameLabel)
         nameLabel = translated.at(idLabel - 1);
-      QByteArray byteArray = q.value(2).toByteArray();
+      const QByteArray byteArray = Common::labelIconPng(q.value(2).toByteArray());
       QString currentNews = q.value(3).toString();
       QPixmap imageLabel;
       if (!byteArray.isNull())
@@ -797,7 +797,7 @@ void MainWindow::showOptionDlg(int index)
                << QString::number(idLabel) << currentNews;
       QTreeWidgetItem *childItem = new QTreeWidgetItem(dataItem);
       childItem->setIcon(0, QIcon(imageLabel));
-      childItem->setData(0, CategoriesTreeWidget::ImageRole, q.value(2));
+      childItem->setData(0, CategoriesTreeWidget::ImageRole, byteArray);
       childItem->setData(0, CategoriesTreeWidget::NumRole, q.value(4));
       childItem->setData(0, CategoriesTreeWidget::colorBgRole, q.value(5));
       childItem->setData(0, CategoriesTreeWidget::colorTextRole, q.value(6));
