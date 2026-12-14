@@ -73,7 +73,7 @@ constexpr Setting<bool> hideDonateButton = {"Settings/hideDonateButton", false};
 #endif
 constexpr Setting<bool> updateCheckEnabled = {"Settings/updateCheckEnabled", true};
 constexpr Setting<int> openingFeedAction = {"Settings/openingFeedAction", 0};
-constexpr Setting<bool> openNewsWebViewOn = {"Settings/openNewsWebViewOn", true};
+constexpr Setting<bool> openArticleOnFeedSelection = {"Settings/openNewsWebViewOn", true};
 constexpr Setting<int> timeoutRequest = {"Settings/timeoutRequest", 15};
 constexpr Setting<int> numberRequest = {"Settings/numberRequest", 10};
 constexpr Setting<int> numberRepeats = {"Settings/numberRepeats", 2};

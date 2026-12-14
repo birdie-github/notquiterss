@@ -169,8 +169,8 @@ public:
   QAction *openHomeFeedAct_;
   QAction *shareMenuAct_;
   QAction *copyLinkAct_;
-  QAction *pageUpWebViewAct_;
-  QAction *pageDownWebViewAct_;
+  QAction *articlePageUpAct_;
+  QAction *articlePageDownAct_;
   QAction *nextFolderAct_;
   QAction *prevFolderAct_;
   QAction *expandFolderAct_;
@@ -392,7 +392,7 @@ private slots:
   void setNewsLayout(QAction *action);
   void setNewsLayout();
   void setBrowserPosition(QAction *action);
-  void slotOpenNewsWebView();
+  void slotOpenSelectedArticle();
 
   void slotNewsUpPressed();
   void slotNewsDownPressed();
@@ -407,8 +407,8 @@ private slots:
   void openInExternalBrowserNews();
   void slotCopyLinkNews();
   void slotShowLabelsMenu();
-  void slotPageUpWebView();
-  void slotPageDownWebView();
+  void slotArticlePageUp();
+  void slotArticlePageDown();
   void setCurrentTab(int index, bool updateCurrentTab = false);
 
   void showNotification(bool bShowRecentNews=false);
@@ -731,7 +731,7 @@ private:
   int behaviorIconTray_;
 
   int openingFeedAction_;
-  bool openNewsWebViewOn_;
+  bool openArticleOnFeedSelection_;
 
   SoundPlayer *soundPlayer_;
 

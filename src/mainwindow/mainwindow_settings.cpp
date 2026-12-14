@@ -280,7 +280,7 @@ void MainWindow::loadSettings()
 
   showSplashScreen_ = AppSettings::showSplashScreen.get();
   openingFeedAction_ = AppSettings::openingFeedAction.get();
-  openNewsWebViewOn_ = AppSettings::openNewsWebViewOn.get();
+  openArticleOnFeedSelection_ = AppSettings::openArticleOnFeedSelection.get();
 
   for (const auto &s : SettingBindings::kBoolCheck)
     this->*(s.member) = settings.value(s.key, s.defaultValue).toBool();
@@ -485,7 +485,7 @@ void MainWindow::saveSettings()
 
   AppSettings::showSplashScreen.set(showSplashScreen_);
   AppSettings::openingFeedAction.set(openingFeedAction_);
-  AppSettings::openNewsWebViewOn.set(openNewsWebViewOn_);
+  AppSettings::openArticleOnFeedSelection.set(openArticleOnFeedSelection_);
 
   for (const auto &s : SettingBindings::kBoolCheck)
     settings.setValue(s.key, this->*(s.member));
@@ -659,7 +659,7 @@ void MainWindow::initOptionPage(int page)
     auto *p = optionsDialog_->feedsPage();
     p->updateFeedsStartUp_->setChecked(AppSettings::autoUpdatefeedsStartUp.get());
     p->setOpeningFeed(openingFeedAction_);
-    p->openNewsWebViewOn_->setChecked(openNewsWebViewOn_);
+    p->openArticleOnFeedSelection_->setChecked(openArticleOnFeedSelection_);
     if (!avoidedOldNewsDate_.isNull() && avoidedOldNewsDate_.isValid()) {
       p->avoidedOldNewsDate_->setSelectedDate(avoidedOldNewsDate_);
     } else {
@@ -925,7 +925,7 @@ void MainWindow::showOptionDlg(int index)
     auto *p = optionsDialog_->feedsPage();
     updateFeedsStartUp = p->updateFeedsStartUp_->isChecked();
     openingFeedAction_ = p->getOpeningFeed();
-    openNewsWebViewOn_ = p->openNewsWebViewOn_->isChecked();
+    openArticleOnFeedSelection_ = p->openArticleOnFeedSelection_->isChecked();
 
     feedsModel_->formatDate_ = formatDate_;
     feedsModel_->formatTime_ = formatTime_;

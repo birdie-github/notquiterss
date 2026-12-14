@@ -47,7 +47,7 @@ public:
   QRadioButton *positionLastNews_ = nullptr;
   QRadioButton *positionFirstNews_ = nullptr;
   QRadioButton *positionUnreadNews_ = nullptr;
-  QCheckBox *openNewsWebViewOn_ = nullptr;
+  QCheckBox *openArticleOnFeedSelection_ = nullptr;
   QRadioButton *nottoOpenNews_ = nullptr;
 
   QGroupBox *markNewsReadOn_ = nullptr;

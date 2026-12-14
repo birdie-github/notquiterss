@@ -523,7 +523,7 @@ int MainWindow::selectArticleOnOpen(NewsTabWidget *tab, int currentNewsId)
   view->setCurrentIndex(model->index(newsRow, titleCol));
   if (newsRow == -1) view->verticalScrollBar()->setValue(newsRow);
 
-  if ((openingFeedAction_ != 2) && openNewsWebViewOn_) {
+  if ((openingFeedAction_ != 2) && openArticleOnFeedSelection_) {
     tab->slotNewsViewSelected(model->index(newsRow, titleCol));
   } else {
     tab->slotNewsViewSelected(model->index(-1, titleCol));
@@ -577,7 +577,7 @@ void MainWindow::creatFeedTab(int feedId, int feedParId)
     // focus feed has displayed before
     const int newsRow = selectArticleOnOpen(widget, newsIdCur);
 
-    if ((openingFeedAction_ >= 2) || !openNewsWebViewOn_) {
+    if ((openingFeedAction_ >= 2) || !openArticleOnFeedSelection_) {
       const int newsId = widget->newsModel_->index(newsRow, widget->newsModel_->fieldIndex("id")).data(Qt::EditRole).toInt();
       QSqlQuery q;
       QString qStr = QString("UPDATE feeds SET currentNews='%1' WHERE id=='%2'").
@@ -589,7 +589,7 @@ void MainWindow::creatFeedTab(int feedId, int feedParId)
 
 /** @brief Open news using Enter key
  *---------------------------------------------------------------------------*/
-void MainWindow::slotOpenNewsWebView()
+void MainWindow::slotOpenSelectedArticle()
 {
   if (!newsView_->hasFocus()) return;
   currentNewsTab->slotNewsViewSelected(newsView_->currentIndex());
@@ -686,8 +686,8 @@ void MainWindow::updateNewsActionStates(bool hasSelection, bool hasNews,
   printAct_->setEnabled(hasArticle);
   printPreviewAct_->setEnabled(hasArticle);
   savePageAsAct_->setEnabled(hasArticle);
-  pageUpWebViewAct_->setEnabled(hasArticle);
-  pageDownWebViewAct_->setEnabled(hasArticle);
+  articlePageUpAct_->setEnabled(hasArticle);
+  articlePageDownAct_->setEnabled(hasArticle);
 }
 
 void MainWindow::slotShowLabelsMenu()
@@ -695,13 +695,13 @@ void MainWindow::slotShowLabelsMenu()
   currentNewsTab->showLabelsMenu();
 }
 // ----------------------------------------------------------------------------
-void MainWindow::slotPageUpWebView()
+void MainWindow::slotArticlePageUp()
 {
   QKeyEvent keyEvent(QEvent::KeyPress, Qt::Key_PageUp, Qt::NoModifier);
   QApplication::sendEvent(currentNewsTab->articleView_, &keyEvent);
 }
 
-void MainWindow::slotPageDownWebView()
+void MainWindow::slotArticlePageDown()
 {
   QKeyEvent keyEvent(QEvent::KeyPress, Qt::Key_PageDown, Qt::NoModifier);
   QApplication::sendEvent(currentNewsTab->articleView_, &keyEvent);

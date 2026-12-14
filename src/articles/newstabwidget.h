@@ -212,7 +212,7 @@ private:
 
   QFrame *lineWebWidget;
   QWidget *webWidget_;
-  QProgressBar *webViewProgress_;
+  QProgressBar *imageLoadProgress_;
 
   QTimer *markNewsReadTimer_;
   QTimer *articleSearchTimer_;

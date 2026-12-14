@@ -360,15 +360,15 @@ void NewsTabWidget::showContextMenuNews(const QPoint &pos)
 void NewsTabWidget::createArticleWidget()
 {
   articleView_ = new ArticleView(this);
-  webViewProgress_ = new QProgressBar(this);
-  webViewProgress_->setRange(0, 100);
-  webViewProgress_->setFixedHeight(15);
-  webViewProgress_->hide();
+  imageLoadProgress_ = new QProgressBar(this);
+  imageLoadProgress_->setRange(0, 100);
+  imageLoadProgress_->setFixedHeight(15);
+  imageLoadProgress_->hide();
   QVBoxLayout *layout = new QVBoxLayout();
   layout->setContentsMargins(0, 0, 0, 0);
   layout->setSpacing(0);
   layout->addWidget(articleView_, 1);
-  layout->addWidget(webViewProgress_);
+  layout->addWidget(imageLoadProgress_);
   webWidget_ = new QWidget(this);
   webWidget_->setLayout(layout);
   webWidget_->setMinimumSize(100, 100);
@@ -376,7 +376,7 @@ void NewsTabWidget::createArticleWidget()
   connect(articleView_, &ArticleView::loadFinished, this, &NewsTabWidget::slotLoadFinished);
   connect(articleView_, &ArticleView::linkClicked, this, &NewsTabWidget::slotLinkClicked);
   connect(articleView_, &ArticleView::linkHovered, this, &NewsTabWidget::slotLinkHovered);
-  connect(articleView_, &ArticleView::loadProgress, webViewProgress_, &QProgressBar::setValue);
+  connect(articleView_, &ArticleView::loadProgress, imageLoadProgress_, &QProgressBar::setValue);
   connect(articleView_, &ArticleView::showContextMenu, this, &NewsTabWidget::showArticleContextMenu);
   connect(mainWindow_->autoLoadImagesToggle_, &QAction::triggered, this, [this] { setAutoLoadImages(); });
 }
@@ -533,7 +533,7 @@ void NewsTabWidget::setSettings(bool init, bool newTab)
 void NewsTabWidget::retranslateStrings() {
   newspaperCache_.clear();
   if (type_ != TabTypeDownloads) {
-    webViewProgress_->setFormat(tr("Loading... (%p%)"));
+    imageLoadProgress_->setFormat(tr("Loading... (%p%)"));
     findText_->retranslateStrings();
     newsHeader_->retranslateStrings();
     setAutoLoadImages(false);
@@ -1635,14 +1635,14 @@ void NewsTabWidget::slotLinkHovered(const QString &link)
 //----------------------------------------------------------------------------
 void NewsTabWidget::slotLoadStarted()
 {
-  webViewProgress_->setValue(0);
+  imageLoadProgress_->setValue(0);
   if (mainWindow_->newsLayout_ != 1)
-    webViewProgress_->show();
+    imageLoadProgress_->show();
 }
 //----------------------------------------------------------------------------
 void NewsTabWidget::slotLoadFinished(bool)
 {
-  webViewProgress_->hide();
+  imageLoadProgress_->hide();
 }
 
 /** @brief Go to short news content
@@ -1695,7 +1695,7 @@ void NewsTabWidget::setNewsLayout()
 
   switch (mainWindow_->newsLayout_) {
   case 1:
-    webViewProgress_->hide();
+    imageLoadProgress_->hide();
     newsWidget_->setVisible(false);
     loadNewspaper();
     break;

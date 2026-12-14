@@ -143,7 +143,7 @@ void MainWindow::slotAddColorList(int id, const QString &color)
 void MainWindow::slotOpenNew(int feedId, int newsId)
 {
   openingFeedAction_ = 0;
-  openNewsWebViewOn_ = true;
+  openArticleOnFeedSelection_ = true;
 
   QSqlQuery q;
   q.exec(QString("UPDATE feeds SET currentNews='%1' WHERE id=='%2'").arg(newsId).arg(feedId));
@@ -196,7 +196,7 @@ void MainWindow::slotOpenNew(int feedId, int newsId)
   feedIdOld_ = feedId;
 
   openingFeedAction_ = AppSettings::openingFeedAction.get();
-  openNewsWebViewOn_ = AppSettings::openNewsWebViewOn.get();
+  openArticleOnFeedSelection_ = AppSettings::openArticleOnFeedSelection.get();
   showWindows();
   newsView_->setFocus();
 }

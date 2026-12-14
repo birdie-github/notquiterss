@@ -669,7 +669,7 @@ void MainWindow::slotFeedSelected(QModelIndex index, bool createTab)
   const int newsIdCur = feedsModel_->dataField(feedsModel_->indexById(feedId), "currentNews").toInt();
   const int newsRow = selectArticleOnOpen(currentNewsTab, newsIdCur);
 
-  if ((openingFeedAction_ == 2) || !openNewsWebViewOn_) {
+  if ((openingFeedAction_ == 2) || !openArticleOnFeedSelection_) {
     const int newsId = newsModel_->index(newsRow, newsModel_->fieldIndex("id")).data(Qt::EditRole).toInt();
     QString qStr = QString("UPDATE feeds SET currentNews='%1' WHERE id=='%2'").arg(newsId).arg(feedId);
     mainApp->sqlQueryExec(qStr);

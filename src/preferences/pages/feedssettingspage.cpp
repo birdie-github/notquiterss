@@ -97,11 +97,11 @@ FeedsSettingsPage::FeedsSettingsPage(QSqlDatabase db,
       b.label(OptionsDialog::tr("Action when opening a feed:"));
       b.grid(QMargins(15, 0, 0, 10), 1, [this](OptionsGridBuilder &g) {
         g.radio(0, 0, positionLastNews_, OptionsDialog::tr("Focus the last opened article"), QStringLiteral("open feed select"));
-        g.check(0, 1, openNewsWebViewOn_, OptionsDialog::tr("Open the article"), QString(), QStringLiteral("open feed"));
+        g.check(0, 1, openArticleOnFeedSelection_, OptionsDialog::tr("Open the article"), QString(), QStringLiteral("open feed"));
         g.radio(1, 0, positionFirstNews_, OptionsDialog::tr("Focus the first article in the list"), QStringLiteral("open feed select"));
         g.radio(2, 0, positionUnreadNews_, OptionsDialog::tr("Focus the first unread article"), QStringLiteral("open feed select"));
         g.radio(3, 0, nottoOpenNews_, OptionsDialog::tr("Do nothing"), QStringLiteral("open feed"));
-        connect(nottoOpenNews_, &QAbstractButton::toggled, openNewsWebViewOn_, &QWidget::setDisabled);
+        connect(nottoOpenNews_, &QAbstractButton::toggled, openArticleOnFeedSelection_, &QWidget::setDisabled);
       });
 
       b.check(markIdenticalNewsRead_, OptionsDialog::tr("Automatically mark identical news as read"), QString(),
