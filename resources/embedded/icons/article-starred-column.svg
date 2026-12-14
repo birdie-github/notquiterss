@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="0" y1="9" x2="0" y2="106">
+      <stop offset="0%" stop-color="#bcbcbc"/>
+      <stop offset="45%" stop-color="#a7a7a7"/>
+      <stop offset="70%" stop-color="#999999"/>
+      <stop offset="100%" stop-color="#a1a1a1"/>
+    </linearGradient>
+    <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="97">
+      <stop offset="0%" stop-color="#f8f8f8"/>
+      <stop offset="32%" stop-color="#eaeaea"/>
+      <stop offset="58%" stop-color="#d0d0d0"/>
+      <stop offset="100%" stop-color="#bababA"/>
+    </linearGradient>
+    <linearGradient id="light" gradientUnits="userSpaceOnUse" x1="0" y1="17" x2="0" y2="85">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".56"/>
+      <stop offset="42%" stop-color="#ffffff" stop-opacity=".23"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glint" gradientUnits="userSpaceOnUse" cx="64" cy="49" r="41">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="65%" stop-color="#ffffff" stop-opacity=".05"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity=".6"/>
+    </radialGradient>
+  </defs>
+  <path d="M58 15 Q64 4 70 15 L82 39 Q83 41 86 41 L106 43 Q118 44 110 54 L94 71 Q92 73 93 77 L97 97 Q99 109 88 104 L67 93 Q64 91 61 93 L40 104 Q29 109 31 97 L35 77 Q36 73 34 71 L18 54 Q10 44 22 43 L42 41 Q45 41 46 39Z" fill="#000000" transform="translate(0 2)" opacity="0.048"/>
+  <path d="M58 15 Q64 4 70 15 L82 39 Q83 41 86 41 L106 43 Q118 44 110 54 L94 71 Q92 73 93 77 L97 97 Q99 109 88 104 L67 93 Q64 91 61 93 L40 104 Q29 109 31 97 L35 77 Q36 73 34 71 L18 54 Q10 44 22 43 L42 41 Q45 41 46 39Z" fill="#000000" transform="translate(0 3)" opacity="0.055"/>
+  <path d="M58 15 Q64 4 70 15 L82 39 Q83 41 86 41 L106 43 Q118 44 110 54 L94 71 Q92 73 93 77 L97 97 Q99 109 88 104 L67 93 Q64 91 61 93 L40 104 Q29 109 31 97 L35 77 Q36 73 34 71 L18 54 Q10 44 22 43 L42 41 Q45 41 46 39Z" fill="#000000" transform="translate(0 4)" opacity="0.055"/>
+  <path d="M58 15 Q64 4 70 15 L82 39 Q83 41 86 41 L106 43 Q118 44 110 54 L94 71 Q92 73 93 77 L97 97 Q99 109 88 104 L67 93 Q64 91 61 93 L40 104 Q29 109 31 97 L35 77 Q36 73 34 71 L18 54 Q10 44 22 43 L42 41 Q45 41 46 39Z" fill="#000000" transform="translate(0 5)" opacity="0.055"/>
+  <path d="M58 15 Q64 4 70 15 L82 39 Q83 41 86 41 L106 43 Q118 44 110 54 L94 71 Q92 73 93 77 L97 97 Q99 109 88 104 L67 93 Q64 91 61 93 L40 104 Q29 109 31 97 L35 77 Q36 73 34 71 L18 54 Q10 44 22 43 L42 41 Q45 41 46 39Z" fill="#000000" transform="translate(0 6)" opacity="0.05"/>
+  <path d="M58 15 Q64 4 70 15 L82 39 Q83 41 86 41 L106 43 Q118 44 110 54 L94 71 Q92 73 93 77 L97 97 Q99 109 88 104 L67 93 Q64 91 61 93 L40 104 Q29 109 31 97 L35 77 Q36 73 34 71 L18 54 Q10 44 22 43 L42 41 Q45 41 46 39Z" fill="#000000" transform="translate(0 7)" opacity="0.04"/>
+  <path d="M58 15 Q64 4 70 15 L82 39 Q83 41 86 41 L106 43 Q118 44 110 54 L94 71 Q92 73 93 77 L97 97 Q99 109 88 104 L67 93 Q64 91 61 93 L40 104 Q29 109 31 97 L35 77 Q36 73 34 71 L18 54 Q10 44 22 43 L42 41 Q45 41 46 39Z" fill="#000000" transform="translate(0 8)" opacity="0.03"/>
+  <path d="M58 15 Q64 4 70 15 L82 39 Q83 41 86 41 L106 43 Q118 44 110 54 L94 71 Q92 73 93 77 L97 97 Q99 109 88 104 L67 93 Q64 91 61 93 L40 104 Q29 109 31 97 L35 77 Q36 73 34 71 L18 54 Q10 44 22 43 L42 41 Q45 41 46 39Z" fill="#000000" transform="translate(0 9)" opacity="0.02"/>
+  <path d="M58 15 Q64 4 70 15 L82 39 Q83 41 86 41 L106 43 Q118 44 110 54 L94 71 Q92 73 93 77 L97 97 Q99 109 88 104 L67 93 Q64 91 61 93 L40 104 Q29 109 31 97 L35 77 Q36 73 34 71 L18 54 Q10 44 22 43 L42 41 Q45 41 46 39Z" fill="url(#rim)"/>
+  <path d="M61 24 Q64 17 67 24 L77 45 Q78 47 82 47 L100 49 Q107 49 102 54 L88 69 Q86 71 87 76 L91 94 Q92 99 87 96 L68 86 Q64 84 60 86 L41 96 Q36 99 37 94 L41 76 Q42 71 40 69 L26 54 Q21 49 28 49 L46 47 Q50 47 51 45Z" fill="url(#face)"/>
+  <path d="M18 51 Q17 46 24 46 L44 44 Q47 44 49 40 L60 16 Q64 9 68 16 L79 40 Q81 44 84 44 L104 46 Q111 46 110 51 L83 48 Q78 48 76 44 L64 21 L52 44 Q50 48 45 48Z" fill="url(#light)"/>
+</svg>
