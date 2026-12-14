@@ -1,6 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <g fill="none" stroke="#999999" stroke-linecap="round">
-    <circle cx="27.5" cy="24.5" r="15.5" stroke-width="7.0"/>
-    <line x1="39.87" y1="36.87" x2="54.5" y2="51.5" stroke-width="9.0"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="frame" gradientUnits="userSpaceOnUse" x1="0" y1="9" x2="0" y2="96">
+      <stop offset="0%" stop-color="#a2a2a2"/>
+      <stop offset="50%" stop-color="#999999"/>
+      <stop offset="100%" stop-color="#919191"/>
+    </linearGradient>
+    <linearGradient id="handle" gradientUnits="userSpaceOnUse" x1="85" y1="102" x2="102" y2="85">
+      <stop offset="0%" stop-color="#878787"/>
+      <stop offset="48%" stop-color="#999999"/>
+      <stop offset="77%" stop-color="#a6a6a6"/>
+      <stop offset="100%" stop-color="#959595"/>
+    </linearGradient>
+  </defs>
+  <path d="M68 85 L85 68 L117 100 Q122 105 117 111 L111 117 Q105 122 100 117Z" fill="url(#handle)"/>
+  <path d="M9 52 A43 43 0 1 0 95 52 A43 43 0 1 0 9 52Z M26 52 A26 26 0 1 0 78 52 A26 26 0 1 0 26 52Z" fill="url(#frame)" fill-rule="evenodd"/>
 </svg>

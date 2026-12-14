@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="steel" gradientUnits="userSpaceOnUse" x1="87" y1="109" x2="109" y2="87">
+      <stop offset="0%" stop-color="#757575"/>
+      <stop offset="18%" stop-color="#9d9d9d"/>
+      <stop offset="43%" stop-color="#aaaaaa"/>
+      <stop offset="69%" stop-color="#eeeeee"/>
+      <stop offset="85%" stop-color="#c5c5c5"/>
+      <stop offset="100%" stop-color="#858585"/>
+    </linearGradient>
+    <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="16" y1="16" x2="80" y2="80">
+      <stop offset="0%" stop-color="#616161"/>
+      <stop offset="25%" stop-color="#a8a8a8"/>
+      <stop offset="49%" stop-color="#888888"/>
+      <stop offset="76%" stop-color="#aaaaaa"/>
+      <stop offset="100%" stop-color="#656565"/>
+    </linearGradient>
+    <linearGradient id="glass" gradientUnits="userSpaceOnUse" x1="23" y1="19" x2="67" y2="80">
+      <stop offset="0%" stop-color="#f6fcff"/>
+      <stop offset="44%" stop-color="#d8f1ff"/>
+      <stop offset="100%" stop-color="#a9dfff"/>
+    </linearGradient>
+    <linearGradient id="reflection" gradientUnits="userSpaceOnUse" x1="33" y1="45" x2="61" y2="17">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="31%" stop-color="#ffffff" stop-opacity=".08"/>
+      <stop offset="53%" stop-color="#ffffff" stop-opacity=".53"/>
+      <stop offset="83%" stop-color="#ffffff" stop-opacity=".05"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="28" cy="26" r="27">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".95"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path d="M66 85 L85 66 L122 103 Q132 112 122 122 Q112 132 103 122Z" fill="#626262"/>
+  <path d="M71 85 L85 71 L118 104 Q126 112 118 118 Q112 126 104 118Z" fill="url(#steel)"/>
+  <circle cx="48" cy="48" r="45.5" fill="url(#rim)"/>
+  <circle cx="48" cy="48" r="37" fill="#70767a"/>
+  <circle cx="48" cy="48" r="34" fill="url(#glass)"/>
+  <circle cx="48" cy="48" r="34" fill="url(#reflection)"/>
+  <circle cx="48" cy="48" r="34" fill="url(#glow)"/>
+</svg>
