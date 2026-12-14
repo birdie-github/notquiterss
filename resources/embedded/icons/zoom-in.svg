@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bronze" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="104">
+      <stop offset="0%" stop-color="#cf933a"/>
+      <stop offset="46%" stop-color="#be893c"/>
+      <stop offset="100%" stop-color="#a67942"/>
+    </linearGradient>
+    <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="0" y1="7" x2="0" y2="97">
+      <stop offset="0%" stop-color="#ffffd1"/>
+      <stop offset="38%" stop-color="#fff6bb"/>
+      <stop offset="67%" stop-color="#ffeba4"/>
+      <stop offset="100%" stop-color="#ffda81"/>
+    </linearGradient>
+    <linearGradient id="grip" gradientUnits="userSpaceOnUse" x1="89" y1="106" x2="106" y2="89">
+      <stop offset="0%" stop-color="#f58b08"/>
+      <stop offset="26%" stop-color="#ffa218"/>
+      <stop offset="46%" stop-color="#ffbb52"/>
+      <stop offset="66%" stop-color="#ffeab8"/>
+      <stop offset="81%" stop-color="#ffd772"/>
+      <stop offset="100%" stop-color="#ffbc28"/>
+    </linearGradient>
+    <linearGradient id="socket" gradientUnits="userSpaceOnUse" x1="81" y1="81" x2="106" y2="106">
+      <stop offset="0%" stop-color="#804000" stop-opacity=".6"/>
+      <stop offset="45%" stop-color="#c26b00" stop-opacity="0"/>
+      <stop offset="87%" stop-color="#ffb400" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#f08700" stop-opacity=".28"/>
+    </linearGradient>
+    <linearGradient id="depth" gradientUnits="userSpaceOnUse" x1="23" y1="24" x2="80" y2="81">
+      <stop offset="0%" stop-color="#509ce0"/>
+      <stop offset="58%" stop-color="#6fc2f1"/>
+      <stop offset="100%" stop-color="#8cdeff"/>
+    </linearGradient>
+    <radialGradient id="glass" gradientUnits="userSpaceOnUse" cx="37" cy="33" r="58">
+      <stop offset="0%" stop-color="#e7f4ff"/>
+      <stop offset="31%" stop-color="#cbe6f8"/>
+      <stop offset="68%" stop-color="#97d2f2"/>
+      <stop offset="100%" stop-color="#73bef2"/>
+    </radialGradient>
+    <radialGradient id="aqua" gradientUnits="userSpaceOnUse" cx="70" cy="70" r="45">
+      <stop offset="0%" stop-color="#aff6ff" stop-opacity="1"/>
+      <stop offset="52%" stop-color="#9debff" stop-opacity=".61"/>
+      <stop offset="100%" stop-color="#83defc" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="reflection" gradientUnits="userSpaceOnUse" cx="37" cy="30" r="32">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".27"/>
+      <stop offset="67%" stop-color="#ffffff" stop-opacity=".08"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sign" gradientUnits="userSpaceOnUse" x1="0" y1="32" x2="0" y2="72">
+      <stop offset="0%" stop-color="#1e5686"/>
+      <stop offset="50%" stop-color="#306694"/>
+      <stop offset="100%" stop-color="#215382"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 60 A52 52 0 1 1 98.76 82.76 L115 99 A16.971 16.971 0 0 1 91 123 L74.76 106.76 A52 52 0 0 1 0 60Z" fill="#000000" opacity=".2"/>
+  <path d="M68 92 L92 68 L115 91 A16.971 16.971 0 0 1 91 115Z" fill="url(#bronze)"/>
+  <path d="M71.5 88.5 L88.5 71.5 L111.5 94.5 A12.021 12.021 0 0 1 94.5 111.5Z" fill="url(#grip)"/>
+  <path d="M71.5 88.5 L88.5 71.5 L111.5 94.5 A12.021 12.021 0 0 1 94.5 111.5Z" fill="url(#socket)"/>
+  <circle cx="52" cy="52" r="52" fill="url(#bronze)"/>
+  <circle cx="52" cy="52" r="46.6" fill="url(#gold)"/>
+  <circle cx="52" cy="52" r="38.4" fill="url(#depth)"/>
+  <circle cx="53.5" cy="53.5" r="35" fill="url(#glass)"/>
+  <circle cx="53" cy="53" r="36.9" fill="url(#aqua)"/>
+  <circle cx="53.5" cy="53.5" r="35" fill="url(#reflection)"/>
+  <path d="M49 32 H55 Q56 32 56 33 V48 H71 Q72 48 72 49 V55 Q72 56 71 56 H56 V71 Q56 72 55 72 H49 Q48 72 48 71 V56 H33 Q32 56 32 55 V49 Q32 48 33 48 H48 V33 Q48 32 49 32Z" fill="url(#sign)"/>
+</svg>
