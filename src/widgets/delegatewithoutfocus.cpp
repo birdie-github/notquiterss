@@ -17,6 +17,8 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "delegatewithoutfocus.h"
+#include <QPixmap>
+#include <QStyleOptionViewItem>
 
 DelegateWithoutFocus::DelegateWithoutFocus(QObject *parent)
   :QStyledItemDelegate(parent)
@@ -30,4 +32,25 @@ void DelegateWithoutFocus::paint(QPainter *painter,
   QStyleOptionViewItem opt = option;
   opt.state &= ~QStyle::State_HasFocus;
   QStyledItemDelegate::paint(painter,opt,index);
+}
+
+void FeedTreeDelegate::initStyleOption(QStyleOptionViewItem *option, const QModelIndex &index) const
+{
+  const QSize target = option->decorationSize;
+  QStyledItemDelegate::initStyleOption(option, index);
+  if (option->icon.isNull() || target.isEmpty())
+    return;
+
+  // Qt uses the native size of pixmap decorations and won't enlarge a
+  // small raster icon. Keep the same slot for favicons, labels and SVGs.
+  option->decorationSize = target;
+  const QSize actual = option->icon.actualSize(target);
+  if (actual.width() < target.width() && actual.height() < target.height()) {
+    const QPixmap source = option->icon.pixmap(target);
+    if (!source.isNull()) {
+      QPixmap scaled = source.scaled(target * source.devicePixelRatio(),
+                                     Qt::KeepAspectRatio, Qt::SmoothTransformation);
+      option->icon = QIcon(scaled);
+    }
+  }
 }

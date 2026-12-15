@@ -9,7 +9,7 @@
 #include <QApplication>
 #include <cmath>
 FeedStatusDelegate::FeedStatusDelegate(QTreeView *view)
-  : QStyledItemDelegate(view), view_(view), frame_(new QTimer(this)),
+  : FeedTreeDelegate(view), view_(view), frame_(new QTimer(this)),
     disabledMarker_(new QSvgRenderer(QStringLiteral(":/icons/feed-disabled"), this))
 {
   clock_.start();

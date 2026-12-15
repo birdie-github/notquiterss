@@ -31,4 +31,13 @@ public:
 
 };
 
+class FeedTreeDelegate : public DelegateWithoutFocus
+{
+public:
+  using DelegateWithoutFocus::DelegateWithoutFocus;
+
+protected:
+  void initStyleOption(QStyleOptionViewItem *option, const QModelIndex &index) const override;
+};
+
 #endif // DELEGATEWITHOUTFOCUS_H

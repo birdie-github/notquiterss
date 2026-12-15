@@ -264,6 +264,9 @@ void MainWindow::setFontForOption(int row, const QFont &font)
     feedsView_->setFont(font);
     feedsModel_->font_ = feedsView_->font();
     categoriesTree_->setFont(font);
+    const int side = qBound(16, feedsView_->fontMetrics().height(), 64);
+    feedsView_->setIconSize(QSize(side, side));
+    categoriesTree_->setIconSize(QSize(side, side));
     return;
   }
   if (row < 0 || row >= kFontOptionCount) return;

@@ -22,6 +22,7 @@
 #include "feedsproxymodel.h"
 
 #include <QtCore>
+#include <QIcon>
 #include <QPainter>
 #include <QSet>
 
@@ -225,8 +226,8 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
   } else if (role == Qt::DecorationRole) {
     if (indexColumnOf("text") == index.column()) {
       if (isFolder(index)) {
-        static const QPixmap folderPixmap(QStringLiteral(":/icons/folder"));
-        return folderPixmap;
+        static const QIcon folderIcon(QStringLiteral(":/icons/folder"));
+        return folderIcon;
       } else {
         const UserData *userData = static_cast<const UserData*>(index.internalPointer());
         const QString strStatus = indexSibling(index, "status").data(Qt::EditRole).toString();
@@ -250,8 +251,8 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
           }
         }
         if (statusCode == 0) {
-          static const QPixmap feedPixmap(QStringLiteral(":/icons/feed-default"));
-          return feedPixmap;
+          static const QIcon defaultFeedIcon(QStringLiteral(":/icons/feed-default"));
+          return defaultFeedIcon;
         }
         QImage resultImage(":/icons/feed-default");
         QImage image;
@@ -291,7 +292,7 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
       if (!failure.isEmpty() && !isFolder(index) &&
           !indexSibling(index, "disableUpdate").data(Qt::EditRole).toBool()) return failure;
       QRect rectText = view_->visualRect(index);
-      int width = rectText.width() - 16 - 12;
+      int width = rectText.width() - view_->iconSize().width() - 12;
       QFont font = font_;
       if (0 < indexSibling(index, "unread").data(Qt::EditRole).toInt())
         font.setBold(true);

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #ifndef FEEDSTATUSDELEGATE_H
 #define FEEDSTATUSDELEGATE_H
-#include <QStyledItemDelegate>
+#include "widgets/delegatewithoutfocus.h"
 #include <QElapsedTimer>
 #include <QRegion>
 class QSvgRenderer;
 class QTimer;
 class QTreeView;
-class FeedStatusDelegate : public QStyledItemDelegate
+class FeedStatusDelegate : public FeedTreeDelegate
 {
 public:
   explicit FeedStatusDelegate(QTreeView *view);

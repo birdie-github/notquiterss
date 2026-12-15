@@ -42,7 +42,7 @@ CategoriesTreeWidget::CategoriesTreeWidget(QWidget * parent)
   header()->setSectionResizeMode(4, QHeaderView::ResizeToContents);
   header()->setStretchLastSection(false);
 
-  DelegateWithoutFocus *itemDelegate = new DelegateWithoutFocus(this);
+  auto *itemDelegate = new FeedTreeDelegate(this);
   setItemDelegate(itemDelegate);
 
   QStringList treeItem;
