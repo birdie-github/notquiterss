@@ -103,7 +103,14 @@ CustomizeToolbarDialog::CustomizeToolbarDialog(QWidget *parent, QToolBar *toolba
   iconSizeBox_ = new QSpinBox(this);
   iconSizeBox_->setRange(AppSettings::minToolBarIconSize, AppSettings::maxToolBarIconSize);
   iconSizeBox_->setSuffix(QStringLiteral(" px"));
-  iconSizeBox_->setValue(toolbar_->iconSize().width());
+  const QSize originalSize = toolbar->iconSize();
+  iconSizeBox_->setValue(originalSize.width());
+
+  // Preview only the visible toolbar. Accepting also updates the other article tabs.
+  connect(iconSizeBox_, qOverload<int>(&QSpinBox::valueChanged), toolbar,
+          [toolbar](int size) { toolbar->setIconSize(QSize(size, size)); });
+  connect(this, &QDialog::rejected, toolbar,
+          [toolbar, originalSize]() { toolbar->setIconSize(originalSize); });
 
   QHBoxLayout *iconLayout = new QHBoxLayout();
   iconLayout->addWidget(new QLabel(tr("Icon Size:")));
