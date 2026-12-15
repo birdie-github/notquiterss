@@ -264,7 +264,8 @@ void MainWindow::setFontForOption(int row, const QFont &font)
     feedsView_->setFont(font);
     feedsModel_->font_ = feedsView_->font();
     categoriesTree_->setFont(font);
-    const int side = qBound(16, feedsView_->fontMetrics().height(), 64);
+    // Avoid blurring 16 px favicons for small increases in font height.
+    const int side = qBound(16, feedsView_->fontMetrics().height() / 8 * 8, 64);
     feedsView_->setIconSize(QSize(side, side));
     categoriesTree_->setIconSize(QSize(side, side));
     return;
