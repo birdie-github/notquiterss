@@ -85,9 +85,12 @@ constexpr Setting<bool> returnFocusWaylandWarningShown = {"Settings/returnFocusW
 constexpr Setting<bool> highQualityImageScaling = {"Settings/highQualityImageScaling", false};
 
 extern const Setting<QString> toolBarStyle;
-extern const Setting<QString> toolBarIconSize;
-extern const Setting<QString> feedsToolBarIconSize;
-extern const Setting<QString> newsToolBarIconSize;
+inline constexpr int minToolBarIconSize = 16;
+inline constexpr int maxToolBarIconSize = 64;
+inline constexpr int defaultToolBarIconSize = 24;
+extern const Setting<int> toolBarIconSize;
+extern const Setting<int> feedsToolBarIconSize;
+extern const Setting<int> newsToolBarIconSize;
 } // namespace AppSettings
 
 #endif // SETTINGS_H

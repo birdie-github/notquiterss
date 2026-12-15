@@ -29,16 +29,12 @@ CustomizeToolbarDialog::CustomizeToolbarDialog(QWidget *parent, QToolBar *toolba
   setMinimumWidth(400);
   setMinimumHeight(400);
 
-  QString iconStr;
   if (toolbar_->objectName() == "ToolBar_General") {
     setWindowTitle(tr("Customize Main Toolbar"));
-    iconStr = AppSettings::toolBarIconSize.get();
   } else if (toolbar_->objectName() == "feedsToolBar") {
     setWindowTitle(tr("Customize Feeds Toolbar"));
-    iconStr = AppSettings::feedsToolBarIconSize.get();
   } else if (toolbar_->objectName() == "newsToolBar") {
     setWindowTitle(tr("Customize News Toolbar"));
-    iconStr = AppSettings::newsToolBarIconSize.get();
   }
 
   shortcutTree_ = new QTreeWidget(this);
@@ -104,22 +100,14 @@ CustomizeToolbarDialog::CustomizeToolbarDialog(QWidget *parent, QToolBar *toolba
     styleBox_->setCurrentIndex(3);
   }
 
-  iconBox_ = new QComboBox(this);
-  iconBox_->setSizeAdjustPolicy(QComboBox::AdjustToContents);
-  treeItem.clear();
-  treeItem << tr("Big") << tr("Normal") << tr("Small");
-  iconBox_->addItems(treeItem);
-  if (iconStr == "toolBarIconBig_") {
-    iconBox_->setCurrentIndex(0);
-  } else if (iconStr == "toolBarIconSmall_") {
-    iconBox_->setCurrentIndex(2);
-  } else {
-    iconBox_->setCurrentIndex(1);
-  }
+  iconSizeBox_ = new QSpinBox(this);
+  iconSizeBox_->setRange(AppSettings::minToolBarIconSize, AppSettings::maxToolBarIconSize);
+  iconSizeBox_->setSuffix(QStringLiteral(" px"));
+  iconSizeBox_->setValue(toolbar_->iconSize().width());
 
   QHBoxLayout *iconLayout = new QHBoxLayout();
   iconLayout->addWidget(new QLabel(tr("Icon Size:")));
-  iconLayout->addWidget(iconBox_);
+  iconLayout->addWidget(iconSizeBox_);
   QWidget *iconWidget = new QWidget(this);
   iconWidget->setLayout(iconLayout);
 
@@ -191,6 +179,7 @@ CustomizeToolbarDialog::CustomizeToolbarDialog(QWidget *parent, QToolBar *toolba
 void CustomizeToolbarDialog::acceptDialog()
 {
   Settings settings;
+  const int iconSize = iconSizeBox_->value();
   MainWindow *mainWindow = mainApp->mainWindow();
 
   if (toolbar_->objectName() == "newsToolBar") {
@@ -253,25 +242,16 @@ void CustomizeToolbarDialog::acceptDialog()
     AppSettings::toolBarStyle.set(str);
     mainWindow->setToolBarStyle(str);
 
-    switch (iconBox_->currentIndex()) {
-    case 0: str = "toolBarIconBig_"; break;
-    case 2: str = "toolBarIconSmall_"; break;
-    default: str = "toolBarIconNormal_";
-    }
-    AppSettings::toolBarIconSize.set(str);
-    mainWindow->setToolBarIconSize(toolbar_, str);
+    AppSettings::toolBarIconSize.set(iconSize);
+    mainWindow->setToolBarIconSize(toolbar_, iconSize);
   } else if (toolbar_->objectName() == "feedsToolBar") {
     settings.setValue("Settings/feedsToolBar2", str);
 
-    switch (iconBox_->currentIndex()) {
-    case 0: str = "toolBarIconBig_"; break;
-    case 2: str = "toolBarIconSmall_"; break;
-    default: str = "toolBarIconNormal_";
-    }
-    AppSettings::feedsToolBarIconSize.set(str);
-    mainWindow->setToolBarIconSize(toolbar_, str);
+    AppSettings::feedsToolBarIconSize.set(iconSize);
+    mainWindow->setToolBarIconSize(toolbar_, iconSize);
   } else if (toolbar_->objectName() == "newsToolBar") {
     settings.setValue("Settings/newsToolBar", str);
+    AppSettings::newsToolBarIconSize.set(iconSize);
 
     for (int i = 0; i < mainWindow->stackedWidget_->count(); i++) {
       NewsTabWidget *widget = static_cast<NewsTabWidget *>(mainWindow->stackedWidget_->widget(i));
@@ -279,13 +259,7 @@ void CustomizeToolbarDialog::acceptDialog()
       widget->newsToolBar_->addAction(widget->separatorRAct_);
       widget->newsToolBar_->addAction(mainWindow->restoreNewsAct_);
 
-      switch (iconBox_->currentIndex()) {
-      case 0: str = "toolBarIconBig_"; break;
-      case 2: str = "toolBarIconSmall_"; break;
-      default: str = "toolBarIconNormal_";
-      }
-      AppSettings::newsToolBarIconSize.set(str);
-      mainWindow->setToolBarIconSize(widget->newsToolBar_, str);
+      mainWindow->setToolBarIconSize(widget->newsToolBar_, iconSize);
     }
   }
 
@@ -394,5 +368,5 @@ void CustomizeToolbarDialog::defaultShortcut()
   }
 
   styleBox_->setCurrentIndex(3);
-  iconBox_->setCurrentIndex(1);
+  iconSizeBox_->setValue(AppSettings::defaultToolBarIconSize);
 }

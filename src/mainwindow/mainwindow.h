@@ -108,7 +108,7 @@ public:
   NotificationDeleteResult deleteNewsInNotification(int feedId, int newsId);
 
   void setToolBarStyle(const QString &styleStr);
-  void setToolBarIconSize(QToolBar *toolbar, const QString &iconSizeStr);
+  void setToolBarIconSize(QToolBar *toolbar, int iconSize);
   static void populateToolbarActions(QToolBar *toolbar, const QList<QAction *> &actions,
                                      const QString &spec);
   void popupToolbarMenu(QAction *action, QMenu *menu, bool includeNewsToolBar = true);

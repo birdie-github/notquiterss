@@ -1263,15 +1263,10 @@ void MainWindow::setToolBarStyle(const QString &styleStr)
   }
 }
 // ----------------------------------------------------------------------------
-void MainWindow::setToolBarIconSize(QToolBar *toolbar, const QString &iconSizeStr)
+void MainWindow::setToolBarIconSize(QToolBar *toolbar, int iconSize)
 {
-  if (iconSizeStr == "toolBarIconBig_") {
-    toolbar->setIconSize(QSize(32, 32));
-  } else if (iconSizeStr == "toolBarIconSmall_") {
-    toolbar->setIconSize(QSize(18, 18));
-  } else {
-    toolbar->setIconSize(QSize(24, 24));
-  }
+  const int size = qBound(AppSettings::minToolBarIconSize, iconSize, AppSettings::maxToolBarIconSize);
+  toolbar->setIconSize(QSize(size, size));
 }
 
 /** @brief Call toolbar context menu

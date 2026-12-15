@@ -477,8 +477,7 @@ void NewsTabWidget::setSettings(bool init, bool newTab)
 
   if (newTab) {
     newsTabWidgetSplitter_->restoreState(mainWindow_->articleLayout_.splitterState);
-    const QString iconStr = AppSettings::newsToolBarIconSize.get();
-    mainWindow_->setToolBarIconSize(newsToolBar_, iconStr);
+    mainWindow_->setToolBarIconSize(newsToolBar_, AppSettings::newsToolBarIconSize.get());
   }
 
   QModelIndex feedIndex = feedsModel_->indexById(feedId_);

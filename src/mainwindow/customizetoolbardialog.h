@@ -20,6 +20,7 @@
 #define CUSTOMIZETOOLBARDIALOG_H
 
 #include "widgets/dialog.h"
+#include <QSpinBox>
 
 class CustomizeToolbarDialog : public Dialog
 {
@@ -39,7 +40,7 @@ private:
   QTreeWidget *shortcutTree_;
 
   QComboBox *styleBox_;
-  QComboBox *iconBox_;
+  QSpinBox *iconSizeBox_;
 
   QMenu *addButtonMenu_;
 

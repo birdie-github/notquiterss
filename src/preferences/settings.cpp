@@ -98,7 +98,7 @@ void Settings::remove(const QString &key)
 namespace AppSettings {
 const Setting<QString> externalBrowser = {"Settings/externalBrowser", QString()};
 const Setting<QString> toolBarStyle = {"Settings/toolBarStyle", QStringLiteral("toolBarStyleTuI_")};
-const Setting<QString> toolBarIconSize = {"Settings/toolBarIconSize", QStringLiteral("toolBarIconNormal_")};
-const Setting<QString> feedsToolBarIconSize = {"Settings/feedsToolBarIconSize", QStringLiteral("toolBarIconSmall_")};
-const Setting<QString> newsToolBarIconSize = {"Settings/newsToolBarIconSize", QStringLiteral("toolBarIconSmall_")};
+const Setting<int> toolBarIconSize = {"Settings/toolBarIconSizePx", defaultToolBarIconSize};
+const Setting<int> feedsToolBarIconSize = {"Settings/feedsToolBarIconSizePx", defaultToolBarIconSize};
+const Setting<int> newsToolBarIconSize = {"Settings/newsToolBarIconSizePx", defaultToolBarIconSize};
 } // namespace AppSettings
