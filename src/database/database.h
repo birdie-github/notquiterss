@@ -37,6 +37,7 @@ public:
   static bool initialization();
   static void shutdown();
   static bool createdNewDatabase();
+  static bool memoryDatabaseUnchanged();
   // Create a new connection in the calling thread. The caller owns its removal.
   static QSqlDatabase connection(const QString &connectionName);
   // Copy the live database to disk, or load it at startup. An alternate save

@@ -1093,7 +1093,9 @@ void UpdateObject::startCleanUp(bool isShutdown, QStringList feedsIdList, QList<
   const bool vacuum = !isShutdown || (settings.value("cleanupOnShutdown", true).toBool() &&
       settings.value("optimizeDB", false).toBool());
   QString warning;
-  if (vacuum) {
+  // VACUUM itself commits a change. Check after retention and read-state
+  // updates have committed, before an idle shutdown can dirty the database.
+  if (vacuum && !(isShutdown && Database::memoryDatabaseUnchanged())) {
     QSqlQuery optimize(db_);
     if (!optimize.exec("VACUUM")) {
       warning = tr("Cleanup completed, but database optimization failed: %1")
