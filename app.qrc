@@ -1,8 +1,8 @@
 <RCC>
     <qresource prefix="/icons">
         <file alias="action-icon-placeholder">resources/embedded/icons/action-icon-placeholder.svg</file>
-        <file alias="application-256">resources/external/icons/256x256/notquiterss.png</file>
-        <file alias="application-64">resources/external/icons/64x64/notquiterss.png</file>
+        <file alias="application-256">resources/external/icons/notquiterss-lighting-pro.svg</file>
+        <file alias="application-64">resources/external/icons/notquiterss-lighting-pro.svg</file>
         <file alias="arrow-down">resources/embedded/icons/arrow-down.svg</file>
         <file alias="arrow-left">resources/embedded/icons/arrow-left.svg</file>
         <file alias="arrow-right">resources/embedded/icons/arrow-right.svg</file>
