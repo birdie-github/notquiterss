@@ -45,6 +45,11 @@
 #include "articles/rendering/articlecontent.h"
 
 namespace {
+QString styleMsText(qint64 ns)
+{
+  return QString::number(ns / 1e6, 'f', 2);
+}
+
 class FirstPaintTimer final : public QObject
 {
 public:
@@ -153,8 +158,11 @@ MainApplication::MainApplication(int &argc, char **argv)
   // platform-specific light/dark rendering.
   systemStyleName_ = style()->objectName();
   systemPalette_ = palette();
+  const qint64 platformNs = stepTimer.nsecsElapsed();
   setStyleApplication();
+  const qint64 themeEndNs = stepTimer.nsecsElapsed();
   showSplashScreen();
+  const qint64 splashEndNs = stepTimer.nsecsElapsed();
   const qint64 styleMs = stepTimer.restart();
 
   if (!connectDatabase()) {
@@ -199,6 +207,11 @@ MainApplication::MainApplication(int &argc, char **argv)
 
   closeSplashScreen();
   const qint64 showMs = stepTimer.elapsed();
+  qInfo().noquote() << QStringLiteral(
+      "[perf] MainApplication::startupStyle: total=%1 ms (platform=%2, theme=%3, splash=%4, splashEnabled=%5)")
+      .arg(styleMsText(splashEndNs)).arg(styleMsText(platformNs))
+      .arg(styleMsText(themeEndNs - platformNs)).arg(styleMsText(splashEndNs - themeEndNs))
+      .arg(showSplashScreen_);
   const qint64 startupTotalMs =
       settingsMs + styleMs + dbMs + mainWindowMs + netWorkersMs + restoreMs + showMs;
   qInfo().noquote() << QStringLiteral(
@@ -527,6 +540,8 @@ QList<ApplicationStyle> MainApplication::applicationStyles() const
 
 void MainApplication::applyApplicationStyle(const QString &id)
 {
+  QElapsedTimer timer;
+  timer.start();
   const QString wantedId = id.isEmpty() ? ApplicationStyles::automaticId() : id;
   ApplicationStyle selected = ApplicationStyles::automaticDefault();
   bool found = false;
@@ -540,12 +555,11 @@ void MainApplication::applyApplicationStyle(const QString &id)
   if (wasSystem) systemPalette_ = palette();
 
   applicationStyle_ = selected;
-  QElapsedTimer timer;
-  timer.start();
+  const qint64 discoveryNs = timer.nsecsElapsed();
   // Remove the previous QSS before changing styles/palettes so stale selectors
   // cannot participate while Qt repolishes widgets for the new theme.
   setStyleSheet(QString());
-  const qint64 clearQssMs = timer.restart();
+  const qint64 clearEndNs = timer.nsecsElapsed();
 
   if (selected.followsSystem()) {
     if (!wasSystem) {
@@ -569,16 +583,23 @@ void MainApplication::applyApplicationStyle(const QString &id)
     }
     setPalette(ApplicationStyles::palette(selected, style()->standardPalette()));
   }
-  const qint64 stylePaletteMs = timer.restart();
+  const qint64 paletteEndNs = timer.nsecsElapsed();
 
-  qInfo() << "Applying application QSS:" << selected.fileName;
-  setStyleSheet(ApplicationStyles::styleSheet(selected, palette()));
-  const qint64 setStyleSheetMs = timer.elapsed();
-  const qint64 totalMs = clearQssMs + stylePaletteMs + setStyleSheetMs;
-  qInfo().noquote() << QStringLiteral(
-      "[perf] MainApplication::applyApplicationStyle(%1): total=%2 ms (clearQss=%3, style+palette=%4, setStyleSheet=%5)")
-      .arg(selected.id).arg(totalMs).arg(clearQssMs).arg(stylePaletteMs).arg(setStyleSheetMs);
+  const QString sheet = ApplicationStyles::styleSheet(selected, palette());
+  const qint64 sheetEndNs = timer.nsecsElapsed();
+  setStyleSheet(sheet);
+  const qint64 applyEndNs = timer.nsecsElapsed();
   Settings().setValue("Settings/theme", selected.id);
+  const qint64 totalNs = timer.nsecsElapsed();
+
+  qInfo() << "Applied application QSS:" << selected.fileName;
+  qInfo().noquote() << QStringLiteral(
+      "[perf] MainApplication::applyApplicationStyle(%1): total=%2 ms "
+      "(discovery=%3, clearQss=%4, style+palette=%5, buildQss=%6, setStyleSheet=%7, setThemeKey=%8)")
+      .arg(selected.id).arg(styleMsText(totalNs)).arg(styleMsText(discoveryNs))
+      .arg(styleMsText(clearEndNs - discoveryNs)).arg(styleMsText(paletteEndNs - clearEndNs))
+      .arg(styleMsText(sheetEndNs - paletteEndNs)).arg(styleMsText(applyEndNs - sheetEndNs))
+      .arg(styleMsText(totalNs - applyEndNs));
 }
 
 void MainApplication::setStyleApplication()
@@ -586,9 +607,13 @@ void MainApplication::setStyleApplication()
   Settings settings("Settings");
   QString id = settings.value("theme").toString();
   if (!settings.contains("theme")) {
+    QElapsedTimer timer;
+    timer.start();
     for (const ApplicationStyle &style : applicationStyles()) {
       if (style.isDefault) { id = style.id; break; }
     }
+    qInfo().noquote() << QStringLiteral("[perf] MainApplication::defaultThemeDiscovery: total=%1 ms")
+        .arg(styleMsText(timer.nsecsElapsed()));
   }
   applyApplicationStyle(id);
 }
@@ -649,13 +674,25 @@ void MainApplication::showSplashScreen()
     showSplashScreen_ = true;
 
   if (showSplashScreen_) {
+    QElapsedTimer timer;
+    timer.start();
     splashScreen_ = new SplashScreen();
+    const qint64 constructNs = timer.nsecsElapsed();
     splashScreen_->show();
+    const qint64 showEndNs = timer.nsecsElapsed();
     processEvents();
+    const qint64 eventsEndNs = timer.nsecsElapsed();
     if ((versionDB != Database::version()) && QFile::exists(settings.fileName())) {
       splashScreen_->showMessage(QString("Converting database to version %1...").arg(Database::version()),
                                 Qt::AlignRight | Qt::AlignTop, Qt::darkGray);
     }
+    const qint64 totalNs = timer.nsecsElapsed();
+    qInfo().noquote() << QStringLiteral(
+        "[perf] MainApplication::showSplashScreen: total=%1 ms "
+        "(construct=%2, show=%3, processEvents=%4, conversionMessage=%5)")
+        .arg(styleMsText(totalNs)).arg(styleMsText(constructNs))
+        .arg(styleMsText(showEndNs - constructNs)).arg(styleMsText(eventsEndNs - showEndNs))
+        .arg(styleMsText(totalNs - eventsEndNs));
   }
 }
 
