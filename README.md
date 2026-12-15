@@ -4,7 +4,7 @@
 [![MacOS](https://github.com/birdie-github/notquiterss/actions/workflows/macos.yml/badge.svg?branch=master)](https://github.com/birdie-github/notquiterss/actions/workflows/macos.yml)
 ![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/birdie-github/notquiterss/total)
 
-© 2011-2020 QuiteRSS Project
+© 2011-2020 QuiteRSS Project  
 © 2026 Artem S. Tashkinov and LLMs
 
 NotQuiteRSS is a fork of QuiteRSS, an open-source, cross-platform RSS/Atom news feed reader written in C++/Qt.

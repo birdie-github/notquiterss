@@ -1,3 +1,31 @@
+Version 0.95.13 beta (2026-12-15)
+### New features and improvements
+* Redesigned most application icons to make them sharper and better suited to high-resolution displays.
+* You can now choose any toolbar icon size between 16 and 64 pixels, independently for each toolbar. Changes are previewed instantly.
+* Feed and category icons now automatically increase in size when you select a larger font.
+* Switching between feeds and tabs is now smoother.
+* Searching through articles is more responsive, especially when typing quickly or working with large collections.
+* Improved performance when checking for duplicate articles across feeds.
+* You can now switch between Options pages by holding down the mouse button and dragging across the list of categories.
+* Reduced unnecessary disk writes when switching feeds, minimizing to the system tray and closing the application.
+
+### Bug fixes
+* Fixed automatic article filters undoing manual changes to previously downloaded articles. For example, articles you deliberately marked as unread could be marked as read again after a feed update.
+* Fixed automatic filters potentially triggering repeated notifications and sounds for old articles.
+* Fixed deleting a label potentially breaking article filters that used it.
+* Fixed several issues when creating, editing, deleting and rearranging article filters.
+* Fixed notification popups allowing protected starred or labeled articles to be deleted.
+* Fixed notification popups incorrectly indicating that an article had been deleted when deletion failed.
+* Prevented actions such as **Delete All** and **Mark All as Read** from affecting unintended articles while search results are still being updated.
+* Fixed problems displaying articles in folders containing a very large number of feeds.
+* Fixed the application sometimes forgetting its window size and position when closed from the system tray.
+* Fixed changes to the article list layout not always being included in backups.
+* Fixed opening and saving feed properties potentially changing the article list column layout.
+* Fixed toolbar customization not being applied correctly to all open article tabs.
+* Improved protection against losing existing files when exporting subscriptions or saving articles fails, for example when the disk is full.
+* Improved reliability when saving settings, updating feeds and making changes to multiple articles at once.
+* Addressed various other minor issues.
+
 Version 0.95.12 beta (2026-12-10)
 * NEW FEATURE: Add an option under "Feeds" -> "Filter Feeds": "Hide Disabled Feeds," which will hide disabled feeds and entire feed folders if all of their feeds are disabled.
 * NEW FEATURE: Add the Chinese localization.
