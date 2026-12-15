@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="64" y1="7" x2="64" y2="112">
+      <stop offset="0%" stop-color="#d78e39"/>
+      <stop offset="52%" stop-color="#c17b30"/>
+      <stop offset="100%" stop-color="#ce8132"/>
+    </linearGradient>
+    <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="65" y1="17" x2="65" y2="104">
+      <stop offset="0%" stop-color="#fff5c4"/>
+      <stop offset="52%" stop-color="#ffbf31"/>
+      <stop offset="100%" stop-color="#ffde54"/>
+    </linearGradient>
+    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="64" y1="38" x2="64" y2="97">
+      <stop offset="0%" stop-color="#64678b"/>
+      <stop offset="60%" stop-color="#40456d"/>
+      <stop offset="100%" stop-color="#474b75"/>
+    </linearGradient>
+  </defs>
+  <path d="M56 13Q64 1 72 13L126 98Q132 112 118 112H10Q-4 112 2 98Z" fill="#000000" opacity=".19" transform="translate(0 8)"/>
+  <path d="M56 13Q64 1 72 13L126 98Q132 112 118 112H10Q-4 112 2 98Z" fill="url(#rim)"/>
+  <path d="M61 18Q64 13 67 18L119 99Q122 105 115 105H13Q6 105 9 99Z" fill="url(#gold)"/>
+  <path d="M13 99L64 20L115 99" fill="none" stroke="#fff3ae" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M55 44Q55 39 60 39H68Q73 39 73 44L71 72H57ZM56 80H72V96H56Z" fill="url(#ink)"/>
+</svg>

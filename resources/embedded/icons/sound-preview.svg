@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="61" y1="0" x2="61" y2="120">
+      <stop offset="0%" stop-color="#a6a7a8"/>
+      <stop offset="50%" stop-color="#9b9c9e"/>
+      <stop offset="100%" stop-color="#b1b2b3"/>
+    </linearGradient>
+    <linearGradient id="lip" gradientUnits="userSpaceOnUse" x1="60" y1="6" x2="60" y2="114">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="48%" stop-color="#eeeeee"/>
+      <stop offset="100%" stop-color="#fdfdfd"/>
+    </linearGradient>
+    <radialGradient id="face" gradientUnits="userSpaceOnUse" cx="66" cy="113" r="102">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="57%" stop-color="#e3e4e6"/>
+      <stop offset="100%" stop-color="#c6c9cb"/>
+    </radialGradient>
+    <linearGradient id="play" gradientUnits="userSpaceOnUse" x1="52" y1="33" x2="78" y2="86">
+      <stop offset="0%" stop-color="#84878a"/>
+      <stop offset="100%" stop-color="#525559"/>
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="60" fill="#000000" opacity=".19" transform="translate(0 8)"/>
+  <circle cx="60" cy="60" r="60" fill="url(#rim)"/>
+  <circle cx="60" cy="60" r="53" fill="url(#lip)"/>
+  <circle cx="60" cy="60" r="45" fill="url(#face)"/>
+  <path d="M49 34Q49 30 53 33L88 59Q91 62 88 65L53 91Q49 94 49 90Z" fill="#ffffff"/>
+  <path d="M48 32Q48 28 52 31L88 57Q92 60 88 63L52 89Q48 92 48 88Z" fill="url(#play)"/>
+  <path d="M56 44L77 60L56 76Z" fill="#babdbf"/>
+</svg>

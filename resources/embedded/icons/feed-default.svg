@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1100" viewBox="0 0 1100 1100" role="img" aria-labelledby="title desc">
+  <title id="title">Orange and cream RSS badge</title>
+  <desc id="desc">Rounded RSS badge with two signal arcs and a dot.</desc>
+  <defs>
+    <!-- Lighting only: geometry below is intentionally unchanged. -->
+    <linearGradient id="bg" x1="80" y1="65" x2="1015" y2="1020" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffbb75"/>
+      <stop offset=".24" stop-color="#ffa04e"/>
+      <stop offset=".53" stop-color="#f68b32"/>
+      <stop offset=".80" stop-color="#eb7621"/>
+      <stop offset="1" stop-color="#d45c10"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="85" y1="35" x2="1030" y2="1065" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffca8d"/>
+      <stop offset=".18" stop-color="#ffa75a"/>
+      <stop offset=".55" stop-color="#f68b32"/>
+      <stop offset=".82" stop-color="#da671c"/>
+      <stop offset="1" stop-color="#bc510e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(247 159) rotate(42) scale(710 690)">
+      <stop offset="0" stop-color="#fff3e9" stop-opacity=".86"/>
+      <stop offset=".20" stop-color="#ffdbbc" stop-opacity=".54"/>
+      <stop offset=".46" stop-color="#f69a4b" stop-opacity=".20"/>
+      <stop offset=".76" stop-color="#f6923b" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#f68b32" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="white" x1="180" y1="185" x2="820" y2="940" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".46" stop-color="#ffffff"/>
+      <stop offset=".78" stop-color="#fff8f2"/>
+      <stop offset="1" stop-color="#ffeede"/>
+    </linearGradient>
+  </defs>
+  <rect x="21" y="27" width="1057" height="1041" rx="238" fill="url(#rim)"/>
+  <rect x="43" y="50" width="1013" height="990" rx="208" fill="url(#bg)"/>
+  <rect x="43" y="50" width="1013" height="990" rx="208" fill="url(#glow)"/>
+  <path d="M85 251C85 135 183 51 293 51h510c141 0 253 114 253 254v90C957 213 847 155 695 155H305c-100 0-185 37-220 96Z" fill="#fff3e9" opacity=".10"/>
+  <rect x="43" y="50" width="1013" height="990" rx="208" fill="none" stroke="#ffffff" stroke-opacity=".26" stroke-width="2"/>
+
+  <!-- Continuous RSS bands: circular inner/outer contours with integrated rounded-rectangle terminals -->
+  <g transform="translate(47 -4)" opacity=".22" fill="#913600">
+    <path d="M202.55 207.50 A662.5 662.5 0 0 1 859.49 880.01 L859.49 881 Q859.49 924 816.49 924 H769.51 Q726.51 924 726.51 881 L726.51 877.99 A529.5 529.5 0 0 0 201.45 340.50 L198 340.50 Q155 340.50 155 297.50 V250.50 Q155 207.50 198 207.50 Z"/>
+    <path d="M204.58 419.55 A448.5 448.5 0 0 1 635.47 880.97 L635.47 881 Q635.47 924 592.47 924 H545.53 Q502.53 924 502.53 881 L502.53 877.03 A315.5 315.5 0 0 0 199.42 552.45 L198 552.45 Q155 552.45 155 509.45 V462.55 Q155 419.55 198 419.55 Z"/>
+    <circle cx="265" cy="793" r="120"/>
+  </g>
+  <g transform="translate(47 -17)" fill="url(#white)">
+    <path d="M202.55 207.50 A662.5 662.5 0 0 1 859.49 880.01 L859.49 881 Q859.49 924 816.49 924 H769.51 Q726.51 924 726.51 881 L726.51 877.99 A529.5 529.5 0 0 0 201.45 340.50 L198 340.50 Q155 340.50 155 297.50 V250.50 Q155 207.50 198 207.50 Z"/>
+    <path d="M204.58 419.55 A448.5 448.5 0 0 1 635.47 880.97 L635.47 881 Q635.47 924 592.47 924 H545.53 Q502.53 924 502.53 881 L502.53 877.03 A315.5 315.5 0 0 0 199.42 552.45 L198 552.45 Q155 552.45 155 509.45 V462.55 Q155 419.55 198 419.55 Z"/>
+    <circle cx="265" cy="793" r="120"/>
+  </g>
+</svg>
