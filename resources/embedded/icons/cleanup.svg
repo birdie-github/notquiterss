@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="wood" gradientUnits="userSpaceOnUse" x1="80" y1="20" x2="106" y2="74">
+      <stop offset="0%" stop-color="#dc965c"/>
+      <stop offset="55%" stop-color="#be713c"/>
+      <stop offset="100%" stop-color="#994a27"/>
+    </linearGradient>
+    <linearGradient id="hair" gradientUnits="userSpaceOnUse" x1="25" y1="55" x2="86" y2="114">
+      <stop offset="0%" stop-color="#e3cd9f"/>
+      <stop offset="50%" stop-color="#bd9965"/>
+      <stop offset="100%" stop-color="#976632"/>
+    </linearGradient>
+    <linearGradient id="band" gradientUnits="userSpaceOnUse" x1="59" y1="30" x2="106" y2="90">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="28%" stop-color="#e9edf5"/>
+      <stop offset="60%" stop-color="#b7b9c6"/>
+      <stop offset="100%" stop-color="#828391"/>
+    </linearGradient>
+    <linearGradient id="shine" gradientUnits="userSpaceOnUse" x1="31" y1="53" x2="50" y2="72">
+      <stop offset="0%" stop-color="#fff5d9" stop-opacity=".46"/>
+      <stop offset="100%" stop-color="#fff5d9" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M50 35L63 23Q74 12 85 23L95 32L107 19C116 10 130 24 121 34L108 46L119 57Q128 67 118 77L104 90L86 109Q46 114 6 66Q31 56 50 35Z" fill="#000000" opacity=".19" transform="translate(0 8)"/>
+  <path d="M50 35L63 23Q74 12 85 23L95 32L107 19C116 10 130 24 121 34L108 46L119 57Q128 67 118 77L104 90L86 109Q46 114 6 66Q31 56 50 35Z" fill="#613712"/>
+  <path d="M50 34Q28 57 6 64Q41 112 85 108L106 87Z" fill="url(#hair)" stroke="#916c3e" stroke-width="3"/>
+  <path d="M13 65Q32 58 51 37L76 62Q53 85 34 86Z" fill="url(#shine)"/>
+  <path d="M57 29L64 22Q74 13 84 23L95 34L108 20C117 11 130 24 120 33L106 46L118 57Q128 67 116 78L111 83Z" fill="url(#wood)" stroke="#864627" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M64 27Q73 17 81 25L95 39L111 23Q116 18 120 24M106 51L117 62" fill="none" stroke="#ffcf98" stroke-width="3"/>
+  <path d="M48 35L57 26L114 83L105 92Z" fill="url(#band)" stroke="#63656f" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M55 33L108 86" fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width="2"/>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="120">
+      <stop offset="0%" stop-color="#5187b5"/>
+      <stop offset="52%" stop-color="#437caf"/>
+      <stop offset="100%" stop-color="#4a83b5"/>
+    </linearGradient>
+    <linearGradient id="mat" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="112">
+      <stop offset="0%" stop-color="#f6ffff"/>
+      <stop offset="45%" stop-color="#ffffff"/>
+      <stop offset="52%" stop-color="#eaffff"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <radialGradient id="sky" gradientUnits="userSpaceOnUse" cx="39" cy="46" r="40">
+      <stop offset="0%" stop-color="#7bc6ff"/>
+      <stop offset="65%" stop-color="#2096ef"/>
+      <stop offset="100%" stop-color="#007fed"/>
+    </radialGradient>
+    <radialGradient id="leaf" gradientUnits="userSpaceOnUse" cx="13" cy="50" r="34">
+      <stop offset="0%" stop-color="#b5d646"/>
+      <stop offset="65%" stop-color="#8db71e"/>
+      <stop offset="100%" stop-color="#709c00"/>
+    </radialGradient>
+    <radialGradient id="sun" gradientUnits="userSpaceOnUse" cx="34" cy="58" r="46">
+      <stop offset="0%" stop-color="#ffb632"/>
+      <stop offset="58%" stop-color="#f55a0b"/>
+      <stop offset="100%" stop-color="#ed0603"/>
+    </radialGradient>
+    <linearGradient id="glaze" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="32" y2="38">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="65%" stop-color="#ffffff" stop-opacity=".25"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity=".35"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(4 0)">
+  <path d="M0 65 H20 V76 H5 Q0 76 0 70Z" fill="#101822" opacity=".18"/>
+  <path d="M4 0 H64 Q68 0 68 4 V52 H60 V8 H8 V60 H20 V68 H4 Q0 68 0 64 V4 Q0 0 4 0Z" fill="url(#rim)" fill-rule="evenodd"/>
+  <path d="M4 4 H64 V52 H60 V8 H8 V60 H20 V64 H4Z" fill="url(#mat)" fill-rule="evenodd"/>
+  <path d="M8 8 H60 V52 H20 V60 H8Z" fill="url(#sky)"/>
+  <path d="M8 8 H60 V29 Q34 29 8 48Z" fill="url(#glaze)"/>
+  </g>
+  <g transform="translate(72 20)">
+  <path d="M20 65 H52 V70 Q52 76 46 76 H20Z" fill="#101822" opacity=".18"/>
+  <path d="M0 0 H48 Q52 0 52 4 V64 Q52 68 48 68 H20 V60 H44 V8 H0Z" fill="url(#rim)" fill-rule="evenodd"/>
+  <path d="M0 4 H48 V64 H20 V60 H44 V8 H0Z" fill="url(#mat)" fill-rule="evenodd"/>
+  <path d="M0 8 H44 V60 H20 V32 H0Z" fill="url(#leaf)"/>
+  <path d="M0 8 H44 V30 Q18 26 0 32Z" fill="url(#glaze)"/>
+  </g>
+  <g transform="translate(24 52)">
+  <path d="M0 65 H68 V70 Q68 76 62 76 H6 Q0 76 0 70Z" fill="#101822" opacity=".18"/>
+  <path d="M4 0 H64 Q68 0 68 4 V64 Q68 68 64 68 H4 Q0 68 0 64 V4 Q0 0 4 0Z M8 8 V60 H60 V8Z" fill="url(#rim)" fill-rule="evenodd"/>
+  <path d="M4 4 H64 V64 H4Z M8 8 V60 H60 V8Z" fill="url(#mat)" fill-rule="evenodd"/>
+  <path d="M8 8 H60 V60 H8Z" fill="url(#sun)"/>
+  <path d="M8 8 H60 V29 Q34 29 8 48Z" fill="url(#glaze)"/>
+  </g>
+</svg>

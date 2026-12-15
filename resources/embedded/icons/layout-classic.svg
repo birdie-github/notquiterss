@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="frame" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="120">
+      <stop offset="0%" stop-color="#1984b9"/>
+      <stop offset="28%" stop-color="#087bb4"/>
+      <stop offset="80%" stop-color="#0679b3"/>
+      <stop offset="100%" stop-color="#1180b7"/>
+    </linearGradient>
+    <linearGradient id="top" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="24">
+      <stop offset="0%" stop-color="#a7dafa"/>
+      <stop offset="42%" stop-color="#89c5ea"/>
+      <stop offset="49%" stop-color="#53abe0"/>
+      <stop offset="100%" stop-color="#3299d7"/>
+    </linearGradient>
+    <linearGradient id="list" gradientUnits="userSpaceOnUse" x1="0" y1="32" x2="0" y2="96">
+      <stop offset="0%" stop-color="#d3d4d4"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="header" gradientUnits="userSpaceOnUse" x1="0" y1="32" x2="0" y2="56">
+      <stop offset="0%" stop-color="#d4d6d6"/>
+      <stop offset="100%" stop-color="#f4f4f3"/>
+    </linearGradient>
+    <linearGradient id="text" gradientUnits="userSpaceOnUse" x1="64" y1="80" x2="112" y2="104">
+      <stop offset="0%" stop-color="#969799"/>
+      <stop offset="100%" stop-color="#737579"/>
+    </linearGradient>
+  </defs>
+  <path d="M6 0 H122 Q128 0 128 6 V114 Q128 120 122 120 H6 Q0 120 0 114 V6 Q0 0 6 0Z" fill="#000000" opacity=".19" transform="translate(0 8)"/>
+  <path d="M6 0 H122 Q128 0 128 6 V114 Q128 120 122 120 H6 Q0 120 0 114 V6 Q0 0 6 0Z" fill="url(#frame)"/>
+  <path d="M8 8 H120 V112 H8Z" fill="#ffffff"/>
+  <path d="M8 8 H120 V24 H8Z" fill="url(#top)"/>
+  <path d="M16 32 H40 V96 H16Z" fill="url(#list)"/>
+  <path d="M64 32 H112 V56 H64Z" fill="url(#header)"/>
+  <path d="M48 24 H56 V64 H120 V72 H56 V112 H48Z" fill="#0072af"/>
+  <path d="M64 80 H88 V104 H64Z M72 88 V96 H80 V88Z M96 80 H112 V88 H96Z M96 96 H112 V104 H96Z" fill="url(#text)" fill-rule="evenodd"/>
+</svg>

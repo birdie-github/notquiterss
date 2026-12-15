@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="120">
+      <stop offset="0%" stop-color="#a0a3a5"/>
+      <stop offset="100%" stop-color="#929498"/>
+    </linearGradient>
+    <linearGradient id="paper" gradientUnits="userSpaceOnUse" x1="0" y1="7" x2="0" y2="113">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="25%" stop-color="#fcfdfd"/>
+      <stop offset="80%" stop-color="#e7eeee"/>
+      <stop offset="93%" stop-color="#dfe6e8"/>
+      <stop offset="100%" stop-color="#bcc4cb"/>
+    </linearGradient>
+    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="104">
+      <stop offset="0%" stop-color="#a7a9ac"/>
+      <stop offset="100%" stop-color="#9fa2a5"/>
+    </linearGradient>
+    <linearGradient id="curl" gradientUnits="userSpaceOnUse" x1="93" y1="30" x2="109" y2="12">
+      <stop offset="0%" stop-color="#f7fafb"/>
+      <stop offset="65%" stop-color="#cbd4d7"/>
+      <stop offset="100%" stop-color="#a4afb6"/>
+    </linearGradient>
+    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="102">
+      <stop offset="0%" stop-color="#e1e5e7"/>
+      <stop offset="100%" stop-color="#c6cdcf"/>
+    </linearGradient>
+  </defs>
+  <path d="M7 0 H95 Q98 0 101 3 L125 27 Q128 30 128 34 V114 Q128 120 122 120 H6 Q0 120 0 114 V7 Q0 0 7 0Z" fill="#000000" opacity=".19" transform="translate(0 8)"/>
+  <path d="M7 0 H95 Q98 0 101 3 L125 27 Q128 30 128 34 V114 Q128 120 122 120 H6 Q0 120 0 114 V7 Q0 0 7 0Z" fill="url(#edge)"/>
+  <path d="M7 7 H92 L121 36 V112 H7Z" fill="url(#paper)"/>
+  <path d="M16 16 H80 V32 H16Z M16 40 H56 V64 H16Z M64 80 H112 V104 H64Z" fill="url(#ink)"/>
+  <path d="M87 8 L121 39 V41 H91 Q86 41 86 36Z" fill="#58616a" opacity=".15"/>
+  <path d="M90 2 L126 38 H94 Q90 38 90 34Z" fill="#989da1"/>
+  <path d="M95 5 L122 33 H95Z" fill="url(#curl)"/>
+  <path d="M64 44 H112 V71 H64Z M16 72 H56 V104 H16Z" fill="#a9afb1"/>
+  <path d="M66 46 H110 V69 H66Z M18 74 H54 V102 H18Z" fill="url(#sky)"/>
+  <circle cx="78" cy="54" r="4" fill="#fafbfb"/>
+  <circle cx="42" cy="82" r="4" fill="#f2f5f6"/>
+  <path d="M66 69 V65 L78 59 L85 63 L97 52 L110 64 V69Z M18 102 V94 L30 81 L44 97 L48 93 L54 99 V102Z" fill="#a1a6a8"/>
+  <path d="M66 69 V66 L77 63 L93 68 L110 62 V69Z M18 102 L32 98 L44 90 L54 99 V102Z" fill="#b8bfc0"/>
+</svg>

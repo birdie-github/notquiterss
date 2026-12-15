@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="frame" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="128">
+      <stop offset="0%" stop-color="#cacaca"/>
+      <stop offset="100%" stop-color="#929292"/>
+    </linearGradient>
+    <linearGradient id="panel" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="120">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#dedede"/>
+    </linearGradient>
+    <linearGradient id="bar" gradientUnits="userSpaceOnUse" x1="4" y1="0" x2="124" y2="0">
+      <stop offset="0%" stop-color="#aaaaaa"/>
+      <stop offset="100%" stop-color="#737373"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(0 -8)">
+  <path d="M4 8H124Q128 8 128 12V124Q128 128 124 128H4Q0 128 0 124V12Q0 8 4 8" fill="url(#frame)"/>
+  <path d="M8 16H120V120H8Z" fill="url(#panel)"/>
+  <path d="M4 40H124V64H4Z" fill="url(#bar)"/>
+  <path d="M8 88H120V96H8Z" fill="#b4b4b4"/>
+  <path d="M16 24h8v8h-8Z" fill="#999999"/>
+  <path d="M16 48h8v8h-8Z" fill="#ffffff"/>
+  <path d="M16 72h8v8h-8Z" fill="#747474"/>
+  <path d="M16 104h8v8h-8Z" fill="#565656"/>
+  </g>
+</svg>

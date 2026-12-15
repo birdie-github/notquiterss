@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bevel" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="105">
+      <stop offset="0%" stop-color="#eff0f1"/>
+      <stop offset="35%" stop-color="#d9dbde"/>
+      <stop offset="100%" stop-color="#bfc2c5"/>
+    </linearGradient>
+    <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="104">
+      <stop offset="0%" stop-color="#888b8f"/>
+      <stop offset="22%" stop-color="#97999c"/>
+      <stop offset="45%" stop-color="#96989b"/>
+      <stop offset="100%" stop-color="#bcbfc2"/>
+    </linearGradient>
+    <linearGradient id="shadow" gradientUnits="userSpaceOnUse" x1="0" y1="92" x2="0" y2="120">
+      <stop offset="0%" stop-color="#000000" stop-opacity=".08"/>
+      <stop offset="50%" stop-color="#000000" stop-opacity=".09"/>
+      <stop offset="86%" stop-color="#000000" stop-opacity=".23"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity=".24"/>
+    </linearGradient>
+  </defs>
+  <path d="M15 3 H113 Q127 3 127 18 V105 Q127 120 112 120 H16 Q1 120 1 105 V18 Q1 3 15 3Z" fill="url(#shadow)"/>
+  <path d="M16 0 H112 Q120 0 120 8 V104 Q120 112 112 112 H16 Q8 112 8 104 V8 Q8 0 16 0Z" fill="#838383"/>
+  <path d="M18 7 H110 Q113 7 113 10 V102 Q113 105 110 105 H18 Q15 105 15 102 V10 Q15 7 18 7Z" fill="url(#bevel)"/>
+  <path d="M23 16 H105 V100 Q105 104 101 104 H27 Q23 104 23 100Z" fill="url(#face)"/>
+  <path d="M56 24 H72 V48 H96 V64 H72 V88 H56 V64 H32 V48 H56Z" fill="#ffffff"/>
+</svg>

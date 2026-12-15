@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="45" y1="1" x2="70" y2="111">
+      <stop offset="0%" stop-color="#979a9d"/>
+      <stop offset="50%" stop-color="#727679"/>
+      <stop offset="100%" stop-color="#626568"/>
+    </linearGradient>
+    <linearGradient id="steel" gradientUnits="userSpaceOnUse" x1="25" y1="10" x2="78" y2="108">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="26%" stop-color="#e7e8ea"/>
+      <stop offset="54%" stop-color="#b5b7ba"/>
+      <stop offset="78%" stop-color="#dedfe0"/>
+      <stop offset="100%" stop-color="#999c9f"/>
+    </linearGradient>
+    <linearGradient id="hub" gradientUnits="userSpaceOnUse" x1="60" y1="27" x2="60" y2="96">
+      <stop offset="0%" stop-color="#888b8e"/>
+      <stop offset="55%" stop-color="#b7b9bb"/>
+      <stop offset="100%" stop-color="#f0f1f2"/>
+    </linearGradient>
+  </defs>
+  <path d="M49.0 18.0 L50.0 3.0 L70.0 3.0 L71.0 18.0 A43 43 0 0 1 81.9 22.5 L93.2 12.6 L107.4 26.8 L97.5 38.1 A43 43 0 0 1 102.0 49.0 L117.0 50.0 L117.0 70.0 L102.0 71.0 A43 43 0 0 1 97.5 81.9 L107.4 93.2 L93.2 107.4 L81.9 97.5 A43 43 0 0 1 71.0 102.0 L70.0 117.0 L50.0 117.0 L49.0 102.0 A43 43 0 0 1 38.1 97.5 L26.8 107.4 L12.6 93.2 L22.5 81.9 A43 43 0 0 1 18.0 71.0 L3.0 70.0 L3.0 50.0 L18.0 49.0 A43 43 0 0 1 22.5 38.1 L12.6 26.8 L26.8 12.6 L38.1 22.5 A43 43 0 0 1 49 18Z M74 60a14 14 0 1 0-28 0a14 14 0 1 0 28 0Z" fill="#000000" transform="translate(0 7)" opacity=".2"/>
+  <path d="M49.0 18.0 L50.0 3.0 L70.0 3.0 L71.0 18.0 A43 43 0 0 1 81.9 22.5 L93.2 12.6 L107.4 26.8 L97.5 38.1 A43 43 0 0 1 102.0 49.0 L117.0 50.0 L117.0 70.0 L102.0 71.0 A43 43 0 0 1 97.5 81.9 L107.4 93.2 L93.2 107.4 L81.9 97.5 A43 43 0 0 1 71.0 102.0 L70.0 117.0 L50.0 117.0 L49.0 102.0 A43 43 0 0 1 38.1 97.5 L26.8 107.4 L12.6 93.2 L22.5 81.9 A43 43 0 0 1 18.0 71.0 L3.0 70.0 L3.0 50.0 L18.0 49.0 A43 43 0 0 1 22.5 38.1 L12.6 26.8 L26.8 12.6 L38.1 22.5 A43 43 0 0 1 49 18Z M74 60a14 14 0 1 0-28 0a14 14 0 1 0 28 0Z" fill="url(#steel)" stroke="url(#edge)" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M93 60a33 33 0 1 0-66 0a33 33 0 1 0 66 0M76 60a16 16 0 1 1-32 0a16 16 0 1 1 32 0" fill="url(#hub)" stroke="#ffffff" stroke-opacity=".55" stroke-width="2"/>
+</svg>
