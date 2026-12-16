@@ -791,6 +791,7 @@ private:
 
   FindFeed *findFeeds_;
   QWidget *findFeedsWidget_;
+  std::optional<int> feedSearchSelection_; // No search, or a feed ID (0 for no selection).
 
   int feedIdOld_;
 

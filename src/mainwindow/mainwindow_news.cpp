@@ -377,6 +377,8 @@ void MainWindow::slotTabCurrentChanged(int index)
   stackedWidget_->setCurrentIndex(index);
 
   if (!updateCurrentTab_) return;
+  if (feedSearchSelection_)
+    feedSearchSelection_ = widget->type_ == NewsTabWidget::TabTypeFeed ? widget->feedId_ : 0;
 
   if ((tabBar_->closingTabState_ == TabBar::CloseTabIdle) && (currentNewsTab->type_ < NewsTabWidget::TabTypeDownloads)) {
     setFeedRead(currentNewsTab->type_, currentNewsTab->feedId_, FeedReadSwitchingTab, currentNewsTab);

@@ -556,18 +556,19 @@ void MainWindow::slotFeedClicked(QModelIndex index)
   deferredDatabaseUi_.erase(DeferredDatabaseUi::FeedSelection);
   deferredDatabaseUi_.erase(DeferredDatabaseUi::TabSelection);
   if (mainApp->isClosing() || feedsView_->selectionModel()->selectedRows(0).count() > 1) return;
+  const int feedIdCur = feedsModel_->idByIndex(feedsProxyModel_->mapToSource(index));
+  // Remember explicit navigation even if opening the feed must be deferred.
+  if (feedSearchSelection_) feedSearchSelection_ = feedIdCur;
+
   auto databaseAccess = Database::tryAccess();
   if (!databaseAccess.owns_lock()) {
-    const int feedId = feedsModel_->idByIndex(feedsProxyModel_->mapToSource(index));
-    deferDatabaseUi(DeferredDatabaseUi::FeedSelection, [this, feedId] {
+    deferDatabaseUi(DeferredDatabaseUi::FeedSelection, [this, feedIdCur] {
       const QModelIndex selected = feedsView_->currentIndex();
-      if (feedsModel_->idByIndex(feedsProxyModel_->mapToSource(selected)) == feedId)
+      if (feedsModel_->idByIndex(feedsProxyModel_->mapToSource(selected)) == feedIdCur)
         slotFeedClicked(selected);
     });
     return;
   }
-
-  int feedIdCur = feedsModel_->idByIndex(feedsProxyModel_->mapToSource(index));
 
   if (stackedWidget_->count() && currentNewsTab->type_ < NewsTabWidget::TabTypeDownloads) {
     currentNewsTab->newsHeader_->captureColumnLayout(currentNewsTab);
@@ -977,6 +978,14 @@ void MainWindow::applyFeedsFilter(bool clicked, bool force)
     }
   }
 
+  // Filtering can move the current row to a neighbour without opening it.
+  // Save the source ID once, before the proxy hides any rows.
+  if (!feedSearchSelection_ && !findFeeds_->text().isEmpty()) {
+    const QModelIndex current = feedsView_->currentIndex();
+    feedSearchSelection_ = feedsView_->selectionModel()->hasSelection()
+        ? feedsModel_->idByIndex(feedsProxyModel_->mapToSource(current)) : 0;
+  }
+
   // Set filter
   feedsProxyModel_->setFilter(filterAct->objectName(), idList,
                               findFeeds_->findGroup_->checkedAction()->objectName(),
@@ -987,7 +996,14 @@ void MainWindow::applyFeedsFilter(bool clicked, bool force)
   feedsView_->restoreExpanded();
 
   feedsView_->clearSelection();
-  feedsView_->setCurrentIndex(feedsView_->currentIndex());
+  if (feedSearchSelection_ && findFeeds_->text().isEmpty()) {
+    const QModelIndex restored = feedsProxyModel_->mapFromSource(*feedSearchSelection_);
+    feedSearchSelection_.reset();
+    feedsView_->selectIdEn_ = true;
+    feedsView_->setCurrentIndex(restored.siblingAtColumn(feedsView_->columnIndex("text")));
+  } else {
+    feedsView_->setCurrentIndex(feedsView_->currentIndex());
+  }
 
   if (clicked && (tabBar_->currentIndex() == TAB_WIDGET_PERMANENT)) {
     slotFeedClicked(feedsView_->currentIndex());
@@ -1474,6 +1490,7 @@ void MainWindow::slotCategoriesClicked(QTreeWidgetItem *item, int, bool createTa
       createNewsTab(indexTab);
     }
     else {
+      if (feedSearchSelection_) feedSearchSelection_ = 0;
       feedsView_->setCurrentIndex(QModelIndex());
       feedProperties_->setEnabled(false);
 
