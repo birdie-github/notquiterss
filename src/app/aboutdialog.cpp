@@ -223,7 +223,7 @@ AboutDialog::AboutDialog(QWidget *parent) :
   layout.setCellSpacing(2);
   QTextTable *table = information->textCursor().insertTable(entries.size(), 2, layout);
   // Keep paths as literal text. Only internal row links can launch an action.
-  QMap<QUrl, int> links;
+  QMap<QUrl, int> pathRows;
   for (int row = 0; row < entries.size(); ++row) {
     const Entry &entry = entries.at(row);
     table->cellAt(row, 0).firstCursorPosition().insertText(entry.label + QLatin1Char(' '));
@@ -234,15 +234,15 @@ AboutDialog::AboutDialog(QWidget *parent) :
     const QFileInfo info(entry.path);
     if (entry.action == Action::Directory ? info.isDir() : info.isFile()) {
       const QUrl url(QStringLiteral("path:%1").arg(row));
-      links.insert(url, row);
+      pathRows.insert(url, row);
       format.setAnchor(true);
       format.setAnchorHref(url.toString());
     }
     table->cellAt(row, 1).firstCursorPosition().insertText(entry.path, format);
   }
 
-  connect(information, &QTextBrowser::anchorClicked, information, [entries, links](const QUrl &url) {
-    const int row = links.value(url, -1);
+  connect(information, &QTextBrowser::anchorClicked, information, [entries, pathRows](const QUrl &url) {
+    const int row = pathRows.value(url, -1);
     if (row < 0) return;
     const Entry &entry = entries.at(row);
     const QFileInfo info(entry.path);
