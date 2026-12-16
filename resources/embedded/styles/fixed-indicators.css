@@ -45,7 +45,6 @@ QRadioButton::indicator:hover {
 QCheckBox::indicator:focus, QGroupBox::indicator:focus,
 QRadioButton::indicator:focus {
     border-color: palette(text);
-    border-style: dashed;
 }
 QCheckBox::indicator:disabled, QGroupBox::indicator:disabled,
 QRadioButton::indicator:disabled, QMenu::indicator:disabled,
