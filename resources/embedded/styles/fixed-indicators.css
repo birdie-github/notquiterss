@@ -64,7 +64,7 @@ QTreeView::indicator:indeterminate:disabled {
 
 /* Styling just QMenu::indicator selects Qt's legacy shaded-check-column path.
    Supply the item box too, so Qt draws the indicator without that extra panel.
-   Leave icon/shortcut/submenu-arrow handling to Qt's stylesheet renderer. */
+   Align icons with check marks without moving the text column. */
 QMenu::item {
     border: 1px solid transparent;
     padding: 3px 20px 3px 4px;
@@ -78,7 +78,7 @@ QMenu::item:selected {
 QMenu::item:disabled {
     color: %4;
 }
-QMenu::indicator {
+QMenu::icon, QMenu::indicator {
     left: 3px;
 }
 QMenu::indicator:selected:enabled {
