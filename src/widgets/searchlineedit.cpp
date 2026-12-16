@@ -88,19 +88,23 @@ void SearchLineEdit::refreshLabel()
   }
 }
 
-void SearchLineEdit::keyPressEvent(QKeyEvent *event)
+bool SearchLineEdit::event(QEvent *event)
 {
-  if (event->key() != Qt::Key_Escape || event->modifiers() != Qt::NoModifier) {
-    QLineEdit::keyPressEvent(event);
-    return;
+  if (event->type() == QEvent::ShortcutOverride || event->type() == QEvent::KeyPress) {
+    auto *key = static_cast<QKeyEvent *>(event);
+    if (key->key() == Qt::Key_Escape && key->modifiers() == Qt::NoModifier) {
+      // Reserve Escape before window shortcuts run, but act only on the press.
+      key->accept();
+      if (event->type() == QEvent::KeyPress && !key->isAutoRepeat()) {
+        if (text().isEmpty())
+          emit signalVisible(false);
+        else
+          slotClear();
+      }
+      return true;
+    }
   }
-
-  event->accept();
-  if (event->isAutoRepeat()) return;
-  if (text().isEmpty())
-    emit signalVisible(false);
-  else
-    slotClear();
+  return QLineEdit::event(event);
 }
 
 void SearchLineEdit::resizeEvent(QResizeEvent *event)

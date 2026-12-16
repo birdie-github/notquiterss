@@ -8,7 +8,7 @@
 
 class QAction;
 class QFocusEvent;
-class QKeyEvent;
+class QEvent;
 class QLabel;
 class QMenu;
 class QResizeEvent;
@@ -41,7 +41,7 @@ protected:
   void setPlaceholderLabel(const QString &text);
   void refreshLabel();
 
-  void keyPressEvent(QKeyEvent *event) override;
+  bool event(QEvent *event) override;
   void resizeEvent(QResizeEvent *event) override;
   void focusInEvent(QFocusEvent *event) override;
   void focusOutEvent(QFocusEvent *event) override;
