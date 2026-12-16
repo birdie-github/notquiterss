@@ -720,10 +720,15 @@ void MainWindow::setCurrentTab(int index, bool updateCurrentTab)
 void MainWindow::findText()
 {
   if (currentNewsTab->type_ < NewsTabWidget::TabTypeDownloads) {
-    if (!currentNewsTab->findText_->hasFocus())
+    if (!currentNewsTab->findText_->hasFocus()) {
       currentNewsTab->findText_->setFocus();
-    else
+    } else {
+      // After a model reset, explicitly keep an empty current index so Qt
+      // won't make the first article current when the view regains focus.
+      if (!newsView_->currentIndex().isValid() && !newsView_->selectionModel()->hasSelection())
+        newsView_->setCurrentIndex(QModelIndex());
       newsView_->setFocus();
+    }
   }
 }
 
