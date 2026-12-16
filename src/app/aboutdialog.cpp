@@ -25,6 +25,7 @@
 #include <QDesktopServices>
 #include <QDir>
 #include <QFileInfo>
+#include <QPalette>
 #include <QStringList>
 #include <QTextCharFormat>
 #include <QTextCursor>
@@ -70,7 +71,7 @@ AboutDialog::AboutDialog(QWidget *parent) :
 
   const QString appInfo = QStringLiteral(R"html(
 <html>
-<head><style>a { color: blue; text-decoration: none; }</style></head>
+<head><style>a { color: %9; text-decoration: none; }</style></head>
 <body>
 <center>
   <img src=":/icons/application-256" width="128" height="128">
@@ -88,7 +89,8 @@ AboutDialog::AboutDialog(QWidget *parent) :
             tr("%1 is an open-source, cross-platform RSS/Atom news feed reader")
                 .arg(QGuiApplication::applicationDisplayName()).toHtmlEscaped(),
             dependencies, originalCredit,
-            ProjectMetadata::copyright().toHtmlEscaped(), links.join(QStringLiteral(" · ")));
+            ProjectMetadata::copyright().toHtmlEscaped(), links.join(QStringLiteral(" · ")),
+            palette().color(QPalette::Link).name());
   QLabel *infoLabel = new QLabel(appInfo);
   infoLabel->setOpenExternalLinks(false);
   connect(infoLabel, &QLabel::linkActivated, this, [](const QString &link) {
