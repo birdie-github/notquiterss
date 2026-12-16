@@ -18,6 +18,12 @@
 * ============================================================ */
 #include "common/common.h"
 #include "aboutdialog.h"
+#include "backup/databasebackup.h"
+#include "platform/filemanager.h"
+#include <QMap>
+#include <QMouseEvent>
+#include <QTextBrowser>
+#include <QTextTable>
 #include "articles/rendering/articlecontent.h"
 #ifdef NQRSS_ENABLE_DONATE_BUTTON
 #include "widgets/donatebutton.h"
@@ -36,6 +42,44 @@
 #include "globals.h"
 
 #include <sqlite3.h>
+
+namespace {
+class InformationBrowser final : public QTextBrowser
+{
+protected:
+  void mouseMoveEvent(QMouseEvent *event) override
+  {
+    QTextBrowser::mouseMoveEvent(event);
+    setHoveredPath(anchorAt(event->pos()), event->pos());
+  }
+
+  bool viewportEvent(QEvent *event) override
+  {
+    if (event->type() == QEvent::Leave) setHoveredPath(QString());
+    return QTextBrowser::viewportEvent(event);
+  }
+
+private:
+  void setHoveredPath(const QString &href, const QPoint &pos = QPoint())
+  {
+    if (href == hovered_) return;
+    hovered_ = href;
+    if (href.isEmpty()) {
+      setExtraSelections({});
+      return;
+    }
+    QTextEdit::ExtraSelection hover;
+    hover.cursor = cursorForPosition(pos);
+    hover.cursor.movePosition(QTextCursor::StartOfBlock);
+    hover.cursor.movePosition(QTextCursor::EndOfBlock, QTextCursor::KeepAnchor);
+    hover.format.setForeground(palette().brush(QPalette::Link));
+    hover.format.setFontUnderline(true);
+    setExtraSelections({hover});
+  }
+
+  QString hovered_;
+};
+}
 
 AboutDialog::AboutDialog(QWidget *parent) :
   Dialog(parent, Qt::MSWindowsFixedSizeDialogHint)
@@ -113,10 +157,10 @@ AboutDialog::AboutDialog(QWidget *parent) :
 
   tabWidget->addTab(mainWidget, tr("Version"));
 
-  auto addReadOnlyTextTab = [&tabWidget](const QString &title) {
+  auto addReadOnlyTextTab = [&tabWidget](const QString &title, QTextEdit *edit = nullptr) {
     auto *tab = new QWidget(tabWidget);
     auto *layout = new QHBoxLayout(tab);
-    auto *edit = new QTextEdit(tab);
+    if (!edit) edit = new QTextEdit(tab);
     edit->setReadOnly(true);
     layout->addWidget(edit);
     tabWidget->addTab(tab, title);
@@ -137,13 +181,6 @@ AboutDialog::AboutDialog(QWidget *parent) :
 
   addReadOnlyTextTab(tr("License"))->setPlainText(Common::readAllFileContents(":/file/COPYING"));
 
-  QString portable;
-  if (mainApp->isPortable()) {
-    if (!mainApp->isPortableAppsCom())
-      portable = "(Portable)";
-    else
-      portable = "(PortableApps)";
-  }
   Settings settings;
   const QString overridesPath = globals.overrides().path();
   const bool overridesMissing = !QFileInfo::exists(overridesPath);
@@ -158,49 +195,65 @@ AboutDialog::AboutDialog(QWidget *parent) :
   } else if (!globals.overrides().loaded()) {
     overridesTooltip = tr("Restart the application to load this file.");
   }
-  QString information =
-      "<table border=\"0\"><tr>"
-      "<td>" + tr("Version") + " </td>"
-      "<td>" + QString("%1.%2 %3 %4").arg(QCoreApplication::applicationVersion()).arg(ProjectMetadata::revision()).arg(portable).arg(ProjectMetadata::releaseDate()) + "</td>"
-      "</tr><tr></tr><tr>"
-      "<td>" + tr("Application directory:") + " </td>"
-      "<td>" + QCoreApplication::applicationDirPath() + "</td>"
-      "</tr><tr>"
-      "<td>" + tr("Resource directory:") + " </td>"
-      "<td>" + mainApp->resourcesDir() + "</td>"
-      "</tr><tr>"
-      "<td>" + tr("Data directory:") + " </td>"
-      "<td>" + mainApp->dataDir() + "</td>"
-      "</tr><tr>"
-      "<td>" + tr("Backup directory:") + " </td>"
-      "<td>" + mainApp->dataDir() + ("/" + ProjectMetadata::backup()) + "</td>"
-      "</tr><tr></tr><tr>"
-      "<td>" + tr("Database file:") + " </td>"
-      "<td>" + mainApp->dbFileName() + "</td>"
-      "</tr><tr>"
-      "<td>" + tr("Settings file:") + " </td>"
-      "<td>" + settings.fileName() + "</td>"
-      "</tr><tr>"
-      "<td>" + tr("Website overrides:") + " </td>"
-      "<td>" + overridesPath.toHtmlEscaped() + "</td>"
-      "</tr><tr>"
-      "<td>" + tr("Log file:") + " </td>"
-      "<td>" + mainApp->dataDir() + ("/" + ProjectMetadata::log()) + "</td>"
-      "</tr></table>";
+  auto *information = new InformationBrowser();
+  addReadOnlyTextTab(tr("Information"), information);
+  information->setOpenLinks(false);
 
-  QTextEdit *informationTextEdit = addReadOnlyTextTab(tr("Information"));
-  informationTextEdit->setText(information);
-  // QTextEdit displays character-format tooltips on hover. Keep the path
-  // selectable and avoid making it a link merely to provide a tooltip.
-  QTextCursor overridesCursor = informationTextEdit->document()->find(overridesPath);
-  if (!overridesCursor.isNull()) {
+  enum class Action { Directory, Reveal, Open };
+  struct Entry {
+    QString label;
+    QString path;
+    Action action;
+    QString tooltip;
+    bool strikeOut = false;
+  };
+  const QList<Entry> entries{
+    {tr("Application directory:"), QCoreApplication::applicationDirPath(), Action::Directory, {}},
+    {tr("Resource directory:"), mainApp->resourcesDir(), Action::Directory, {}},
+    {tr("Data directory:"), mainApp->dataDir(), Action::Directory, {}},
+    {tr("Backup directory:"), DatabaseBackup::directory(), Action::Directory, {}},
+    {tr("Database file:"), mainApp->dbFileName(), Action::Reveal, {}},
+    {tr("Settings file:"), settings.fileName(), Action::Open, {}},
+    {tr("Website overrides:"), overridesPath, Action::Open, overridesTooltip, overridesMissing},
+    {tr("Log file:"), QDir(mainApp->dataDir()).filePath(ProjectMetadata::log()), Action::Open, {}}
+  };
+
+  QTextTableFormat layout;
+  layout.setBorder(0);
+  layout.setCellSpacing(2);
+  QTextTable *table = information->textCursor().insertTable(entries.size(), 2, layout);
+  // Keep paths as literal text. Only internal row links can launch an action.
+  QMap<QUrl, int> links;
+  for (int row = 0; row < entries.size(); ++row) {
+    const Entry &entry = entries.at(row);
+    table->cellAt(row, 0).firstCursorPosition().insertText(entry.label + QLatin1Char(' '));
     QTextCharFormat format;
-    format.setFontStrikeOut(overridesMissing);
-    if (!overridesTooltip.isEmpty())
-      format.setToolTip(QStringLiteral("<qt>") +
-                        overridesTooltip.toHtmlEscaped() + QStringLiteral("</qt>"));
-    overridesCursor.mergeCharFormat(format);
+    format.setFontStrikeOut(entry.strikeOut);
+    if (!entry.tooltip.isEmpty())
+      format.setToolTip(QStringLiteral("<qt>") + entry.tooltip.toHtmlEscaped() + QStringLiteral("</qt>"));
+    const QFileInfo info(entry.path);
+    if (entry.action == Action::Directory ? info.isDir() : info.isFile()) {
+      const QUrl url(QStringLiteral("path:%1").arg(row));
+      links.insert(url, row);
+      format.setAnchor(true);
+      format.setAnchorHref(url.toString());
+    }
+    table->cellAt(row, 1).firstCursorPosition().insertText(entry.path, format);
   }
+
+  connect(information, &QTextBrowser::anchorClicked, information, [entries, links](const QUrl &url) {
+    const int row = links.value(url, -1);
+    if (row < 0) return;
+    const Entry &entry = entries.at(row);
+    const QFileInfo info(entry.path);
+    if (entry.action == Action::Directory) {
+      if (info.isDir()) FileManager::openDirectory(entry.path);
+    } else if (info.isFile()) {
+      if (entry.action == Action::Reveal ||
+          !QDesktopServices::openUrl(QUrl::fromLocalFile(entry.path)))
+        FileManager::showFile(entry.path);
+    }
+  });
 
   pageLayout->addWidget(tabWidget);
 
