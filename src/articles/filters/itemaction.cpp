@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "itemaction.h"
+#include "widgets/appicon.h"
 #include "widgets/dialog.h"
 
 ItemAction::ItemAction(QWidget * parent)
@@ -39,7 +40,7 @@ ItemAction::ItemAction(QWidget * parent)
   selectionSound_->setToolTip(tr("Browse"));
   selectionSound_->setAutoRaise(true);
   playSound_ = new ToolButton(this);
-  playSound_->setIcon(QIcon(":/icons/sound-preview"));
+  playSound_->setIcon(AppIcon::icon(":/icons/sound-preview"));
   playSound_->setToolTip(tr("Play"));
   playSound_->setAutoRaise(true);
   QHBoxLayout *soundLayout = new QHBoxLayout();
@@ -58,11 +59,11 @@ ItemAction::ItemAction(QWidget * parent)
   colorButton_->setVisible(false);
 
   addButton_ = new ToolButton(this);
-  addButton_->setIcon(QIcon(":/icons/item-add-small"));
+  addButton_->setIcon(AppIcon::icon(":/icons/item-add-small"));
   addButton_->setToolTip(tr("Add Action"));
   addButton_->setAutoRaise(true);
   deleteButton_ = new ToolButton(this);
-  deleteButton_->setIcon(QIcon(":/icons/filter-row-remove"));
+  deleteButton_->setIcon(AppIcon::icon(":/icons/filter-row-remove"));
   deleteButton_->setToolTip(tr("Delete Action"));
   deleteButton_->setAutoRaise(true);
 

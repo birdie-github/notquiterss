@@ -18,6 +18,7 @@
 * ============================================================ */
 #include <QTimeZone>
 #include "feedsmodel.h"
+#include "widgets/appicon.h"
 #include "feedhealth.h"
 #include "feedsproxymodel.h"
 
@@ -226,7 +227,7 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
   } else if (role == Qt::DecorationRole) {
     if (indexColumnOf("text") == index.column()) {
       if (isFolder(index)) {
-        static const QIcon folderIcon(QStringLiteral(":/icons/folder"));
+        static const QIcon folderIcon = AppIcon::icon(QStringLiteral(":/icons/folder"));
         return folderIcon;
       } else {
         const UserData *userData = static_cast<const UserData*>(index.internalPointer());
@@ -242,7 +243,7 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
             QImage resultImage = userData->customIconImage;
             QImage image;
             if (statusCode == 1)
-              image.load(":/icons/feed-update-overlay");
+              image.load(AppIcon::imagePath(":/icons/feed-update-overlay"));
             QPainter resultPainter(&resultImage);
             resultPainter.setCompositionMode(QPainter::CompositionMode_SourceOver);
             resultPainter.drawImage(0, 0, image);
@@ -251,13 +252,13 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
           }
         }
         if (statusCode == 0) {
-          static const QIcon defaultFeedIcon(QStringLiteral(":/icons/feed-default"));
+          static const QIcon defaultFeedIcon = AppIcon::icon(QStringLiteral(":/icons/feed-default"));
           return defaultFeedIcon;
         }
-        QImage resultImage(":/icons/feed-default");
+        QImage resultImage(AppIcon::imagePath(":/icons/feed-default"));
         QImage image;
         if (statusCode == 1)
-          image.load(":/icons/feed-update-overlay");
+          image.load(AppIcon::imagePath(":/icons/feed-update-overlay"));
 
         QPainter resultPainter(&resultImage);
         resultPainter.setCompositionMode(QPainter::CompositionMode_SourceOver);
@@ -428,14 +429,14 @@ QPixmap FeedsModel::feedIcon(const QModelIndex &index) const
   if (!index.isValid())
     return QPixmap();
   if (isFolder(index)) {
-    static const QPixmap folderPixmap(QStringLiteral(":/icons/folder"));
+    static const QPixmap folderPixmap(AppIcon::imagePath(QStringLiteral(":/icons/folder")));
     return folderPixmap;
   }
   const UserData *userData = static_cast<const UserData*>(index.internalPointer());
   ensureIconDecoded(userData);
   if (!userData->customIconPixmap.isNull())
     return userData->customIconPixmap;
-  static const QPixmap feedPixmap(QStringLiteral(":/icons/feed-default"));
+  static const QPixmap feedPixmap(AppIcon::imagePath(QStringLiteral(":/icons/feed-default")));
   return feedPixmap;
 }
 

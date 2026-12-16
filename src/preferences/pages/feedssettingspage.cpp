@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "feedssettingspage.h"
+#include "widgets/appicon.h"
 
 #include "app/mainapplication.h"
 #include "preferences/optionsdialog.h"
@@ -257,7 +258,7 @@ FeedsSettingsPage::FeedsSettingsPage(QSqlDatabase db,
               "Raising this limit may cause old articles you have already read or deleted "
               "to reappear as new if a feed still lists them.");
           maxDayCleanUpWarning_ = new QToolButton();
-          maxDayCleanUpWarning_->setIcon(QIcon(QStringLiteral(":/icons/warning")));
+          maxDayCleanUpWarning_->setIcon(AppIcon::icon(QStringLiteral(":/icons/warning")));
           maxDayCleanUpWarning_->setIconSize(QSize(16, 16));
           maxDayCleanUpWarning_->setAutoRaise(true);
           maxDayCleanUpWarning_->setCursor(Qt::PointingHandCursor);

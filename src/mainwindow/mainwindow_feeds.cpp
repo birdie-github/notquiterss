@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "mainwindow.h"
+#include "widgets/appicon.h"
 
 #include "network/feedurl.h"
 #include "feeds/addfeedwizard.h"
@@ -648,10 +649,10 @@ void MainWindow::slotFeedSelected(QModelIndex index, bool createTab)
   QPixmap iconTab;
   QByteArray byteArray = feedsModel_->dataField(index, "image").toByteArray();
   if (!isFeed) {
-    iconTab.load(":/icons/folder");
+    iconTab.load(AppIcon::imagePath(":/icons/folder"));
   } else {
     if (byteArray.isNull() || defaultIconFeeds_) {
-      iconTab.load(":/icons/feed-default");
+      iconTab.load(AppIcon::imagePath(":/icons/feed-default"));
     } else if (isFeed) {
       iconTab.loadFromData(QByteArray::fromBase64(byteArray));
     }
@@ -891,9 +892,9 @@ void MainWindow::slotVisibledFeedsWidget()
 void MainWindow::updateIconToolBarNull(bool feedsWidgetVisible)
 {
   if (feedsWidgetVisible)
-    pushButtonNull_->setIcon(QIcon(":/icons/feed-pane-toggle-right"));
+    pushButtonNull_->setIcon(AppIcon::icon(":/icons/feed-pane-toggle-right"));
   else
-    pushButtonNull_->setIcon(QIcon(":/icons/feed-pane-toggle-left"));
+    pushButtonNull_->setIcon(AppIcon::icon(":/icons/feed-pane-toggle-left"));
 }
 
 /** @brief Update status of current feed or feed of current tab
@@ -993,9 +994,9 @@ void MainWindow::applyFeedsFilter(bool clicked, bool force)
   }
 
   if (filterAct->objectName() == "filterFeedsAll_" && !hideDisabled)
-    feedsFilter_->setIcon(QIcon(":/icons/filter-inactive"));
+    feedsFilter_->setIcon(AppIcon::icon(":/icons/filter-inactive"));
   else
-    feedsFilter_->setIcon(QIcon(":/icons/filter-active"));
+    feedsFilter_->setIcon(AppIcon::icon(":/icons/filter-active"));
 
   // Store filter to enable it as "last used filter"
   if (filterAct->objectName() != "filterFeedsAll_")
@@ -1210,7 +1211,7 @@ void MainWindow::slotIconFeedUpdate(int feedId, QByteArray faviconData)
       if (!faviconData.isNull()) {
         iconTab.loadFromData(faviconData);
       } else {
-        iconTab.load(":/icons/feed-default");
+        iconTab.load(AppIcon::imagePath(":/icons/feed-default"));
       }
       widget->newsIconTitle_->setPixmap(iconTab);
     }
@@ -1594,13 +1595,13 @@ void MainWindow::slotMarkReadCategory(QTreeWidgetItem *item)
 void MainWindow::showNewsCategoriesTree()
 {
   if (categoriesTree_->isHidden()) {
-    showCategoriesButton_->setIcon(QIcon(":/icons/categories-pane-hide"));
+    showCategoriesButton_->setIcon(AppIcon::icon(":/icons/categories-pane-hide"));
     showCategoriesButton_->setToolTip(tr("Hide Categories"));
     categoriesTree_->show();
     feedsSplitter_->restoreState(feedsWidgetSplitterState_);
   } else {
     feedsWidgetSplitterState_ = feedsSplitter_->saveState();
-    showCategoriesButton_->setIcon(QIcon(":/icons/categories-pane-show"));
+    showCategoriesButton_->setIcon(AppIcon::icon(":/icons/categories-pane-show"));
     showCategoriesButton_->setToolTip(tr("Show Categories"));
     categoriesTree_->hide();
     QList <int> sizes;
@@ -1616,7 +1617,7 @@ void MainWindow::feedsSplitterMoved(int pos, int)
   if (categoriesTree_->isHidden()) {
     int height = pos + categoriesPanel_->height() + 2;
     if (height < feedsSplitter_->height()) {
-      showCategoriesButton_->setIcon(QIcon(":/icons/categories-pane-hide"));
+      showCategoriesButton_->setIcon(AppIcon::icon(":/icons/categories-pane-hide"));
       showCategoriesButton_->setToolTip(tr("Hide Categories"));
       categoriesTree_->show();
       recountCategoryCounts();

@@ -1,0 +1,137 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "appicon.h"
+
+#include <QFile>
+#include <QGuiApplication>
+#include <QPixmapCache>
+#include <QIconEngine>
+#include <QPainter>
+
+// Read once at startup. Existing actions and cached decorations keep their
+// original style until restart, even if another window is opened meanwhile.
+namespace AppIcon {
+enum class Style { Automatic, Classic, Modern };
+static Style style = Style::Automatic;
+
+void initialize(const QString &id)
+{
+  if (id == QStringLiteral("classic")) style = Style::Classic;
+  else if (id == QStringLiteral("modern")) style = Style::Modern;
+  else style = Style::Automatic;
+}
+
+static QString classicPath(const QString &path)
+{
+  return QStringLiteral(":/classic") + path.mid(1);
+}
+
+static bool useClassic(int physicalSize)
+{
+  return style == Style::Classic || (style == Style::Automatic && physicalSize <= 18);
+}
+
+// For fixed-size decorations that load an image directly instead of a QIcon.
+QString imagePath(const QString &path, int physicalSize)
+{
+  if (physicalSize <= 0) physicalSize = qRound(16 * qApp->devicePixelRatio());
+  if (useClassic(physicalSize)) {
+    const QString classic = classicPath(path);
+    if (QFile::exists(classic)) return classic;
+  }
+  return path;
+}
+
+class Engine final : public QIconEngine
+{
+public:
+  Engine(const QString &path, const QString &classic)
+    : modern_(path), original_(classic) {}
+
+  QIconEngine *clone() const override { return new Engine(*this); }
+
+  QPixmap pixmap(const QSize &size, QIcon::Mode mode, QIcon::State state) override
+  {
+    return render(size, 1, mode, state);
+  }
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+  QPixmap scaledPixmap(const QSize &size, QIcon::Mode mode, QIcon::State state, qreal scale) override
+  {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+    // From 6.8 Qt passes logical dimensions. Earlier versions already scaled them.
+    return render(size * scale, scale, mode, state);
+#else
+    return render(size, scale, mode, state);
+#endif
+  }
+#else
+  void virtual_hook(int id, void *data) override
+  {
+    if (id != ScaledPixmapHook) return QIconEngine::virtual_hook(id, data);
+    auto *arg = static_cast<ScaledPixmapArgument *>(data);
+    arg->pixmap = render(arg->size, arg->scale, arg->mode, arg->state);
+  }
+#endif
+
+  void paint(QPainter *painter, const QRect &rect, QIcon::Mode mode, QIcon::State state) override
+  {
+    const qreal scale = painter->device()->devicePixelRatioF();
+    if (!useClassic(qRound(qMax(rect.width(), rect.height()) * scale))) {
+      modern_.paint(painter, rect, Qt::AlignCenter, mode, state);
+      return;
+    }
+    painter->drawPixmap(rect, render(rect.size() * scale, scale, mode, state));
+  }
+
+private:
+  QPixmap render(const QSize &pixels, qreal scale, QIcon::Mode mode, QIcon::State state) const
+  {
+    if (pixels.isEmpty()) return {};
+    if (!useClassic(qMax(pixels.width(), pixels.height())) || original_.isNull()) {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+      return modern_.pixmap(pixels, 1.0, mode, state);
+#else
+      return modern_.pixmap(pixels / scale, mode, state);
+#endif
+    }
+
+    const QSize native = original_.availableSizes().value(0);
+    QPixmap source = original_.pixmap(native, mode, state);
+    if (source.isNull()) return modern_.pixmap(pixels / scale, mode, state);
+    if (source.size() == pixels) return source;
+
+    // Reuse resized variants across repaints, including disabled actions.
+    const QString key = QStringLiteral("nqrss-classic-%1-%2-%3-%4")
+        .arg(source.cacheKey()).arg(pixels.width()).arg(pixels.height()).arg(int(style));
+    QPixmap result;
+    if (QPixmapCache::find(key, &result)) return result;
+    source.setDevicePixelRatio(1);
+    // Automatic keeps native 16 px artwork centred in 17 and 18 px slots.
+    // Classic also supports enlargement to arbitrary toolbar sizes.
+    if (style == Style::Classic || source.width() > pixels.width() || source.height() > pixels.height())
+      source = source.scaled(pixels, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    if (source.size() == pixels) {
+      result = source;
+    } else {
+      result = QPixmap(pixels);
+      result.fill(Qt::transparent);
+      QPainter painter(&result);
+      painter.drawPixmap((pixels.width() - source.width()) / 2,
+                         (pixels.height() - source.height()) / 2, source);
+    }
+    QPixmapCache::insert(key, result);
+    return result;
+  }
+
+  QIcon modern_;
+  QIcon original_;
+};
+
+QIcon icon(const QString &path)
+{
+  if (style == Style::Modern || !path.startsWith(QStringLiteral(":/icons/"))) return QIcon(path);
+  const QString classic = classicPath(path);
+  if (!QFile::exists(classic)) return QIcon(path);
+  return QIcon(new Engine(path, classic));
+}
+}

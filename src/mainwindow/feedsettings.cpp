@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "mainwindow.h"
+#include "widgets/appicon.h"
 #include "database/transaction.h"
 #include "database/credentialstore.h"
 #include "network/credentialscope.h"
@@ -486,9 +487,9 @@ void MainWindow::showFeedPropertiesDlg()
     icon.loadFromData(QByteArray::fromBase64(byteArray));
     feedPropertiesDialog->setWindowIcon(icon);
   } else if (isFeed) {
-    feedPropertiesDialog->setWindowIcon(QPixmap(":/icons/feed-default"));
+    feedPropertiesDialog->setWindowIcon(QPixmap(AppIcon::imagePath(":/icons/feed-default")));
   } else {
-    feedPropertiesDialog->setWindowIcon(QPixmap(":/icons/folder"));
+    feedPropertiesDialog->setWindowIcon(QPixmap(AppIcon::imagePath(":/icons/folder")));
   }
   properties.general.image = QByteArray::fromBase64(byteArray);
 

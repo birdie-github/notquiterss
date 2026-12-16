@@ -4269,8 +4269,38 @@ Details:
     </message>
     <message>
         <location filename="../../../src/preferences/optionsdialog.cpp" line="59"/>
-        <source>Fonts &amp; Colors</source>
-        <translation>Шрифты и цвета</translation>
+        <source>Appearance</source>
+        <translation>Внешний вид</translation>
+    </message>
+    <message>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="90"/>
+        <source>Application theme:</source>
+        <translation>Тема приложения:</translation>
+    </message>
+    <message>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="99"/>
+        <source>Icon style:</source>
+        <translation>Стиль значков:</translation>
+    </message>
+    <message>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="101"/>
+        <source>Automatic</source>
+        <translation>Автоматически</translation>
+    </message>
+    <message>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="102"/>
+        <source>Classic</source>
+        <translation>Классический</translation>
+    </message>
+    <message>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="103"/>
+        <source>Modern</source>
+        <translation>Современный</translation>
+    </message>
+    <message>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="105"/>
+        <source>Automatic uses classic icons at small sizes and modern icons at larger sizes. Restart NotQuiteRSS to apply a change of icon style.</source>
+        <translation>В автоматическом режиме для маленьких значков используется классический стиль, а для крупных — современный. Чтобы применить новый стиль значков, перезапустите NotQuiteRSS.</translation>
     </message>
     <message>
         <location filename="../../../src/preferences/optionsdialog.cpp" line="60"/>
@@ -4364,7 +4394,7 @@ Details:
         <translation>Показывать переключатель дерева лент</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="39"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="111"/>
         <source>Show default RSS icon instead of each feed&apos;s icon</source>
         <translation>Показывать стандартный значок RSS вместо значков отдельных лент</translation>
     </message>

@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "itemcondition.h"
+#include "widgets/appicon.h"
 
 ItemCondition::ItemCondition(QWidget * parent)
   : QWidget(parent)
@@ -40,11 +41,11 @@ ItemCondition::ItemCondition(QWidget * parent)
   currentIndexChanged(comboBox1_->currentIndex());
 
   addButton_ = new ToolButton(this);
-  addButton_->setIcon(QIcon(":/icons/item-add-small"));
+  addButton_->setIcon(AppIcon::icon(":/icons/item-add-small"));
   addButton_->setToolTip(tr("Add Condition"));
   addButton_->setAutoRaise(true);
   deleteButton_ = new ToolButton(this);
-  deleteButton_->setIcon(QIcon(":/icons/filter-row-remove"));
+  deleteButton_->setIcon(AppIcon::icon(":/icons/filter-row-remove"));
   deleteButton_->setToolTip(tr("Delete Condition"));
   deleteButton_->setAutoRaise(true);
 

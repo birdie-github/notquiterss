@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "mainwindow.h"
+#include "widgets/appicon.h"
 
 #include "app/aboutdialog.h"
 #include "articles/cleanup/cleanupwizard.h"
@@ -895,7 +896,7 @@ void MainWindow::showDownloadManager(bool activate)
     widget = new NewsTabWidget(this, NewsTabWidget::TabTypeDownloads);
     indexTab = addTab(widget);
     QPixmap iconTab;
-    iconTab.load(":/icons/download");
+    iconTab.load(AppIcon::imagePath(":/icons/download"));
     widget->newsIconTitle_->setPixmap(iconTab);
     widget->retranslateStrings();
   }

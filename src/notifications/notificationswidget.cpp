@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "notificationswidget.h"
+#include "widgets/appicon.h"
 #include <utility>
 #include <QPointer>
 #include <QScreen>
@@ -160,17 +161,17 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
 
   ToolButton *markAllReadButton_ = new ToolButton(this);
   markAllReadButton_->setToolTip(tr("Mark All News Read"));
-  markAllReadButton_->setIcon(QIcon(":/icons/mark-read-all"));
+  markAllReadButton_->setIcon(AppIcon::icon(":/icons/mark-read-all"));
   markAllReadButton_->setAutoRaise(true);
   markAllReadButton_->setStyleSheet("background: none;");
   prevButton_ = new ToolButton(this);
-  prevButton_->setIcon(QIcon(":/icons/arrow-left"));
+  prevButton_->setIcon(AppIcon::icon(":/icons/arrow-left"));
   prevButton_->setToolTip(tr("Previous Page"));
   prevButton_->setEnabled(false);
   prevButton_->setAutoRaise(true);
   prevButton_->setStyleSheet("background: none;");
   nextButton_ = new ToolButton(this);
-  nextButton_->setIcon(QIcon(":/icons/arrow-right"));
+  nextButton_->setIcon(AppIcon::icon(":/icons/arrow-right"));
   nextButton_->setToolTip(tr("Next Page"));
   nextButton_->setAutoRaise(true);
   nextButton_->setStyleSheet("background: none;");
@@ -245,7 +246,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
         if (!byteArray.isNull()) {
           icon.loadFromData(QByteArray::fromBase64(byteArray));
         } else {
-          icon.load(":/icons/feed-default");
+          icon.load(AppIcon::imagePath(":/icons/feed-default"));
         }
       } else {
         continue;
@@ -331,7 +332,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
         } else countItems++;
 
         FeedItem *feedItem = new FeedItem(widthList, this);
-        feedItem->setIcon(QPixmap(":/icons/feed-default"));
+        feedItem->setIcon(QPixmap(AppIcon::imagePath(":/icons/feed-default")));
         feedItem->setFontTitle(QFont(fontFamily, fontSize, -1, true));
         feedItem->setColorText(textColor);
         feedItem->setTitle(QString("Title Feed %1").arg(i+1), 9);
@@ -345,7 +346,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
             countItems = 2;
 
             FeedItem *feedItem = new FeedItem(widthList, this);
-            feedItem->setIcon(QPixmap(":/icons/feed-default"));
+            feedItem->setIcon(QPixmap(AppIcon::imagePath(":/icons/feed-default")));
             feedItem->setFontTitle(QFont(fontFamily, fontSize, -1, true));
             feedItem->setColorText(textColor);
             feedItem->setTitle(QString("Title Feed %1").arg(i+1), 9);
@@ -359,7 +360,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
         newsItem->setFontText(QFont(fontFamily, fontSize, QFont::Bold));
         newsItem->setColorText(textColor, linkColor);
         newsItem->setText("Test News Test News Test News Test News Test News");
-        newsItem->iconLabel_->setPixmap(QPixmap(":/icons/feed-default"));
+        newsItem->iconLabel_->setPixmap(QPixmap(AppIcon::imagePath(":/icons/feed-default")));
         newsItem->iconLabel_->setToolTip(QString("Title Feed %1").arg(i+1));
         newsItem->readButton_->setVisible(showButtonMarkReadNotify);
         newsItem->iconLabel_->setVisible(showIconFeedNotify);

@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#ifndef APPICON_H
+#define APPICON_H
+
+#include <QIcon>
+
+namespace AppIcon {
+void initialize(const QString &id);
+QIcon icon(const QString &path);
+QString imagePath(const QString &path, int physicalSize = 0);
+}
+#endif

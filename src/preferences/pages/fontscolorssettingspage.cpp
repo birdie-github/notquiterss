@@ -7,6 +7,10 @@
 #include "preferences/optionspagebuilder.h"
 
 #include <QApplication>
+#include <QCheckBox>
+#include <QComboBox>
+#include <QFormLayout>
+#include <QLabel>
 #include <QColorDialog>
 #include <QFontDialog>
 #include <QHBoxLayout>
@@ -81,6 +85,40 @@ FontsColorsSettingsPage::FontsColorsSettingsPage(QWidget *parent,
                                                  int pageIndex)
   : QTabWidget(parent)
 {
+  auto *general = new QWidget(this);
+  auto *form = new QFormLayout(general);
+  const QString themeTitle = OptionsDialog::tr("Application theme:");
+  theme_ = new QComboBox(general);
+  for (const auto &style : mainApp->applicationStyles())
+    theme_->addItem(QCoreApplication::translate("MainWindow", style.name.toUtf8().constData()), style.id);
+  const auto &active = mainApp->applicationStyle();
+  if (theme_->findData(active.id) < 0)
+    theme_->addItem(active.name, active.id);
+  form->addRow(themeTitle, theme_);
+
+  const QString iconTitle = OptionsDialog::tr("Icon style:");
+  iconStyle_ = new QComboBox(general);
+  iconStyle_->addItem(OptionsDialog::tr("Automatic"), QStringLiteral("automatic"));
+  iconStyle_->addItem(OptionsDialog::tr("Classic"), QStringLiteral("classic"));
+  iconStyle_->addItem(OptionsDialog::tr("Modern"), QStringLiteral("modern"));
+  form->addRow(iconTitle, iconStyle_);
+  auto *hint = new QLabel(OptionsDialog::tr(
+      "Automatic uses classic icons at small sizes and modern icons at larger sizes. "
+      "Restart NotQuiteRSS to apply a change of icon style."), general);
+  hint->setWordWrap(true);
+  form->addRow(hint);
+  defaultIconFeeds_ = new QCheckBox(
+      OptionsDialog::tr("Show default RSS icon instead of each feed's icon"), general);
+  form->addRow(defaultIconFeeds_);
+  if (searchEntries && pageIndex >= 0) {
+    searchEntries->append({pageIndex, General, themeTitle, {}, QStringLiteral("theme light dark system"), theme_});
+    searchEntries->append({pageIndex, General, iconTitle, hint->text(),
+                           QStringLiteral("icons automatic classic modern PNG SVG"), iconStyle_});
+    searchEntries->append({pageIndex, General, defaultIconFeeds_->text(), {},
+                           QStringLiteral("favicon"), defaultIconFeeds_});
+  }
+  addTab(general, OptionsDialog::tr("General"));
+
   //! tab "Fonts"
   fontsTree_ = new QTreeWidget(this);
   fontsTree_->setObjectName(QStringLiteral("fontTree"));
@@ -102,7 +140,7 @@ FontsColorsSettingsPage::FontsColorsSettingsPage(QWidget *parent,
         new QTreeWidgetItem(QStringList{QString::number(i), fontTitle}));
     if (searchEntries && pageIndex >= 0) {
       searchEntries->append({
-          pageIndex, 0, fontTitle, QString(),
+          pageIndex, Fonts, fontTitle, QString(),
           OptionsDialog::tr("Fonts") + QStringLiteral(" typography size family"),
           this, i});
     }
@@ -199,7 +237,7 @@ FontsColorsSettingsPage::FontsColorsSettingsPage(QWidget *parent,
       if (!firstColor) firstColor = item;
       if (searchEntries && pageIndex >= 0) {
         searchEntries->append({
-            pageIndex, 1, label, QString(),
+            pageIndex, Colors, label, QString(),
             OptionsDialog::tr("Colors") + QLatin1Char(' ') + currentColorSection
                 + QStringLiteral(" theme palette"),
             this, entry.optionId});

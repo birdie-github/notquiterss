@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "mainwindow.h"
+#include "widgets/appicon.h"
 #include "common/common.h"
 #include "network/cookiesdialog.h"
 #include "customizetoolbardialog.h"
@@ -187,7 +188,7 @@ void MainWindow::createToolBarNull()
 {
   pushButtonNull_ = new QPushButton(this);
   pushButtonNull_->setObjectName("pushButtonNull");
-  pushButtonNull_->setIcon(QIcon(":/icons/feed-pane-toggle-right"));
+  pushButtonNull_->setIcon(AppIcon::icon(":/icons/feed-pane-toggle-right"));
   pushButtonNull_->setFixedWidth(6);
   pushButtonNull_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
   pushButtonNull_->setFocusPolicy(Qt::NoFocus);
@@ -250,7 +251,7 @@ void MainWindow::createTabBarWidget()
 {
   mainMenuButton_ = new ToolButton(this);
   mainMenuButton_->setObjectName("mainMenuButton");
-  mainMenuButton_->setIcon(QIcon(":/icons/main-menu"));
+  mainMenuButton_->setIcon(AppIcon::icon(":/icons/main-menu"));
 
   tabBar_ = new TabBar();
   // The enclosing row draws the separator across the tabs and side controls.
@@ -591,7 +592,7 @@ void MainWindow::createActions()
     if (spec.objectName)
       action->setObjectName(QString::fromLatin1(spec.objectName));
     if (spec.iconPath)
-      action->setIcon(QIcon(QString::fromLatin1(spec.iconPath)));
+      action->setIcon(AppIcon::icon(QString::fromLatin1(spec.iconPath)));
     if (spec.flags & UiBindings::Checkable)
       action->setCheckable(true);
     if (spec.flags & UiBindings::Checked)
@@ -946,7 +947,7 @@ void MainWindow::createMenu()
   newsLabelMenu_ = new QMenu(this);
   newsLabelMenu_->addActions(newsLabelGroup_->actions());
   newsLabelMenuAction_ = new QAction(this);
-  newsLabelMenuAction_->setIcon(QIcon(":/icons/label-orange"));
+  newsLabelMenuAction_->setIcon(AppIcon::icon(":/icons/label-orange"));
   newsLabelAction_->setMenu(newsLabelMenu_);
   newsLabelMenuAction_->setMenu(newsLabelMenu_);
 
@@ -954,7 +955,7 @@ void MainWindow::createMenu()
   shareMenu_->addActions(shareGroup_->actions());
   shareMenuAct_ = new QAction(this);
   shareMenuAct_->setObjectName("shareMenuAct");
-  shareMenuAct_->setIcon(QIcon(":/icons/share"));
+  shareMenuAct_->setIcon(AppIcon::icon(":/icons/share"));
   shareMenuAct_->setMenu(shareMenu_);
   this->addAction(shareMenuAct_);
 
@@ -1000,7 +1001,7 @@ void MainWindow::createMenu()
   browserZoomGroup_->addAction(zoomTo100Act_);
 
   browserZoomMenu_ = new QMenu(this);
-  browserZoomMenu_->setIcon(QIcon(":/icons/zoom"));
+  browserZoomMenu_->setIcon(AppIcon::icon(":/icons/zoom"));
   browserZoomMenu_->addActions(browserZoomGroup_->actions());
   browserZoomMenu_->insertSeparator(zoomTo100Act_);
 

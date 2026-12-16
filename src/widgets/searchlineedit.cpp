@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "searchlineedit.h"
+#include "widgets/appicon.h"
 
 #include <QAction>
 #include <QKeyEvent>
@@ -23,7 +24,7 @@ SearchLineEdit::SearchLineEdit(const QString &defaultButtonIcon,
   findButton_ = new QToolButton(this);
   findButton_->setFocusPolicy(Qt::NoFocus);
   const QPixmap findPixmap(defaultButtonIcon_);
-  findButton_->setIcon(QIcon(findPixmap));
+  findButton_->setIcon(AppIcon::icon(defaultButtonIcon_));
   findButton_->setIconSize(findPixmap.size());
   findButton_->setCursor(Qt::ArrowCursor);
   findButton_->setStyleSheet(QStringLiteral("QToolButton { border: none; padding: 0px; background: none; }"));
@@ -34,7 +35,7 @@ SearchLineEdit::SearchLineEdit(const QString &defaultButtonIcon,
   clearButton_ = new QToolButton(this);
   clearButton_->setFocusPolicy(Qt::NoFocus);
   const QPixmap clearPixmap(QStringLiteral(":/icons/clear"));
-  clearButton_->setIcon(QIcon(clearPixmap));
+  clearButton_->setIcon(AppIcon::icon(QStringLiteral(":/icons/clear")));
   clearButton_->setIconSize(clearPixmap.size());
   clearButton_->setCursor(Qt::ArrowCursor);
   clearButton_->setStyleSheet(QStringLiteral("QToolButton { border: none; padding: 0px; background: none; }"));
@@ -64,7 +65,7 @@ QAction *SearchLineEdit::addSearchAction(const QString &objectName,
   if (separatorBefore) findMenu_->addSeparator();
   auto *action = new QAction(this);
   action->setObjectName(objectName);
-  if (!menuIconPath.isEmpty()) action->setIcon(QIcon(menuIconPath));
+  if (!menuIconPath.isEmpty()) action->setIcon(AppIcon::icon(menuIconPath));
   action->setCheckable(true);
   if (checked) action->setChecked(true);
   if (!buttonIconPath.isEmpty()) buttonIcons_.insert(action, buttonIconPath);
@@ -145,7 +146,7 @@ void SearchLineEdit::slotMenuFind()
 
 void SearchLineEdit::slotSelectFind(QAction *act)
 {
-  findButton_->setIcon(QIcon(buttonIcons_.value(act, defaultButtonIcon_)));
+  findButton_->setIcon(AppIcon::icon(buttonIcons_.value(act, defaultButtonIcon_)));
   setPlaceholderLabel(act->text());
   emit signalSelectFind();
 }

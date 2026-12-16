@@ -25,6 +25,7 @@
 **
 ****************************************************************************/
 #include "lineedit.h"
+#include "widgets/appicon.h"
 
 #include <QToolButton>
 #include <QStyle>
@@ -36,7 +37,7 @@ LineEdit::LineEdit(QWidget *parent, const QString &text)
   clearButton = new QToolButton(this);
   clearButton->setFocusPolicy(Qt::NoFocus);
   QPixmap pixmap(":/icons/clear");
-  clearButton->setIcon(QIcon(pixmap));
+  clearButton->setIcon(AppIcon::icon(QStringLiteral(":/icons/clear")));
   clearButton->setIconSize(pixmap.size());
   clearButton->setCursor(Qt::ArrowCursor);
   clearButton->setStyleSheet("QToolButton { border: none; padding: 0px; background: none; }");

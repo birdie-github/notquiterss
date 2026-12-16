@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "mainwindow.h"
+#include "widgets/appicon.h"
 #include "preferences/applicationstyle.h"
 #include "preferences/pages/browsersettingspage.h"
 #include "preferences/pages/feedssettingspage.h"
@@ -160,7 +161,7 @@ const MainWindow::SettingBindings::BoolCheckSetting MainWindow::SettingBindings:
   { "openNewTabNextToActive",   &MainWindow::openNewTabNextToActive_,   false, OPT_PAGE_WIDGET(generalPage, openNewTabNextToActive_),   OptionsDialog::PageGeneral },
   { "hideFeedsOpenTab",         &MainWindow::hideFeedsOpenTab_,         false, OPT_PAGE_WIDGET(generalPage, hideFeedsOpenTab_),         OptionsDialog::PageGeneral },
   { "showToggleFeedsTree",      &MainWindow::showToggleFeedsTree_,      true,  OPT_PAGE_WIDGET(generalPage, showToggleFeedsTree_),      OptionsDialog::PageGeneral },
-  { "defaultIconFeeds",         &MainWindow::defaultIconFeeds_,         false, OPT_PAGE_WIDGET(generalPage, defaultIconFeeds_),         OptionsDialog::PageGeneral },
+  { "defaultIconFeeds",         &MainWindow::defaultIconFeeds_,         false, OPT_PAGE_WIDGET(fontsColorsPage, defaultIconFeeds_),     OptionsDialog::PageFontsColors },
   { "singleClickTray",          &MainWindow::singleClickTray_,          false, OPT_PAGE_WIDGET(traySystemPage, singleClickTray_),       OptionsDialog::PageSystemTray },
   { "clearStatusNew",           &MainWindow::clearStatusNew_,           true,  OPT_PAGE_WIDGET(traySystemPage, clearStatusNew_),        OptionsDialog::PageSystemTray },
   { "emptyWorking",             &MainWindow::emptyWorking_,             true,  OPT_PAGE_WIDGET(traySystemPage, emptyWorking_),          OptionsDialog::PageSystemTray },
@@ -347,11 +348,11 @@ void MainWindow::loadSettings()
   switch (newsLayout_) {
   case 1:
     newspaperLayoutAct_->setChecked(true);
-    layoutToggle_->setIcon(QIcon(":/icons/layout-newspaper"));
+    layoutToggle_->setIcon(AppIcon::icon(":/icons/layout-newspaper"));
     break;
   default:
     classicLayoutAct_->setChecked(true);
-    layoutToggle_->setIcon(QIcon(":/icons/layout-classic"));
+    layoutToggle_->setIcon(AppIcon::icon(":/icons/layout-classic"));
   }
   connect(layoutGroup_, &QActionGroup::triggered, this, QOverload<QAction*>::of(&MainWindow::setNewsLayout));
 
@@ -423,11 +424,11 @@ void MainWindow::loadSettings()
   bool showCategories = stateSettings.value("NewsCategoriesTreeVisible", true).toBool();
   categoriesTree_->setVisible(showCategories);
   if (showCategories) {
-    showCategoriesButton_->setIcon(QIcon(":/icons/categories-pane-hide"));
+    showCategoriesButton_->setIcon(AppIcon::icon(":/icons/categories-pane-hide"));
     showCategoriesButton_->setToolTip(tr("Hide Categories"));
     feedsSplitter_->restoreState(feedsWidgetSplitterState_);
   } else {
-    showCategoriesButton_->setIcon(QIcon(":/icons/categories-pane-show"));
+    showCategoriesButton_->setIcon(AppIcon::icon(":/icons/categories-pane-show"));
     showCategoriesButton_->setToolTip(tr("Show Categories"));
     QList <int> sizes;
     sizes << virtualDesktopSize().height() << 20;
@@ -678,6 +679,8 @@ void MainWindow::initOptionPage(int page)
     break;
   case OptionsDialog::PageFontsColors: {
     auto *p = optionsDialog_->fontsColorsPage();
+    selectComboData(p->theme_, mainApp->applicationStyle().id);
+    selectComboData(p->iconStyle_, AppSettings::iconStyle.get());
     for (int row = 0; row < kFontOptionCount; ++row)
       p->setFontOptionValue(row, fontForOption(row));
     for (int row = 0; row < kColorOptionCount; ++row)
@@ -876,7 +879,6 @@ void MainWindow::showOptionDlg(int index)
   if (optionsDialog_->isPageSaveEligible(OptionsDialog::PageGeneral)) {
     auto *p = optionsDialog_->generalPage();
     showSplashScreen_ = p->showSplashScreen_->isChecked();
-    feedsModel_->defaultIconFeeds_ = defaultIconFeeds_;
     feedsView_->autocollapseFolder_ = p->autocollapseFolder_->isChecked();
     pushButtonNull_->setVisible(showToggleFeedsTree_);
 #ifdef NQRSS_ENABLE_DONATE_BUTTON
@@ -952,8 +954,12 @@ void MainWindow::showOptionDlg(int index)
     mainApp->setTranslateApplication();
   }
 
+  QString themeId = mainApp->applicationStyle().id;
   if (optionsDialog_->isPageSaveEligible(OptionsDialog::PageFontsColors)) {
     auto *p = optionsDialog_->fontsColorsPage();
+    feedsModel_->defaultIconFeeds_ = defaultIconFeeds_;
+    themeId = p->theme_->currentData().toString();
+    AppSettings::iconStyle.set(p->iconStyle_->currentData().toString());
     for (int row = 0; row < kFontOptionCount; ++row) {
       const QFont selected = p->fontOptionValue(row);
       QFont font = fontForOption(row);
@@ -976,6 +982,12 @@ void MainWindow::showOptionDlg(int index)
   delete optionsDialog_;
   optionsDialog_ = nullptr;
 
+  const bool themeChanged = themeId != mainApp->applicationStyle().id;
+  if (themeChanged) {
+    mainApp->applyApplicationStyle(themeId);
+    applyThemeColors(true);
+  }
+
   AppSettings::autoUpdatefeedsStartUp.set(updateFeedsStartUp);
 
   saveSettings();
@@ -988,7 +1000,7 @@ void MainWindow::showOptionDlg(int index)
       currentNewsTab->newsHeader_->captureColumnLayout(currentNewsTab);
     currentNewsTab->setSettings(false);
   }
-  refreshApplicationAppearance();
+  if (!themeChanged) refreshApplicationAppearance();
   qInfo().noquote() << QStringLiteral("[perf] MainWindow::showOptionDlg apply: %1 ms")
       .arg(applyTimer.elapsed());
 }

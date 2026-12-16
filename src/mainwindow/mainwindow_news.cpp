@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "mainwindow.h"
+#include "widgets/appicon.h"
 
 #include "database/database.h"
 #include "articles/feedreadstate.h"
@@ -173,8 +174,8 @@ void MainWindow::setNewsFilter(QAction* pAct, bool clicked)
   currentNewsTab->loadNewspaper();
 
   // Set icon right before user click
-  if (pAct->objectName() == "filterNewsAll_") newsFilter_->setIcon(QIcon(":/icons/filter-inactive"));
-  else newsFilter_->setIcon(QIcon(":/icons/filter-active"));
+  if (pAct->objectName() == "filterNewsAll_") newsFilter_->setIcon(AppIcon::icon(":/icons/filter-inactive"));
+  else newsFilter_->setIcon(AppIcon::icon(":/icons/filter-active"));
 
   // Set focus on previous displayed feed, if user click has been
   if (clicked) {
@@ -460,10 +461,10 @@ void MainWindow::setNewsLayout(QAction *action)
   newsLayout_ = action->data().toInt();
   switch (newsLayout_) {
   case 1:
-    layoutToggle_->setIcon(QIcon(":/icons/layout-newspaper"));
+    layoutToggle_->setIcon(AppIcon::icon(":/icons/layout-newspaper"));
     break;
   default:
-    layoutToggle_->setIcon(QIcon(":/icons/layout-classic"));
+    layoutToggle_->setIcon(AppIcon::icon(":/icons/layout-classic"));
   }
   currentNewsTab->setNewsLayout();
 }
@@ -553,10 +554,10 @@ void MainWindow::creatFeedTab(int feedId, int feedParId)
     QPixmap iconTab;
     QByteArray byteArray = q.value(1).toByteArray();
     if (!isFeed) {
-      iconTab.load(":/icons/folder");
+      iconTab.load(AppIcon::imagePath(":/icons/folder"));
     } else {
       if (byteArray.isNull() || defaultIconFeeds_) {
-        iconTab.load(":/icons/feed-default");
+        iconTab.load(AppIcon::imagePath(":/icons/feed-default"));
       } else if (isFeed) {
         iconTab.loadFromData(QByteArray::fromBase64(byteArray));
       }

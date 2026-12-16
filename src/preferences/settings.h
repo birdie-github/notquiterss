@@ -84,6 +84,7 @@ constexpr Setting<bool> returnFocusAfterLink = {"Settings/returnFocusAfterLink",
 constexpr Setting<bool> returnFocusWaylandWarningShown = {"Settings/returnFocusWaylandWarningShown", false};
 constexpr Setting<bool> highQualityImageScaling = {"Settings/highQualityImageScaling", false};
 
+extern const Setting<QString> iconStyle;
 extern const Setting<QString> toolBarStyle;
 inline constexpr int minToolBarIconSize = 16;
 inline constexpr int maxToolBarIconSize = 64;

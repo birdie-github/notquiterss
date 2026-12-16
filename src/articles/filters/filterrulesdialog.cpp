@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "filterrulesdialog.h"
+#include "widgets/appicon.h"
 #include "database/transaction.h"
 #include <utility>
 
@@ -163,7 +164,7 @@ FilterRulesDialog::FilterRulesDialog(QWidget *parent, int filterId, int feedId)
   mainSpliter->addWidget(scopeWidget);
 
   QLabel *iconWarning = new QLabel(this);
-  iconWarning->setPixmap(QPixmap(":/icons/warning"));
+  iconWarning->setPixmap(QPixmap(AppIcon::imagePath(":/icons/warning")));
   textWarning_ = new QLabel(this);
   QFont font = textWarning_->font();
   font.setBold(true);

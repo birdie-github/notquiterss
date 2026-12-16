@@ -38,6 +38,7 @@
 #include "preferences/pages/systemtraysettingspage.h"
 #include "settings.h"
 
+#include <QComboBox>
 #include <QElapsedTimer>
 #include <QGuiApplication>
 #include <QScreen>
@@ -56,7 +57,7 @@ const OptionsDialog::PageDescriptor OptionsDialog::kPages[OptionsDialog::PageCou
   { QT_TR_NOOP("Notifications"),      &OptionsDialog::createNotifierWidget,           nullptr },
   { QT_TR_NOOP("Passwords"),          &OptionsDialog::createPasswordsWidget,          &OptionsDialog::loadPasswords },
   { QT_TR_NOOP("Language"),           &OptionsDialog::createLanguageWidget,           &OptionsDialog::loadLanguages },
-  { QT_TR_NOOP("Fonts & Colors"),     &OptionsDialog::createFontsColorsWidget,        nullptr },
+  { QT_TR_NOOP("Appearance"),         &OptionsDialog::createFontsColorsWidget,        nullptr },
   { QT_TR_NOOP("Keyboard Shortcuts"), &OptionsDialog::createShortcutWidget,           &OptionsDialog::loadShortcuts },
   { QT_TR_NOOP("Database Backup"),    &OptionsDialog::createBackupWidget,             nullptr },
 };
@@ -242,6 +243,17 @@ void OptionsDialog::acceptDialog()
 {
   if (isPageSaveEligible(PageNetwork) && networkPage_ && !networkPage_->validate()) return;
   if (isPageSaveEligible(PageBrowser) && browserPage_ && !browserPage_->validate()) return;
+
+  if (isPageSaveEligible(PageFontsColors) &&
+      fontsColorsPage_->theme_->currentData().toString() != mainApp->applicationStyle().id) {
+    bool custom = !mainApp->mainWindow()->customColorRows_.isEmpty();
+    for (int row = 0; !custom && row < MainWindow::kColorOptionCount; ++row)
+      custom = fontsColorsPage_->colorOptionValue(row) != mainApp->mainWindow()->defaultColorForOption(row);
+    if (custom && QMessageBox::question(this, MainWindow::tr("Change application theme"),
+          MainWindow::tr("Changing the application theme will reset your custom colors. Continue?"),
+          QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
+      return;
+  }
 
   const bool labels = isPageSaveEligible(PageLabels) && labelsPage_ &&
                       !labelsPage_->modifiedIds().isEmpty();
@@ -574,7 +586,7 @@ void OptionsDialog::jumpToSearchEntry(int entryIndex)
     if (!entry.target) return;
 
     if (entry.target == fontsColorsPage_) {
-      if (entry.subTab == 0) {
+      if (entry.subTab == FontsColorsSettingsPage::Fonts) {
         fontsColorsPage_->selectFontItem(entry.itemId);
       } else {
         fontsColorsPage_->selectColorOption(entry.itemId);

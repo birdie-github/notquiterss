@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "categoriestreewidget.h"
+#include "widgets/appicon.h"
 #include "common/common.h"
 #include "widgets/delegatewithoutfocus.h"
 #include "newstabwidget.h"
@@ -53,22 +54,22 @@ CategoriesTreeWidget::CategoriesTreeWidget(QWidget * parent)
   treeItem.clear();
   treeItem << tr("Unread") << QString::number(NewsTabWidget::TabTypeUnread) << "-1";
   QTreeWidgetItem *treeWidgetItem = new QTreeWidgetItem(treeItem);
-  treeWidgetItem->setIcon(0, QIcon(":/icons/folder-unread"));
+  treeWidgetItem->setIcon(0, AppIcon::icon(":/icons/folder-unread"));
   addTopLevelItem(treeWidgetItem);
   treeItem.clear();
   treeItem << tr("Starred") << QString::number(NewsTabWidget::TabTypeStar) << "-1";
   treeWidgetItem = new QTreeWidgetItem(treeItem);
-  treeWidgetItem->setIcon(0, QIcon(":/icons/folder-starred"));
+  treeWidgetItem->setIcon(0, AppIcon::icon(":/icons/folder-starred"));
   addTopLevelItem(treeWidgetItem);
   treeItem.clear();
   treeItem << tr("Deleted") << QString::number(NewsTabWidget::TabTypeDel) << "-1";
   treeWidgetItem = new QTreeWidgetItem(treeItem);
-  treeWidgetItem->setIcon(0, QIcon(":/icons/article-deleted"));
+  treeWidgetItem->setIcon(0, AppIcon::icon(":/icons/article-deleted"));
   addTopLevelItem(treeWidgetItem);
   treeItem.clear();
   treeItem << tr("Labels") << QString::number(NewsTabWidget::TabTypeLabel) << "0";
   treeWidgetItem = new QTreeWidgetItem(treeItem);
-  treeWidgetItem->setIcon(0, QIcon(":/icons/label-orange"));
+  treeWidgetItem->setIcon(0, AppIcon::icon(":/icons/label-orange"));
   addTopLevelItem(treeWidgetItem);
 
   QSqlQuery q;

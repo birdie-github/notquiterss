@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "labeldialog.h"
+#include "widgets/appicon.h"
 #include "mainwindow/mainwindow.h"
 
 LabelDialog::LabelDialog(QWidget *parent)
@@ -28,7 +29,7 @@ LabelDialog::LabelDialog(QWidget *parent)
 
   QMenu *iconMenu = new QMenu(this);
   for (int i = 0; i < 6; i++) {
-    iconMenu->addAction(QIcon(MainWindow::defaultLabelIcon(i)),
+    iconMenu->addAction(AppIcon::icon(MainWindow::defaultLabelIcon(i)),
                         MainWindow::trNameLabels().at(i));
   }
   iconMenu->addSeparator();

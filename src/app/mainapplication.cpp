@@ -27,6 +27,7 @@
 #include "globals.h"
 #include "network/networkmanager.h"
 #include "preferences/settings.h"
+#include "widgets/appicon.h"
 #include "splashscreen.h"
 #include "feeds/update/updatefeeds.h"
 #include "projectmetadata.h"
@@ -142,6 +143,7 @@ MainApplication::MainApplication(int &argc, char **argv)
   stepTimer.start();
 
   createSettings();
+  AppIcon::initialize(AppSettings::iconStyle.get());
   setTranslateApplication();
   const qint64 settingsMs = stepTimer.elapsed();
   // Run before applying the theme (which saves settings), replacing a pending

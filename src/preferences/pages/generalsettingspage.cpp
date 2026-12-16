@@ -36,8 +36,6 @@ GeneralSettingsPage::GeneralSettingsPage(QWidget *parent,
           QStringLiteral("sidebar panel collapse"));
   b.check(showToggleFeedsTree_, OptionsDialog::tr("Show feeds tree toggle"), QString(),
           QStringLiteral("sidebar panel button"));
-  b.check(defaultIconFeeds_, OptionsDialog::tr("Show default RSS icon instead of each feed's icon"), QString(),
-          QStringLiteral("favicon"));
   b.check(autocollapseFolder_, OptionsDialog::tr("Automatically collapse folders"), QString(),
           QStringLiteral("tree expand"));
   b.check(showCloseButtonTab_, OptionsDialog::tr("Show a close button on each tab"), QString(),

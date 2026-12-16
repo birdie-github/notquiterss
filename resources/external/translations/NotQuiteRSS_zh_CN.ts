@@ -4269,8 +4269,38 @@ Details:
     </message>
     <message>
         <location filename="../../../src/preferences/optionsdialog.cpp" line="59"/>
-        <source>Fonts &amp; Colors</source>
-        <translation>字体 &amp; 颜色</translation>
+        <source>Appearance</source>
+        <translation>外观</translation>
+    </message>
+    <message>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="90"/>
+        <source>Application theme:</source>
+        <translation>应用主题：</translation>
+    </message>
+    <message>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="99"/>
+        <source>Icon style:</source>
+        <translation>图标样式：</translation>
+    </message>
+    <message>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="101"/>
+        <source>Automatic</source>
+        <translation>自动</translation>
+    </message>
+    <message>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="102"/>
+        <source>Classic</source>
+        <translation>经典</translation>
+    </message>
+    <message>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="103"/>
+        <source>Modern</source>
+        <translation>现代</translation>
+    </message>
+    <message>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="105"/>
+        <source>Automatic uses classic icons at small sizes and modern icons at larger sizes. Restart NotQuiteRSS to apply a change of icon style.</source>
+        <translation>自动模式下，小图标使用经典样式，大图标使用现代样式。更改图标样式后，请重启 NotQuiteRSS 以使更改生效。</translation>
     </message>
     <message>
         <location filename="../../../src/preferences/optionsdialog.cpp" line="60"/>
@@ -4364,7 +4394,7 @@ Details:
         <translation>显示feeds 树切换</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="39"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="111"/>
         <source>Show default RSS icon instead of each feed&apos;s icon</source>
         <translation>显示默认 RSS 图标，而不是各订阅源的图标</translation>
     </message>

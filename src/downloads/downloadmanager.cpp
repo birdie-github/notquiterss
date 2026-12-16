@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "downloadmanager.h"
+#include "widgets/appicon.h"
 #include <utility>
 
 #include "app/mainapplication.h"
@@ -34,7 +35,7 @@ DownloadManager::DownloadManager(QWidget *parent)
   listWidget_ = new QListWidget();
   listWidget_->setFrameStyle(QFrame::NoFrame);
 
-  listClaerAct_ = new QAction(QIcon(":/icons/download-list-clear"), tr("Clear"), this);
+  listClaerAct_ = new QAction(AppIcon::icon(":/icons/download-list-clear"), tr("Clear"), this);
 
   QToolBar *toolBar = new QToolBar(this);
   toolBar->setObjectName("newsToolBar");

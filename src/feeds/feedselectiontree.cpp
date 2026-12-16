@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "feedselectiontree.h"
+#include "widgets/appicon.h"
 #include <QHeaderView>
 #include <QSqlQuery>
 #include <QSqlError>
@@ -20,7 +21,7 @@ bool populateTree(QTreeWidget *tree, const QSqlDatabase &db, bool defaultIcons,
   auto *root = new QTreeWidgetItem(tree, {rootTitle, QStringLiteral("0")});
   root->setData(0, IsFeedRole, false);
   if (mode == PopulateMode::FoldersOnly) {
-    root->setIcon(0, QIcon(QStringLiteral(":/icons/folder")));
+    root->setIcon(0, AppIcon::icon(QStringLiteral(":/icons/folder")));
     tree->setCurrentItem(root);
   } else {
     root->setCheckState(0, Qt::Unchecked);
@@ -56,15 +57,15 @@ bool populateTree(QTreeWidget *tree, const QSqlDatabase &db, bool defaultIcons,
       auto *item = new QTreeWidgetItem(parent, {q.value(0).toString(), QString::number(id)});
       item->setData(0, IsFeedRole, isFeed);
       if (mode == PopulateMode::FoldersOnly) {
-        item->setIcon(0, QIcon(QStringLiteral(":/icons/folder")));
+        item->setIcon(0, AppIcon::icon(QStringLiteral(":/icons/folder")));
         if (id == targetId) tree->setCurrentItem(item);
         parents.enqueue(item);
       } else {
         item->setCheckState(0, targetId != -1 && (targetId == id || targetId == parentId)
                             ? Qt::Checked : Qt::Unchecked);
         QPixmap icon;
-        if (!isFeed) icon.load(QStringLiteral(":/icons/folder"));
-        else if (q.value(2).isNull() || defaultIcons) icon.load(QStringLiteral(":/icons/feed-default"));
+        if (!isFeed) icon.load(AppIcon::imagePath(QStringLiteral(":/icons/folder")));
+        else if (q.value(2).isNull() || defaultIcons) icon.load(AppIcon::imagePath(QStringLiteral(":/icons/feed-default")));
         else icon.loadFromData(QByteArray::fromBase64(q.value(2).toByteArray()));
         item->setIcon(0, icon);
         if (!isFeed) parents.enqueue(item);

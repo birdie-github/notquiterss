@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "articleview.h"
+#include "widgets/appicon.h"
 #include "articlecontent.h"
 #include "articleimages.h"
 #include "lanczosscaler.h"
@@ -366,7 +367,7 @@ QVariant ArticleView::loadResource(int type, const QUrl &url) {
   if (imagesCache_.contains(url)) return imagesCache_.value(url);
   if (failed_.contains(url)) return placeholder();
   if (icon) {
-    const QImage image(QLatin1Char(':') + url.path());
+    const QImage image(AppIcon::imagePath(QLatin1Char(':') + url.path(), qRound(16 * devicePixelRatioF())));
     if (!image.isNull()) {
       imagesCache_.insert(url, image);
       return image;

@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "feeds/update/feeddate.h"
+#include "widgets/appicon.h"
 #include "database/transaction.h"
 #include "common/common.h"
 #include <utility>
@@ -566,7 +567,7 @@ void NewsTabWidget::setAutoLoadImages(bool apply)
   mainWindow_->autoLoadImagesToggle_->setText(autoLoadImages_ ? tr("Hide Images") : tr("Load Images"));
   mainWindow_->autoLoadImagesToggle_->setToolTip(autoLoadImages_ ?
       tr("Hide images in this article pane") : tr("Load images in this article pane"));
-  mainWindow_->autoLoadImagesToggle_->setIcon(QIcon(autoLoadImages_ ? ":/icons/image-auto-load-enabled" : ":/icons/image-auto-load-disabled"));
+  mainWindow_->autoLoadImagesToggle_->setIcon(AppIcon::icon(autoLoadImages_ ? ":/icons/image-auto-load-enabled" : ":/icons/image-auto-load-disabled"));
   if (apply) {
     if (mainWindow_->newsLayout_ == 1) loadNewspaper(RefreshWithPos);
     else updateArticleView(newsView_->currentIndex());

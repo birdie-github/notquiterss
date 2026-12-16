@@ -162,6 +162,7 @@ HEADERS += \
     src/common/common.h \
     src/feeds/update/feedxml.h \
     src/feeds/update/feeddate.h \
+    src/widgets/appicon.h \
     src/widgets/delegatewithoutfocus.h \
     src/widgets/dialog.h \
     src/widgets/lineedit.h \
@@ -258,6 +259,7 @@ SOURCES += \
     src/common/common.cpp \
     src/feeds/update/feedxml.cpp \
     src/feeds/update/feeddate.cpp \
+    src/widgets/appicon.cpp \
     src/widgets/delegatewithoutfocus.cpp \
     src/widgets/dialog.cpp \
     src/widgets/lineedit.cpp \

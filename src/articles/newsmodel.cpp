@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "feeds/update/feeddate.h"
+#include "widgets/appicon.h"
 #include "newsmodel.h"
 #include <utility>
 
@@ -41,17 +42,17 @@ QVariant NewsModel::data(const QModelIndex &index, int role) const
 
   if (role == Qt::DecorationRole) {
     if (QSqlTableModel::fieldIndex("read") == index.column()) {
-      static const QPixmap bulletNew(QStringLiteral(":/icons/article-new"));
-      static const QPixmap bulletUnread(QStringLiteral(":/icons/article-unread"));
-      static const QPixmap bulletRead(QStringLiteral(":/icons/article-read"));
+      static const QIcon bulletNew = AppIcon::icon(QStringLiteral(":/icons/article-new"));
+      static const QIcon bulletUnread = AppIcon::icon(QStringLiteral(":/icons/article-unread"));
+      static const QIcon bulletRead = AppIcon::icon(QStringLiteral(":/icons/article-read"));
       if (1 == QSqlTableModel::index(index.row(), fieldIndex("new")).data(Qt::EditRole).toInt())
         return bulletNew;
       else if (0 == index.data(Qt::EditRole).toInt())
         return bulletUnread;
       else return bulletRead;
     } else if (QSqlTableModel::fieldIndex("starred") == index.column()) {
-      static const QPixmap starOff(QStringLiteral(":/icons/article-unstarred"));
-      static const QPixmap starOn(QStringLiteral(":/icons/article-starred"));
+      static const QIcon starOff = AppIcon::icon(QStringLiteral(":/icons/article-unstarred"));
+      static const QIcon starOn = AppIcon::icon(QStringLiteral(":/icons/article-starred"));
       if (0 == index.data(Qt::EditRole).toInt())
         return starOff;
       else return starOn;

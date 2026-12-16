@@ -7,12 +7,14 @@
 #include <QTabWidget>
 #include <QVector>
 
+class QCheckBox;
+class QComboBox;
 class QTreeWidget;
 class QTreeWidgetItem;
 struct OptionSearchEntry;
 
 /**
- * Fonts and Colors configuration tabs in OptionsDialog.
+ * Appearance configuration tabs in OptionsDialog.
  */
 class FontsColorsSettingsPage : public QTabWidget
 {
@@ -21,6 +23,11 @@ public:
   explicit FontsColorsSettingsPage(QWidget *parent = nullptr,
                                    QVector<OptionSearchEntry> *searchEntries = nullptr,
                                    int pageIndex = -1);
+
+  enum Tab { General, Fonts, Colors };
+  QComboBox *theme_ = nullptr;
+  QComboBox *iconStyle_ = nullptr;
+  QCheckBox *defaultIconFeeds_ = nullptr;
 
   QFont fontOptionValue(int optionId) const;
   void setFontOptionValue(int optionId, const QFont &font);

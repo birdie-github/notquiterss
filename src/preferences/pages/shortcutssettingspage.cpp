@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "shortcutssettingspage.h"
+#include "widgets/appicon.h"
 
 #include "preferences/optionsdialog.h"
 #include "preferences/optionspagebuilder.h"
@@ -194,9 +195,9 @@ void ShortcutsSettingsPage::load()
       auto *item = new QStandardItem(treeItem.at(i));
       if (i == 0) {
         if (pAction->icon().isNull()) {
-          item->setIcon(QIcon(QStringLiteral(":/icons/action-icon-placeholder")));
+          item->setIcon(AppIcon::icon(QStringLiteral(":/icons/action-icon-placeholder")));
         } else if (pAction->objectName() == QLatin1String("autoLoadImagesToggle")) {
-          item->setIcon(QIcon(QStringLiteral(":/icons/image-auto-load-enabled")));
+          item->setIcon(AppIcon::icon(QStringLiteral(":/icons/image-auto-load-enabled")));
           item->setText(OptionsDialog::tr("Load images"));
         } else {
           item->setIcon(pAction->icon());

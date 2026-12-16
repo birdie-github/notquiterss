@@ -32,7 +32,6 @@ public:
   QCheckBox *hideDonateButton_ = nullptr;
 #endif
   QCheckBox *showToggleFeedsTree_ = nullptr;
-  QCheckBox *defaultIconFeeds_ = nullptr;
   QCheckBox *autocollapseFolder_ = nullptr;
   QCheckBox *updateCheckEnabled_ = nullptr;
   QCheckBox *storeDBMemory_ = nullptr;

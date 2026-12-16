@@ -18,6 +18,7 @@
 * ============================================================ */
 /*This file is prepared for Doxygen automatic documentation generation.*/
 #include "network/feedurl.h"
+#include "widgets/appicon.h"
 #include "feedpropertiesdialog.h"
 #include "articles/rendering/articlecontent.h"
 #include "app/mainapplication.h"
@@ -165,7 +166,7 @@ QWidget *FeedPropertiesDialog::createGeneralTab()
     editTitle = new LineEdit();
     auto *loadTitleButton = new ToolButton();
     loadTitleButton->setObjectName("ToolButton");
-    loadTitleButton->setIcon(QIcon(":/icons/feed-update"));
+    loadTitleButton->setIcon(AppIcon::icon(":/icons/feed-update"));
     loadTitleButton->setIconSize(QSize(16, 16));
     loadTitleButton->setToolTip(tr("Load Title"));
     loadTitleButton->setFocusPolicy(Qt::NoFocus);
@@ -478,9 +479,9 @@ void FeedPropertiesDialog::slotFaviconUpdate(const QString &feedUrl, const QByte
       icon.loadFromData(faviconData);
       setWindowIcon(icon);
     } else if (isFeed_) {
-      setWindowIcon(QPixmap(":/icons/feed-default"));
+      setWindowIcon(QPixmap(AppIcon::imagePath(":/icons/feed-default")));
     } else {
-      setWindowIcon(QPixmap(":/icons/folder"));
+      setWindowIcon(QPixmap(AppIcon::imagePath(":/icons/folder")));
     }
     selectIconButton_->setIcon(windowIcon());
   }
@@ -798,10 +799,10 @@ void FeedPropertiesDialog::updateBulkTargetIcon(int feedId, const QByteArray &fa
   if (items.isEmpty()) return;
   QPixmap icon;
   if (faviconData.isNull() || defaultIcons) {
-    icon.load(QStringLiteral(":/icons/feed-default"));
+    icon.load(AppIcon::imagePath(QStringLiteral(":/icons/feed-default")));
   } else {
     icon.loadFromData(faviconData);
-    if (icon.isNull()) icon.load(QStringLiteral(":/icons/feed-default"));
+    if (icon.isNull()) icon.load(AppIcon::imagePath(QStringLiteral(":/icons/feed-default")));
   }
   for (QTreeWidgetItem *item : items) {
     if (item->data(0, FeedSelectionTree::IsFeedRole).toBool())
