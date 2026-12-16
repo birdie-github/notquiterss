@@ -9,7 +9,8 @@
    Fusion also derives these frames from Window, making them black on OLED.
    Match only existing panels: leave NoFrame scroll areas and child controls
    alone. Numeric enum selectors work with both Qt5 and Qt6. */
-OptionsDialog QFrame[frameShape="6"], QTreeWidget#filtersTree {
+OptionsDialog QFrame[frameShape="6"], QTreeWidget#filtersTree,
+FilterRulesDialog QScrollArea[frameShape="6"], QTreeWidget#feedsTreeFR {
     border: 1px solid %1;
 }
 
