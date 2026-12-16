@@ -216,6 +216,7 @@ private:
 
   QTimer *markNewsReadTimer_;
   QTimer *articleSearchTimer_;
+  int filteredOutNewsId_ = -1;
 
 
   QUrl linkUrl_;

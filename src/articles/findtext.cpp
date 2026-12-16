@@ -21,7 +21,7 @@
 #include <QAction>
 
 FindTextContent::FindTextContent(QWidget *parent)
-  : SearchLineEdit(QStringLiteral(":/icons/article-search-list-selector"), true, parent)
+  : SearchLineEdit(QStringLiteral(":/icons/article-search-list-selector"), parent)
 {
   findInNewsAct_ = addSearchAction(QStringLiteral("findInNewsAct"),
                                    QStringLiteral(":/icons/article-search-list"),

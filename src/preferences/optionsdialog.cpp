@@ -285,9 +285,15 @@ void OptionsDialog::closeDialog()
 
 void OptionsDialog::keyPressEvent(QKeyEvent *event)
 {
-  if (event->key() == Qt::Key_Escape && !searchEdit_->text().isEmpty()) {
-    searchEdit_->clear();
-    return;
+  if (event->key() == Qt::Key_Escape && event->modifiers() == Qt::NoModifier) {
+    if (event->isAutoRepeat()) return;
+    // A global query can remain after navigating to a shortcut search result.
+    LineEdit *filter = shortcutsPage_ ? shortcutsPage_->filterEdit() : nullptr;
+    LineEdit *search = filter && filter->hasFocus() ? filter : searchEdit_;
+    if (!search->text().isEmpty()) {
+      search->clear();
+      return;
+    }
   }
   Dialog::keyPressEvent(event);
 }

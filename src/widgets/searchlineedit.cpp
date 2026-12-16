@@ -11,11 +11,9 @@
 #include <QToolButton>
 
 SearchLineEdit::SearchLineEdit(const QString &defaultButtonIcon,
-                               bool clearOnEscape,
                                QWidget *parent)
   : QLineEdit(parent)
   , defaultButtonIcon_(defaultButtonIcon)
-  , clearOnEscape_(clearOnEscape)
 {
   findGroup_ = new QActionGroup(this);
   findGroup_->setExclusive(true);
@@ -92,11 +90,17 @@ void SearchLineEdit::refreshLabel()
 
 void SearchLineEdit::keyPressEvent(QKeyEvent *event)
 {
-  if (event->key() == Qt::Key_Escape) {
-    if (clearOnEscape_) slotClear();
-    emit signalVisible(false);
+  if (event->key() != Qt::Key_Escape || event->modifiers() != Qt::NoModifier) {
+    QLineEdit::keyPressEvent(event);
+    return;
   }
-  QLineEdit::keyPressEvent(event);
+
+  event->accept();
+  if (event->isAutoRepeat()) return;
+  if (text().isEmpty())
+    emit signalVisible(false);
+  else
+    slotClear();
 }
 
 void SearchLineEdit::resizeEvent(QResizeEvent *event)

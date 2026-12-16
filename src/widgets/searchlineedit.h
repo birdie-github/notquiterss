@@ -23,7 +23,6 @@ class SearchLineEdit : public QLineEdit
   Q_OBJECT
 public:
   explicit SearchLineEdit(const QString &defaultButtonIcon,
-                          bool clearOnEscape,
                           QWidget *parent = nullptr);
 
   QActionGroup *findGroup_ = nullptr;
@@ -55,7 +54,6 @@ private slots:
 
 private:
   QString defaultButtonIcon_;
-  bool clearOnEscape_ = false;
   QMenu *findMenu_ = nullptr;
   QLabel *findLabel_ = nullptr;
   QToolButton *findButton_ = nullptr;

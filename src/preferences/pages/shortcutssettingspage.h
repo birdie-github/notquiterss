@@ -33,6 +33,7 @@ public:
                                  QVector<OptionSearchEntry> *searchEntries = nullptr,
                                  int pageIndex = -1);
 
+  LineEdit *filterEdit() const { return filterShortcut_; }
   void load();
   bool isLoaded() const { return loadShortcutsOk_; }
   void save(QList<QAction *> actions, QActionGroup *labelGroup, QObject *actionParent);

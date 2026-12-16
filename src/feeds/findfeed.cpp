@@ -21,7 +21,7 @@
 #include <QAction>
 
 FindFeed::FindFeed(QWidget *parent)
-  : SearchLineEdit(QStringLiteral(":/icons/article-search-current-selector"), false, parent)
+  : SearchLineEdit(QStringLiteral(":/icons/article-search-current-selector"), parent)
 {
   findNameAct_ = addSearchAction(QStringLiteral("findNameAct"), QString(), QString(), true);
   findLinkAct_ = addSearchAction(QStringLiteral("findLinkAct"));

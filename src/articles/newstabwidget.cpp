@@ -1812,6 +1812,11 @@ void NewsTabWidget::slotFindText()
     articleView_->highlightText(findText_->text());
   } else {
     int newsId = newsModel_->dataField(newsView_->currentIndex().row(), "id").toInt();
+    // Remember an article hidden by the query, but prefer a newer selection.
+    const bool clearing = findText_->text().isEmpty();
+    const bool restoring = clearing && newsId <= 0 && filteredOutNewsId_ > 0;
+    if (restoring) newsId = filteredOutNewsId_;
+    if (clearing || newsId > 0) filteredOutNewsId_ = -1;
 
     QString filterStr;
     switch (type_) {
@@ -1833,8 +1838,12 @@ void NewsTabWidget::slotFindText()
     QModelIndexList indexList = newsModel_->match(index, Qt::EditRole, newsId);
     if (indexList.count()) {
       int newsRow = indexList.first().row();
-      newsView_->setCurrentIndex(newsModel_->index(newsRow, newsModel_->fieldIndex("title")));
+      const QModelIndex title = newsModel_->index(newsRow, newsModel_->fieldIndex("title"));
+      newsView_->setCurrentIndex(title);
+      if (restoring && mainWindow_->newsLayout_ != 1)
+        updateArticleView(title);
     } else {
+      if (!clearing && newsId > 0) filteredOutNewsId_ = newsId;
       currentNewsIdOld = newsId;
       hideArticleContent();
     }
