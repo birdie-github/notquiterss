@@ -965,20 +965,21 @@ void UpdateObject::slotMarkReadCategory(int type, int idLabel)
 void UpdateObject::slotIconSave(QString feedUrl, QByteArray faviconData)
 {
   auto databaseAccess = Database::backgroundAccess();
-  int feedId = 0;
+  if (feedUrl.isEmpty()) return;
 
   QSqlQuery q(db_);
-  q.prepare("SELECT id FROM feeds WHERE xmlUrl LIKE :xmlUrl");
-  q.bindValue(":xmlUrl", feedUrl);
-  q.exec();
-  if (q.next()) {
-    feedId = q.value(0).toInt();
-  }
+  if (!q.prepare("SELECT id FROM feeds WHERE xmlUrl = ? LIMIT 2")) return;
+  q.addBindValue(feedUrl);
+  if (!q.exec() || !q.next()) return;
+  const int feedId = q.value(0).toInt();
+  // A URL alone cannot identify the intended feed if subscriptions share it.
+  if (q.next() || q.lastError().isValid()) return;
 
-  q.prepare("UPDATE feeds SET image = ? WHERE id == ?");
+  if (!q.prepare("UPDATE feeds SET image = ? WHERE id = ? AND xmlUrl = ?")) return;
   q.addBindValue(faviconData.toBase64());
   q.addBindValue(feedId);
-  q.exec();
+  q.addBindValue(feedUrl);
+  if (!q.exec() || q.numRowsAffected() != 1) return;
 
   emit signalIconUpdate(feedId, faviconData);
 }
