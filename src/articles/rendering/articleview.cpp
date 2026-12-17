@@ -253,7 +253,7 @@ bool ArticleView::updateArticleReadState(int newsId, bool isNew, bool isRead) {
   const int endPos = (nextIt != articleAnchors_.cend())
       ? nextIt.key() : document()->characterCount();
 
-  const QString readHref = QStringLiteral("quiterss://read.action.ui?#%1").arg(newsId);
+  const QString readHref = ArticleLinks::href(ArticleLinks::Action::Read, newsId);
   const QString iconUrl = isNew
       ? QStringLiteral("qrc:/icons/article-new")
       : (!isRead ? QStringLiteral("qrc:/icons/article-unread")
@@ -278,7 +278,7 @@ bool ArticleView::updateArticleReadState(int newsId, bool isNew, bool isRead) {
           readIconFormat = format.toImageFormat();
         }
       } else if (format.isAnchor() &&
-                 !format.anchorHref().startsWith(QLatin1String("quiterss://"))) {
+                 !ArticleLinks::isAction(QUrl(format.anchorHref()))) {
         titleSpans.append({fragment.position(), fragment.length(), QUrl()});
       }
     }
@@ -326,7 +326,7 @@ bool ArticleView::updateArticleStarState(int newsId, bool isStarred) {
   const int endPos = (nextIt != articleAnchors_.cend())
       ? nextIt.key() : document()->characterCount();
 
-  const QString starHref = QStringLiteral("quiterss://star.action.ui?#%1").arg(newsId);
+  const QString starHref = ArticleLinks::href(ArticleLinks::Action::Star, newsId);
   const QString iconUrl = isStarred
       ? QStringLiteral("qrc:/icons/article-starred")
       : QStringLiteral("qrc:/icons/article-unstarred");
@@ -692,8 +692,8 @@ QString ArticleView::exportHtml() const {
     const QUrl link(format.anchorHref());
     const bool appIcon = format.isImageFormat() &&
         QUrl(format.toImageFormat().name()).scheme() == "qrc";
-    if (link.scheme() == "quiterss" || appIcon) cursor.removeSelectedText();
-    else if (link.scheme() == "quiterss-anchor") {
+    if (ArticleLinks::isAction(link) || appIcon) cursor.removeSelectedText();
+    else if (ArticleLinks::isAnchor(link)) {
       format.setAnchorHref("#" + link.path());
       cursor.setCharFormat(format);
     }

@@ -23,6 +23,16 @@
 #include <QUrl>
 #include <QSet>
 
+namespace ArticleLinks {
+enum class Action { Read, Star, Labels, Share, Open, Delete };
+QString href(Action action, int id);
+bool isAction(const QUrl &url);
+bool parseAction(const QUrl &url, Action &action, int &id);
+QString anchor(const QString &name);
+bool isAnchor(const QUrl &url);
+const QString &iconClass();
+}
+
 namespace ArticleContent {
 bool isExternalLink(const QUrl &url);
 bool isRemoteImage(const QUrl &url);

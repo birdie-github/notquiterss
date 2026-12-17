@@ -17,10 +17,75 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "articlecontent.h"
+#include "projectmetadata.h"
 
 #include <libxml/HTMLparser.h>
+#include <iterator>
 #include <QRegularExpression>
 #include <QCoreApplication>
+
+namespace ArticleLinks {
+namespace {
+const QString &scheme()
+{
+  static const QString value = ProjectMetadata::executable();
+  return value;
+}
+
+const QString &anchorScheme()
+{
+  static const QString value = scheme() + QStringLiteral("-anchor");
+  return value;
+}
+
+constexpr const char *hosts[] = {
+  "read.action.ui", "star.action.ui", "labels.menu.ui",
+  "share.menu.ui", "open.browser.ui", "delete.action.ui"
+};
+}
+
+QString href(Action action, int id)
+{
+  return scheme() + QStringLiteral("://") + QLatin1String(hosts[static_cast<int>(action)])
+      + QLatin1Char('#') + QString::number(id);
+}
+
+bool isAction(const QUrl &url)
+{
+  return url.scheme() == scheme();
+}
+
+bool parseAction(const QUrl &url, Action &action, int &id)
+{
+  if (!isAction(url) || !url.isValid()) return false;
+  bool ok = false;
+  id = url.fragment().toInt(&ok);
+  if (!ok || id <= 0) return false;
+  const QString host = url.host();
+  for (size_t i = 0; i < std::size(hosts); ++i) {
+    if (host != QLatin1String(hosts[i])) continue;
+    action = static_cast<Action>(i);
+    return url == QUrl(href(action, id));
+  }
+  return false;
+}
+
+QString anchor(const QString &name)
+{
+  return anchorScheme() + QLatin1Char(':') + name;
+}
+
+bool isAnchor(const QUrl &url)
+{
+  return url.scheme() == anchorScheme();
+}
+
+const QString &iconClass()
+{
+  static const QString value = scheme() + QStringLiteral("-img");
+  return value;
+}
+}
 
 namespace {
 QString text(const xmlChar *s) { return s ? QString::fromUtf8(reinterpret_cast<const char *>(s)) : QString(); }
@@ -107,7 +172,7 @@ struct Writer {
       QString attributes;
       if (tag == "a") {
         const QString href = attr(node, "href").trimmed();
-        if (href.startsWith('#')) attributes += attribute("href", "quiterss-anchor:" + prefix + href.mid(1));
+        if (href.startsWith('#')) attributes += attribute("href", ArticleLinks::anchor(prefix + href.mid(1)));
         else {
           const QUrl url = base.resolved(QUrl(href));
           if (!href.isEmpty() && ArticleContent::isExternalLink(url)) attributes += attribute("href", url.toString());

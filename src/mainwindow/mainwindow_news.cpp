@@ -21,6 +21,7 @@
 
 #include "database/database.h"
 #include "articles/feedreadstate.h"
+#include "articles/rendering/articlecontent.h"
 #include "downloads/downloadmanager.h"
 #include "feeds/feedsproxymodel.h"
 #include "articles/findtext.h"
@@ -945,7 +946,8 @@ void MainWindow::slotSavePageAs()
     QRegularExpression reg("news_descriptions",
         QRegularExpression::DotMatchesEverythingOption | QRegularExpression::CaseInsensitiveOption);
     html = html.replace(reg, title.toHtmlEscaped());
-    reg.setPattern("<img class=\"quiterss-img\"[^>]+\\>");
+    reg.setPattern(QStringLiteral("<img class=\"%1\"[^>]+>")
+                       .arg(QRegularExpression::escape(ArticleLinks::iconClass())));
     html = html.remove(reg);
     QTextCodec *codec = QTextCodec::codecForHtml(html.toUtf8(),
                                                  QTextCodec::codecForName("UTF-8"));

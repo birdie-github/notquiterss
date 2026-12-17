@@ -448,9 +448,6 @@ void NewsTabWidget::refreshAppearance(bool reloadArticle)
       arg(mainWindow_->authorColor_).
       arg(mainWindow_->newsTextColor_);
   file.close();
-  // Older installed/custom article styles may still contain this selector.
-  // Qt's rich-text CSS parser stops at :not(), losing subsequent rules.
-  cssString_.remove(QRegularExpression("img:not\\(\\.quiterss-img\\)\\s*\\{[^}]*\\}"));
   cssString_.replace(QRegularExpression("\\.title\\s*\\{"), ".title, .title a {");
 
   articleView_->setFont(QFont(mainWindow_->newsTextFontFamily_, mainWindow_->newsTextFontSize_));
@@ -1526,16 +1523,22 @@ void NewsTabWidget::loadNewspaper(int refresh)
       iconStr = "qrc:/icons/article-unread";
       titleStyle = "unread";
     }
-    const QString readImg = QString("<a href=\"quiterss://read.action.ui?#%1\" title='%3'>"
-                                    "<img width='16' height='16' class='quiterss-img' id=\"readAction%1\" src=\"%2\"/></a>").
-        arg(newsId, iconStr, tr("Mark Read/Unread"));
+    using ArticleLinks::Action;
+    auto button = [&](Action action, const QString &name, const QString &icon, const QString &title) {
+      return QStringLiteral("<a href=\"%1\" title=\"%2\"><img width='16' height='16' "
+                            "class='%3' id=\"%4%5\" src=\"%6\"/></a>")
+          .arg(ArticleLinks::href(action, newsIdInt), title.toHtmlEscaped(),
+               ArticleLinks::iconClass(), name, newsId, icon);
+    };
+    const QString readImg = button(Action::Read, "readAction", iconStr, tr("Mark Read/Unread"));
 
     auto feedIconIt = feedIconHtmlById.constFind(feedId);
     if (feedIconIt == feedIconHtmlById.cend()) {
       const QByteArray byteArray = feedsModel_->dataField(feedIndex, "image").toByteArray();
-      const QString iconHtml = !byteArray.isEmpty()
-          ? (QString("<img width='16' height='16' class='quiterss-img' src=\"data:image/png;base64,") % byteArray % "\"/>")
-          : QString("<img width='16' height='16' class='quiterss-img' src=\"qrc:/icons/feed-default\"/>");
+      const QString source = byteArray.isEmpty() ? QStringLiteral("qrc:/icons/feed-default")
+          : QStringLiteral("data:image/png;base64,") + QString::fromLatin1(byteArray);
+      const QString iconHtml = QStringLiteral("<img width='16' height='16' class='%1' src=\"%2\"/>")
+          .arg(ArticleLinks::iconClass(), source);
       feedIconIt = feedIconHtmlById.insert(feedId, iconHtml);
     }
     const QString &feedImg = feedIconIt.value();
@@ -1556,26 +1559,16 @@ void NewsTabWidget::loadNewspaper(int refresh)
     iconStr = (newsModel_->dataField(idx, "starred").toInt() == 1)
         ? QStringLiteral("qrc:/icons/article-starred")
         : QStringLiteral("qrc:/icons/article-unstarred");
-    const QString starAction = QString("<span class=\"star-action\">"
-                                       "<a href=\"quiterss://star.action.ui?#%1\" title='%3'>"
-                                       "<img width='16' height='16' class='quiterss-img' id=\"starAction%1\" src=\"%2\"/></a></span>").
-        arg(newsId, iconStr, tr("Star Article"));
-    const QString labelsMenu = QString("<span class=\"labels-menu\">"
-                                       "<a href=\"quiterss://labels.menu.ui?#%1\" title='%2'>"
-                                       "<img width='16' height='16' class='quiterss-img' id=\"labelsMenu%1\" src=\"qrc:/icons/label-yellow\"/></a></span>").
-        arg(newsId, tr("Label"));
-    const QString shareMenu = QString("<span class=\"share-menu\">"
-                                      "<a href=\"quiterss://share.menu.ui?#%1\" title='%2'>"
-                                      "<img width='16' height='16' class='quiterss-img' id=\"shareMenu%1\" src=\"qrc:/icons/share\"/></a></span>").
-        arg(newsId, tr("Share"));
-    const QString openBrowserAction = QString("<span class=\"open-browser\">"
-                                              "<a href=\"quiterss://open.browser.ui?#%1\" title='%2'>"
-                                              "<img width='16' height='16' class='quiterss-img' id=\"openBrowser%1\" src=\"qrc:/icons/article-open-in-browser\"/></a></span>").
-        arg(newsId, tr("Open"));
-    const QString deleteAction = QString("<span class=\"delete-action\">"
-                                         "<a href=\"quiterss://delete.action.ui?#%1\" title='%2'>"
-                                         "<img width='16' height='16' class='quiterss-img' id=\"deleteAction%1\" src=\"qrc:/icons/item-delete\"/></a></span>").
-        arg(newsId, tr("Delete"));
+    const QString starAction = QStringLiteral("<span class='star-action'>%1</span>")
+        .arg(button(Action::Star, "starAction", iconStr, tr("Star Article")));
+    const QString labelsMenu = QStringLiteral("<span class='labels-menu'>%1</span>")
+        .arg(button(Action::Labels, "labelsMenu", "qrc:/icons/label-yellow", tr("Label")));
+    const QString shareMenu = QStringLiteral("<span class='share-menu'>%1</span>")
+        .arg(button(Action::Share, "shareMenu", "qrc:/icons/share", tr("Share")));
+    const QString openBrowserAction = QStringLiteral("<span class='open-browser'>%1</span>")
+        .arg(button(Action::Open, "openBrowser", "qrc:/icons/article-open-in-browser", tr("Open")));
+    const QString deleteAction = QStringLiteral("<span class='delete-action'>%1</span>")
+        .arg(button(Action::Delete, "deleteAction", "qrc:/icons/item-delete", tr("Delete")));
     const QString actionNews = starAction % " &nbsp; " % labelsMenu % " &nbsp; " % shareMenu %
         " &nbsp; " % openBrowserAction % " &nbsp; " % deleteAction;
 
@@ -1618,11 +1611,11 @@ void NewsTabWidget::hideArticleContent()
 
 void NewsTabWidget::slotLinkClicked(QUrl url)
 {
-  if (url.scheme() == QLatin1String("quiterss-anchor")) {
+  if (ArticleLinks::isAnchor(url)) {
     articleView_->scrollToAnchor(url.path());
     return;
   }
-  if (url.scheme() == QLatin1String("quiterss")) {
+  if (ArticleLinks::isAction(url)) {
     // Publisher HTML is never allowed to contain this scheme.
     actionNewspaper(url);
     return;
@@ -1632,7 +1625,7 @@ void NewsTabWidget::slotLinkClicked(QUrl url)
 //----------------------------------------------------------------------------
 void NewsTabWidget::slotLinkHovered(const QString &link)
 {
-  if (QUrl(link).scheme() == QLatin1String("quiterss")) return;
+  if (ArticleLinks::isAction(QUrl(link))) return;
 
   mainWindow_->statusBar()->showMessage(link.simplified(), 3000);
 }
@@ -2247,7 +2240,9 @@ QString NewsTabWidget::getHtmlLabels(int row)
     if (strLabelIdList.contains(item->text(2))) {
       strLabelIdList.removeOne(item->text(2));
       QByteArray byteArray = item->data(0, CategoriesTreeWidget::ImageRole).toByteArray();
-      labelsString.append(QString("<td><img width='16' height='16' class='quiterss-img' src=\"data:image/png;base64,") % byteArray.toBase64() % "\"/></td>");
+      labelsString.append(QStringLiteral("<td><img width='16' height='16' class='%1' "
+                                         "src=\"data:image/png;base64,%2\"/></td>")
+                          .arg(ArticleLinks::iconClass(), QString::fromLatin1(byteArray.toBase64())));
       labelsString.append("<td>" % item->text(0).toHtmlEscaped());
       if (strLabelIdList.count())
         labelsString.append(",");
@@ -2260,33 +2255,33 @@ QString NewsTabWidget::getHtmlLabels(int row)
 void NewsTabWidget::actionNewspaper(QUrl url)
 {
   if (mainWindow_->newsLayout_ != 1) return;
-  bool valid = false;
-  const int newsId = url.fragment().toInt(&valid);
-  if (!valid) return;
+  using ArticleLinks::Action;
+  Action action;
+  int newsId;
+  if (!ArticleLinks::parseAction(url, action, newsId)) return;
   QModelIndex first = newsModel_->index(0, newsModel_->fieldIndex("id"));
   const QModelIndexList matches = newsModel_->match(first, Qt::EditRole, newsId, 1, Qt::MatchExactly);
   if (matches.isEmpty()) return;
   const QModelIndex index = matches.first();
   const int row = index.row();
-  const QString action = url.host();
-  if (action == "read.action.ui") {
+  if (action == Action::Read) {
     const int nextRead = newsModel_->dataField(row, "read").toInt() ? 0 : 1;
     slotSetItemRead(index, nextRead);
     if (!articleView_->updateArticleReadState(newsId, false, nextRead != 0))
       loadNewspaper(RefreshWithPos);
-  } else if (action == "star.action.ui") {
+  } else if (action == Action::Star) {
     const int nextStar = newsModel_->dataField(row, "starred").toInt() ? 0 : 1;
     slotSetItemStar(newsModel_->index(row, newsModel_->fieldIndex("starred")), nextStar);
     if (!articleView_->updateArticleStarState(newsId, nextStar != 0))
       loadNewspaper(RefreshWithPos);
-  } else if (action == "open.browser.ui") {
+  } else if (action == Action::Open) {
     openUrl(articleUrl(row));
-  } else if (action == "labels.menu.ui" || action == "share.menu.ui" || action == "delete.action.ui") {
+  } else if (action == Action::Labels || action == Action::Share || action == Action::Delete) {
     newsView_->selectionModel()->clearSelection();
     newsView_->selectionModel()->select(index, QItemSelectionModel::Select | QItemSelectionModel::Rows);
     currentNewsIdOld = newsId;
-    if (action == "labels.menu.ui") mainWindow_->newsLabelMenu_->popup(QCursor::pos());
-    else if (action == "share.menu.ui") mainWindow_->shareMenu_->popup(QCursor::pos());
+    if (action == Action::Labels) mainWindow_->newsLabelMenu_->popup(QCursor::pos());
+    else if (action == Action::Share) mainWindow_->shareMenu_->popup(QCursor::pos());
     else deleteNews();
   }
 }
