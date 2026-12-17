@@ -635,6 +635,10 @@ void FeedsView::mouseReleaseEvent(QMouseEvent *event)
 // ----------------------------------------------------------------------------
 void FeedsView::dragEnterEvent(QDragEnterEvent *event)
 {
+  if (event->source() != this) {
+    event->ignore();
+    return;
+  }
   dragAutoScrollTimer_.stop();
   dragScrollMode_ = verticalScrollMode();
   if (dragScrollMode_ != QAbstractItemView::ScrollPerPixel)
@@ -675,50 +679,7 @@ void FeedsView::dragMoveEvent(QDragMoveEvent *event)
 #endif
   QModelIndex dragIndex = indexAt(dragPos_);
 
-  // Process categories
-  if (isFolder(dragIndex)) {
-    if (dragIndex == currentIndex().parent())
-      event->ignore();  // drag-to-category is parent already dragged one
-    else if ((dragIndex.row() == currentIndex().row()) &&
-             (dragIndex.parent() == currentIndex().parent()))
-      event->ignore();  // don't move category to itself
-    else {
-      bool ignore = false;
-      QModelIndex child = dragIndex.parent();
-      while (child.isValid()) {
-        if ((child.row() == currentIndex().row()) &&
-            (child.parent() == currentIndex().parent())) {
-          event->ignore();  // don't move category inside itself
-          ignore = true;
-          break;
-        }
-        child = child.parent();
-      }
-      if (!ignore) event->accept();
-    }
-  }
-  // Process feeds
-  else {
-    if ((dragIndex.row() == currentIndex().row()) &&
-        (dragIndex.parent() == currentIndex().parent()))
-      event->ignore();  // don't move feed to itself
-    else if (dragIndex.parent() == currentIndex())
-      event->ignore();  // don't move feed to the same parent
-    else {
-      bool ignore = false;
-      QModelIndex child = dragIndex.parent();
-      while (child.isValid()) {
-        if ((child.row() == currentIndex().row()) &&
-            (child.parent() == currentIndex().parent())) {
-          event->ignore();  // don't move feed inside itself
-          ignore = true;
-          break;
-        }
-        child = child.parent();
-      }
-      if (!ignore) event->accept();
-    }
-  }
+  event->setAccepted(canDropAt(dragIndex));
 
   viewport()->update();
 
@@ -788,9 +749,31 @@ void FeedsView::dropEvent(QDropEvent *event)
   dragPos_ = QPoint();
   viewport()->update();
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+  const QPoint pos = event->position().toPoint();
+#else
+  const QPoint pos = event->pos();
+#endif
+  const QModelIndex target = indexAt(pos);
+  if (event->source() != this || !canDropAt(target)) {
+    event->ignore();
+    return;
+  }
+
+  FeedMove::Position position = FeedMove::Position::Into;
+  if (target.isValid()) {
+    const QRect rect = visualRect(target);
+    if (qAbs(rect.top() - pos.y()) < 3)
+      position = FeedMove::Position::Before;
+    else if (qAbs(rect.bottom() - pos.y()) < 3)
+      position = FeedMove::Position::After;
+    else if (!isFolder(target))
+      position = target.row() + 1 == model()->rowCount(target.parent())
+          ? FeedMove::Position::After : FeedMove::Position::Before;
+  }
   event->setDropAction(Qt::MoveAction);
   event->accept();
-  handleDrop(event);
+  emit signalDropped(static_cast<FeedsProxyModel *>(model())->mapToSource(target), position);
 }
 
 // ----------------------------------------------------------------------------
@@ -802,35 +785,7 @@ void FeedsView::paintEvent(QPaintEvent *event)
 
   QModelIndex dragIndex = indexAt(dragPos_);
 
-  // Process folders
-  if (isFolder(dragIndex)) {
-    if ((dragIndex == currentIndex().parent()) ||
-        ((dragIndex.row() == currentIndex().row()) &&
-         (dragIndex.parent() == currentIndex().parent())))
-      return;
-
-    QModelIndex child = dragIndex.parent();
-    while (child.isValid()) {
-      if ((child.row() == currentIndex().row()) &&
-          (child.parent() == currentIndex().parent()))
-        return;
-      child = child.parent();
-    }
-  }
-  // Process feeds
-  else {
-    if ((dragIndex.parent() == currentIndex()) ||
-        ((dragIndex.row() == currentIndex().row()) &&
-         (dragIndex.parent() == currentIndex().parent())))
-      return;
-    QModelIndex child = dragIndex.parent();
-    while (child.isValid()) {
-      if ((child.row() == currentIndex().row()) &&
-          (child.parent() == currentIndex().parent()))
-        return;
-      child = child.parent();
-    }
-  }
+  if (!dragIndex.isValid() || !canDropAt(dragIndex)) return;
 
   QModelIndex indexText = model()->index(dragIndex.row(),
                                          columnIndex("text"),
@@ -888,33 +843,12 @@ QPersistentModelIndex FeedsView::selectIndex()
 }
 
 // ----------------------------------------------------------------------------
-void FeedsView::handleDrop(QDropEvent *e)
+bool FeedsView::canDropAt(QModelIndex index) const
 {
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-  const QPoint dropPos = e->position().toPoint();
-#else
-  const QPoint dropPos = e->pos();
-#endif
-  QModelIndex dropIndex = indexAt(dropPos);
-
-  QModelIndex indexWhere = dropIndex;
-
-  int how = 0;
-  QRect rectText = visualRect(dropIndex);
-  if (qAbs(rectText.top() - dropPos.y()) < 3) {
-    how = 0;
-  } else if (qAbs(rectText.bottom() - dropPos.y()) < 3) {
-    how = 1;
-  } else {
-    if (isFolder(dropIndex)) {
-      how = 2;
-    } else {
-      dropIndex = model()->index(dropIndex.row()+1,
-                                  columnIndex("text"),
-                                  dropIndex.parent());
-      if (!dropIndex.isValid()) how = 1;
-    }
+  // The current row alone does not describe a multi-selection.
+  while (index.isValid()) {
+    if (selectionModel()->isRowSelected(index.row(), index.parent())) return false;
+    index = index.parent();
   }
-  indexWhere = static_cast<FeedsProxyModel *>(model())->mapToSource(indexWhere);
-  emit signalDropped(indexWhere, how);
+  return true;
 }

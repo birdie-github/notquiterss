@@ -1355,83 +1355,35 @@ void MainWindow::findFeedVisible(bool visible)
   }
 }
 
-/** @brief Move index after drag&drop operations
- * @param indexWhat index that is moving
- * @param indexWhere index, where to move
- *---------------------------------------------------------------------------*/
-void MainWindow::slotMoveIndex(const QModelIndex &indexWhere, int how)
+void MainWindow::slotMoveIndex(const QModelIndex &indexWhere, FeedMove::Position position)
 {
-  feedsView_->setCursor(Qt::WaitCursor);
+  if (mainApp->isClosing()) return;
+  QSet<int> ids;
+  const auto rows = feedsView_->selectionModel()->selectedRows(0);
+  for (const QModelIndex &row : rows)
+    ids.insert(feedsModel_->idByIndex(feedsProxyModel_->mapToSource(row)));
+  if (ids.isEmpty()) return;
 
-  QModelIndexList indexList = feedsView_->selectionModel()->selectedRows(0);
-  for (int i = 0; i < indexList.count(); i++) {
-    QModelIndex indexWhat = feedsProxyModel_->mapToSource(indexList[i]);
-    int feedIdWhat = feedsModel_->idByIndex(indexWhat);
-    int feedParIdWhat = feedsModel_->paridByIndex(indexWhat);
-    int feedIdWhere = feedsModel_->idByIndex(indexWhere);
-    int feedParIdWhere = feedsModel_->paridByIndex(indexWhere);
-    if (feedIdWhat == feedIdWhere)
-      continue;
-
-    auto insertBesideTarget = [&](QList<int> &idList) {
-      int targetRow = idList.indexOf(feedIdWhere);
-      if (targetRow < 0)
-        targetRow = idList.size();
-      else if (how == 1)
-        ++targetRow;
-      idList.insert(qBound(0, targetRow, idList.size()), feedIdWhat);
-    };
-
-    // Repair rowToParent
-    QSqlQuery q;
-    if (how == 2) {
-      // Move to another folder
-      FeedCounters::renumberSiblings(db_, feedParIdWhat, feedIdWhat);
-
-      int rowToParent = 0;
-      q.exec(QString("SELECT count(id) FROM feeds WHERE parentId='%1'").
-             arg(feedIdWhere));
-      if (q.next()) rowToParent = q.value(0).toInt();
-
-      q.exec(QString("UPDATE feeds SET parentId='%1', rowToParent='%2' WHERE id=='%3'").
-             arg(feedIdWhere).arg(rowToParent).arg(feedIdWhat));
-
-      QList<int> categoriesList;
-      categoriesList << feedParIdWhat << feedIdWhere;
-      recountFeedCategories(categoriesList);
-    } else if (feedParIdWhat == feedParIdWhere) {
-      // Move inside folder
-      QList<int> idList;
-      if (FeedCounters::siblingIds(db_, feedParIdWhat, idList) && !idList.isEmpty()) {
-        idList.removeOne(feedIdWhat);
-        insertBesideTarget(idList);
-        FeedCounters::writeSiblingOrder(db_, idList);
-      }
+  QString error;
+  bool changed = false;
+  {
+    auto access = Database::tryAccess();
+    if (!access.owns_lock()) {
+      error = tr("The database is busy. Please try moving the selected items again shortly.");
     } else {
-      // Move in another folder beside feeds
-      FeedCounters::renumberSiblings(db_, feedParIdWhat, feedIdWhat);
-
-      QList<int> idList;
-      if (FeedCounters::siblingIds(db_, feedParIdWhere, idList)) {
-        insertBesideTarget(idList);
-        FeedCounters::writeSiblingOrder(db_, idList);
+      const int target = feedsModel_->idByIndex(indexWhere);
+      QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
+      if (FeedMove::apply(db_, ids, target, position, changed, error) && changed) {
+        feedsView_->refresh();
+        feedsView_->setCurrentIndex(feedsProxyModel_->mapFromSource(feedIdOld_));
       }
-
-      q.exec(QString("UPDATE feeds SET parentId='%1' WHERE id=='%2'").
-             arg(feedParIdWhere).arg(feedIdWhat));
-
-      QList<int> categoriesList;
-      categoriesList << feedParIdWhat << feedParIdWhere;
-      recountFeedCategories(categoriesList);
+      QApplication::restoreOverrideCursor();
     }
   }
-
-  feedsView_->refresh();
-
-  feedsView_->setCurrentIndex(feedsProxyModel_->mapFromSource(feedIdOld_));
-
-  feedsView_->setCursor(Qt::ArrowCursor);
-  DatabaseBackup::subscriptionsChanged("move feeds or folders");
+  if (!error.isEmpty())
+    QMessageBox::warning(this, tr("Move failed"), error);
+  else if (changed)
+    DatabaseBackup::subscriptionsChanged("move feeds or folders");
 }
 
 /** @brief Process clicks in feeds tree

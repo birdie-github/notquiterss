@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "feeds/feeddeletion.h"
+#include "feeds/feedmove.h"
 #include <QtTest>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -46,6 +47,8 @@ private slots:
     // A separate root feed 6 must remain untouched except for root ordering.
     QVERIFY(q.exec("INSERT INTO feeds VALUES(1,0,0,6,9,3),(2,1,0,1,2,1),"
                    "(3,1,1,2,3,1),(4,3,0,2,3,1),(5,1,2,3,4,1),(6,0,1,4,5,2)"));
+    QVERIFY(q.exec("ALTER TABLE feeds ADD COLUMN xmlUrl TEXT"));
+    QVERIFY(q.exec("UPDATE feeds SET xmlUrl='feed' WHERE id IN (2,4,5,6)"));
     QVERIFY(q.exec("CREATE TABLE news(id INTEGER PRIMARY KEY, feedId)"));
     QVERIFY(q.exec("CREATE TABLE feeds_ex(id INTEGER PRIMARY KEY, feedId)"));
     QVERIFY(q.exec("CREATE TABLE news_ex(id INTEGER PRIMARY KEY, feedId, newsId)"));
@@ -61,6 +64,67 @@ private slots:
     db.close();
     db = QSqlDatabase();
     QSqlDatabase::removeDatabase("feed-deletion-test");
+  }
+
+  void moveBlock()
+  {
+    QSqlQuery q(db);
+    QVERIFY(q.exec("INSERT INTO feeds(id,parentId,rowToParent) VALUES(7,1,3)"));
+    QString error;
+    bool changed = false;
+    auto order = [&] {
+      return value("SELECT group_concat(id) FROM "
+                   "(SELECT id FROM feeds WHERE parentId=1 ORDER BY rowToParent)").toString();
+    };
+    QVERIFY2(FeedMove::apply(db, {5,3}, 7, FeedMove::Position::After, changed, error), qPrintable(error));
+    QVERIFY(changed);
+    QCOMPARE(order(), QString("2,7,3,5"));
+    QVERIFY(FeedMove::apply(db, {5,3}, 7, FeedMove::Position::After, changed, error));
+    QVERIFY(!changed);
+    QVERIFY(FeedMove::apply(db, {5,7}, 2, FeedMove::Position::Before, changed, error));
+    QCOMPARE(order(), QString("7,5,2,3"));
+  }
+
+  void moveAcrossParents()
+  {
+    QString error;
+    bool changed = false;
+    QVERIFY2(FeedMove::apply(db, {6,2}, 3, FeedMove::Position::Into, changed, error), qPrintable(error));
+    QCOMPARE(value("SELECT group_concat(id) FROM (SELECT id FROM feeds WHERE parentId=3 "
+                   "ORDER BY rowToParent)").toString(), QString("4,2,6"));
+    QCOMPARE(value("SELECT unread FROM feeds WHERE id=3").toInt(), 7);
+    QCOMPARE(value("SELECT unread FROM feeds WHERE id=1").toInt(), 10);
+    QCOMPARE(value("SELECT rowToParent FROM feeds WHERE id=5").toInt(), 1);
+    QVERIFY(FeedMove::apply(db, {3,4}, 0, FeedMove::Position::Into, changed, error));
+    QCOMPARE(value("SELECT parentId FROM feeds WHERE id=4").toInt(), 3);
+    QCOMPARE(value("SELECT unread FROM feeds WHERE id=1").toInt(), 3);
+  }
+
+  void invalidMove()
+  {
+    const auto before = snapshot();
+    QString error;
+    bool changed = true;
+    QVERIFY(!FeedMove::apply(db, {2,3}, 4, FeedMove::Position::After, changed, error));
+    QVERIFY(!changed);
+    QVERIFY(!FeedMove::apply(db, {2,3}, 3, FeedMove::Position::Into, changed, error));
+    QVERIFY(!FeedMove::apply(db, {2,999}, 5, FeedMove::Position::Before, changed, error));
+    QVERIFY(!FeedMove::apply(db, {2}, 6, FeedMove::Position::Into, changed, error));
+    QCOMPARE(snapshot(), before);
+  }
+
+  void moveRollback()
+  {
+    QSqlQuery q(db);
+    QVERIFY(q.exec("CREATE TRIGGER fail_move BEFORE UPDATE OF unread ON feeds "
+                   "BEGIN SELECT RAISE(ABORT,'move recount failed'); END"));
+    const auto before = snapshot();
+    QString error;
+    bool changed = true;
+    QVERIFY(!FeedMove::apply(db, {2,5}, 6, FeedMove::Position::After, changed, error));
+    QVERIFY(!changed);
+    QVERIFY(error.contains("move recount failed"));
+    QCOMPARE(snapshot(), before);
   }
 
   void overlappingSelection()

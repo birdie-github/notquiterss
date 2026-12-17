@@ -444,7 +444,7 @@ private slots:
 #endif
   void showMenuBar();
 
-  void slotMoveIndex(const QModelIndex &indexWhere, int how);
+  void slotMoveIndex(const QModelIndex &indexWhere, FeedMove::Position position);
 
 
   void slotCategoriesClicked(QTreeWidgetItem *item, int, bool createTab = false);

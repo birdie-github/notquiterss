@@ -22,6 +22,7 @@
 #include <QtWidgets>
 #include <QTimer>
 #include "feedsmodel.h"
+#include "feedmove.h"
 
 class FeedsView : public QTreeView
 {
@@ -73,7 +74,7 @@ signals:
   void pressKeyEnd();
   void pressKeyPageUp();
   void pressKeyPageDown();
-  void signalDropped(const QModelIndex &where, int how);
+  void signalDropped(const QModelIndex &where, FeedMove::Position position);
 
 protected:
   virtual void mousePressEvent(QMouseEvent*);
@@ -104,7 +105,7 @@ private:
   int expandedOldId_;
   QModelIndex indexClicked_;
 
-  void handleDrop(QDropEvent *e);
+  bool canDropAt(QModelIndex index) const;
   bool shouldAutoScroll(const QPoint &pos) const;
 
 };

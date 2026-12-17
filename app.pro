@@ -159,6 +159,7 @@ HEADERS += \
     src/feeds/feedbulksettings.h \
     src/feeds/feedcounters.h \
     src/feeds/feeddeletion.h \
+    src/feeds/feedmove.h \
     src/common/common.h \
     src/feeds/update/feedxml.h \
     src/feeds/update/feeddate.h \
@@ -255,6 +256,7 @@ SOURCES += \
     src/database/database.cpp \
     src/feeds/feedcounters.cpp \
     src/feeds/feeddeletion.cpp \
+    src/feeds/feedmove.cpp \
     src/database/pendingdatabase.cpp \
     src/common/common.cpp \
     src/feeds/update/feedxml.cpp \
