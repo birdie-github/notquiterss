@@ -162,7 +162,6 @@ private slots:
   void slotLoadStarted();
   void slotLoadFinished(bool);
   void showArticleContextMenu(const QPoint &p);
-  void openUrlInExternalBrowser();
 
   void slotTabClose();
 
@@ -218,8 +217,6 @@ private:
   QTimer *articleSearchTimer_;
   int filteredOutNewsId_ = -1;
 
-
-  QUrl linkUrl_;
   QString linkNewsString_;
 
   QWidget *newsPanelWidget_;

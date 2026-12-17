@@ -461,9 +461,15 @@ void MainWindow::slotTabMoved(int fromIndex, int toIndex)
   stackedWidget_->insertWidget(toIndex, stackedWidget_->widget(fromIndex));
 }
 
+void MainWindow::updateSavePageActionText()
+{
+  savePageAsAct_->setText(newsLayout_ == 0 ? tr("Save Article As...") : tr("Save Page As..."));
+}
+
 void MainWindow::setNewsLayout(QAction *action)
 {
   newsLayout_ = action->data().toInt();
+  updateSavePageActionText();
   switch (newsLayout_) {
   case 1:
     layoutToggle_->setIcon(AppIcon::icon(":/icons/layout-newspaper"));

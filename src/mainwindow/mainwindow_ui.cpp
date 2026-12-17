@@ -406,7 +406,7 @@ const MainWindow::UiBindings::ActionSpec MainWindow::UiBindings::kActions[] = {
   { &MainWindow::autoLoadImagesToggle_,       "autoLoadImagesToggle",     ":/icons/image-auto-load-enabled",    AddToWindow,                       nullptr,                                                           nullptr },
   { &MainWindow::printAct_,                   "printAct",                 ":/icons/article-print",              AddToWindow,                       QT_TR_NOOP("Print..."),                                            QT_TR_NOOP("Print Article") },
   { &MainWindow::printPreviewAct_,            "printPreviewAct",          ":/icons/article-print",              AddToWindow,                       QT_TR_NOOP("Print Preview..."),                                    QT_TR_NOOP("Preview Article") },
-  { &MainWindow::savePageAsAct_,              "savePageAsAct",            ":/icons/article-save-as",            AddToWindow,                       QT_TR_NOOP("Save As..."),                                          QT_TR_NOOP("Save Article As...") },
+  { &MainWindow::savePageAsAct_,              "savePageAsAct",            ":/icons/article-save-as",            AddToWindow,                       nullptr,                                                           nullptr },
   { &MainWindow::zoomInAct_,                  "zoomInAct",                ":/icons/zoom-in",                    AddToWindow,                       QT_TR_NOOP("Zoom In"),                                             QT_TR_NOOP("Zoom in") },
   { &MainWindow::zoomOutAct_,                 "zoomOutAct",               ":/icons/zoom-out",                   AddToWindow,                       QT_TR_NOOP("Zoom Out"),                                            QT_TR_NOOP("Zoom out") },
   { &MainWindow::zoomTo100Act_,               "zoomTo100Act",             nullptr,                              AddToWindow,                       QT_TR_NOOP("100%"),                                                QT_TR_NOOP("Reset zoom") },
@@ -1144,6 +1144,7 @@ void MainWindow::retranslateStrings()
     (this->*(spec.menu))->setTitle(tr(spec.title));
 
   updateFeedActionText();
+  updateSavePageActionText();
   mainToolbar_->setWindowTitle(tr("Main Toolbar"));
   rebuildStyleMenu();
   updateTrayWindowActionText();

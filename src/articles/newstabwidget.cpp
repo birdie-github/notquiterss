@@ -1867,40 +1867,57 @@ void NewsTabWidget::showArticleContextMenu(const QPoint &p)
   QMenu menu(this);
   const QUrl link(articleView_->anchorAt(p));
   if (ArticleContent::isExternalLink(link)) {
-    linkUrl_ = link;
-    menu.addAction(tr("Open"), this, &NewsTabWidget::openUrlInExternalBrowser);
-    menu.addAction(tr("Copy Link"), [link]() { QApplication::clipboard()->setText(link.toString()); });
-    if (ArticleContent::isRemoteImage(link)) {
-      menu.addAction(tr("Save Link..."), [link]() {
+    const bool email = link.scheme() == QLatin1String("mailto");
+    menu.addAction(email ? tr("Open in Email Client") : tr("Open Link in Browser"),
+                   this, [this, link]() { openUrl(link); });
+    if (email && !link.path().isEmpty()) {
+      menu.addAction(tr("Copy Email Address"), [link]() {
+        QApplication::clipboard()->setText(link.path(QUrl::FullyDecoded));
+      });
+    } else {
+      menu.addAction(tr("Copy Link Address"), [link]() {
+        QApplication::clipboard()->setText(link.toString());
+      });
+    }
+    if (!email) {
+      menu.addAction(tr("Save Link As..."), [link]() {
         mainApp->downloadManager()->download(QNetworkRequest(link));
       });
     }
     menu.addSeparator();
   }
+
   const QUrl imageUrl = articleView_->imageAt(p);
-  if (!imageUrl.isEmpty()) {
+  const bool remote = ArticleContent::isRemoteImage(imageUrl);
+  if (remote || ArticleContent::isInlineImage(imageUrl)) {
     const QImage image = articleView_->image(imageUrl);
-    QAction *copyImage = menu.addAction(tr("Copy Image"), [image]() { QApplication::clipboard()->setImage(image); });
+    if (remote) {
+      menu.addAction(tr("Open Image in Browser"), this, [this, imageUrl]() {
+        openUrl(imageUrl);
+      });
+    }
+    QAction *copyImage = menu.addAction(tr("Copy Image"), [image]() {
+      QApplication::clipboard()->setImage(image);
+    });
     copyImage->setEnabled(!image.isNull());
-    menu.addAction(tr("Copy Image Address"), [imageUrl]() { QApplication::clipboard()->setText(imageUrl.toString()); });
+    if (remote) {
+      menu.addAction(tr("Copy Image Address"), [imageUrl]() {
+        QApplication::clipboard()->setText(imageUrl.toString());
+      });
+    }
     menu.addSeparator();
   }
+
   QAction *copy = menu.addAction(tr("Copy"), articleView_, &QTextEdit::copy);
   copy->setEnabled(articleView_->textCursor().hasSelection());
   menu.addAction(tr("Select All"), articleView_, &QTextEdit::selectAll);
   menu.addSeparator();
   menu.addAction(mainWindow_->autoLoadImagesToggle_);
-  menu.addAction(mainWindow_->printAct_);
-  menu.addAction(mainWindow_->printPreviewAct_);
+  menu.addSeparator();
   menu.addAction(mainWindow_->savePageAsAct_);
+  menu.addAction(mainWindow_->printPreviewAct_);
+  menu.addAction(mainWindow_->printAct_);
   menu.exec(articleView_->viewport()->mapToGlobal(p));
-}
-
-/** @brief Open link in external browser
- *----------------------------------------------------------------------------*/
-void NewsTabWidget::openUrlInExternalBrowser()
-{
-  openUrl(linkUrl_);
 }
 
 /** @brief Set label for selected news

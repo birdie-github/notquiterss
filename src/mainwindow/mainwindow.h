@@ -517,6 +517,7 @@ private:
   void saveArticleLayout() const;
   void applyFeedsFilter(bool clicked, bool force);
   void updateFeedActionText();
+  void updateSavePageActionText();
   QModelIndexList selectedFeedIndexes() const;
   void finishQuitApp();
   QTimer quitTimer_;
