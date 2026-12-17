@@ -69,7 +69,7 @@ class Engine final : public QIconEngine
 {
 public:
   Engine(const QString &path, const QString &classic)
-    : modern_(path), original_(classic) {}
+    : modern_(path.isEmpty() ? QIcon() : QIcon(path)), original_(classic) {}
 
   QIconEngine *clone() const override { return new Engine(*this); }
 
@@ -100,7 +100,7 @@ public:
   void paint(QPainter *painter, const QRect &rect, QIcon::Mode mode, QIcon::State state) override
   {
     const qreal scale = painter->device()->devicePixelRatioF();
-    if (!useClassic(qRound(qMax(rect.width(), rect.height()) * scale))) {
+    if (!modern_.isNull() && !useClassic(qRound(qMax(rect.width(), rect.height()) * scale))) {
       modern_.paint(painter, rect, Qt::AlignCenter, mode, state);
       return;
     }
@@ -111,7 +111,8 @@ private:
   QPixmap render(const QSize &pixels, qreal scale, QIcon::Mode mode, QIcon::State state) const
   {
     if (pixels.isEmpty()) return {};
-    if (!useClassic(qMax(pixels.width(), pixels.height())) || original_.isNull()) {
+    const bool preferClassic = useClassic(qMax(pixels.width(), pixels.height()));
+    if (original_.isNull() || (!preferClassic && !modern_.isNull())) {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
       return modern_.pixmap(pixels, 1.0, mode, state);
 #else
@@ -131,8 +132,9 @@ private:
     if (QPixmapCache::find(key, &result)) return result;
     source.setDevicePixelRatio(1);
     // Automatic keeps native 16 px artwork centred in 17 and 18 px slots.
-    // Classic also supports enlargement to arbitrary toolbar sizes.
-    if (style == Style::Classic || source.width() > pixels.width() || source.height() > pixels.height())
+    // Enlarge PNG-only services even when a larger SVG would be preferred.
+    if (style == Style::Classic || !preferClassic ||
+        source.width() > pixels.width() || source.height() > pixels.height())
       source = source.scaled(pixels, Qt::KeepAspectRatio, Qt::SmoothTransformation);
     if (source.size() == pixels) {
       result = source;
@@ -156,6 +158,13 @@ QIcon icon(const QString &path)
   if (style == Style::Modern || !path.startsWith(QStringLiteral(":/icons/"))) return QIcon(path);
   const QString classic = classicPath(path);
   if (!QFile::exists(classic)) return QIcon(path);
-  return QIcon(new Engine(path, classic));
+  return icon(path, classic);
+}
+
+QIcon icon(const QString &svgPath, const QString &pngPath)
+{
+  if (pngPath.isEmpty()) return svgPath.isEmpty() ? QIcon() : QIcon(svgPath);
+  if (style == Style::Modern && !svgPath.isEmpty()) return QIcon(svgPath);
+  return QIcon(new Engine(svgPath, pngPath));
 }
 }

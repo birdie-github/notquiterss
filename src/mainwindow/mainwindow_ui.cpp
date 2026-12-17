@@ -687,7 +687,8 @@ void MainWindow::createActions()
   const ShareServiceConfiguration shareConfiguration =
       ShareServiceLoader::load(mainApp->resourcesDir(), userConfigurationDirectory);
   for (const ShareService &service : shareConfiguration.services) {
-    QAction *action = new QAction(QIcon(service.iconPath), service.name, this);
+    const QIcon icon = AppIcon::icon(service.svgPath, service.pngPath);
+    QAction *action = new QAction(icon, service.name, this);
     action->setObjectName(service.actionName);
     action->setData(service.urlTemplate);
     shareGroup_->addAction(action);

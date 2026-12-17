@@ -139,10 +139,18 @@ user definition is then used in full; installed and user definitions are never
 merged. Startup diagnostics use the [article-sharing] prefix in debug.log when
 file logging is enabled. Launch with --debug to also print diagnostics to stderr.
 
-The INI [services] order value lists service section names. Each section accepts
-name, icon, url, enabled and an optional action name used to retain shortcut and
-toolbar compatibility. URL templates support the percent-encoded placeholders
-{url} and {title}. Icons must be plain filenames within social-networks/.
+The [services] order list sets the menu order. Use unique section names made
+of ASCII letters, digits, underscores and hyphens. Names differing only in case
+count as duplicates. The name "services" is reserved. Each service needs name
+and url. Optional keys are enabled and action. Keep action names stable to
+preserve shortcuts and toolbar settings. URL templates support {url} and
+{title}, which are percent-encoded.
+
+Place optional icons beside configuration.ini. For [example], use example.png
+for Classic and example.svg for Modern, matching the section's spelling and
+case. Automatic chooses by display size. A single file works in every style.
+With neither file, the service still appears as text. The old icon key is
+ignored. Rename existing custom icons to match their section names.
 
 SQLite and libxml2 are required external libraries on EVERY platform. qmake
 uses pkg-config for include paths, library paths and transitive link flags.

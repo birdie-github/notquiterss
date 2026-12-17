@@ -109,19 +109,23 @@ ShareServiceConfiguration ShareServiceLoader::load(const QString &installedDirec
     return result;
   }
 
+  static const QRegularExpression validId(QStringLiteral("\\A[A-Za-z0-9_-]+\\z"));
+  const QDir icons(result.imageDirectory);
   QSet<QString> seenIds;
   QSet<QString> seenActionNames;
   for (const QString &idValue : serviceIds) {
     const QString id = idValue.trimmed();
-    if (id.isEmpty() || seenIds.contains(id)) {
-      const QString error = id.isEmpty()
-          ? QStringLiteral("The service list contains an empty identifier.")
+    const QString key = id.toLower();
+    const bool valid = validId.match(id).hasMatch() && key != QStringLiteral("services");
+    if (!valid || seenIds.contains(key)) {
+      const QString error = !valid
+          ? QStringLiteral("Invalid sharing service identifier '%1'.").arg(id)
           : QStringLiteral("Service '%1' is listed more than once.").arg(id);
       result.errors << error;
       log(error);
       continue;
     }
-    seenIds.insert(id);
+    seenIds.insert(key);
 
     settings.beginGroup(id);
     const bool enabled = settings.value(QStringLiteral("enabled"), true).toBool();
@@ -129,7 +133,6 @@ ShareServiceConfiguration ShareServiceLoader::load(const QString &installedDirec
     service.id = id;
     service.name = settings.value(QStringLiteral("name")).toString().trimmed();
     service.actionName = settings.value(QStringLiteral("action")).toString().trimmed();
-    const QString iconName = settings.value(QStringLiteral("icon")).toString().trimmed();
     service.urlTemplate = settings.value(QStringLiteral("url")).toString().trimmed();
     settings.endGroup();
 
@@ -141,14 +144,8 @@ ShareServiceConfiguration ShareServiceLoader::load(const QString &installedDirec
     QString error;
     if (service.name.isEmpty()) {
       error = QStringLiteral("the name is empty");
-    } else if (iconName.isEmpty() || QFileInfo(iconName).fileName() != iconName) {
-      error = QStringLiteral("the icon must be a filename in the social-networks directory");
     } else {
-      service.iconPath = QDir(result.imageDirectory).filePath(iconName);
-      if (!QFileInfo(service.iconPath).isFile())
-        error = QStringLiteral("icon not found: %1").arg(service.iconPath);
-      else
-        validTemplate(service.urlTemplate, &error);
+      validTemplate(service.urlTemplate, &error);
     }
 
     if (!error.isEmpty()) {
@@ -169,6 +166,12 @@ ShareServiceConfiguration ShareServiceLoader::load(const QString &installedDirec
       continue;
     }
     seenActionNames.insert(service.actionName);
+    const QString png = icons.filePath(id + QStringLiteral(".png"));
+    const QString svg = icons.filePath(id + QStringLiteral(".svg"));
+    if (QFileInfo(png).isFile()) service.pngPath = png;
+    if (QFileInfo(svg).isFile()) service.svgPath = svg;
+    if (service.pngPath.isEmpty() && service.svgPath.isEmpty())
+      log(QStringLiteral("service '%1' has no PNG or SVG icon, using text only").arg(id));
     result.services.append(service);
     log(QStringLiteral("loaded service '%1'").arg(id));
   }

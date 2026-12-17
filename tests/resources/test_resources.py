@@ -1,4 +1,5 @@
 """Resource staging regression checks; no Qt compilation or application launch."""
+import configparser
 import importlib.util
 import json
 from pathlib import Path
@@ -42,7 +43,19 @@ class ResourceTests(unittest.TestCase):
         self.assertEqual((output / 'overrides.ini.sample').read_bytes(),
                          (root / 'overrides.ini.sample').read_bytes())
         self.assertFalse((output / 'overrides.ini').exists())
-        self.assertTrue((output / 'social-networks/configuration.ini').is_file())
+        sharing = output / 'social-networks'
+        config = configparser.ConfigParser(interpolation=None)
+        config.read(sharing / 'configuration.ini', encoding='utf-8')
+        ids = [key.strip() for key in config['services']['order'].split(',')]
+        self.assertEqual(len(ids), len({key.lower() for key in ids}))
+        self.assertEqual(set(config.sections()), {'services', *ids})
+        for key in ids:
+            self.assertRegex(key, r'^[A-Za-z0-9_-]+$')
+            self.assertNotIn('icon', config[key])
+            # Ship both styles even though custom services can omit either.
+            self.assertTrue((sharing / (key + '.png')).is_file(), key)
+            svg = ET.parse(sharing / (key + '.svg'))
+            self.assertEqual(svg.getroot().tag, '{http://www.w3.org/2000/svg}svg')
         self.assertTrue((output / 'styles/extra/decoration.png').is_file())
         self.assertFalse((output / 'images').exists())
         self.assertFalse((output / 'html').exists())
