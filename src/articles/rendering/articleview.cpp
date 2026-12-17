@@ -227,6 +227,7 @@ void ArticleView::setArticleHtml(const QString &html, bool preservePosition) {
         movie->deleteLater();
       }
       lanczos_->invalidateUrl(it.key());
+      imageData_.remove(it.key());
       it = imagesCache_.erase(it);
     } else ++it;
   }
@@ -460,7 +461,11 @@ QImage ArticleView::readImage(const QUrl &url, const QByteArray &bytes) {
 
   const bool animated = reader.supportsAnimation();
   const QImage image = reader.read();
-  if (image.isNull() || !animated) return image;
+  if (image.isNull()) return image;
+
+  // Keep the original file for Save Image As, including all animation frames.
+  imageData_.insert(url, bytes);
+  if (!animated) return image;
 
   QMovie *movie = new QMovie(this);
   QBuffer *buffer = new QBuffer(movie);

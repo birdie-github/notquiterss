@@ -53,6 +53,7 @@ public:
   qreal zoomFactor() const { return zoom_; }
   void setZoomFactor(qreal factor);
   QUrl imageAt(const QPoint &pos) const;
+  QByteArray imageData(const QUrl &url) const { return imageData_.value(url); }
   QImage image(const QUrl &url) const { return imagesCache_.value(url); }
   QString exportHtml() const;
   void disconnectObjects();
@@ -109,6 +110,7 @@ private:
   LanczosScaler *lanczos_ = nullptr;
   QTimer *preloadTimer_ = nullptr;
   QHash<QUrl, QImage> imagesCache_;
+  QHash<QUrl, QByteArray> imageData_;
   QHash<QUrl, QMovie *> movies_;
   QSet<QMovie *> pausedMovies_;
   QSet<QUrl> allowedImages_, pending_, failed_;

@@ -28,7 +28,14 @@
 #include "sharing/shareservice.h"
 #include "articles/cleanup/newsretention.h"
 #include "articles/rendering/articlecontent.h"
+#include <QBuffer>
 #include <QDebug>
+#include <QDir>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QImageReader>
+#include <QMessageBox>
+#include <QSaveFile>
 #include <QElapsedTimer>
 #include <QNetworkRequest>
 #include <QRegularExpression>
@@ -1862,6 +1869,56 @@ void NewsTabWidget::slotSelectFind()
   }
 }
 //----------------------------------------------------------------------------
+void NewsTabWidget::saveImageAs(const QUrl &url, const QByteArray &data)
+{
+  // URLs and inline MIME types need not match the validated image format.
+  QBuffer buffer;
+  buffer.setData(data);
+  buffer.open(QIODevice::ReadOnly);
+  QString format = QString::fromLatin1(QImageReader::imageFormat(&buffer)).toLower();
+  if (format == QLatin1String("jpeg")) format = QStringLiteral("jpg");
+  const QString caption = tr("Save Image As...");
+  if (format.isEmpty()) {
+    QMessageBox::warning(this, caption, tr("Could not determine the image format."));
+    return;
+  }
+
+  QString name;
+  if (ArticleContent::isRemoteImage(url))
+    name = QFileInfo(url.fileName()).completeBaseName().trimmed();
+  name.replace(QRegularExpression(QStringLiteral("[\\\\/:*?\"<>|\\x00-\\x1f]")), QStringLiteral("_"));
+  name.remove(QRegularExpression(QStringLiteral("^[. ]+|[. ]+$")));
+  if (name.isEmpty() || name.toUtf8().size() > 240 ||
+      name.contains(QRegularExpression(QStringLiteral("^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]) *(\\.|$)"),
+                                       QRegularExpression::CaseInsensitiveOption)))
+    name = QStringLiteral("image");
+
+  Settings settings;
+  const QString key = QStringLiteral("Settings/curDownloadLocation");
+  const QDir dir(settings.value(key, mainWindow_->downloadLocation_).toString());
+  const QString extension = QLatin1Char('.') + format;
+  QString path = QFileDialog::getSaveFileName(this, caption, dir.filePath(name + extension),
+                                              tr("%1 Image (*.%2)").arg(format.toUpper(), format),
+                                              nullptr, QFileDialog::DontConfirmOverwrite);
+  if (path.isEmpty()) return;
+  if (!path.endsWith(extension, Qt::CaseInsensitive) &&
+      !(format == QLatin1String("jpg") && path.endsWith(QLatin1String(".jpeg"), Qt::CaseInsensitive)))
+    path += extension;
+  if (QFileInfo::exists(path) &&
+      QMessageBox::question(this, caption,
+                            tr("%1 already exists.\nDo you want to replace it?")
+                                .arg(QDir::toNativeSeparators(path)),
+                            QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
+    return;
+
+  QSaveFile file(path);
+  if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size() || !file.commit()) {
+    QMessageBox::warning(this, caption, tr("Could not save %1:\n%2").arg(path, file.errorString()));
+    return;
+  }
+  settings.setValue(key, QFileInfo(path).absolutePath());
+}
+
 void NewsTabWidget::showArticleContextMenu(const QPoint &p)
 {
   QMenu menu(this);
@@ -1896,6 +1953,11 @@ void NewsTabWidget::showArticleContextMenu(const QPoint &p)
         openUrl(imageUrl);
       });
     }
+    const QByteArray data = articleView_->imageData(imageUrl);
+    QAction *saveImage = menu.addAction(tr("Save Image As..."), this, [this, imageUrl, data]() {
+      saveImageAs(imageUrl, data);
+    });
+    saveImage->setEnabled(!data.isEmpty());
     QAction *copyImage = menu.addAction(tr("Copy Image"), [image]() {
       QApplication::clipboard()->setImage(image);
     });
