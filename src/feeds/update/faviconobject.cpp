@@ -253,8 +253,7 @@ void FaviconObject::finished(QNetworkReply *reply)
             requestResource(target, identity, cntRequests + 1, true);
           } else {
             // Emit receiced data in main thread
-            QFileInfo info(url.path());
-            emit signalIconRecived(identity.resultKey, data, info.suffix());
+            emit signalIconRecived(identity.resultKey, data);
           }
         } else {
           if (!isIcon) {

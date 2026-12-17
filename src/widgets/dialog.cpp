@@ -21,6 +21,9 @@
 
 #include <QBuffer>
 #include <QImageReader>
+#include <QPainter>
+#include <QSvgRenderer>
+#include <QXmlStreamReader>
 
 Dialog::Dialog(QWidget *parent, Qt::WindowFlags flag)
   : QDialog(parent, flag)
@@ -108,14 +111,75 @@ QByteArray Dialog::prepareFaviconIcoData(const QPixmap &pixmap)
   return faviconData;
 }
 
-QByteArray Dialog::prepareFaviconIcoData(const QByteArray &byteArray, const QString &format)
+static QPixmap renderDownloadedSvg(const QByteArray &data)
 {
-  QPixmap icon;
-  if (!icon.loadFromData(byteArray) &&
-      (format.isEmpty() || !icon.loadFromData(byteArray, format.toUtf8().constData()))) {
-    return QByteArray();
+  // Limit the document separately from the output surface. Keep local
+  // references such as <use href="#logo">, but exclude nested images.
+  if (data.size() > 256 * 1024) return {};
+  QXmlStreamReader xml(data);
+  bool rootSeen = false;
+  while (!xml.atEnd()) {
+    xml.readNext();
+    if (xml.isDTD()) return {};
+    if (!xml.isStartElement()) continue;
+    const auto name = xml.name();
+    if (!rootSeen && name != QLatin1String("svg")) return {};
+    rootSeen = true;
+    if (name == QLatin1String("image") || name == QLatin1String("feImage")) return {};
+    const auto attributes = xml.attributes();
+    for (const auto &attribute : attributes) {
+      if (attribute.name() == QLatin1String("href") &&
+          !attribute.value().startsWith(QLatin1Char('#')))
+        return {};
+    }
   }
-  return prepareFaviconIcoData(icon);
+  if (!rootSeen || xml.hasError()) return {};
+
+  QSvgRenderer renderer;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
+  renderer.setOptions(QtSvg::DisableAnimations);
+#endif
+  if (!renderer.load(data)) return {};
+
+  // Never allocate the output pixmap from the SVG's declared canvas size.
+  QPixmap icon(64, 64);
+  icon.fill(Qt::transparent);
+  QPainter painter(&icon);
+  renderer.render(&painter, QRectF(icon.rect()));
+  painter.end();
+  return icon;
+}
+
+QByteArray Dialog::prepareFaviconIcoData(const QByteArray &byteArray)
+{
+  // Choose a single decoder from the file signature. Sites commonly serve
+  // PNG data at /favicon.ico, so the URL suffix is not a reliable hint.
+  QByteArray format;
+  if (byteArray.startsWith(QByteArray("\0\0\1\0", 4))) format = "ico";
+  else if (byteArray.startsWith("\x89PNG\r\n\x1a\n")) format = "png";
+  else if (byteArray.startsWith("\xff\xd8\xff")) format = "jpeg";
+  else if (byteArray.startsWith("GIF87a") || byteArray.startsWith("GIF89a")) format = "gif";
+  else if (byteArray.startsWith("RIFF") && byteArray.mid(8, 4) == "WEBP") format = "webp";
+  else if (byteArray.startsWith("BM")) format = "bmp";
+  else return prepareFaviconIcoData(renderDownloadedSvg(byteArray));
+
+  QBuffer buffer;
+  buffer.setData(byteArray);
+  if (!buffer.open(QIODevice::ReadOnly)) return {};
+  QImageReader reader(&buffer, format);
+  reader.setAutoDetectImageFormat(false);
+
+  // Account for 16-bit RGBA input before decoding, including on Qt 5.
+  constexpr qint64 maxBytes = 8 * 1024 * 1024;
+  const QSize size = reader.size();
+  if (size.isEmpty() || size.width() > 2048 || size.height() > 2048 ||
+      qint64(size.width()) * size.height() * 8 > maxBytes)
+    return {};
+
+  const QImage image = reader.read();
+  if (image.isNull() || image.size() != size || image.sizeInBytes() > maxBytes)
+    return {};
+  return prepareFaviconIcoData(QPixmap::fromImage(image));
 }
 
 QIcon Dialog::colorSwatchIcon(const QColor &color)

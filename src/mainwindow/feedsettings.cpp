@@ -401,7 +401,7 @@ void MainWindow::showBulkFeedSettings()
   });
 
   connect(faviconWorker, &FaviconObject::signalIconRecived, &dialog,
-          [&](const QString &token, const QByteArray &byteArray, const QString &format) {
+          [&](const QString &token, const QByteArray &byteArray) {
     if (!session.running || session.saving || token != session.requestToken) return;
     if (!session.connectedLogged) {
       session.connectedLogged = true;
@@ -410,7 +410,7 @@ void MainWindow::showBulkFeedSettings()
     dialog.appendFaviconLog(tr(" Downloaded."), false);
 
     const BulkFaviconTarget &target = session.targets.at(session.currentIndex);
-    const QByteArray faviconData = Dialog::prepareFaviconIcoData(byteArray, format);
+    const QByteArray faviconData = Dialog::prepareFaviconIcoData(byteArray);
     if (faviconData.isEmpty()) {
       ++session.failed;
       dialog.appendFaviconLog(tr(" Invalid icon data. Favicon unchanged."), false);

@@ -1198,10 +1198,9 @@ void MainWindow::slotFeedsFilter()
 
 /** @brief Prepare feed icon for storing in DB
  *---------------------------------------------------------------------------*/
-void MainWindow::slotIconFeedPreparing(QString feedUrl, QByteArray byteArray,
-                                       QString format)
+void MainWindow::slotIconFeedPreparing(QString feedUrl, QByteArray byteArray)
 {
-  const QByteArray faviconData = Dialog::prepareFaviconIcoData(byteArray, format);
+  const QByteArray faviconData = Dialog::prepareFaviconIcoData(byteArray);
   if (!faviconData.isEmpty()) {
     emit signalIconFeedReady(feedUrl, faviconData);
   }

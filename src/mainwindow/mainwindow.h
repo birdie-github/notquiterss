@@ -315,7 +315,7 @@ public slots:
   void slotRecountCategoryCounts(CategoryCounts counts);
   void slotFeedsViewportUpdate();
   void slotRefreshNewsView(int nextUnread = -1);
-  void slotIconFeedPreparing(QString feedUrl, QByteArray byteArray, QString format);
+  void slotIconFeedPreparing(QString feedUrl, QByteArray byteArray);
   void slotIconFeedUpdate(int feedId, QByteArray faviconData);
   void findText();
   void slotRefreshInfoTray(GlobalFeedStats stats);

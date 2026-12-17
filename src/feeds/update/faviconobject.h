@@ -45,7 +45,7 @@ public slots:
 signals:
   void signalConnecting(QString resultKey, int secondsLeft);
   void signalConnected(QString resultKey);
-  void signalIconRecived(QString resultKey, QByteArray byteArray, QString format);
+  void signalIconRecived(QString resultKey, QByteArray byteArray);
   void signalIconFailed(QString resultKey, bool timedOut = false);
 
 private slots:
