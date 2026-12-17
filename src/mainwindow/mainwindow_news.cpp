@@ -28,6 +28,8 @@
 #include "preferences/settings.h"
 #include "statusbarcontroller.h"
 
+#include <QDir>
+#include <QFileDialog>
 #include <QFileInfo>
 #include <QMessageBox>
 #include <QPointer>
@@ -890,20 +892,47 @@ void MainWindow::slotSavePageAs()
       fileName = categoriesTree_->currentItem()->text(0);
     }
   }
-  QString title = fileName.trimmed();
+  const QString title = fileName.trimmed();
+  fileName = title;
+  fileName.replace(QRegularExpression(QStringLiteral("[\\\\/:*?\"<>|\\x00-\\x1f]")), QStringLiteral("_"));
+  fileName.remove(QRegularExpression(QStringLiteral("^[. ]+|[. ]+$")));
+  if (fileName.isEmpty()) fileName = tr("Article");
+#ifdef Q_OS_WIN
+  if (fileName.contains(QRegularExpression(QStringLiteral("^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]) *(\\.|$)"),
+                                           QRegularExpression::CaseInsensitiveOption)))
+    fileName.prepend(QLatin1Char('_'));
+#endif
 
-  fileName = fileName.trimmed();
-  fileName = fileName.replace(QRegularExpression("[:\"]", QRegularExpression::DotMatchesEverythingOption), "_");
-  fileName = QDir::toNativeSeparators(QDir::homePath() + "/" + fileName);
-  fileName = QFileDialog::getSaveFileName(this, tr("Save As"),
-                                          fileName,
-                                          QString(tr("HTML Files (*.%1)") + ";;" + tr("Text files (*.%2)"))
-                                          .arg("html").arg("txt"));
+  const QString htmlFilter = tr("HTML Files (*.%1)").arg(QStringLiteral("html"));
+  const QString textFilter = tr("Text files (*.%1)").arg(QStringLiteral("txt"));
+  QString selectedFilter = htmlFilter;
+  const QString caption = newsLayout_ == 0 ? tr("Save Article As...") : tr("Save Page As...");
+  fileName = QFileDialog::getSaveFileName(this, caption, QDir::home().filePath(fileName),
+                                          htmlFilter + QStringLiteral(";;") + textFilter,
+                                          &selectedFilter, QFileDialog::DontConfirmOverwrite);
   if (fileName.isEmpty()) return;
 
+  // Native dialogs differ in whether they append the selected suffix.
+  // Preserve dots in titles such as "Linux 7.3".
+  const bool plainText = selectedFilter == textFilter;
+  const QString suffix = QFileInfo(fileName).suffix().toLower();
+  const bool htmlSuffix = suffix == QLatin1String("html") || suffix == QLatin1String("htm");
+  if (plainText ? suffix != QLatin1String("txt") : !htmlSuffix) {
+    if (htmlSuffix || suffix == QLatin1String("txt"))
+      fileName.chop(suffix.size() + 1);
+    fileName += plainText ? QStringLiteral(".txt") : QStringLiteral(".html");
+  }
+
+  // Only the final destination is relevant for overwrite confirmation.
+  if (QFileInfo::exists(fileName) &&
+      QMessageBox::question(this, caption,
+                            tr("%1 already exists.\nDo you want to replace it?")
+                                .arg(QDir::toNativeSeparators(fileName)),
+                            QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
+    return;
+
   QByteArray payload;
-  QFileInfo fileInfo(fileName);
-  if (fileInfo.suffix().compare(QLatin1String("txt"), Qt::CaseInsensitive) == 0) {
+  if (plainText) {
     payload = currentNewsTab->articleView_->toPlainText().toUtf8();
   } else {
     QString html = currentNewsTab->articleView_->exportHtml();
@@ -920,7 +949,7 @@ void MainWindow::slotSavePageAs()
   auto failSave = [&](const QString &statusText, const QString &detail) {
     qWarning() << "Save As failed:" << fileName << detail;
     statusBar()->showMessage(statusText, 3000);
-    QMessageBox::warning(this, tr("Save As"),
+    QMessageBox::warning(this, caption,
                          tr("Could not save %1:\n%2").arg(fileName, detail));
   };
 
