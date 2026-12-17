@@ -689,7 +689,7 @@ void MainWindow::createActions()
   for (const ShareService &service : shareConfiguration.services) {
     const QIcon icon = AppIcon::icon(service.svgPath, service.pngPath);
     QAction *action = new QAction(icon, service.name, this);
-    action->setObjectName(service.actionName);
+    action->setObjectName(QStringLiteral("share.%1").arg(service.id));
     action->setData(service.urlTemplate);
     shareGroup_->addAction(action);
   }

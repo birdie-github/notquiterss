@@ -19,7 +19,6 @@ struct ShareService
 {
   QString id;
   QString name;
-  QString actionName;
   QString pngPath;
   QString svgPath;
   QString urlTemplate;

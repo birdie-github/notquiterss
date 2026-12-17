@@ -52,6 +52,7 @@ class ResourceTests(unittest.TestCase):
         for key in ids:
             self.assertRegex(key, r'^[A-Za-z0-9_-]+$')
             self.assertNotIn('icon', config[key])
+            self.assertNotIn('action', config[key])
             # Ship both styles even though custom services can omit either.
             self.assertTrue((sharing / (key + '.png')).is_file(), key)
             svg = ET.parse(sharing / (key + '.svg'))

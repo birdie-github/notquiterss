@@ -112,7 +112,6 @@ ShareServiceConfiguration ShareServiceLoader::load(const QString &installedDirec
   static const QRegularExpression validId(QStringLiteral("\\A[A-Za-z0-9_-]+\\z"));
   const QDir icons(result.imageDirectory);
   QSet<QString> seenIds;
-  QSet<QString> seenActionNames;
   for (const QString &idValue : serviceIds) {
     const QString id = idValue.trimmed();
     const QString key = id.toLower();
@@ -132,7 +131,6 @@ ShareServiceConfiguration ShareServiceLoader::load(const QString &installedDirec
     ShareService service;
     service.id = id;
     service.name = settings.value(QStringLiteral("name")).toString().trimmed();
-    service.actionName = settings.value(QStringLiteral("action")).toString().trimmed();
     service.urlTemplate = settings.value(QStringLiteral("url")).toString().trimmed();
     settings.endGroup();
 
@@ -155,17 +153,6 @@ ShareServiceConfiguration ShareServiceLoader::load(const QString &installedDirec
       continue;
     }
 
-    if (service.actionName.isEmpty())
-      service.actionName = QStringLiteral("share.%1").arg(id);
-    if (seenActionNames.contains(service.actionName)) {
-      const QString message = QStringLiteral(
-          "service '%1' ignored: action name '%2' is already in use")
-          .arg(id, service.actionName);
-      result.errors << message;
-      log(message);
-      continue;
-    }
-    seenActionNames.insert(service.actionName);
     const QString png = icons.filePath(id + QStringLiteral(".png"));
     const QString svg = icons.filePath(id + QStringLiteral(".svg"));
     if (QFileInfo(png).isFile()) service.pngPath = png;

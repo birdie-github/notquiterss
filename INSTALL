@@ -142,9 +142,10 @@ file logging is enabled. Launch with --debug to also print diagnostics to stderr
 The [services] order list sets the menu order. Use unique section names made
 of ASCII letters, digits, underscores and hyphens. Names differing only in case
 count as duplicates. The name "services" is reserved. Each service needs name
-and url. Optional keys are enabled and action. Keep action names stable to
-preserve shortcuts and toolbar settings. URL templates support {url} and
-{title}, which are percent-encoded.
+and url. Set enabled=false to hide a service. URL templates support {url}
+and {title}, which are percent-encoded. The section name determines the
+action ID (for example, [facebook] becomes share.facebook). Keep section
+names stable to preserve shortcuts and toolbar buttons.
 
 Place optional icons beside configuration.ini. For [example], use example.png
 for Classic and example.svg for Modern, matching the section's spelling and
