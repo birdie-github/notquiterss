@@ -59,6 +59,22 @@ retained where possible, but languages need not have flags: omit the key or
 set `emoji=`. Rendering depends on Qt, the OS and installed fonts; unsupported
 flags may appear as letters or missing glyphs. Language names remain visible.
 
+## Update the translation catalogs
+
+Run this command from the repository root with Qt's Linguist tools on your PATH.
+
+```sh
+lupdate src 3rdparty/sqlitex -no-obsolete -locations none -ts resources/external/translations/NotQuiteRSS_*.ts
+```
+
+On Windows, run `tsupdate.bat` in this directory. It reads the project file
+and uses the same options.
+
+Keep `-locations none` so moving code or changing line numbers leaves the
+catalogs untouched. This omits source navigation in Qt Linguist. If you need
+it while translating, use `-locations absolute` locally and run the command
+above again before committing. The compiled translations are unaffected.
+
 ## Build and install
 
 Restore `.ts` files into this directory, then rerun qmake. `resources/resources.pri` discovers
