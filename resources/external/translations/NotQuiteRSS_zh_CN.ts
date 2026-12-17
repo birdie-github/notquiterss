@@ -4,119 +4,118 @@
 <context>
     <name>AboutDialog</name>
     <message>
-        <location filename="../../../src/app/aboutdialog.cpp" line="42"/>
+        <location filename="../../../src/app/aboutdialog.cpp" line="87"/>
         <source>About</source>
         <translation>关于</translation>
     </message>
     <message>
-        <location filename="../../../src/app/aboutdialog.cpp" line="58"/>
+        <location filename="../../../src/app/aboutdialog.cpp" line="103"/>
         <source>Revision</source>
         <translation>修订</translation>
     </message>
     <message>
-        <location filename="../../../src/app/aboutdialog.cpp" line="54"/>
-        <location filename="../../../src/app/aboutdialog.cpp" line="112"/>
-        <location filename="../../../src/app/aboutdialog.cpp" line="161"/>
+        <location filename="../../../src/app/aboutdialog.cpp" line="99"/>
+        <location filename="../../../src/app/aboutdialog.cpp" line="158"/>
         <source>Version</source>
         <translation>版本</translation>
     </message>
     <message>
-        <location filename="../../../src/app/aboutdialog.cpp" line="88"/>
+        <location filename="../../../src/app/aboutdialog.cpp" line="133"/>
         <source>%1 is an open-source, cross-platform RSS/Atom news feed reader</source>
         <translation>%1 是一款开源、跨平台的 RSS/Atom 新闻源阅读器</translation>
     </message>
     <message>
-        <location filename="../../../src/app/aboutdialog.cpp" line="59"/>
+        <location filename="../../../src/app/aboutdialog.cpp" line="104"/>
         <source>Uses </source>
         <translation>使用 </translation>
     </message>
     <message>
-        <location filename="../../../src/app/aboutdialog.cpp" line="66"/>
+        <location filename="../../../src/app/aboutdialog.cpp" line="111"/>
         <source>Homepage</source>
         <translation>主页</translation>
     </message>
     <message>
-        <location filename="../../../src/app/aboutdialog.cpp" line="67"/>
+        <location filename="../../../src/app/aboutdialog.cpp" line="112"/>
         <source>E-mail</source>
         <translation>电子邮件</translation>
     </message>
     <message>
-        <location filename="../../../src/app/aboutdialog.cpp" line="68"/>
+        <location filename="../../../src/app/aboutdialog.cpp" line="113"/>
         <source>Releases</source>
         <translation>发布版本</translation>
     </message>
     <message>
-        <location filename="../../../src/app/aboutdialog.cpp" line="152"/>
+        <location filename="../../../src/app/aboutdialog.cpp" line="191"/>
         <source>File not found. Copy %1 to %2, then edit it and restart the application.</source>
         <translation>找不到文件。请将 %1 复制到 %2，然后编辑并重启应用程序。</translation>
     </message>
     <message>
-        <location filename="../../../src/app/aboutdialog.cpp" line="157"/>
+        <location filename="../../../src/app/aboutdialog.cpp" line="196"/>
         <source>Restart the application to load this file.</source>
         <translation>重启应用程序以加载此文件。</translation>
     </message>
     <message>
-        <location filename="../../../src/app/aboutdialog.cpp" line="164"/>
+        <location filename="../../../src/app/aboutdialog.cpp" line="211"/>
         <source>Application directory:</source>
         <translation>应用程序目录：</translation>
     </message>
     <message>
-        <location filename="../../../src/app/aboutdialog.cpp" line="167"/>
+        <location filename="../../../src/app/aboutdialog.cpp" line="212"/>
         <source>Resource directory:</source>
         <translation>资源目录：</translation>
     </message>
     <message>
-        <location filename="../../../src/app/aboutdialog.cpp" line="170"/>
+        <location filename="../../../src/app/aboutdialog.cpp" line="213"/>
         <source>Data directory:</source>
         <translation>数据目录：</translation>
     </message>
     <message>
-        <location filename="../../../src/app/aboutdialog.cpp" line="173"/>
+        <location filename="../../../src/app/aboutdialog.cpp" line="214"/>
         <source>Backup directory:</source>
         <translation>备份所在目录：</translation>
     </message>
     <message>
-        <location filename="../../../src/app/aboutdialog.cpp" line="176"/>
+        <location filename="../../../src/app/aboutdialog.cpp" line="215"/>
         <source>Database file:</source>
         <translation>数据库文件：</translation>
     </message>
     <message>
-        <location filename="../../../src/app/aboutdialog.cpp" line="179"/>
+        <location filename="../../../src/app/aboutdialog.cpp" line="216"/>
         <source>Settings file:</source>
         <translation>设置文件：</translation>
     </message>
     <message>
-        <location filename="../../../src/app/aboutdialog.cpp" line="182"/>
+        <location filename="../../../src/app/aboutdialog.cpp" line="217"/>
         <source>Website overrides:</source>
         <translation>网站覆盖配置：</translation>
     </message>
     <message>
-        <location filename="../../../src/app/aboutdialog.cpp" line="185"/>
+        <location filename="../../../src/app/aboutdialog.cpp" line="218"/>
         <source>Log file:</source>
         <translation>日志文件：</translation>
     </message>
     <message>
-        <location filename="../../../src/app/aboutdialog.cpp" line="124"/>
+        <location filename="../../../src/app/aboutdialog.cpp" line="170"/>
         <source>Authors</source>
         <translation>作者</translation>
     </message>
     <message>
-        <location filename="../../../src/app/aboutdialog.cpp" line="136"/>
+        <location filename="../../../src/app/aboutdialog.cpp" line="182"/>
         <source>License</source>
         <translation>许可证</translation>
     </message>
     <message>
-        <location filename="../../../src/app/aboutdialog.cpp" line="189"/>
+        <location filename="../../../src/app/aboutdialog.cpp" line="199"/>
         <source>Information</source>
         <translation>信息</translation>
     </message>
     <message>
-        <location filename="../../../src/app/aboutdialog.cpp" line="126"/>
+        <location filename="../../../src/app/aboutdialog.cpp" line="172"/>
         <source>Thank you to everyone who has supported NotQuiteRSS with a donation.</source>
         <translation>感谢所有通过捐赠支持 NotQuiteRSS 的人。</translation>
     </message>
     <message>
-        <location filename="../../../src/app/aboutdialog.cpp" line="134"/>
+        <location filename="../../../src/app/aboutdialog.cpp" line="180"/>
         <source>Supporters</source>
         <translation>支持者</translation>
     </message>
@@ -124,126 +123,126 @@
 <context>
     <name>AddFeedWizard</name>
     <message>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="121"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="122"/>
         <source>Choose Name and Folder…</source>
         <translation>选择名称和文件夹…</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="122"/>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="202"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="123"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="203"/>
         <source>Add Feed</source>
         <comment>button</comment>
         <translation>添加订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="232"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="233"/>
         <source>Display name:</source>
         <translation>显示名称：</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="249"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="250"/>
         <source>Create New Feed (%1 of %2)</source>
         <translation>新建订阅源（%1/%2）</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="251"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="252"/>
         <source>Add and Continue</source>
         <translation>添加并继续</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="50"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="51"/>
         <source>Add Feed</source>
         <translation>添加订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="120"/>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="200"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="121"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="201"/>
         <source>Create New Feed</source>
         <translation>创建新消息源</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="131"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="132"/>
         <source>Use the feed title as the display name</source>
         <translation>使用订阅源标题作为显示名称</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="135"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="136"/>
         <source>Server requires authentication:</source>
         <translation>服务器要求身份验证: </translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="144"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="145"/>
         <source>Username:</source>
         <translation>用户名: </translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="146"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="147"/>
         <source>Password:</source>
         <translation>密码: </translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="177"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="178"/>
         <source>Feed URL or website address:</source>
         <translation>Feed 的URL或者网页地址：</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="211"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="212"/>
         <source>All Feeds</source>
         <translation>所有订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="217"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="218"/>
         <source>New Folder...</source>
         <translation>新建文件夹...</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="234"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="235"/>
         <source>Location:</source>
         <translation>位置: </translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="253"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="254"/>
         <source>Skip</source>
         <translation>跳过</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="331"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="332"/>
         <source>Invalid URL</source>
         <translation>无效的网址</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="345"/>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="374"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="346"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="375"/>
         <source>Duplicate feed</source>
         <translation>重复订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="458"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="459"/>
         <source>The server returned content that is not a valid RSS or Atom feed.</source>
         <translation>服务器返回的内容不是有效的 RSS 或 Atom 订阅源。</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="441"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="442"/>
         <source>Request failed</source>
         <translation>请求失败</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="385"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="386"/>
         <source>The database is busy. Please try again shortly.</source>
         <translation>数据库正忙。请稍后重试。</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="389"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="390"/>
         <source>Could not remove the unfinished subscription. %1</source>
         <translation>无法移除未完成的订阅。%1</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="488"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="489"/>
         <source>Could not import the feed.</source>
         <translation>无法导入该订阅源。</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/addfeedwizard.cpp" line="554"/>
+        <location filename="../../../src/feeds/addfeedwizard.cpp" line="555"/>
         <source>Error</source>
         <translation>错误</translation>
     </message>
@@ -416,37 +415,37 @@ Your current database will not be changed. Pre-upgrade safety backups always rem
 <context>
     <name>CategoriesTreeWidget</name>
     <message>
-        <location filename="../../../src/articles/categoriestreewidget.cpp" line="53"/>
+        <location filename="../../../src/articles/categoriestreewidget.cpp" line="55"/>
         <source>Unread</source>
         <translation>未读</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/categoriestreewidget.cpp" line="58"/>
+        <location filename="../../../src/articles/categoriestreewidget.cpp" line="60"/>
         <source>Starred</source>
         <translation>标星</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/categoriestreewidget.cpp" line="63"/>
+        <location filename="../../../src/articles/categoriestreewidget.cpp" line="65"/>
         <source>Deleted</source>
         <translation>删除的</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/categoriestreewidget.cpp" line="68"/>
+        <location filename="../../../src/articles/categoriestreewidget.cpp" line="70"/>
         <source>Labels</source>
         <translation>标签</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/categoriestreewidget.cpp" line="132"/>
+        <location filename="../../../src/articles/categoriestreewidget.cpp" line="134"/>
         <source>Open in New Tab</source>
         <translation>在新标签页中打开</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/categoriestreewidget.cpp" line="135"/>
+        <location filename="../../../src/articles/categoriestreewidget.cpp" line="137"/>
         <source>Clear &apos;Deleted&apos;</source>
         <translation>清空 ‘删除的’</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/categoriestreewidget.cpp" line="138"/>
+        <location filename="../../../src/articles/categoriestreewidget.cpp" line="140"/>
         <source>Mark Read</source>
         <translation>标记为 已读</translation>
     </message>
@@ -454,12 +453,12 @@ Your current database will not be changed. Pre-upgrade safety backups always rem
 <context>
     <name>CleanUpPreviewDialog</name>
     <message>
-        <location filename="../../../src/articles/cleanup/cleanuppreviewdialog.cpp" line="240"/>
+        <location filename="../../../src/articles/cleanup/cleanuppreviewdialog.cpp" line="241"/>
         <source>Clean Up Preview</source>
         <translation>清理预览</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/cleanup/cleanuppreviewdialog.cpp" line="437"/>
+        <location filename="../../../src/articles/cleanup/cleanuppreviewdialog.cpp" line="438"/>
         <source>Deleted</source>
         <translation>删除的</translation>
     </message>
@@ -751,96 +750,81 @@ Expired cookies skipped: %1.</source>
         <translation>自定义主工具栏</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="37"/>
+        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="36"/>
         <source>Customize Feeds Toolbar</source>
         <translation>自定义订阅源工具栏</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="40"/>
+        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="38"/>
         <source>Customize News Toolbar</source>
         <translation>自定义消息工具栏</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="75"/>
-        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="315"/>
-        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="382"/>
+        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="72"/>
+        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="297"/>
+        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="364"/>
         <source>Load images</source>
         <translation>载入图片</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="83"/>
-        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="325"/>
-        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="363"/>
+        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="80"/>
+        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="307"/>
+        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="345"/>
         <source>Separator</source>
         <translation>分隔符</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="94"/>
+        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="91"/>
         <source>Icon</source>
         <translation>图标</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="94"/>
+        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="91"/>
         <source>Text</source>
         <translation>文本</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="94"/>
+        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="91"/>
         <source>Text Beside Icon</source>
         <translation>文字在图标旁边</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="94"/>
+        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="91"/>
         <source>Text Under Icon</source>
         <translation>文字在图标下方</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="110"/>
-        <source>Big</source>
-        <translation>大</translation>
-    </message>
-    <message>
-        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="110"/>
-        <source>Normal</source>
-        <translation>正常</translation>
-    </message>
-    <message>
-        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="110"/>
-        <source>Small</source>
-        <translation>小</translation>
-    </message>
-    <message>
-        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="121"/>
+        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="117"/>
         <source>Icon Size:</source>
         <translation>图标大小: </translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="127"/>
+        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="123"/>
         <source>Style:</source>
         <translation>样式: </translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="147"/>
+        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="143"/>
         <source>Add</source>
         <translation>添加</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="152"/>
+        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="148"/>
         <source>Remove</source>
         <translation>移除</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="153"/>
+        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="149"/>
         <source>Move up</source>
         <translation>上移</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="154"/>
+        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="150"/>
         <source>Move down</source>
         <translation>下移</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="155"/>
+        <location filename="../../../src/mainwindow/customizetoolbardialog.cpp" line="151"/>
         <source>Restore Defaults</source>
         <translation>恢复默认值</translation>
     </message>
@@ -848,55 +832,55 @@ Expired cookies skipped: %1.</source>
 <context>
     <name>Database</name>
     <message>
-        <location filename="../../../src/database/database.cpp" line="258"/>
-        <location filename="../../../src/database/database.cpp" line="285"/>
-        <location filename="../../../src/database/database.cpp" line="293"/>
-        <location filename="../../../src/database/database.cpp" line="302"/>
-        <location filename="../../../src/database/database.cpp" line="428"/>
+        <location filename="../../../src/database/database.cpp" line="276"/>
+        <location filename="../../../src/database/database.cpp" line="303"/>
+        <location filename="../../../src/database/database.cpp" line="311"/>
+        <location filename="../../../src/database/database.cpp" line="332"/>
+        <location filename="../../../src/database/database.cpp" line="466"/>
         <source>Error</source>
         <translation>错误</translation>
     </message>
     <message>
-        <location filename="../../../src/database/database.cpp" line="259"/>
+        <location filename="../../../src/database/database.cpp" line="277"/>
         <source>This SQLite build cannot share an in-memory database. Install SQLite 3.36.0 or newer with memdb support.</source>
         <translation>此 SQLite 构建无法共享内存数据库。请安装支持 memdb 的 SQLite 3.36.0 或更高版本。</translation>
     </message>
     <message>
-        <location filename="../../../src/database/database.cpp" line="294"/>
+        <location filename="../../../src/database/database.cpp" line="312"/>
         <source>Cannot load the database into memory.
 %1</source>
         <translation>无法将数据库加载到内存。
 %1</translation>
     </message>
     <message>
-        <location filename="../../../src/database/database.cpp" line="326"/>
+        <location filename="../../../src/database/database.cpp" line="356"/>
         <source>Cannot switch the database from WAL mode before loading it into memory:
 %1</source>
         <translation>加载到内存前无法将数据库从 WAL 模式切换：
 %1</translation>
     </message>
     <message>
-        <location filename="../../../src/database/database.cpp" line="339"/>
+        <location filename="../../../src/database/database.cpp" line="369"/>
         <source>Cannot switch the database from WAL mode before loading it into memory (journal_mode remained %1).</source>
         <translation>加载到内存前无法将数据库从 WAL 模式切换（journal_mode 仍为 %1）。</translation>
     </message>
     <message>
-        <location filename="../../../src/database/database.cpp" line="340"/>
+        <location filename="../../../src/database/database.cpp" line="370"/>
         <source>unknown</source>
         <translation>未知</translation>
     </message>
     <message>
-        <location filename="../../../src/database/database.cpp" line="398"/>
+        <location filename="../../../src/database/database.cpp" line="436"/>
         <source>The existing database file has an unrecognized schema and will not be modified.</source>
         <translation>现有数据库文件的架构无法识别，将不会被修改。</translation>
     </message>
     <message>
-        <location filename="../../../src/database/database.cpp" line="425"/>
+        <location filename="../../../src/database/database.cpp" line="463"/>
         <source>Cannot prepare the database.</source>
         <translation>无法准备数据库。</translation>
     </message>
     <message>
-        <location filename="../../../src/database/database.cpp" line="426"/>
+        <location filename="../../../src/database/database.cpp" line="464"/>
         <source>Cannot prepare the database.
 %1</source>
         <translation>无法准备数据库。
@@ -928,29 +912,29 @@ Expired cookies skipped: %1.</source>
         <translation>无法提交数据库事务。</translation>
     </message>
     <message>
-        <location filename="../../../src/database/database.cpp" line="682"/>
+        <location filename="../../../src/database/database.cpp" line="726"/>
         <source>Database copy failed for %1:
 %2</source>
         <translation>%1 的数据库复制失败：
 %2</translation>
     </message>
     <message>
-        <location filename="../../../src/database/database.cpp" line="689"/>
+        <location filename="../../../src/database/database.cpp" line="733"/>
         <source>The live SQLite connection is unavailable.</source>
         <translation>实时 SQLite 连接不可用。</translation>
     </message>
     <message>
-        <location filename="../../../src/database/database.cpp" line="692"/>
+        <location filename="../../../src/database/database.cpp" line="736"/>
         <source>The live SQLite connection is closed.</source>
         <translation>实时 SQLite 连接已关闭。</translation>
     </message>
     <message>
-        <location filename="../../../src/database/database.cpp" line="736"/>
+        <location filename="../../../src/database/database.cpp" line="787"/>
         <source>The database is still in WAL mode and cannot be loaded into memory. Close any other program using it and try again.</source>
         <translation>数据库仍处于 WAL 模式，无法加载到内存。请关闭其他正在使用它的程序并重试。</translation>
     </message>
     <message>
-        <location filename="../../../src/database/database.cpp" line="775"/>
+        <location filename="../../../src/database/database.cpp" line="826"/>
         <source>%1 (copy: %2, finish: %3, close: %4)</source>
         <translation>%1（复制：%2，完成：%3，关闭：%4）</translation>
     </message>
@@ -1076,145 +1060,135 @@ Expired cookies skipped: %1.</source>
 <context>
     <name>DownloadItem</name>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="98"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="97"/>
         <source>Remaining time unavailable</source>
         <translation>剩余时间无法使用</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="132"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="131"/>
         <source>Error: </source>
         <translation>错误: </translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="140"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="139"/>
         <source>Only HTTP and HTTPS downloads are supported.</source>
         <translation>仅支持 HTTP 和 HTTPS 下载。</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="187"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="186"/>
         <source>Invalid redirect or unsupported redirect scheme; only HTTP and HTTPS are allowed.</source>
         <translation>重定向无效或重定向协议不受支持；仅允许 HTTP 和 HTTPS。</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="191"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="190"/>
         <source>Redirect from HTTPS to HTTP is not allowed.</source>
         <translation>不允许从 HTTPS 重定向到 HTTP。</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="195"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="194"/>
         <source>Too many redirects.</source>
         <translation>重定向次数过多。</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="219"/>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="223"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="218"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="222"/>
         <location filename="../../../src/downloads/downloaditem.cpp" line="264"/>
         <source>Cannot write to file!</source>
         <translation>无法写入文件！</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="258"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="257"/>
         <source>Unexpected HTTP response: %1</source>
         <translation>意外的 HTTP 响应：%1</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="284"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="283"/>
         <source>a few seconds</source>
         <translation>几秒</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="286"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="285"/>
         <source>seconds</source>
         <translation>秒</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="288"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="287"/>
         <source>minutes</source>
         <translation>分钟</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="290"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="289"/>
         <source>hours</source>
         <translation>小时</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="297"/>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="342"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="296"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="341"/>
         <source>Unknown size</source>
         <translation>大小未知</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="314"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="313"/>
         <source>Unknown speed</source>
         <translation>速度未知</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="343"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="342"/>
         <source>%2 - size unknown (%3)</source>
         <translation>%2 - 大小未知（%3）</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="345"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="344"/>
         <source>%1 remaining - %2 of %3 (%4)</source>
         <translation>%1 剩余 - %2 / %3（%4）</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="365"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="362"/>
         <source>Cancelled - %1</source>
         <translation>取消 - %1</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="374"/>
-        <source>Delete file</source>
-        <translation>删除文件</translation>
-    </message>
-    <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="375"/>
-        <source>Do you also want to delete the downloaded file?</source>
-        <translation>是否同时删除已下载的文件？</translation>
-    </message>
-    <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="392"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="378"/>
         <source>Open File</source>
         <translation>打开文件</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="394"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="380"/>
         <source>Open Folder</source>
         <translation>打开文件夹</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="396"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="382"/>
         <source>Copy Download Link</source>
         <translation>复制下载链接</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="398"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="384"/>
         <source>Cancel Download</source>
         <translation>取消下载</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="399"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="385"/>
         <source>Remove</source>
         <translation>移除</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="401"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="387"/>
         <source>Cancelled</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="401"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="387"/>
         <source>Error</source>
         <translation>错误</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="428"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="414"/>
         <source>Not found</source>
         <translation>未找到</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloaditem.cpp" line="429"/>
+        <location filename="../../../src/downloads/downloaditem.cpp" line="415"/>
         <source>The file was not found:
 %1</source>
         <translation>找不到文件：
@@ -1225,21 +1199,20 @@ Expired cookies skipped: %1.</source>
     <name>DownloadManager</name>
     <message>
         <location filename="../../../src/downloads/downloadmanager.cpp" line="38"/>
-        <location filename="../../../src/downloads/downloadmanager.cpp" line="268"/>
+        <location filename="../../../src/downloads/downloadmanager.cpp" line="257"/>
         <source>Clear</source>
         <translation>清除</translation>
     </message>
     <message>
         <location filename="../../../src/downloads/downloadmanager.cpp" line="82"/>
         <location filename="../../../src/downloads/downloadmanager.cpp" line="95"/>
-        <location filename="../../../src/downloads/downloadmanager.cpp" line="186"/>
+        <location filename="../../../src/downloads/downloadmanager.cpp" line="132"/>
         <source>Download failed</source>
         <translation>下载失败</translation>
     </message>
     <message>
         <location filename="../../../src/downloads/downloadmanager.cpp" line="82"/>
         <location filename="../../../src/downloads/downloadmanager.cpp" line="95"/>
-        <location filename="../../../src/downloads/downloadmanager.cpp" line="186"/>
         <source>Only HTTP and HTTPS downloads are supported.</source>
         <translation>仅支持 HTTP 和 HTTPS 下载。</translation>
     </message>
@@ -1259,14 +1232,9 @@ Expired cookies skipped: %1.</source>
         <translation>另存为...</translation>
     </message>
     <message>
-        <location filename="../../../src/downloads/downloadmanager.cpp" line="197"/>
-        <source>Executable: </source>
-        <translation>可执行文件:  </translation>
-    </message>
-    <message>
-        <location filename="../../../src/downloads/downloadmanager.cpp" line="198"/>
-        <source>Arguments: </source>
-        <translation>参数: </translation>
+        <location filename="../../../src/downloads/downloadmanager.cpp" line="133"/>
+        <source>Another download is already saving to %1.</source>
+        <translation>另一个下载任务正在保存到 %1。</translation>
     </message>
 </context>
 <context>
@@ -1434,427 +1402,427 @@ Expired cookies skipped: %1.</source>
 <context>
     <name>FeedPropertiesDialog</name>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="784"/>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="966"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="785"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="967"/>
         <source>Start</source>
         <translation>开始</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="720"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="721"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="52"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="53"/>
         <source>Bulk configure feeds</source>
         <translation>批量配置订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="52"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="53"/>
         <source>Properties</source>
         <translation>属性</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="60"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="61"/>
         <source>Enabled</source>
         <translation>已启用</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="60"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="61"/>
         <source>Disabled</source>
         <translation>已禁用</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="61"/>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="284"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="62"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="285"/>
         <source>Right-to-left layout</source>
         <translation>从右到左的布局</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="71"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="72"/>
         <source>Choose an action...</source>
         <translation>选择操作...</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="71"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="72"/>
         <source>Enable/disable</source>
         <translation>启用/禁用</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="72"/>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="906"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="73"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="907"/>
         <source>Update schedule</source>
         <translation>更新计划</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="72"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="73"/>
         <source>Image loading</source>
         <translation>图片加载</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="73"/>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="936"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="74"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="937"/>
         <source>Article image preloading</source>
         <translation>文章图片预加载</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="74"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="75"/>
         <source>Text direction</source>
         <translation>文字方向</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="74"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="75"/>
         <source>Columns and sorting</source>
         <translation>列和排序</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="75"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="76"/>
         <source>Update favicons</source>
         <translation>更新网站图标</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="91"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="92"/>
         <source>Check feeds to select them. Checking a folder includes its feeds and subfolders.</source>
         <translation>勾选订阅源以选择它们。勾选文件夹会包括其中的订阅源和子文件夹。</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="123"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="124"/>
         <source>General</source>
         <translation>常规</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="124"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="125"/>
         <source>Display</source>
         <translation>显示</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="125"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="126"/>
         <source>Columns</source>
         <translation>列</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="126"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="127"/>
         <source>Authentication</source>
         <translation>身份验证</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="127"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="128"/>
         <source>Status</source>
         <translation>状态</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="161"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="162"/>
         <source>Title:</source>
         <translation>标题：</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="162"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="163"/>
         <source>Homepage:</source>
         <translation>主页：</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="163"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="164"/>
         <source>Feed URL:</source>
         <translation>订阅源 URL：</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="170"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="171"/>
         <source>Load Title</source>
         <translation>载入标题</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="175"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="176"/>
         <source>Load Favicon</source>
         <translation>载入网站图标</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="177"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="178"/>
         <source>Select Icon...</source>
         <translation>选择图标...</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="180"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="181"/>
         <source>Select Icon</source>
         <translation>选择图标</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="210"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="211"/>
         <source>Disable</source>
         <translation>禁用</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="211"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="212"/>
         <source>Exclude this feed from automatic, folder, and Update All operations. You can still update it individually.</source>
         <translation>将此订阅源排除在自动更新、文件夹更新和“全部更新”操作之外。您仍可单独更新它。</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="225"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="226"/>
         <source>Starred</source>
         <translation>标星</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="226"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="227"/>
         <source>Display in new tab on startup</source>
         <translation>启动时，在新标签页中显示</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="227"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="228"/>
         <source>Automatically delete duplicate articles</source>
         <translation>自动删除重复文章</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="229"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="230"/>
         <source>Add articles regardless of publication date</source>
         <translation>添加文章时不考虑发布日期</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="232"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="233"/>
         <source>Do not add articles published before this date to the database:</source>
         <translation>不将早于此日期发布的文章添加到数据库：</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="215"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="216"/>
         <source>Changing this option enables or disables all feeds in this folder and its subfolders, replacing their individual disabled states. Update schedules are unchanged.</source>
         <translation>更改此选项会启用或禁用此文件夹及其子文件夹中的所有订阅源，并覆盖它们各自的禁用状态。更新计划不受影响。</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="258"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="259"/>
         <source>Folder name:</source>
         <translation>文件夹名称：</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="274"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="275"/>
         <source>These settings affect this folder&apos;s combined article view, not its contained feeds.</source>
         <translation>这些设置影响此文件夹的合并文章视图，而不是其中的订阅源。</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="309"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="310"/>
         <source>Ascending</source>
         <translation>升序</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="309"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="310"/>
         <source>Descending</source>
         <translation>降序</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="313"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="314"/>
         <source>Sort by:</source>
         <translation>排序方式: </translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="324"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="325"/>
         <source>Add</source>
         <translation>添加</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="329"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="330"/>
         <source>Remove</source>
         <translation>移除</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="330"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="331"/>
         <source>Move up</source>
         <translation>上移</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="331"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="332"/>
         <source>Move down</source>
         <translation>下移</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="332"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="333"/>
         <source>Default</source>
         <translation>默认</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="293"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="294"/>
         <source>These columns and sorting affect this folder&apos;s combined article view, not its contained feeds.</source>
         <translation>这些列和排序影响此文件夹的合并文章视图，而不是其中的订阅源。</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="358"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="359"/>
         <source>Server requires authentication:</source>
         <translation>服务器要求身份验证: </translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="364"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="365"/>
         <source>Username:</source>
         <translation>用户名: </translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="366"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="367"/>
         <source>Password:</source>
         <translation>密码: </translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="382"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="383"/>
         <source>Feed count:</source>
         <translation>订阅源数量：</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="384"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="385"/>
         <source>Description:</source>
         <translation>描述：</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="389"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="390"/>
         <source>Status:</source>
         <translation>状态：</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="391"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="392"/>
         <source>Created:</source>
         <translation>创建：</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="397"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="398"/>
         <source>Last attempt:</source>
         <translation>上次尝试：</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="398"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="399"/>
         <source>The latest recorded update attempt. This can include cancelled requests.</source>
         <translation>最近记录的更新尝试。可能包括已取消的请求。</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="401"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="402"/>
         <source>Last successful update:</source>
         <translation>上次成功更新：</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="405"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="406"/>
         <source>Next check:</source>
         <translation>下次检查：</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="408"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="409"/>
         <source>Article count:</source>
         <translation>文章数量：</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="543"/>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="565"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="544"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="566"/>
         <source>Use global settings (%1)</source>
         <translation>使用全局设置（%1）</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="598"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="599"/>
         <source>Good</source>
         <translation>良好</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="604"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="605"/>
         <source>Long ago ;-)</source>
         <translation>很久以前;-)</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="609"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="610"/>
         <source>new</source>
         <translation>新的</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="611"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="612"/>
         <source>unread</source>
         <translation>未读</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="462"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="463"/>
         <source>Image files</source>
         <translation>图像文件</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="462"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="463"/>
         <source>Select Image</source>
         <translation>选择图片</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="463"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="464"/>
         <source>Could not open the icon file.</source>
         <translation>无法打开图标文件。</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="673"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="674"/>
         <source>All feeds</source>
         <translation>所有订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="691"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="692"/>
         <source>%1 feeds selected. Only the displayed action will be applied. Folder settings will not change.</source>
         <translation>已选择 %1 个订阅源。仅应用所示操作。文件夹设置不会改变。</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="708"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="709"/>
         <source>%1 applied to %2 feeds.</source>
         <translation>%1 已应用到 %2 个订阅源。</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="912"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="913"/>
         <source>Update every</source>
         <translation>更新间隔</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="918"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="919"/>
         <source>No scheduled updates</source>
         <translation>无计划更新</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="919"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="920"/>
         <source>Startup updates and manual updates, including Update All, are still allowed.</source>
         <translation>启动更新和手动更新（包括“全部更新”）仍然允许。</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="915"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="916"/>
         <source>seconds</source>
         <translation>秒</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="915"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="916"/>
         <source>minutes</source>
         <translation>分钟</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="915"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="916"/>
         <source>hours</source>
         <translation>小时</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="929"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="930"/>
         <source>Load images:</source>
         <translation>加载图片：</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="930"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="931"/>
         <source>Never</source>
         <translation>从不</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="930"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="931"/>
         <source>Use global settings</source>
         <translation>使用全局设置</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="930"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="931"/>
         <source>Always</source>
         <translation>始终</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="942"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="943"/>
         <source>Preload up to</source>
         <translation>最多预加载</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="944"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="945"/>
         <source>0 disables image preloading</source>
         <translation>0 表示禁用图片预加载</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="945"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="946"/>
         <source>pages</source>
         <translation>页</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="985"/>
+        <location filename="../../../src/feeds/feedpropertiesdialog.cpp" line="986"/>
         <source>%1 of %2 feeds disabled.</source>
         <translation>%1 / %2 个订阅源已被禁用。</translation>
     </message>
@@ -1862,14 +1830,14 @@ Expired cookies skipped: %1.</source>
 <context>
     <name>FeedsModel</name>
     <message>
-        <location filename="../../../src/feeds/feedsmodel.cpp" line="285"/>
+        <location filename="../../../src/feeds/feedsmodel.cpp" line="287"/>
         <source>%1
 All %2 feeds in this folder are disabled.</source>
         <translation>%1
 此文件夹中的所有 %2 个订阅源均已禁用。</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/feedsmodel.cpp" line="286"/>
+        <location filename="../../../src/feeds/feedsmodel.cpp" line="288"/>
         <source>%1
 %2 of %3 feeds disabled.</source>
         <translation>%1
@@ -1879,104 +1847,117 @@ All %2 feeds in this folder are disabled.</source>
 <context>
     <name>FilterRulesDialog</name>
     <message>
-        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="42"/>
+        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="44"/>
+        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="206"/>
         <source>Filter Rules</source>
         <translation>筛选器规则</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="45"/>
+        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="47"/>
         <source>All feeds (including future feeds)</source>
         <translation>所有订阅源（包括将来添加的订阅源）</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="46"/>
+        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="48"/>
         <source>Apply this rule to every feed, including feeds added later.</source>
         <translation>将此规则应用于所有订阅源，包括以后添加的订阅源。</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="49"/>
+        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="51"/>
         <source>Feeds</source>
         <translation>订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="54"/>
+        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="56"/>
         <source>Select all current feeds</source>
         <translation>选择所有当前订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="55"/>
-        <source>Could not load feeds</source>
-        <translation>无法加载订阅源</translation>
-    </message>
-    <message>
-        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="77"/>
+        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="79"/>
         <source>Filter name:</source>
         <translation>筛选器名称：</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="83"/>
+        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="85"/>
         <source>Match all news</source>
         <translation>匹配所有消息</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="83"/>
+        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="85"/>
         <source>Match all conditions</source>
         <translation>匹配所有条件</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="84"/>
+        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="86"/>
         <source>Match any condition</source>
         <translation>匹配任何条件</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="135"/>
+        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="137"/>
         <source>Perform these actions:</source>
         <translation>执行下列操作：</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="255"/>
+        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="207"/>
+        <source>Could not load the complete filter. Saving is disabled.
+%1</source>
+        <translation>无法完整加载筛选器，已禁用保存功能。
+%1</translation>
+    </message>
+    <message>
+        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="221"/>
+        <source>The filter no longer exists.</source>
+        <translation>该筛选器已不存在。</translation>
+    </message>
+    <message>
+        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="273"/>
         <source>Missing label (#%1)</source>
         <translation>缺失的标签 (#%1)</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="274"/>
+        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="294"/>
         <source>Please enter a name for the filter.</source>
-        <translation>请输入过滤器名称。</translation>
+        <translation>请输入筛选器名称。</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="286"/>
+        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="306"/>
         <source>Please enter a search condition for the article filter.</source>
-        <translation>请输入文章过滤器的搜索条件。</translation>
+        <translation>请输入文章筛选器的搜索条件。</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="300"/>
+        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="320"/>
         <source>Please select an action for the article filter.</source>
         <translation>请为文章筛选器选择一个操作。</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="309"/>
+        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="329"/>
         <source>Please select a valid label for the article filter.</source>
         <translation>请为文章筛选器选择一个有效标签。</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="346"/>
+        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="366"/>
         <source>Could not obtain the new article filter ID.</source>
         <translation>无法获取新文章筛选器的 ID。</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="423"/>
+        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="385"/>
+        <source>The filter could not be updated.</source>
+        <translation>无法更新筛选器。</translation>
+    </message>
+    <message>
+        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="447"/>
         <source>Save Filter</source>
         <translation>保存筛选器</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="424"/>
+        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="448"/>
         <source>Could not save the article filter:
 %1</source>
         <translation>无法保存文章筛选器：
 %1</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="516"/>
+        <location filename="../../../src/articles/filters/filterrulesdialog.cpp" line="543"/>
         <source>Select an action...</source>
         <translation>选择操作...</translation>
     </message>
@@ -2040,62 +2021,62 @@ All %2 feeds in this folder are disabled.</source>
 <context>
     <name>ItemAction</name>
     <message>
-        <location filename="../../../src/articles/filters/itemaction.cpp" line="28"/>
+        <location filename="../../../src/articles/filters/itemaction.cpp" line="29"/>
         <source>Mark News as Read</source>
         <translation>标记消息为已读</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemaction.cpp" line="28"/>
+        <location filename="../../../src/articles/filters/itemaction.cpp" line="29"/>
         <source>Add Star</source>
         <translation>加星</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemaction.cpp" line="29"/>
+        <location filename="../../../src/articles/filters/itemaction.cpp" line="30"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemaction.cpp" line="29"/>
+        <location filename="../../../src/articles/filters/itemaction.cpp" line="30"/>
         <source>Add Label</source>
         <translation>添加标签</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemaction.cpp" line="30"/>
+        <location filename="../../../src/articles/filters/itemaction.cpp" line="31"/>
         <source>Play Sound</source>
         <translation>播放声音</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemaction.cpp" line="30"/>
+        <location filename="../../../src/articles/filters/itemaction.cpp" line="31"/>
         <source>Show Article in a Notification</source>
         <translation>在通知中显示文章</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemaction.cpp" line="39"/>
+        <location filename="../../../src/articles/filters/itemaction.cpp" line="40"/>
         <source>Browse</source>
         <translation>浏览</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemaction.cpp" line="43"/>
+        <location filename="../../../src/articles/filters/itemaction.cpp" line="44"/>
         <source>Play</source>
         <translation>播放</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemaction.cpp" line="62"/>
+        <location filename="../../../src/articles/filters/itemaction.cpp" line="63"/>
         <source>Add Action</source>
         <translation>添加操作</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemaction.cpp" line="66"/>
+        <location filename="../../../src/articles/filters/itemaction.cpp" line="67"/>
         <source>Delete Action</source>
         <translation>删除操作</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemaction.cpp" line="115"/>
+        <location filename="../../../src/articles/filters/itemaction.cpp" line="116"/>
         <source>Open File...</source>
         <translation>打开文件...</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemaction.cpp" line="117"/>
+        <location filename="../../../src/articles/filters/itemaction.cpp" line="118"/>
         <source>Audio Files (*.wav *.flac *.mp3);;All Files (*)</source>
         <translation>音频文件 (*.wav *.flac *.mp3);;所有文件 (*)</translation>
     </message>
@@ -2103,107 +2084,107 @@ All %2 feeds in this folder are disabled.</source>
 <context>
     <name>ItemCondition</name>
     <message>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="30"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="31"/>
         <source>Title</source>
         <translation>标题</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="30"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="31"/>
         <source>Description</source>
         <translation>描述</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="31"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="32"/>
         <source>Author</source>
         <translation>作者</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="31"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="32"/>
         <source>Category</source>
         <translation>分类</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="31"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="32"/>
         <source>State</source>
         <translation>状态</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="32"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="33"/>
         <source>Link</source>
         <translation>链接</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="32"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="33"/>
         <source>News</source>
         <translation>消息</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="37"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="38"/>
         <source>New</source>
         <translation>新的</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="37"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="38"/>
         <source>Read</source>
         <translation>已读</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="37"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="38"/>
         <source>Starred</source>
         <translation>标星</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="44"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="45"/>
         <source>Add Condition</source>
         <translation>添加条件</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="48"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="49"/>
         <source>Delete Condition</source>
         <translation>删除条件</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="85"/>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="92"/>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="96"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="86"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="93"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="97"/>
         <source>contains</source>
         <translation>包含</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="85"/>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="92"/>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="96"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="86"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="93"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="97"/>
         <source>doesn&apos;t contain</source>
         <translation>不包含</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="86"/>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="97"/>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="101"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="87"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="98"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="102"/>
         <source>is</source>
         <translation>是</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="86"/>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="97"/>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="101"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="87"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="98"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="102"/>
         <source>isn&apos;t</source>
         <translation>不是</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="87"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="88"/>
         <source>begins with</source>
         <translation>以...开始</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="87"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="88"/>
         <source>ends with</source>
         <translation>以...结尾</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="88"/>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="93"/>
-        <location filename="../../../src/articles/filters/itemcondition.cpp" line="98"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="89"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="94"/>
+        <location filename="../../../src/articles/filters/itemcondition.cpp" line="99"/>
         <source>Regular expressions</source>
         <translation>正则表达式</translation>
     </message>
@@ -2211,57 +2192,57 @@ All %2 feeds in this folder are disabled.</source>
 <context>
     <name>LabelDialog</name>
     <message>
-        <location filename="../../../src/articles/labeldialog.cpp" line="25"/>
+        <location filename="../../../src/articles/labeldialog.cpp" line="26"/>
         <source>New Label</source>
         <translation>新标签</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/labeldialog.cpp" line="35"/>
+        <location filename="../../../src/articles/labeldialog.cpp" line="36"/>
         <source>Load icon...</source>
         <translation>载入图标...</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/labeldialog.cpp" line="46"/>
+        <location filename="../../../src/articles/labeldialog.cpp" line="47"/>
         <source>Default</source>
         <translation>默认</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/labeldialog.cpp" line="48"/>
+        <location filename="../../../src/articles/labeldialog.cpp" line="49"/>
         <source>Select color...</source>
         <translation>选择颜色...</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/labeldialog.cpp" line="74"/>
+        <location filename="../../../src/articles/labeldialog.cpp" line="75"/>
         <source>Name:</source>
         <translation>名称: </translation>
     </message>
     <message>
-        <location filename="../../../src/articles/labeldialog.cpp" line="78"/>
+        <location filename="../../../src/articles/labeldialog.cpp" line="79"/>
         <source>Icon:</source>
         <translation>图标: </translation>
     </message>
     <message>
-        <location filename="../../../src/articles/labeldialog.cpp" line="81"/>
+        <location filename="../../../src/articles/labeldialog.cpp" line="82"/>
         <source>Color text:</source>
         <translation>文本颜色: </translation>
     </message>
     <message>
-        <location filename="../../../src/articles/labeldialog.cpp" line="84"/>
+        <location filename="../../../src/articles/labeldialog.cpp" line="85"/>
         <source>Color background:</source>
         <translation>背景颜色: </translation>
     </message>
     <message>
-        <location filename="../../../src/articles/labeldialog.cpp" line="122"/>
+        <location filename="../../../src/articles/labeldialog.cpp" line="123"/>
         <source>Image files</source>
         <translation>图像文件</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/labeldialog.cpp" line="122"/>
+        <location filename="../../../src/articles/labeldialog.cpp" line="123"/>
         <source>Select Image</source>
         <translation>选择图片</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/labeldialog.cpp" line="123"/>
+        <location filename="../../../src/articles/labeldialog.cpp" line="124"/>
         <source>Could not open the icon file.</source>
         <translation>无法打开图标文件。</translation>
     </message>
@@ -2269,44 +2250,44 @@ All %2 feeds in this folder are disabled.</source>
 <context>
     <name>LabelsSettingsPage</name>
     <message>
-        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="244"/>
-        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="255"/>
+        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="245"/>
+        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="256"/>
         <source>Create Label</source>
         <translation>创建标签</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="245"/>
-        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="256"/>
+        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="246"/>
+        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="257"/>
         <source>Could not check existing article filter label references:
 %1</source>
         <translation>无法检查文章筛选器中现有的标签引用：
 %1</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="315"/>
-        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="335"/>
+        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="316"/>
+        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="336"/>
         <source>Delete Label</source>
         <translation>删除标签</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="316"/>
+        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="317"/>
         <source>Could not check article filters for label &apos;%1&apos;:
 %2</source>
         <translation>无法检查标签“%1”关联的文章筛选器：
 %2</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="328"/>
+        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="329"/>
         <source>• %1 (will be disabled)</source>
         <translation>• %1（将被禁用）</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="331"/>
+        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="332"/>
         <source>...and %1 more</source>
         <translation>...以及另外 %1 个</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="337"/>
+        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="338"/>
         <source>Label &apos;%1&apos; is assigned by the following article filter(s):
 
 %2
@@ -2322,64 +2303,64 @@ Deleting this label will remove its &apos;Add Label&apos; action from those filt
 <context>
     <name>MainApplication</name>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="241"/>
-        <location filename="../../../src/app/mainapplication.cpp" line="285"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="296"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="340"/>
         <source>Beta version warning</source>
         <translation>测试版警告</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="242"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="297"/>
         <source>You are using a test version of %1 (%2). It may contain bugs that could cause data loss.</source>
         <translation>您正在使用 %1 的测试版本（%2）。其中可能存在导致数据丢失的错误。</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="245"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="300"/>
         <source>Please report problems using the &lt;a href=&quot;%1&quot;&gt;issue tracker&lt;/a&gt;.</source>
         <translation>请通过&lt;a href=&quot;%1&quot;&gt;问题跟踪器&lt;/a&gt;报告问题。</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="248"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="303"/>
         <source>We recommend creating a full backup of your existing feeds and settings before continuing. This backup is available even if automatic backups are disabled.</source>
         <translation>建议您在继续之前为现有订阅源和设置创建完整备份。即使禁用了自动备份，此备份仍可用。</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="251"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="306"/>
         <source>Back up and continue</source>
         <translation>备份并继续</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="251"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="306"/>
         <source>Continue</source>
         <translation>继续</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="254"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="309"/>
         <source>Continue without backing up</source>
         <translation>不备份并继续</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="255"/>
-        <location filename="../../../src/app/mainapplication.cpp" line="275"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="310"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="330"/>
         <source>Exit</source>
         <translation>退出</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="270"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="325"/>
         <source>Backup failed</source>
         <translation>备份失败</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="271"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="326"/>
         <source>No backup was created. The application has not started.</source>
         <translation>未创建备份。应用程序尚未启动。</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="286"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="341"/>
         <source>Your confirmation could not be saved. The application will continue, but this warning will appear again next time.</source>
         <translation>无法保存您的确认。应用程序将继续运行，但下次仍会显示此警告。</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="296"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="351"/>
         <source>Cannot finish the pending database replacement. The application has not started.
 
 %1
@@ -2394,77 +2375,77 @@ The pending file has been retained at:
 %2</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="301"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="356"/>
         <source>Database replacement failed</source>
         <translation>数据库替换失败</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="370"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="425"/>
         <source>Saving data...</source>
         <translation>保存数据...</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="385"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="440"/>
         <source>Shutdown could not finish safely. The application will remain open to preserve its database. Fix the problem and retry.</source>
         <translation>无法安全完成关闭。应用程序将保持运行以保护其数据库。请解决问题后重试。</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="388"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="443"/>
         <source> You can also save a recovery copy to another location.</source>
         <translation> 您也可以将恢复副本保存到其他位置。</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="389"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="444"/>
         <source>Database save failed</source>
         <translation>数据库保存失败</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="391"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="446"/>
         <source>Retry</source>
         <translation>重试</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="393"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="448"/>
         <source>Save recovery copy...</source>
         <translation>保存恢复副本...</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="399"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="454"/>
         <source>Save recovery copy</source>
         <translation>保存恢复副本</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="400"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="455"/>
         <source>All files (*)</source>
         <translation>所有文件 (*)</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="777"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="856"/>
         <source>Could not open the Ko-fi donation page.</source>
         <translation>无法打开 Ko-fi 捐赠页面。</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="819"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="898"/>
         <source>External Browser</source>
         <translation>外部浏览器</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="820"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="899"/>
         <source>Could not start the configured browser. Check the custom browser setting in Article View.</source>
         <translation>无法启动配置的浏览器。请检查“文章视图”中的自定义浏览器设置。</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1393"/>
+        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1404"/>
         <source>Shutdown cleanup</source>
         <translation>关闭清理</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1396"/>
+        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1407"/>
         <source>Database recovery</source>
         <translation>数据库恢复</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1397"/>
+        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1408"/>
         <source>The database was saved to:
 %1
 
@@ -2475,7 +2456,7 @@ If you saved it outside the normal database location, restore this copy to %2 be
 如果您将其保存在常规数据库位置之外，请在再次启动应用程序之前将此副本还原到 %2。</translation>
     </message>
     <message>
-        <location filename="../../../src/app/mainapplication.cpp" line="777"/>
+        <location filename="../../../src/app/mainapplication.cpp" line="856"/>
         <source>Donate</source>
         <translation>捐赠</translation>
     </message>
@@ -2483,214 +2464,214 @@ If you saved it outside the normal database location, restore this copy to %2 be
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="49"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="50"/>
         <source>Apply settings to %1 feeds?</source>
         <translation>将设置应用到 %1 个订阅源？</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="50"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="51"/>
         <source>Apply %1 to %2 selected feeds? Only this setting will be replaced. Other feed settings and folder settings will remain unchanged.</source>
         <translation>要将 %1 应用到 %2 个所选订阅源吗？仅替换此设置。其他订阅源设置和文件夹设置将保持不变。</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="53"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="54"/>
         <source>Apply</source>
         <translation>应用</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="61"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="62"/>
         <source>Could not apply feed settings</source>
         <translation>无法应用订阅源设置</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="88"/>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="95"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="89"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="96"/>
         <source>Could not save folder properties</source>
         <translation>无法保存文件夹属性</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="109"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="110"/>
         <source>The folder no longer exists.</source>
         <translation>文件夹已不存在。</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="201"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="202"/>
         <source>automatic updates disabled</source>
         <translation>自动更新已禁用</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="203"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="204"/>
         <source>every second</source>
         <translation>每秒</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="203"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="204"/>
         <source>every %1 seconds</source>
         <translation>每 %1 秒</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="205"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="206"/>
         <source>every minute</source>
         <translation>每分钟</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="205"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="206"/>
         <source>every %1 minutes</source>
         <translation>每 %1 分钟</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="206"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="207"/>
         <source>every hour</source>
         <translation>每小时</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="206"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="207"/>
         <source>every %1 hours</source>
         <translation>每 %1 小时</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="212"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="213"/>
         <source>disabled</source>
         <translation>已禁用</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="214"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="215"/>
         <source>up to 1 page</source>
         <translation>最多 1 页</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="215"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="216"/>
         <source>up to %1 pages</source>
         <translation>最多 %1 页</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="250"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="251"/>
         <source>Could not load feeds</source>
         <translation>无法加载订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="291"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="292"/>
         <source> Canceled.</source>
         <translation> 已取消。</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="293"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="294"/>
         <source>Tried to update: %1 feeds. %2 feeds failed. %3 feeds unchanged. %4 feed icons updated.</source>
         <translation>尝试更新：%1 个订阅源。%2 个失败。%3 个未变化。%4 个订阅源图标已更新。</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="319"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="320"/>
         <source> Connecting... 30</source>
         <translation> 正在连接... 30</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="359"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="360"/>
         <source>Updating feeds ...</source>
         <translation>正在更新订阅源 ...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="368"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="369"/>
         <source> Canceling after the current save.</source>
         <translation> 在当前保存完成后取消。</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="377"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="378"/>
         <source> Connecting... %1</source>
         <translation> 正在连接... %1</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="385"/>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="407"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="386"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="408"/>
         <source> Connected.</source>
         <translation> 已连接。</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="394"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="395"/>
         <source> Connection time out. Favicon unchanged.</source>
         <translation> 连接超时。网站图标未更改。</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="396"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="397"/>
         <source> Connection failed. Favicon unchanged.</source>
         <translation> 连接失败。网站图标未更改。</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="409"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="410"/>
         <source> Downloaded.</source>
         <translation> 已下载。</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="415"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="416"/>
         <source> Invalid icon data. Favicon unchanged.</source>
         <translation> 图标数据无效。网站图标未更改。</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="419"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="420"/>
         <source> Favicon unchanged.</source>
         <translation> 网站图标未更改。</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="428"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="429"/>
         <source> Saving new icon...</source>
         <translation> 正在保存新图标...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="432"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="433"/>
         <source> Could not start saving the favicon.</source>
         <translation> 无法开始保存网站图标。</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="448"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="449"/>
         <source> Favicon saved.</source>
         <translation> 网站图标已保存。</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="452"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="453"/>
         <source> Could not save the favicon. %1</source>
         <translation> 无法保存网站图标。%1</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="655"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="654"/>
         <source>Queued or updating</source>
         <translation>排队中或正在更新</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="657"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="656"/>
         <source>Off</source>
         <translation>关</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="663"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="662"/>
         <source>Due</source>
         <translation>到期</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="670"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="669"/>
         <source>In %1</source>
         <translation>在 %1 中</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="741"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="738"/>
         <source>The feed no longer exists.</source>
         <translation>该订阅源已不存在。</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="771"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="768"/>
         <source>Could not save feed credentials.</source>
         <translation>无法保存订阅源凭据。</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/feedsettings.cpp" line="777"/>
+        <location filename="../../../src/mainwindow/feedsettings.cpp" line="774"/>
         <source>Could not save feed properties</source>
         <translation>无法保存订阅源属性</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow.cpp" line="215"/>
+        <location filename="../../../src/mainwindow/mainwindow.cpp" line="216"/>
         <source>Sound playback failed</source>
         <translation>声音播放失败</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow.cpp" line="216"/>
+        <location filename="../../../src/mainwindow/mainwindow.cpp" line="217"/>
         <source>The notification sound could not be played.
 
 File: %1
@@ -2701,34 +2682,34 @@ Error: %2</source>
 错误：%2</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow.cpp" line="642"/>
+        <location filename="../../../src/mainwindow/mainwindow.cpp" line="643"/>
         <source>Total unread: %1</source>
         <translation>未读总数：%1</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow.cpp" line="643"/>
+        <location filename="../../../src/mainwindow/mainwindow.cpp" line="644"/>
         <source>Total: %1</source>
         <translation>总计：%1</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow.cpp" line="644"/>
+        <location filename="../../../src/mainwindow/mainwindow.cpp" line="645"/>
         <source>Feeds: %1</source>
         <translation>订阅源：%1</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow.cpp" line="645"/>
+        <location filename="../../../src/mainwindow/mainwindow.cpp" line="646"/>
         <source>Automatically updated feeds: %1 of %2
 Only feeds with an active global or per-feed update schedule are counted.</source>
         <translation>自动更新的订阅源：%1 / %2
 仅统计启用了全局或单个订阅源更新计划的订阅源。</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="698"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="700"/>
         <source>Missing configuration!</source>
         <translation>缺少配置！</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="704"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="706"/>
         <source>Article sharing configuration could not be loaded.
 
 Install %3 and its sharing icons in:
@@ -2745,7 +2726,7 @@ If no installed definition is present, the complete user configuration may be pl
 %2</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="711"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="713"/>
         <source>
 
 Details:
@@ -2756,47 +2737,47 @@ Details:
 %1</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="1598"/>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="1620"/>
-        <location filename="../../../src/mainwindow/mainwindow_settings.cpp" line="427"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1154"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="1615"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="1637"/>
+        <location filename="../../../src/mainwindow/mainwindow_settings.cpp" line="428"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1157"/>
         <source>Hide Categories</source>
         <translation>隐藏分类</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="1604"/>
-        <location filename="../../../src/mainwindow/mainwindow_settings.cpp" line="431"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1152"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="1621"/>
+        <location filename="../../../src/mainwindow/mainwindow_settings.cpp" line="432"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1155"/>
         <source>Show Categories</source>
         <translation>显示分类</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="163"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="164"/>
         <source>Confirm Delete</source>
         <translation>确认删除</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="164"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="165"/>
         <source>Are you sure you want to delete the selected items?</source>
         <translation>确定要删除所选项目吗？</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="174"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="175"/>
         <source>The database is busy. Please try deleting the selected items again shortly.</source>
         <translation>数据库正忙。请稍后重试删除所选项目。</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="188"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="189"/>
         <source>The database operation failed.</source>
         <translation>数据库操作失败。</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="190"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="191"/>
         <source>Delete failed</source>
         <translation>删除失败</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="191"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="192"/>
         <source>Could not delete the selected items.
 
 %1</source>
@@ -2805,1046 +2786,1069 @@ Details:
 %1</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="208"/>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="264"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="209"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="265"/>
         <source>Select OPML File</source>
         <translation>选择 OPML 文件</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="210"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="211"/>
         <source>OPML Files (*.%1 *.%2)</source>
         <translation>OPML 文件 (*.%1 *.%2)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="214"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="215"/>
         <source>Import canceled</source>
         <translation>导入已取消</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="222"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="223"/>
         <source>Import: could not open file</source>
         <translation>导入：无法打开文件</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="233"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="234"/>
         <source>Import failed</source>
         <translation>导入失败</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="238"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="239"/>
         <source>Import feeds</source>
         <translation>导入订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="239"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="240"/>
         <source>This file contains %1 HTTP feed URLs. HTTPS will be tried without falling back to HTTP. Nonstandard ports are preserved; port 80 becomes the HTTPS default.</source>
         <translation>此文件包含 %1 个 HTTP 订阅源网址。将尝试 HTTPS，且不会回退到 HTTP。非标准端口会保留；端口 80 将变为 HTTPS 默认端口。</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="242"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="243"/>
         <source>Upgrade HTTP feed URLs to HTTPS</source>
         <translation>将 HTTP 订阅源网址升级为 HTTPS</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="266"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="267"/>
         <source>OPML Files (*.%1)</source>
         <translation>OPML 文件 (*.%1)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="270"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="271"/>
         <source>Export canceled</source>
         <translation>导出已取消</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="277"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="278"/>
         <source>Export Feeds</source>
         <translation>导出订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="278"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="279"/>
         <source>Could not export feeds to %1:
 %2</source>
         <translation>无法将订阅源导出到 %1：
 %2</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="283"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="284"/>
         <source>Export: could not open file</source>
         <translation>导出：无法打开文件</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="290"/>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="295"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="291"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="296"/>
         <source>Export failed</source>
         <translation>导出失败</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="299"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="300"/>
         <source>Feeds exported</source>
         <translation>订阅源已导出</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="769"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="771"/>
         <source>Force Update</source>
         <translation>强制更新</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="769"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="771"/>
         <source>Update Feed</source>
         <translation>更新订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="771"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="773"/>
         <source>Update selected feeds once, including disabled feeds</source>
         <translation>更新所选订阅源一次，包括已禁用的订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="772"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="774"/>
         <source>Update Current Feed</source>
         <translation>更新当前订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="859"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1113"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="861"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1115"/>
         <source>Unread: %1</source>
         <translation>未读: %1</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="860"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1117"/>
+        <location filename="../../../src/mainwindow/mainwindow_feeds.cpp" line="862"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1119"/>
         <source>All: %1</source>
         <translation>所有: %1</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow.cpp" line="674"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1123"/>
+        <location filename="../../../src/mainwindow/mainwindow.cpp" line="675"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1125"/>
         <source>New Articles: %1</source>
         <translation>新文章：%1</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow.cpp" line="676"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1125"/>
+        <location filename="../../../src/mainwindow/mainwindow.cpp" line="677"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1127"/>
         <source>Unread Articles: %1</source>
         <translation>未读文章：%1</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1128"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1130"/>
         <source>Menu</source>
         <translation>菜单</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1131"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1133"/>
         <source>All Workspaces</source>
         <translation>所有工作区</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="376"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="377"/>
         <source>&amp;Add</source>
         <translation>添加(&amp;A)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="236"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="237"/>
         <source>Hide</source>
         <translation>隐藏</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="275"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="276"/>
         <source>Thank you</source>
         <translation>谢谢</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="376"/>
         <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="377"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="378"/>
         <source>Add New Feed</source>
         <translation>添加新订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="377"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="378"/>
         <source>&amp;Feed...</source>
         <translation>订阅源(&amp;F)...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="378"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="379"/>
         <source>Add Feed...</source>
         <translation>添加订阅源...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="379"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="380"/>
         <source>F&amp;older...</source>
         <translation>文件夹(&amp;o)...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="379"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="380"/>
         <source>Add New Folder</source>
         <translation>添加新的文件夹</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="380"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="381"/>
         <source>Open in New Tab</source>
         <translation>在新标签页中打开</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="381"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="382"/>
         <source>&amp;Delete...</source>
         <translation>删除(&amp;D)...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="381"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="382"/>
         <source>Delete Selected Feed</source>
         <translation>删除选中的订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="382"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="383"/>
         <source>&amp;Import Feeds...</source>
         <translation>导入订阅源(&amp;I)...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="382"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="383"/>
         <source>Import Feeds from OPML File</source>
         <translation>从 OPML 文件导入订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="383"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="384"/>
         <source>&amp;Export Feeds...</source>
         <translation>导出订阅源(&amp;E)...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="383"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="384"/>
         <source>Export Feeds to OPML File</source>
         <translation>导出订阅源到 OPML 文件</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="384"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="385"/>
         <source>&amp;Create Backup...</source>
         <translation>创建备份(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="385"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="386"/>
         <source>S&amp;how Menu Bar</source>
         <translation>显示菜单栏(&amp;h)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="386"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="387"/>
         <source>E&amp;xit</source>
         <translation>退出(&amp;x)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="390"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="391"/>
         <source>Categories Panel</source>
         <translation>分类面板</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="413"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="414"/>
         <source>Update All</source>
         <translation>全部更新</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="413"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="414"/>
         <source>Update All Feeds</source>
         <translation>更新所有订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="414"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="415"/>
         <source>Stop Updating Feeds</source>
         <translation>停止更新订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="415"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="416"/>
         <source>Mark All Feeds Read</source>
         <translation>标记所有订阅源为已读</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="420"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="421"/>
         <source>Mark Article Read/Unread</source>
         <translation>将文章标为已读/未读</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="420"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="421"/>
         <source>Mark Current Article Read/Unread</source>
         <translation>将当前文章标为已读/未读</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="421"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="422"/>
         <source>Mark All Articles Read</source>
         <translation>将所有文章标为已读</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow.cpp" line="905"/>
-        <location filename="../../../src/mainwindow/mainwindow.cpp" line="910"/>
-        <location filename="../../../src/mainwindow/mainwindow.cpp" line="920"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="422"/>
+        <location filename="../../../src/mainwindow/mainwindow.cpp" line="906"/>
+        <location filename="../../../src/mainwindow/mainwindow.cpp" line="911"/>
+        <location filename="../../../src/mainwindow/mainwindow.cpp" line="921"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="423"/>
         <source>Downloads</source>
         <translation>下载</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="423"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="424"/>
         <source>Clean Up...</source>
         <translation>清除...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="424"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="425"/>
         <source>Article Filters...</source>
-        <translation>文章过滤器...</translation>
+        <translation>文章筛选器...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="425"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="426"/>
         <source>Bulk configure feeds...</source>
         <translation>批量配置订阅源...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="426"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="427"/>
         <source>Website cookies…</source>
         <translation>网站 Cookie…</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="427"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="428"/>
         <source>Filter Articles...</source>
         <translation>筛选文章...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="428"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="429"/>
         <source>Options...</source>
         <translation>选项​​...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="428"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="429"/>
         <source>Open Options Dialog</source>
         <translation>打开选项对话框</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="429"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="430"/>
         <source>Filter Feeds</source>
         <translation>筛选订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="430"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="437"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="431"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="438"/>
         <source>Show All</source>
         <translation>全部显示</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="431"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="432"/>
         <source>Hide Disabled Feeds</source>
         <translation>隐藏已禁用的订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="432"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="438"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="433"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="439"/>
         <source>Show New</source>
         <translation>显示新的</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="433"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="439"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="434"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="440"/>
         <source>Show Unread</source>
         <translation>显示未读的</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="434"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="435"/>
         <source>Show Starred Feeds</source>
         <translation>显示标星的订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="436"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="437"/>
         <source>Filter News</source>
         <translation>筛选消息</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="440"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="441"/>
         <source>Show Starred</source>
         <translation>显示标星的</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="441"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="442"/>
         <source>Show Not Starred</source>
         <translation>显示未标星的</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="442"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="443"/>
         <source>Show Unread or Starred</source>
         <translation>显示未读的或者标星的</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="443"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="444"/>
         <source>Show Last Day</source>
         <translation>显示最近一天</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="444"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="445"/>
         <source>Show Last 7 Days</source>
         <translation>显示最近7天</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="445"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="446"/>
         <source>About...</source>
         <translation>关于...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="445"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="446"/>
         <source>Show &apos;About&apos; Dialog</source>
         <translation>显示“关于”对话框</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="446"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="447"/>
         <source>Check for Updates...</source>
         <translation>检查更新...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="447"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="448"/>
         <source>Report a Problem...</source>
         <translation>报告问题...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="468"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="469"/>
         <source>Open Article</source>
         <translation>打开文章</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="468"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="469"/>
         <source>Open Article Description</source>
         <translation>打开文章描述</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="448"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="449"/>
         <source>Open</source>
         <translation>打开</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="435"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="436"/>
         <source>Show Feeds With Errors</source>
         <translation>显示有错误的订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="449"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="450"/>
         <source>Star</source>
         <translation>加星</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="449"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="450"/>
         <source>Star Article</source>
         <translation>为文章加星标</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="450"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="451"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="450"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="451"/>
         <source>Delete Selected Articles</source>
         <translation>删除所选文章</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="451"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="452"/>
         <source>Delete All Articles</source>
         <translation>删除所有文章</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="451"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="452"/>
         <source>Delete All Articles from List</source>
         <translation>从列表中删除所有文章</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="236"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="452"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="237"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="453"/>
         <source>Restore</source>
         <translation>恢复</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="452"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="453"/>
         <source>Restore Article</source>
         <translation>恢复文章</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="486"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="487"/>
         <source>Copy Link</source>
         <translation>复制链接</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="486"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="487"/>
         <source>Copy Article Link</source>
         <translation>复制文章链接</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="453"/>
+        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="984"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="454"/>
         <source>Restore Last Deleted Article</source>
         <translation>恢复上次删除的文章</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="454"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="455"/>
         <source>Mark Read</source>
         <translation>标记为 已读</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="454"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="455"/>
         <source>Mark Feed Read</source>
         <translation>标记 Feed 为已读</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="455"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="456"/>
         <source>Properties</source>
         <translation>属性</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="568"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="569"/>
         <source>&amp;File</source>
         <translation>文件(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="569"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="570"/>
         <source>&amp;View</source>
         <translation>查看(&amp;V)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="570"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="571"/>
         <source>Fee&amp;ds</source>
         <translation>订阅源(&amp;d)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="571"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="572"/>
         <source>&amp;News</source>
         <translation>消息(&amp;N)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="572"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="573"/>
         <source>&amp;Article</source>
         <translation>&amp;文章</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="573"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="574"/>
         <source>&amp;Tools</source>
         <translation>工具(&amp;T)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="574"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="575"/>
         <source>&amp;Help</source>
         <translation>帮助(&amp;H)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="387"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1146"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="388"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1149"/>
         <source>Main Toolbar</source>
         <translation>主工具栏</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="575"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="576"/>
         <source>Customize Toolbar</source>
         <translation>自定义工具栏</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="392"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="393"/>
         <source>Main Toolbar...</source>
         <translation>主工具栏...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="393"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="394"/>
         <source>Customize Toolbar...</source>
         <translation>自定义工具栏...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="396"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="397"/>
         <source>Feeds Toolbar...</source>
         <translation>Feeds 工具栏...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="397"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="398"/>
         <source>News Toolbar...</source>
         <translation>消息工具栏...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="394"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="395"/>
         <source>Lock Toolbar</source>
         <translation>锁定工具栏</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="395"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="396"/>
         <source>Hide Toolbar</source>
         <translation>隐藏工具栏</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="400"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="576"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="401"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="577"/>
         <source>Layout</source>
         <translation>布局</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="398"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="399"/>
         <source>Classic</source>
         <translation>经典</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="399"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="400"/>
         <source>Newspaper</source>
         <translation>报纸</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="577"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="578"/>
         <source>Application Theme</source>
         <translation>应用程序主题</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="578"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="579"/>
         <source>Article Pane Position</source>
         <translation>文章窗格位置</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="401"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="402"/>
         <source>Top</source>
         <translation>顶部</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="402"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="403"/>
         <source>Bottom</source>
         <translation>底部</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="403"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="404"/>
         <source>Right</source>
         <translation>右边</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="404"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="405"/>
         <source>Left</source>
         <translation>左边</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="456"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="457"/>
         <source>Previous Feed</source>
         <translation>前一个订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="457"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="458"/>
         <source>Next Feed</source>
         <translation>下一个订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="458"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="459"/>
         <source>Previous Article</source>
         <translation>上一篇文章</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="459"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="460"/>
         <source>Next Article</source>
         <translation>下一篇文章</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="460"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="461"/>
         <source>Article Page Up</source>
         <translation>文章向上翻页</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="461"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="462"/>
         <source>Article Page Down</source>
         <translation>文章向下翻页</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="483"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="484"/>
         <source>Next Unread Article</source>
         <translation>下一篇未读文章</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="484"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="485"/>
         <source>Previous Unread Article</source>
         <translation>上一篇未读文章</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="462"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="463"/>
         <source>Switch Focus to Next Panel</source>
         <translation>焦点切换到下一个面板</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="462"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="463"/>
         <source>Switch Focus to Next Panel (Feed Tree, Article List, Article Pane)</source>
         <translation>将焦点切换到下一个窗格（订阅源树、文章列表、文章窗格）</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="463"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="464"/>
         <source>Switch Focus to Previous Panel</source>
         <translation>焦点切换到前一个面板</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="463"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="464"/>
         <source>Switch Focus to Previous Panel (Feed Tree, Article Pane, Article List)</source>
         <translation>将焦点切换到上一个窗格（订阅源树、文章窗格、文章列表）</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="464"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="465"/>
         <source>Feeds Pane</source>
         <translation>订阅源窗格</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="470"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="471"/>
         <source>Minimize to Tray</source>
         <translation>最小化到托盘</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="470"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="471"/>
         <source>Minimize Application to Tray</source>
         <translation>最小化程序到托盘</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="579"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="580"/>
         <source>Columns</source>
         <translation>列</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="465"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="466"/>
         <source>Number of unread articles</source>
         <translation>未读文章数量</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="466"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="467"/>
         <source>Total number of articles</source>
         <translation>文章总数</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="467"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="468"/>
         <source>Last update</source>
         <translation>上次更新</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="416"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="417"/>
         <source>Enable Indentation</source>
         <translation>启用缩进</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="471"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="472"/>
         <source>Search Feed</source>
         <translation>搜索订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="580"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="581"/>
         <source>Zoom</source>
         <translation>缩放</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="409"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="410"/>
         <source>Zoom In</source>
         <translation>放大</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="409"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="410"/>
         <source>Zoom in</source>
         <translation>放大</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="410"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="411"/>
         <source>Zoom Out</source>
         <translation>缩小</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="410"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="411"/>
         <source>Zoom out</source>
         <translation>缩小</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="411"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="412"/>
         <source>100%</source>
         <translation>100%</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="411"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="412"/>
         <source>Reset zoom</source>
         <translation>重置缩放</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="406"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="407"/>
         <source>Print...</source>
         <translation>打印...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="406"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="407"/>
         <source>Print Article</source>
         <translation>打印文章</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="407"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="408"/>
         <source>Print Preview...</source>
         <translation>打印预览...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="407"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="408"/>
         <source>Preview Article</source>
         <translation>预览文章</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="487"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="488"/>
         <source>Page up (Article)</source>
         <translation>向上翻页（文章）</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="488"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="489"/>
         <source>Page down (Article)</source>
         <translation>向下翻页（文章）</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="408"/>
-        <source>Save As...</source>
-        <translation>另存为...</translation>
-    </message>
-    <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="408"/>
+        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="466"/>
+        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="915"/>
         <source>Save Article As...</source>
         <translation>文章另存为...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="581"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="582"/>
         <source>Show/Hide</source>
         <translation>显示/隐藏</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="388"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="389"/>
         <source>Feeds Toolbar</source>
         <translation>订阅源工具栏</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="389"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="390"/>
         <source>News Toolbar</source>
         <translation>消息工具栏</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="391"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="392"/>
         <source>Status Bar</source>
         <translation>状态栏</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="472"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="473"/>
         <source>Full Screen</source>
         <translation>全屏</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="473"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="474"/>
         <source>Stay On Top</source>
         <translation>留在最上面</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1150"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1153"/>
         <source>Categories</source>
         <translation>分类</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="474"/>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1156"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="475"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1159"/>
         <source>Label</source>
         <translation>标签</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="475"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="476"/>
         <source>Show labels menu</source>
         <translation>显示标签菜单</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="476"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="477"/>
         <source>Close Tab</source>
         <translation>关闭标签页</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="477"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="478"/>
         <source>Close Other Tabs</source>
         <translation>关闭其他标签页</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="478"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="479"/>
         <source>Close All Tabs</source>
         <translation>关闭所有标签页</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="479"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="480"/>
         <source>Switch to next tab</source>
         <translation>切换到下一个标签页</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="480"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="481"/>
         <source>Switch to previous tab</source>
         <translation>切换到前一个标签页</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1158"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1161"/>
         <source>Unread</source>
         <translation>未读</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1159"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1162"/>
         <source>Starred</source>
         <translation>标星</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1160"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1163"/>
         <source>Deleted</source>
         <translation>删除的</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1161"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1164"/>
         <source>Labels</source>
         <translation>标签</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="481"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="482"/>
         <source>Decrease article list / increase article pane</source>
         <translation>减小文章列表 / 增大文章窗格</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="482"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="483"/>
         <source>Increase article list / decrease article pane</source>
         <translation>增大文章列表 / 减小文章窗格</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="469"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="470"/>
         <source>Find</source>
         <translation>查找</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="485"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="486"/>
         <source>Open Feed Homepage</source>
         <translation>打开订阅源主页</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="417"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="418"/>
         <source>Sort by Name</source>
         <translation>按名称排序</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="418"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="419"/>
         <source>Collapse All Folders</source>
         <translation>折叠所有文件夹</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="419"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="420"/>
         <source>Expand All Folders</source>
         <translation>展开所有文件夹</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="489"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="490"/>
         <source>Next Folder</source>
         <translation>下一个文件夹</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="490"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="491"/>
         <source>Previous Folder</source>
         <translation>上一个文件夹</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="491"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="492"/>
         <source>Expand Folder</source>
         <translation>展开文件夹</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="492"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="493"/>
         <source>Settings Page: Labels</source>
         <translation>设置页面：标签</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1163"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1166"/>
         <source>Share</source>
         <translation>分享</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="582"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="583"/>
         <source>Sort By</source>
         <translation>排序方式: </translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1165"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1168"/>
         <source>Ascending</source>
         <translation>升序</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1166"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1169"/>
         <source>Descending</source>
         <translation>降序</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow.cpp" line="756"/>
+        <location filename="../../../src/mainwindow/mainwindow.cpp" line="757"/>
         <source>Check for updates</source>
         <translation>检查更新</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow.cpp" line="757"/>
+        <location filename="../../../src/mainwindow/mainwindow.cpp" line="758"/>
         <source>A new version of %1 is available</source>
         <translation>有可用的 %1 新版本</translation>
     </message>
     <message>
         <location filename="../../../src/mainwindow/mainwindow_theme.cpp" line="89"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="252"/>
         <source>Change application theme</source>
         <translation>更改应用程序主题</translation>
     </message>
     <message>
         <location filename="../../../src/mainwindow/mainwindow_theme.cpp" line="90"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="253"/>
         <source>Changing the application theme will reset your custom colors. Continue?</source>
         <translation>更改应用程序主题会重置您的自定义颜色。是否继续？</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="752"/>
-        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="763"/>
+        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="769"/>
+        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="780"/>
+        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="905"/>
         <source>Article</source>
         <translation>文章</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="889"/>
-        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="914"/>
-        <source>Save As</source>
-        <translation>另存为</translation>
-    </message>
-    <message>
-        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="891"/>
+        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="912"/>
         <source>HTML Files (*.%1)</source>
         <translation>HTML 文件 (*.%1)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="891"/>
-        <source>Text files (*.%2)</source>
-        <translation>文本文件 (*.%2)</translation>
+        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="466"/>
+        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="915"/>
+        <source>Save Page As...</source>
+        <translation>页面另存为...</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="915"/>
+        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="913"/>
+        <source>Text files (*.%1)</source>
+        <translation>文本文件 (*.%1)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="935"/>
+        <source>%1 already exists.
+Do you want to replace it?</source>
+        <translation>%1 已存在。
+要替换它吗？</translation>
+    </message>
+    <message>
+        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="959"/>
         <source>Could not save %1:
 %2</source>
         <translation>无法保存 %1：
 %2</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="920"/>
+        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="964"/>
         <source>Save As: could not open file</source>
         <translation>另存为：无法打开文件</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="926"/>
-        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="930"/>
+        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="970"/>
+        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="974"/>
         <source>Save As failed</source>
         <translation>另存为失败</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="1053"/>
+        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="991"/>
+        <source>Could not find the last deleted article.</source>
+        <translation>找不到最近删除的文章。</translation>
+    </message>
+    <message>
+        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="1004"/>
+        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="1010"/>
+        <source>Could not restore the article.</source>
+        <translation>无法恢复文章。</translation>
+    </message>
+    <message>
+        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="1018"/>
+        <source>The article was restored, but the article list could not be refreshed.</source>
+        <translation>文章已恢复，但无法刷新文章列表。</translation>
+    </message>
+    <message>
+        <location filename="../../../src/mainwindow/mainwindow_news.cpp" line="1119"/>
         <source>Article sharing</source>
         <translation>文章分享</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow.h" line="125"/>
+        <location filename="../../../src/mainwindow/mainwindow.h" line="134"/>
         <source>Important</source>
         <translation>重要</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow.h" line="125"/>
+        <location filename="../../../src/mainwindow/mainwindow.h" line="134"/>
         <source>Work</source>
         <translation>工作</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow.h" line="125"/>
+        <location filename="../../../src/mainwindow/mainwindow.h" line="134"/>
         <source>Personal</source>
         <translation>个人</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow.h" line="126"/>
+        <location filename="../../../src/mainwindow/mainwindow.h" line="135"/>
         <source>To Do</source>
         <translation>计划</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow.h" line="126"/>
+        <location filename="../../../src/mainwindow/mainwindow.h" line="135"/>
         <source>Later</source>
         <translation>以后</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow.h" line="126"/>
+        <location filename="../../../src/mainwindow/mainwindow.h" line="135"/>
         <source>Fun</source>
         <translation>趣味</translation>
     </message>
@@ -3865,74 +3869,109 @@ Details:
 <context>
     <name>NewsFiltersDialog</name>
     <message>
-        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="33"/>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="36"/>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="83"/>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="138"/>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="172"/>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="219"/>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="326"/>
         <source>News Filters</source>
-        <translation>消息筛选</translation>
+        <translation>文章筛选器</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="47"/>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="50"/>
         <source>Filter Name</source>
         <translation>筛选器名称</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="47"/>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="50"/>
         <source>Feeds</source>
         <translation>订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="78"/>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="87"/>
         <source>Create...</source>
         <translation>创建...</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="80"/>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="90"/>
         <source>Edit...</source>
         <translation>编辑...</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="82"/>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="92"/>
         <source>Delete...</source>
         <translation>删除...</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="85"/>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="95"/>
         <source>Move up</source>
         <translation>上移</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="86"/>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="96"/>
         <source>Move down</source>
         <translation>下移</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="88"/>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="98"/>
         <source>Apply Filter</source>
-        <translation>应用过滤器</translation>
+        <translation>应用筛选器</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="211"/>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="139"/>
+        <source>Could not reorder the filters.
+%1</source>
+        <translation>无法调整筛选器的顺序。
+%1</translation>
+    </message>
+    <message>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="173"/>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="220"/>
+        <source>The filter was saved but could not be reloaded.
+%1</source>
+        <translation>筛选器已保存，但无法重新加载。
+%1</translation>
+    </message>
+    <message>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="238"/>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="260"/>
         <source>Delete Filter</source>
         <translation>删除筛选器</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="212"/>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="239"/>
         <source>Are you sure you want to delete the filter &apos;%1&apos;?</source>
         <translation>你确定要删除筛选器 &apos;%1&apos;？</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="252"/>
-        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="259"/>
-        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="266"/>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="261"/>
+        <source>Could not delete the filter.
+%1</source>
+        <translation>无法删除筛选器。
+%1</translation>
+    </message>
+    <message>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="286"/>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="293"/>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="300"/>
         <source>Could not load feeds</source>
         <translation>无法加载订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="292"/>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="327"/>
+        <source>Could not change the filter state.
+%1</source>
+        <translation>无法更改筛选器的状态。
+%1</translation>
+    </message>
+    <message>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="334"/>
         <source>All feeds (including future feeds)</source>
         <translation>所有订阅源（包括将来添加的订阅源）</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="301"/>
+        <location filename="../../../src/articles/filters/newsfiltersdialog.cpp" line="343"/>
         <source>No feeds</source>
         <translation>无订阅源</translation>
     </message>
@@ -3940,57 +3979,57 @@ Details:
 <context>
     <name>NewsHeader</name>
     <message>
-        <location filename="../../../src/articles/newsheader.cpp" line="393"/>
+        <location filename="../../../src/articles/newsheader.cpp" line="394"/>
         <source>Feed Icon</source>
         <translation>订阅源图标</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newsheader.cpp" line="394"/>
+        <location filename="../../../src/articles/newsheader.cpp" line="395"/>
         <source>Title</source>
         <translation>标题</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newsheader.cpp" line="395"/>
+        <location filename="../../../src/articles/newsheader.cpp" line="396"/>
         <source>Published</source>
         <translation>发布</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newsheader.cpp" line="396"/>
+        <location filename="../../../src/articles/newsheader.cpp" line="397"/>
         <source>Received</source>
         <translation>收到</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newsheader.cpp" line="397"/>
+        <location filename="../../../src/articles/newsheader.cpp" line="398"/>
         <source>Author</source>
         <translation>作者</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newsheader.cpp" line="398"/>
+        <location filename="../../../src/articles/newsheader.cpp" line="399"/>
         <source>Category</source>
         <translation>分类</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newsheader.cpp" line="399"/>
+        <location filename="../../../src/articles/newsheader.cpp" line="400"/>
         <source>Read</source>
         <translation>已读</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newsheader.cpp" line="400"/>
+        <location filename="../../../src/articles/newsheader.cpp" line="401"/>
         <source>Star</source>
         <translation>加星</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newsheader.cpp" line="401"/>
+        <location filename="../../../src/articles/newsheader.cpp" line="402"/>
         <source>Label</source>
         <translation>标签</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newsheader.cpp" line="402"/>
+        <location filename="../../../src/articles/newsheader.cpp" line="403"/>
         <source>Feed Title</source>
         <translation>订阅源标题</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newsheader.cpp" line="403"/>
+        <location filename="../../../src/articles/newsheader.cpp" line="404"/>
         <source>Link</source>
         <translation>链接</translation>
     </message>
@@ -3998,18 +4037,18 @@ Details:
 <context>
     <name>NewsItem</name>
     <message>
-        <location filename="../../../src/notifications/notificationsnewsitem.cpp" line="38"/>
+        <location filename="../../../src/notifications/notificationsnewsitem.cpp" line="39"/>
         <source>Mark Read/Unread</source>
         <translation>标记 已读/未读</translation>
     </message>
     <message>
-        <location filename="../../../src/notifications/notificationsnewsitem.cpp" line="47"/>
-        <location filename="../../../src/notifications/notificationsnewsitem.cpp" line="104"/>
+        <location filename="../../../src/notifications/notificationsnewsitem.cpp" line="48"/>
+        <location filename="../../../src/notifications/notificationsnewsitem.cpp" line="105"/>
         <source>Delete News</source>
         <translation>删除消息</translation>
     </message>
     <message>
-        <location filename="../../../src/notifications/notificationsnewsitem.cpp" line="98"/>
+        <location filename="../../../src/notifications/notificationsnewsitem.cpp" line="99"/>
         <source>Protected from deletion (starred or labeled)</source>
         <translation>已受保护，无法删除（已标星或已添加标签）</translation>
     </message>
@@ -4017,7 +4056,7 @@ Details:
 <context>
     <name>NewsModel</name>
     <message>
-        <location filename="../../../src/articles/newsmodel.cpp" line="143"/>
+        <location filename="../../../src/articles/newsmodel.cpp" line="144"/>
         <source>(no title)</source>
         <translation>(无标题)</translation>
     </message>
@@ -4025,141 +4064,190 @@ Details:
 <context>
     <name>NewsTabWidget</name>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="536"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="542"/>
         <source>Loading... (%p%)</source>
         <translation>载入...(%p%)</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="542"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="548"/>
         <source>Close Tab</source>
         <translation>关闭标签页</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="567"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="573"/>
         <source>Hide Images</source>
         <translation>隐藏图片</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="567"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="573"/>
         <source>Load Images</source>
         <translation>载入图片</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="569"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="575"/>
         <source>Hide images in this article pane</source>
         <translation>在此文章窗格中隐藏图片</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="569"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="575"/>
         <source>Load images in this article pane</source>
         <translation>在此文章窗格中加载图片</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="1332"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1338"/>
         <source>Comments</source>
         <translation>注释</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="1338"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1344"/>
         <source>Author: %1</source>
         <translation>作者: %1</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="1368"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1374"/>
         <source>audio</source>
         <translation>音频</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="1371"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1377"/>
         <source>video</source>
         <translation>视频</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="1374"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1380"/>
         <source>media</source>
         <translation>多媒体</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="1378"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1384"/>
         <source>Link to</source>
         <translation>链接到</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="1525"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1531"/>
         <source>Mark Read/Unread</source>
         <translation>标记 已读/未读</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="1556"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1562"/>
         <source>Star Article</source>
         <translation>为文章加星标</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="1560"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1566"/>
         <source>Label</source>
         <translation>标签</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="1564"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1570"/>
         <source>Share</source>
         <translation>分享</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="1568"/>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="1862"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1574"/>
         <source>Open</source>
         <translation>打开</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="1572"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1578"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="1863"/>
-        <source>Copy Link</source>
-        <translation>复制链接</translation>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1879"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1956"/>
+        <source>Save Image As...</source>
+        <translation>图片另存为...</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="1865"/>
-        <source>Save Link...</source>
-        <translation>保存链接...</translation>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1881"/>
+        <source>Could not determine the image format.</source>
+        <translation>无法确定图片格式。</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="1874"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1900"/>
+        <source>%1 Image (*.%2)</source>
+        <translation>%1 图片 (*.%2)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1908"/>
+        <source>%1 already exists.
+Do you want to replace it?</source>
+        <translation>%1 已存在。
+要替换它吗？</translation>
+    </message>
+    <message>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1915"/>
+        <source>Could not save %1:
+%2</source>
+        <translation>无法保存 %1：
+%2</translation>
+    </message>
+    <message>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1927"/>
+        <source>Open in Email Client</source>
+        <translation>在邮件客户端中打开</translation>
+    </message>
+    <message>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1927"/>
+        <source>Open Link in Browser</source>
+        <translation>在浏览器中打开链接</translation>
+    </message>
+    <message>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1930"/>
+        <source>Copy Email Address</source>
+        <translation>复制电子邮件地址</translation>
+    </message>
+    <message>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1934"/>
+        <source>Copy Link Address</source>
+        <translation>复制链接地址</translation>
+    </message>
+    <message>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1939"/>
+        <source>Save Link As...</source>
+        <translation>链接另存为...</translation>
+    </message>
+    <message>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1951"/>
+        <source>Open Image in Browser</source>
+        <translation>在浏览器中打开图片</translation>
+    </message>
+    <message>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1960"/>
         <source>Copy Image</source>
         <translation>复制图片</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="1876"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1965"/>
         <source>Copy Image Address</source>
         <translation>复制图片地址</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="1879"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1972"/>
         <source>Copy</source>
         <translation>复制</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="1881"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="1974"/>
         <source>Select All</source>
         <translation>全选</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="2081"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="2168"/>
         <source>Cannot create the sharing URL for %1:
 %2</source>
         <translation>无法为 %1 创建分享 URL：
 %2</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="2084"/>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="2091"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="2171"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="2178"/>
         <source>Article sharing</source>
         <translation>文章分享</translation>
     </message>
     <message>
-        <location filename="../../../src/articles/newstabwidget.cpp" line="2088"/>
+        <location filename="../../../src/articles/newstabwidget.cpp" line="2175"/>
         <source>The system could not open the sharing URL for %1.</source>
         <translation>系统无法打开 %1 的分享网址。</translation>
     </message>
@@ -4167,34 +4255,34 @@ Details:
 <context>
     <name>NotificationWidget</name>
     <message>
-        <location filename="../../../src/notifications/notificationswidget.cpp" line="135"/>
+        <location filename="../../../src/notifications/notificationswidget.cpp" line="136"/>
         <source>Close</source>
         <translation>关闭</translation>
     </message>
     <message>
-        <location filename="../../../src/notifications/notificationswidget.cpp" line="162"/>
+        <location filename="../../../src/notifications/notificationswidget.cpp" line="163"/>
         <source>Mark All News Read</source>
         <translation>标记所有消息为已读</translation>
     </message>
     <message>
-        <location filename="../../../src/notifications/notificationswidget.cpp" line="168"/>
+        <location filename="../../../src/notifications/notificationswidget.cpp" line="169"/>
         <source>Previous Page</source>
         <translation>上一页</translation>
     </message>
     <message>
-        <location filename="../../../src/notifications/notificationswidget.cpp" line="174"/>
+        <location filename="../../../src/notifications/notificationswidget.cpp" line="175"/>
         <source>Next Page</source>
         <translation>下一页</translation>
     </message>
     <message>
-        <location filename="../../../src/notifications/notificationswidget.cpp" line="376"/>
+        <location filename="../../../src/notifications/notificationswidget.cpp" line="377"/>
         <source>Incoming News: %1</source>
         <translation>收到的消息: %1</translation>
     </message>
     <message>
-        <location filename="../../../src/notifications/notificationswidget.cpp" line="381"/>
-        <location filename="../../../src/notifications/notificationswidget.cpp" line="471"/>
-        <location filename="../../../src/notifications/notificationswidget.cpp" line="483"/>
+        <location filename="../../../src/notifications/notificationswidget.cpp" line="382"/>
+        <location filename="../../../src/notifications/notificationswidget.cpp" line="472"/>
+        <location filename="../../../src/notifications/notificationswidget.cpp" line="484"/>
         <source>Page %1 of %2</source>
         <translation>页 %1 共 %2</translation>
     </message>
@@ -4210,65 +4298,66 @@ Details:
 <context>
     <name>OptionsDialog</name>
     <message>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="68"/>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="261"/>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="415"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="69"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="270"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="426"/>
         <source>Options</source>
         <translation>选项</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="50"/>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="81"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="51"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="82"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="120"/>
         <source>General</source>
         <translation>常规</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="51"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="52"/>
         <source>System Tray</source>
         <translation>系统托盘</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="52"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="53"/>
         <source>Network</source>
         <translation>网络</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="53"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="54"/>
         <source>Article View</source>
         <translation>文章视图</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="54"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="55"/>
         <location filename="../../../src/preferences/pages/notificationssettingspage.cpp" line="82"/>
         <source>Feeds</source>
         <translation>订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="55"/>
-        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="182"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="56"/>
+        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="183"/>
         <source>Labels</source>
         <translation>标签</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="56"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="57"/>
         <source>Notifications</source>
         <translation>通告</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="57"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="58"/>
         <location filename="../../../src/preferences/pages/passwordssettingspage.cpp" line="51"/>
         <source>Passwords</source>
         <translation>密码</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="58"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="59"/>
         <location filename="../../../src/preferences/pages/languagesettingspage.cpp" line="28"/>
         <location filename="../../../src/preferences/pages/languagesettingspage.cpp" line="49"/>
         <source>Language</source>
         <translation>语言</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="59"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="60"/>
         <source>Appearance</source>
         <translation>外观</translation>
     </message>
@@ -4303,42 +4392,41 @@ Details:
         <translation>自动模式下，小图标使用经典样式，大图标使用现代样式。更改图标样式后，请重启 NotQuiteRSS 以使更改生效。</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="60"/>
-        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="100"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="61"/>
+        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="101"/>
         <source>Keyboard Shortcuts</source>
         <translation>键盘快捷键</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="61"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="62"/>
         <source>Database Backup</source>
         <translation>数据库备份</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="88"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="89"/>
         <source>Type to search...</source>
         <translation>输入以搜索...</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="91"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="92"/>
         <source>Search settings:</source>
         <translation>搜索设置：</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="109"/>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="483"/>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="568"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="110"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="489"/>
         <source>Search Results</source>
         <translation>搜索结果</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="261"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="270"/>
         <source>Could not save settings:
 %1</source>
         <translation>无法保存设置：
 %1</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/optionsdialog.cpp" line="413"/>
+        <location filename="../../../src/preferences/optionsdialog.cpp" line="424"/>
         <source>Could not load notification settings.</source>
         <translation>无法加载通知设置。</translation>
     </message>
@@ -4364,7 +4452,7 @@ Details:
         <translation>请输入自定义浏览器，或选择系统默认浏览器。</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="161"/>
+        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="162"/>
         <source>Warning: key is already assigned to</source>
         <translation>警告: 关键字已经分配给</translation>
     </message>
@@ -4399,63 +4487,63 @@ Details:
         <translation>显示默认 RSS 图标，而不是各订阅源的图标</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="41"/>
+        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="39"/>
         <source>Automatically collapse folders</source>
         <translation>自动折叠文件夹</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="43"/>
+        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="41"/>
         <source>Show a close button on each tab</source>
         <translation>在每个标签页上显示关闭按钮</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="63"/>
+        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="61"/>
         <source>Automatically check for updates</source>
         <translation>自动检查更新</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="65"/>
+        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="63"/>
         <source>Store the database in memory (requires application restart)</source>
         <translation>将数据库存储在内存中（需要重启应用程序）</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="69"/>
+        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="67"/>
         <source>Save the in-memory database to disk every</source>
         <translation>将内存数据库保存到磁盘，每隔</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="92"/>
-        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="69"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="93"/>
+        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="67"/>
         <source>minutes</source>
         <translation>分钟</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="46"/>
+        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="44"/>
         <source>Hide the donate button</source>
         <translation>隐藏捐赠按钮</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="52"/>
+        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="50"/>
         <source>Run %1 at Windows startup</source>
         <translation>在 Windows 启动时运行 %1</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="74"/>
+        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="72"/>
         <source>Debug</source>
         <translation>调试</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="76"/>
+        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="74"/>
         <source>Enable file logging</source>
         <translation>启用文件日志</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="77"/>
+        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="75"/>
         <source>Takes effect immediately. Existing logs are kept when disabled.</source>
         <translation>立即生效。禁用时保留现有日志。</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="84"/>
+        <location filename="../../../src/preferences/pages/generalsettingspage.cpp" line="82"/>
         <source>Show log location</source>
         <translation>显示日志位置</translation>
     </message>
@@ -4622,7 +4710,7 @@ Details:
     <message>
         <location filename="../../../src/preferences/pages/browsersettingspage.cpp" line="56"/>
         <location filename="../../../src/preferences/pages/browsersettingspage.cpp" line="88"/>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="187"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="188"/>
         <location filename="../../../src/preferences/pages/notificationssettingspage.cpp" line="97"/>
         <source>Browse...</source>
         <translation>浏览...</translation>
@@ -4659,8 +4747,8 @@ Details:
     </message>
     <message>
         <location filename="../../../src/preferences/pages/browsersettingspage.cpp" line="27"/>
-        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="106"/>
-        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="200"/>
+        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="107"/>
+        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="201"/>
         <source>Load images</source>
         <translation>载入图片</translation>
     </message>
@@ -4695,94 +4783,94 @@ Details:
         <translation>下载</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="82"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="83"/>
         <source>Automatically update feeds on startup</source>
         <translation>启动时自动更新订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="83"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="84"/>
         <source>Refresh enabled feeds immediately when the application starts. Otherwise, overdue scheduled feeds are checked after one minute.</source>
         <translation>应用程序启动时立即刷新启用的订阅源。否则，将在启动一分钟后检查已到期的计划订阅源。</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="87"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="88"/>
         <source>Automatically update feeds every</source>
         <translation>自动更新订阅源，每隔</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="88"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="89"/>
         <source>Time spent with the application closed counts toward the interval. Overdue feeds are refreshed after a one-minute startup grace period.</source>
         <translation>应用程序关闭期间的时间也计入时间间隔。过期的订阅源将在启动一分钟的宽限期后刷新。</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="92"/>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="203"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="93"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="204"/>
         <location filename="../../../src/preferences/pages/notificationssettingspage.cpp" line="67"/>
         <source>seconds</source>
         <translation>秒</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="92"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="93"/>
         <source>hours</source>
         <translation>小时</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="99"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="100"/>
         <source>Focus the last opened article</source>
         <translation>聚焦最后打开的文章</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="101"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="102"/>
         <source>Focus the first article in the list</source>
         <translation>聚焦列表中的第一篇文章</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="102"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="103"/>
         <source>Focus the first unread article</source>
         <translation>聚焦第一篇未读文章</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="100"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="101"/>
         <source>Open the article</source>
         <translation>打开文章</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="103"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="104"/>
         <source>Do nothing</source>
         <translation>不执行任何操作</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="107"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="108"/>
         <source>Automatically mark identical news as read</source>
         <translation>自动标记相同的消息为已读</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="111"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="112"/>
         <source>Do not add articles published before this date to the database:</source>
         <translation>不将早于此日期发布的文章添加到数据库：</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="138"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="139"/>
         <source>Dec</source>
         <translation>12 月</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="139"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="140"/>
         <source>December</source>
         <translation>十二月</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="131"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="132"/>
         <source>Date display format:</source>
         <translation>日期显示格式：</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="132"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="133"/>
         <source>time:</source>
         <translation>时间: </translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="124"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="125"/>
         <source>Alternating row background colors</source>
         <translation>交替行的背景颜色</translation>
     </message>
@@ -4817,124 +4905,124 @@ Details:
         <translation>报纸模式下的页数</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="97"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="98"/>
         <source>Action when opening a feed:</source>
         <translation>打开订阅源时的操作：</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="127"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="128"/>
         <source>Simplified date and time format</source>
         <translation>简化的日期和时间格式</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="169"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="170"/>
         <source>Show All</source>
         <translation>全部显示</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="170"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="171"/>
         <source>Show New</source>
         <translation>显示新的</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="171"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="172"/>
         <source>Show Unread</source>
         <translation>显示未读的</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="172"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="173"/>
         <source>Show Starred</source>
         <translation>显示标星的</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="173"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="174"/>
         <source>Show Not Starred</source>
         <translation>显示未标星的</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="174"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="175"/>
         <source>Show Unread or Starred</source>
         <translation>显示未读的或者标星的</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="175"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="176"/>
         <source>Show Last Day</source>
         <translation>显示最近一天</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="176"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="177"/>
         <source>Show Last 7 Days</source>
         <translation>显示最近7天</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="166"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="167"/>
         <source>Default article filter:</source>
         <translation>默认文章过滤器：</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="183"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="184"/>
         <source>Article style sheet:</source>
         <translation>文章样式表：</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="198"/>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="206"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="199"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="207"/>
         <source>Mark articles as read:</source>
         <translation>将文章标为已读：</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="200"/>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="206"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="201"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="207"/>
         <source>when selected, after </source>
         <translation>选中时，在 </translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="209"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="210"/>
         <source>after switching to another article</source>
         <translation>切换到另一篇文章后</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="212"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="213"/>
         <source>Mark displayed news as read when switching feeds</source>
         <translation>切换 feeds 时，标记显示的消息为已读</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="214"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="215"/>
         <source>Mark displayed news as read when closing tab</source>
         <translation>关闭标签时，标记显示的消息为已读</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="216"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="217"/>
         <source>Mark displayed news as read on minimize</source>
         <translation>最小化时，标记显示的消息为已读</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="222"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="223"/>
         <source>starred news</source>
         <translation>消息标星</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="223"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="224"/>
         <source>labeled news</source>
         <translation>消息标签</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="225"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="226"/>
         <source>Change behavior of the &apos;Next Unread Article&apos; action</source>
         <translation>更改“下一篇未读文章”操作的行为</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="220"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="221"/>
         <source>Prevent accidental deletion of:</source>
         <translation>防止意外删除: </translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="230"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="231"/>
         <source>Enable cleanup on shutdown</source>
         <translation>启用关闭时清理</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="233"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="234"/>
         <source>Removes old or excess articles from the feed database (and your feed
 lists) when the application exits, using the rules below.
 
@@ -4947,7 +5035,7 @@ and does not run when closing to the system tray.</source>
 也不会运行。</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="239"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="240"/>
         <source>Deletes expired articles from the database on shutdown and ignores
 expired incoming articles on later updates. The first successful fetch
 of a new feed is exempt.
@@ -4963,27 +5051,27 @@ received date and keep a minimal database record to prevent reappearance.</sourc
 重新出现。</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="246"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="247"/>
         <source>Maximum article age to keep (days):</source>
         <translation>保留文章的最长时限（天）：</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="256"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="257"/>
         <source>Raising this limit may cause old articles you have already read or deleted to reappear as new if a feed still lists them.</source>
         <translation>提高此限制可能会导致您已读或已删除的旧文章在订阅源仍列出它们时重新显示为新文章。</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="265"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="266"/>
         <source>Article age limit warning</source>
         <translation>文章时限警告</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="268"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="269"/>
         <source>Maximum article age to keep</source>
         <translation>保留文章的最长时限</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="275"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="276"/>
         <source>Keeps at most this many articles per feed in the database on shutdown,
 removing the oldest eligible articles first.
 
@@ -4997,17 +5085,17 @@ do not reappear on later updates.</source>
 会保留一条最小数据库记录，以防止在后续更新中重新出现。</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="281"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="282"/>
         <source>Maximum number of articles to keep:</source>
         <translation>保留文章的最大数量：</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="289"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="290"/>
         <source>Delete read news</source>
         <translation>删除已读消息</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="289"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="290"/>
         <source>Removes all read articles from the database on shutdown, even if they
 have not reached the age or count limits above.
 
@@ -5021,27 +5109,27 @@ reappearance.</source>
 的文章会保留一条最小数据库记录，以防止重新出现。</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="296"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="297"/>
         <source>Never delete unread news</source>
         <translation>不要删除未读消息</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="297"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="298"/>
         <source>Never delete starred news</source>
         <translation>不要删除标星的消息</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="298"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="299"/>
         <source>Never delete labeled news</source>
         <translation>不要删除有标签的消息</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="302"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="303"/>
         <source>Clean up &apos;Deleted&apos;</source>
         <translation>清理“删除的”</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="302"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="303"/>
         <source>Empties the &apos;Deleted&apos; bin on shutdown by clearing the stored contents of
 deleted articles from the database, while keeping a minimal record so
 they do not reappear on later updates.</source>
@@ -5049,12 +5137,12 @@ they do not reappear on later updates.</source>
 内容，同时保留一条最小记录，以防止它们在后续更新中重新出现。</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="307"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="308"/>
         <source>Optimize database on shutdown (slower shutdown)</source>
         <translation>关闭时优化数据库（关闭速度较慢）</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="307"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="308"/>
         <source>Shrinks the database file on disk after cleanup by clearing out empty
 space left behind by deleted articles (runs SQLite VACUUM).
 
@@ -5070,40 +5158,40 @@ just cleared a huge backlog and want a smaller file on disk.</source>
 因此请保持关闭，除非您刚清理了大量积压文章并希望减小磁盘文件。</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="320"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="321"/>
         <location filename="../../../src/preferences/pages/notificationssettingspage.cpp" line="44"/>
         <source>Preview</source>
         <translation>预览</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="321"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="322"/>
         <source>Shows which articles would be removed on shutdown, grouped by feed.</source>
         <translation>显示将在关闭时删除的文章，按订阅源分组。</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="123"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="124"/>
         <source>Display</source>
         <translation>显示</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="197"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="198"/>
         <source>Reading</source>
         <translation>阅读中</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="229"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="230"/>
         <source>Clean Up</source>
         <translation>清除</translation>
     </message>
     <message>
         <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="140"/>
-        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="183"/>
+        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="184"/>
         <source>Create...</source>
         <translation>创建...</translation>
     </message>
     <message>
         <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="142"/>
-        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="183"/>
+        <location filename="../../../src/preferences/pages/labelssettingspage.cpp" line="184"/>
         <source>Edit...</source>
         <translation>编辑...</translation>
     </message>
@@ -5248,7 +5336,7 @@ just cleared a huge backlog and want a smaller file on disk.</source>
         <translation>播放</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="175"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="213"/>
         <location filename="../../../src/preferences/pages/notificationssettingspage.cpp" line="23"/>
         <source>Notification</source>
         <translation>通知</translation>
@@ -5302,7 +5390,7 @@ just cleared a huge backlog and want a smaller file on disk.</source>
         <translation>显示密码</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="161"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="199"/>
         <location filename="../../../src/preferences/pages/languagesettingspage.cpp" line="29"/>
         <source>Author</source>
         <translation>作者</translation>
@@ -5324,218 +5412,218 @@ just cleared a huge backlog and want a smaller file on disk.</source>
         <translation>选择语言: </translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="90"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="128"/>
         <source>Type</source>
         <translation>类型</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="90"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="128"/>
         <source>Font</source>
         <translation>字体</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="93"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="131"/>
         <source>Feed list font</source>
         <translation>订阅源列表字体</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="94"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="132"/>
         <source>Article list font</source>
         <translation>文章列表字体</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="95"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="133"/>
         <source>Article title font</source>
         <translation>文章标题字体</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="96"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="134"/>
         <source>Article text font</source>
         <translation>文章文字字体</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="97"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="135"/>
         <source>Notification font</source>
         <translation>通知字体</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="115"/>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="215"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="153"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="253"/>
         <source>Change...</source>
         <translation>更改...</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="118"/>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="218"/>
-        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="64"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="156"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="256"/>
+        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="65"/>
         <source>Reset</source>
         <translation>复位</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="166"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="204"/>
         <source>Feed list text color</source>
         <translation>订阅源列表文字颜色</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="167"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="205"/>
         <source>Feeds list background</source>
         <translation>订阅源列表背景</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="155"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="193"/>
         <source>Article list text color</source>
         <translation>文章列表文字颜色</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="156"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="194"/>
         <source>Article list background</source>
         <translation>文章列表背景</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="157"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="195"/>
         <source>Focused article text color</source>
         <translation>焦点文章文字颜色</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="158"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="196"/>
         <source>Focused article background</source>
         <translation>焦点文章背景</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="174"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="212"/>
         <source>Link color</source>
         <translation>链接颜色</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="181"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="219"/>
         <source>Title color</source>
         <translation>标题颜色</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="164"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="202"/>
         <source>Date color</source>
         <translation>日期颜色</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="162"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="200"/>
         <source>Author color</source>
         <translation>作者颜色</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="153"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="191"/>
         <source>Article text color</source>
         <translation>文章文字颜色</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="182"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="220"/>
         <source>Article title background</source>
         <translation>文章标题背景</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="154"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="192"/>
         <source>Article background</source>
         <translation>文章背景</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="170"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="208"/>
         <source>Feed with new articles</source>
         <translation>有新文章的订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="171"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="209"/>
         <source>Unread article count in feed tree</source>
         <translation>订阅源树中的未读文章数</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="159"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="197"/>
         <source>New article text color</source>
         <translation>新文章文字颜色</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="160"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="198"/>
         <source>Unread article text color</source>
         <translation>未读文章文字颜色</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="168"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="206"/>
         <source>Focused feed color</source>
         <translation>重点消息的颜色</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="169"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="207"/>
         <source>Focused feed background color</source>
         <translation>重点消息的颜色</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="172"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="210"/>
         <source>Disabled feed</source>
         <translation>禁用订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="179"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="217"/>
         <source>Alternating row colors</source>
         <translation>交替行的颜色</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="176"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="214"/>
         <source>Notification text color</source>
         <translation>通知文本颜色</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="177"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="215"/>
         <source>Notification background color</source>
         <translation>通知背景颜色</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="106"/>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="243"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="144"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="281"/>
         <source>Fonts</source>
         <translation>字体</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="203"/>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="244"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="241"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="282"/>
         <source>Colors</source>
         <translation>颜色</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="35"/>
+        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="36"/>
         <source>Filter</source>
         <translation>筛选器</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="60"/>
+        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="61"/>
         <source>Action</source>
         <translation>操作</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="60"/>
+        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="61"/>
         <source>Description</source>
         <translation>描述</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="60"/>
+        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="61"/>
         <source>Shortcut</source>
         <translation>快捷键</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="67"/>
+        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="68"/>
         <source>Shortcut:</source>
         <translation>快捷键: </translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="110"/>
-        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="205"/>
+        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="111"/>
+        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="206"/>
         <source>Automatically load images in article view</source>
         <translation>在文章视图中自动加载图片</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="426"/>
+        <location filename="../../../src/preferences/pages/shortcutssettingspage.cpp" line="427"/>
         <source>Warning: key is already assigned to </source>
         <translation>警告：该快捷键已分配给 </translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="391"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="392"/>
         <source>Select Style Sheet File</source>
         <translation>选择样式表文件</translation>
     </message>
@@ -5555,72 +5643,72 @@ just cleared a huge backlog and want a smaller file on disk.</source>
         <translation>打开目录...</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="435"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="436"/>
         <source>Cannot calculate shutdown cleanup preview: %1</source>
         <translation>无法计算关闭清理预览：%1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="442"/>
+        <location filename="../../../src/preferences/pages/feedssettingspage.cpp" line="443"/>
         <source>On shutdown %n article(s) will be deleted.</source>
         <translation>
             <numerusform>关闭时将删除 %n 篇文章。</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="152"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="190"/>
         <source>Article</source>
         <translation>文章</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="163"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="201"/>
         <source>Date</source>
         <translation>日期</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="165"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="203"/>
         <source>Feed</source>
         <translation>订阅源</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="173"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="211"/>
         <source>Link</source>
         <translation>链接</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="178"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="216"/>
         <source>Row</source>
         <translation>行</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="180"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="218"/>
         <source>Title</source>
         <translation>标题</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="279"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="317"/>
         <source>None</source>
         <translation>无</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="125"/>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="233"/>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="328"/>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="359"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="163"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="271"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="366"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="397"/>
         <source>Reset All</source>
         <translation>全部重置</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="329"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="367"/>
         <source>Reset all font settings to their default values?</source>
         <translation>要将所有字体设置恢复为默认值吗？</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="360"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="398"/>
         <source>Reset all color settings to their default values?</source>
         <translation>要将所有颜色设置恢复为默认值吗？</translation>
     </message>
     <message>
-        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="262"/>
+        <location filename="../../../src/preferences/pages/fontscolorssettingspage.cpp" line="300"/>
         <source>%1 (preview shown at %2 pt)</source>
         <translation>%1（预览显示于 %2 磅）</translation>
     </message>
@@ -5713,17 +5801,17 @@ just cleared a huge backlog and want a smaller file on disk.</source>
 <context>
     <name>QAbstractSpinBox</name>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1190"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1193"/>
         <source>&amp;Step up</source>
         <translation>向上(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1191"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1194"/>
         <source>Step &amp;down</source>
         <translation>向下(&amp;d)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1192"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1195"/>
         <source>&amp;Select All</source>
         <translation>全选(&amp;S)</translation>
     </message>
@@ -5731,22 +5819,22 @@ just cleared a huge backlog and want a smaller file on disk.</source>
 <context>
     <name>QDialogButtonBox</name>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1168"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1171"/>
         <source>Close</source>
         <translation>关闭</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1169"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1172"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1170"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1173"/>
         <source>&amp;Yes</source>
         <translation>是(&amp;Y)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1171"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1174"/>
         <source>&amp;No</source>
         <translation>否(&amp;N)</translation>
     </message>
@@ -5754,37 +5842,37 @@ just cleared a huge backlog and want a smaller file on disk.</source>
 <context>
     <name>QLineEdit</name>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1173"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1176"/>
         <source>&amp;Undo</source>
         <translation>还原(&amp;U)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1174"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1177"/>
         <source>&amp;Redo</source>
         <translation>重复(&amp;R)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1175"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1178"/>
         <source>Cu&amp;t</source>
         <translation>剪切(&amp;t)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1176"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1179"/>
         <source>&amp;Copy</source>
         <translation>复制(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1177"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1180"/>
         <source>&amp;Paste</source>
         <translation>粘贴(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1178"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1181"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1179"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1182"/>
         <source>Select All</source>
         <translation>全选</translation>
     </message>
@@ -5792,7 +5880,7 @@ just cleared a huge backlog and want a smaller file on disk.</source>
 <context>
     <name>QMultiInputContext</name>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1194"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1197"/>
         <source>Select IM</source>
         <translation>选择 IM</translation>
     </message>
@@ -5813,16 +5901,6 @@ just cleared a huge backlog and want a smaller file on disk.</source>
         <location filename="../../../src/feeds/opml/opmlinput.cpp" line="74"/>
         <source>Invalid OPML at line %1: %2</source>
         <translation>第 %1 行的 OPML 无效：%2</translation>
-    </message>
-    <message>
-        <location filename="../../../src/downloads/downloadmanager.cpp" line="201"/>
-        <source>Could not start external program</source>
-        <translation>无法启动外部程序</translation>
-    </message>
-    <message>
-        <location filename="../../../src/downloads/downloadmanager.cpp" line="202"/>
-        <source>Could not start external program. %1</source>
-        <translation>无法启动外部程序。%1</translation>
     </message>
     <message>
         <location filename="../../../src/network/feedurl.cpp" line="39"/>
@@ -5877,42 +5955,42 @@ just cleared a huge backlog and want a smaller file on disk.</source>
 <context>
     <name>QTextControl</name>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1181"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1184"/>
         <source>&amp;Undo</source>
         <translation>还原(&amp;U)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1182"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1185"/>
         <source>&amp;Redo</source>
         <translation>重复(&amp;R)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1183"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1186"/>
         <source>Cu&amp;t</source>
         <translation>剪切(&amp;t)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1184"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1187"/>
         <source>&amp;Copy</source>
         <translation>复制(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1185"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1188"/>
         <source>&amp;Paste</source>
         <translation>粘贴(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1186"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1189"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1187"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1190"/>
         <source>Select All</source>
         <translation>全选</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1188"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1191"/>
         <source>Copy &amp;Link Location</source>
         <translation>复制链接地址(&amp;L)</translation>
     </message>
@@ -5920,22 +5998,22 @@ just cleared a huge backlog and want a smaller file on disk.</source>
 <context>
     <name>QWizard</name>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1196"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1199"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1197"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1200"/>
         <source>&lt; &amp;Back</source>
         <translation>&lt; 返回(&amp;B)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1198"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1201"/>
         <source>&amp;Finish</source>
         <translation>完成(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1199"/>
+        <location filename="../../../src/mainwindow/mainwindow_ui.cpp" line="1202"/>
         <source>&amp;Next &gt;</source>
         <translation>下一步(&amp;N) &gt;</translation>
     </message>
@@ -6204,61 +6282,62 @@ You can try completing verification in your browser, then exporting cookies in N
         <translation>正在处理…</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="985"/>
+        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1004"/>
+        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1008"/>
         <source>Database error: %1</source>
         <translation>数据库错误：%1</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="998"/>
+        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1009"/>
         <source>The feed was not updated.</source>
         <translation>订阅源未更新。</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1042"/>
+        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1051"/>
         <source>Could not save the in-memory database: %1</source>
         <translation>无法将内存数据库保存：%1</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1053"/>
+        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1062"/>
         <source>Cannot start cleanup: %1</source>
         <translation>无法启动清理：%1</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1073"/>
+        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1082"/>
         <source>Shutdown cleanup failed and was skipped. Previously committed changes from this session are preserved.
 %1</source>
         <translation>关闭清理失败并已跳过。本次会话中此前已提交的更改已保留。
 %1</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1099"/>
+        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1110"/>
         <source>Cleanup completed, but database optimization failed: %1</source>
         <translation>清理已完成，但数据库优化失败：%1</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1120"/>
+        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1131"/>
         <source>The live SQLite connection is unavailable.</source>
         <translation>实时 SQLite 连接不可用。</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1125"/>
+        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1136"/>
         <source>Cannot roll back cleanup: %1</source>
         <translation>无法回滚清理：%1</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1157"/>
-        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1272"/>
-        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1289"/>
+        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1168"/>
+        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1283"/>
+        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1300"/>
         <source>A cleanup query did not return its expected result.</source>
         <translation>清理查询未返回预期结果。</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1315"/>
+        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1326"/>
         <source>Cannot select feeds for shutdown cleanup: %1</source>
         <translation>无法选择订阅源进行关闭清理：%1</translation>
     </message>
     <message>
-        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1327"/>
+        <location filename="../../../src/feeds/update/updatefeeds.cpp" line="1338"/>
         <source>Cannot read feeds for shutdown cleanup: %1</source>
         <translation>无法读取订阅源以进行关闭清理：%1</translation>
     </message>

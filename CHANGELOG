@@ -1,3 +1,27 @@
+Version 0.95.14 beta (2026-12-17)
+### New features and improvements
+* Right-click an image in an article and choose **Save Image As...** to save the original image, including any animation, without downloading it again.
+* Reduced the work NotQuiteRSS does when loading articles with lots of images.
+* When an image is also a link, the right-click menu now lets you choose between opening the image itself and following the link. Email addresses have their own menu options too.
+* Choose **Classic** for the original icons or **Modern** for the redesigned ones. The new default, **Automatic**, uses the original icons at small sizes to keep them sharp and switches to the redesigned icons at larger sizes. Restart NotQuiteRSS after changing the icon style.
+* **Fonts & Colors** is now called **Appearance**. Its new General tab brings together the application theme, icon style and the option to show the same RSS icon for every feed.
+* Press Esc once to clear a feed or article search. Press it again to hide the feed search box or return to the article list. Esc also clears the keyboard shortcut search before closing Options.
+* In **Help → About → Information**, click a file or folder to open it. Clicking the database path shows its location in your file manager.
+* Sharing icons now follow your chosen icon style. VK has been removed from the Share menu.
+
+### Bug fixes
+* Saving an article or a page of articles now uses the format you select and adds the correct file extension (.html or .txt). You’ll be asked before an existing file is replaced.
+* If a download fails or you cancel it, any existing file with the same name is left intact.
+* Clearing a search restores the feed or article you had selected. If you started with no article selected, the list stays that way.
+* Fixed a problem that could give a feed the wrong website icon. NotQuiteRSS also checks downloaded icons for invalid or excessively large images.
+* If an error interrupts Mark All as Read for all feeds or a category, NotQuiteRSS now undoes the changes. NotQuiteRSS also reports problems restoring the last deleted article.
+* Restored missing borders in dialogs, made links in the About window easier to read on dark backgrounds and improved icon alignment in menus.
+* Checkboxes and radio buttons now keep solid borders when you move between them with the keyboard.
+
+### Upgrading
+* If you assigned keyboard shortcuts or added toolbar buttons for individual sharing services, set them up again after updating.
+* If you added your own sharing services, name each icon after its section in configuration.ini. For example, [example] uses example.png or example.svg. The old icon and action settings are ignored.
+
 Version 0.95.13 beta (2026-12-15)
 ### New features and improvements
 * Redesigned most application icons to make them sharper and better suited to high-resolution displays.
