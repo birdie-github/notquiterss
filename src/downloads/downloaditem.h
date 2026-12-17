@@ -37,6 +37,8 @@
 #define DOWNLOADITEM_H
 
 #include <QtWidgets>
+#include <QSaveFile>
+#include <QScopedPointer>
 #include <QTimer>
 #include <QElapsedTimer>
 #include <QNetworkReply>
@@ -52,6 +54,7 @@ public:
   ~DownloadItem();
 
   void startDownloading();
+  const QString &fileName() const { return fileName_; }
   bool isDownloading() { return downloading_; }
   QTime remainingTime() { return remTime_; }
   static QString remaingTimeToString(QTime time);
@@ -69,7 +72,7 @@ private slots:
   void metaDataChanged();
   void updateInfo();
   void downloadProgress(qint64 received, qint64 total);
-  void stop(bool askForDeleteFile = true);
+  void stop();
   void openFile();
   void openFolder();
   void readyRead();
@@ -92,7 +95,7 @@ private:
   QElapsedTimer downloadTimer_;
   QTime remTime_;
   QTimer updateInfoTimer_;
-  QFile outputFile_;
+  QScopedPointer<QSaveFile> outputFile_;
   QUrl downloadUrl_;
 
   bool downloading_;

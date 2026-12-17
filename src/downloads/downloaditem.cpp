@@ -53,6 +53,7 @@ DownloadItem::DownloadItem(QListWidgetItem *item,
   , reply_(reply)
   , redirectCount_(0)
   , fileName_(fileName)
+  , outputFile_(new QSaveFile(fileName))
   , downloadUrl_(reply->url())
   , downloading_(false)
   , openAfterFinish_(openAfterDownload)
@@ -62,8 +63,6 @@ DownloadItem::DownloadItem(QListWidgetItem *item,
   , total_(0)
 {
   downloadTimer_.start();
-
-  outputFile_.setFileName(fileName);
 
   qint64 total = reply->header(QNetworkRequest::ContentLengthHeader).toLongLong();
   if (total > 0) total_ = total;
@@ -128,7 +127,7 @@ void DownloadItem::discardReply()
 
 void DownloadItem::fail(const QString &message)
 {
-  stop(false);
+  stop();
   downloadInfo_->setText(tr("Error: ") + message);
 }
 
@@ -215,12 +214,12 @@ void DownloadItem::readyRead()
   const int status = reply_->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
   // Never save a redirect/error response body as the requested file.
   if (status < 200 || status >= 300) return;
-  if (!outputFile_.isOpen() && !outputFile_.open(QIODevice::WriteOnly)) {
+  if (!outputFile_->isOpen() && !outputFile_->open(QIODevice::WriteOnly)) {
     fail(tr("Cannot write to file!"));
     return;
   }
   const QByteArray data = reply_->readAll();
-  if (outputFile_.write(data) != data.size()) fail(tr("Cannot write to file!"));
+  if (outputFile_->write(data) != data.size()) fail(tr("Cannot write to file!"));
 }
 
 void DownloadItem::downloadProgress(qint64 received, qint64 total)
@@ -260,13 +259,13 @@ void DownloadItem::finished()
   }
   readyRead();
   if (!downloading_) return;
-  if (!outputFile_.flush()) {
+  received_ = outputFile_->pos();
+  if (!outputFile_->commit()) {
     fail(tr("Cannot write to file!"));
     return;
   }
-  received_ = outputFile_.size();
   total_ = received_;
-  outputFile_.close();
+  outputFile_.reset();
   updateInfoTimer_.stop();
   downloading_ = false;
   discardReply();
@@ -346,7 +345,7 @@ void DownloadItem::updateInfo()
   }
 }
 
-void DownloadItem::stop(bool askForDeleteFile)
+void DownloadItem::stop()
 {
   if (!downloading_ || downloadStopped_)
     return;
@@ -359,25 +358,12 @@ void DownloadItem::stop(bool askForDeleteFile)
   downloading_ = false;
   discardReply();
 
-  const bool createdFile = outputFile_.isOpen();
-  outputFile_.close();
-  QString outputfile = QFileInfo(outputFile_).absoluteFilePath();
+  outputFile_.reset();
   downloadInfo_->setText(tr("Cancelled - %1").arg(host));
   progressFrame_->hide();
   item_->setSizeHint(sizeHint());
 
   emit downloadFinished(false);
-
-  if (askForDeleteFile && createdFile) {
-    QMessageBox::StandardButton button =
-        QMessageBox::question(item_->listWidget()->parentWidget(),
-                              tr("Delete file"),
-                              tr("Do you also want to delete the downloaded file?"),
-                              QMessageBox::Yes | QMessageBox::No);
-    if (button == QMessageBox::Yes) {
-      QFile::remove(outputfile);
-    }
-  }
 }
 
 /*virtual*/ void DownloadItem::mouseDoubleClickEvent(QMouseEvent* event)

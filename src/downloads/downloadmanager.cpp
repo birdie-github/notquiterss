@@ -123,6 +123,18 @@ void DownloadManager::handleUnsupportedContent(QNetworkReply* reply, bool askDow
     return;
   }
 
+  // A pending QSaveFile does not reserve its destination on disk.
+  for (int i = 0; i < listWidget_->count(); ++i) {
+    auto *active = qobject_cast<DownloadItem *>(listWidget_->itemWidget(listWidget_->item(i)));
+    if (active && active->isDownloading() && active->fileName() == fileName) {
+      reply->abort();
+      reply->deleteLater();
+      QMessageBox::warning(this, tr("Download failed"),
+                           tr("Another download is already saving to %1.").arg(fileName));
+      return;
+    }
+  }
+
   reply->setProperty("downloadReply", QVariant(true));
   QListWidgetItem *item = new QListWidgetItem(listWidget_);
   DownloadItem *downItem = new DownloadItem(item, reply, fileName, false);
