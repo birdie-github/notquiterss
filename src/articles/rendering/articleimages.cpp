@@ -56,8 +56,10 @@ public:
 };
 class ImageReply : public QNetworkReply {
 public:
-  ImageReply(const QNetworkRequest &request, QNetworkAccessManager *fetcher, bool allowed, QObject *parent)
-    : QNetworkReply(parent), fetcher_(fetcher), pending_(nullptr), offset_(0), redirects_(0), done_(false) {
+  ImageReply(const QNetworkRequest &request, QNetworkAccessManager *fetcher,
+             QSslConfiguration &imageSsl, bool allowed, QObject *parent)
+    : QNetworkReply(parent), fetcher_(fetcher), imageSsl_(imageSsl),
+      pending_(nullptr), offset_(0), redirects_(0), done_(false) {
     setRequest(request);
     setUrl(request.url());
     setOperation(QNetworkAccessManager::GetOperation);
@@ -110,16 +112,17 @@ private:
     ArticleImages::trace("fetch " + ArticleImages::describeUrl(target));
     QNetworkRequest request(target);
     if (target.scheme() == QLatin1String("https")) {
-      // The article fetcher is independent of the feed NetworkManager and its
-      // lazy certificate initialization. Use platform roots explicitly for each
-      // HTTPS request, including redirects; never bypass peer verification.
-      QSslConfiguration ssl = request.sslConfiguration();
-      ssl.setProtocol(QSsl::TlsV1_2OrLater);
-      ssl.setCaCertificates(QSslConfiguration::systemCaCertificates());
-      ssl.setPeerVerifyMode(QSslSocket::VerifyPeer);
-      request.setSslConfiguration(ssl);
-      ArticleImages::trace("TLS request-ca-count=" + QString::number(ssl.caCertificates().size()) +
-                           " verify-mode=" + QString::number(int(ssl.peerVerifyMode())));
+      if (imageSsl_.isNull()) {
+        // Use platform roots only, independently of the feed manager's custom CAs.
+        imageSsl_ = request.sslConfiguration();
+        imageSsl_.setProtocol(QSsl::TlsV1_2OrLater);
+        imageSsl_.setCaCertificates(QSslConfiguration::systemCaCertificates());
+        imageSsl_.setPeerVerifyMode(QSslSocket::VerifyPeer);
+        if (ArticleImages::tracingEnabled())
+          ArticleImages::trace("TLS image-ca-count=" + QString::number(imageSsl_.caCertificates().size()) +
+                               " verify-mode=" + QString::number(int(imageSsl_.peerVerifyMode())));
+      }
+      request.setSslConfiguration(imageSsl_);
     }
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
     request.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
@@ -178,6 +181,7 @@ private:
     });
   }
   QNetworkAccessManager *fetcher_;
+  QSslConfiguration &imageSsl_;
   QPointer<QNetworkReply> pending_;
   QByteArray body_;
   qint64 offset_;
@@ -202,8 +206,8 @@ QByteArray ArticleImages::validatedFormat(QImageReader &reader, const QUrl &url)
 ArticleImages::ArticleImages(QObject *parent) : QNetworkAccessManager(parent), fetcher_(new QNetworkAccessManager(this)) {
   if (tracingEnabled()) {
     const QSslConfiguration ssl = QSslConfiguration::defaultConfiguration();
-    trace(QString("TLS default-ca-count=%1 system-ca-count=%2 protocol=%3 verify-mode=%4")
-          .arg(ssl.caCertificates().size()).arg(QSslConfiguration::systemCaCertificates().size())
+    trace(QString("TLS default-ca-count=%1 protocol=%2 verify-mode=%3")
+          .arg(ssl.caCertificates().size())
           .arg(int(ssl.protocol())).arg(int(ssl.peerVerifyMode())));
     QStringList formats;
     for (const QByteArray &format : QImageReader::supportedImageFormats())
@@ -230,7 +234,7 @@ QNetworkReply *ArticleImages::createRequest(Operation operation, const QNetworkR
   fetcher_->setProxy(mainApp->networkProxy());
   trace("request " + describeUrl(url) + " operation=" + QString::number(int(operation)) +
         " listed=" + QString::number(allowed_.contains(url)) + " permitted=" + QString::number(allowed));
-  return new ImageReply(request, fetcher_, allowed, this);
+  return new ImageReply(request, fetcher_, imageSsl_, allowed, this);
 }
 
 bool ArticleImages::tracingEnabled() {

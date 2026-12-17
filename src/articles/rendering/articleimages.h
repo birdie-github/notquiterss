@@ -20,6 +20,7 @@
 #define ARTICLEIMAGES_H
 #include <QNetworkAccessManager>
 #include <QSet>
+#include <QSslConfiguration>
 #include <QUrl>
 class QImageReader;
 class ArticleImages : public QNetworkAccessManager {
@@ -35,6 +36,7 @@ protected:
   QNetworkReply *createRequest(Operation operation, const QNetworkRequest &request, QIODevice *data) override;
 private:
   QSet<QUrl> allowed_;
+  QSslConfiguration imageSsl_;
   QNetworkAccessManager *fetcher_;
 };
 #endif
