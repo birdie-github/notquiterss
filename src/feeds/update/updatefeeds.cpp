@@ -899,18 +899,26 @@ void UpdateObject::slotUpdateStatus(int feedId, bool changed)
   slotRefreshInfoTray();
 }
 
+static bool collectUnreadFeedIds(QSqlQuery &q, QList<int> &ids)
+{
+  if (!q.exec(QStringLiteral("SELECT id FROM feeds WHERE unread!=0"))) return false;
+  while (q.next()) ids.append(q.value(0).toInt());
+  return !q.lastError().isValid();
+}
+
 void UpdateObject::slotMarkAllFeedsRead()
 {
   auto databaseAccess = Database::backgroundAccess();
-  QSqlQuery q(db_);
+  QList<int> idList;
+  if (!DbTransaction::run(db_, "Mark all feeds read", [&](QSqlQuery &q) {
+    return q.exec(QStringLiteral("UPDATE news SET read=2 WHERE read!=2 AND deleted==0")) &&
+           q.exec(QStringLiteral("UPDATE news SET new=0 WHERE new==1 AND deleted==0")) &&
+           collectUnreadFeedIds(q, idList);
+  })) return;
 
-  q.exec("UPDATE news SET read=2 WHERE read!=2 AND deleted==0");
-  q.exec("UPDATE news SET new=0 WHERE new==1 AND deleted==0");
-
-  q.exec("SELECT id FROM feeds WHERE unread!=0");
-  while (q.next()) {
-    slotRecountFeedCounts(q.value(0).toInt());
-  }
+  // Feed recounts start their own transactions.
+  for (int id : std::as_const(idList))
+    slotRecountFeedCounts(id);
   slotRecountCategoryCounts();
 
   slotRefreshInfoTray();
@@ -939,15 +947,13 @@ void UpdateObject::slotMarkReadCategory(int type, int idLabel)
     break;
   }
 
-  QSqlQuery q(db_);
-  q.exec(QString("UPDATE news SET read=1 WHERE %1").arg(qStr));
-  q.exec(QString("UPDATE news SET new=0 WHERE %1").arg(qStr));
-
   QList<int> idList;
-  q.exec("SELECT id FROM feeds WHERE unread!=0");
-  while (q.next()) {
-    idList.append(q.value(0).toInt());
-  }
+  if (!DbTransaction::run(db_, "Mark category read", [&](QSqlQuery &q) {
+    return q.exec(QStringLiteral("UPDATE news SET read=1 WHERE %1").arg(qStr)) &&
+           q.exec(QStringLiteral("UPDATE news SET new=0 WHERE %1").arg(qStr)) &&
+           collectUnreadFeedIds(q, idList);
+  })) return;
+
   emit signalMarkAllFeedsRead(0);
   for (int id : std::as_const(idList)) {
     slotUpdateStatus(id, true);
