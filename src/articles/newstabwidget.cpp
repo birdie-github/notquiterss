@@ -110,13 +110,12 @@ NewsTabWidget::NewsTabWidget(QWidget *parent, TabType type, int feedId, int feed
   closeButton_ = new QToolButton();
   closeButton_->setFixedSize(15, 15);
   closeButton_->setCursor(Qt::ArrowCursor);
-  closeButton_->setStyleSheet(
+  closeButton_->setStyleSheet(AppIcon::styleSheet(QStringLiteral(
         "QToolButton { background-color: transparent;"
         "border: none; padding: 0px;"
         "image: url(:/icons/close); }"
         "QToolButton:hover {"
-        "image: url(:/icons/close-hover); }"
-        );
+        "image: url(:/icons/close-hover); }")));
   connect(closeButton_, &QAbstractButton::clicked, this, &NewsTabWidget::slotTabClose);
 
   QHBoxLayout *newsTitleLayout = new QHBoxLayout();

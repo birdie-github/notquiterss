@@ -6,6 +6,7 @@
 #include <QPixmapCache>
 #include <QIconEngine>
 #include <QPainter>
+#include <QRegularExpression>
 
 // Read once at startup. Existing actions and cached decorations keep their
 // original style until restart, even if another window is opened meanwhile.
@@ -39,6 +40,29 @@ QString imagePath(const QString &path, int physicalSize)
     if (QFile::exists(classic)) return classic;
   }
   return path;
+}
+
+// QSS loads images directly, bypassing QIconEngine. Resolve only complete
+// icon URLs with a classic counterpart, including in externally supplied themes.
+QString styleSheet(const QString &sheet)
+{
+  if (style != Style::Classic) return sheet;
+
+  static const QRegularExpression url(
+      QStringLiteral(R"(\burl\(\s*['"]?(:/icons/[\w/-]+)['"]?\s*\))"),
+      QRegularExpression::CaseInsensitiveOption);
+  auto matches = url.globalMatch(sheet);
+  QString result;
+  int start = 0;
+  while (matches.hasNext()) {
+    const auto match = matches.next();
+    const QString classic = classicPath(match.captured(1));
+    if (!QFile::exists(classic)) continue;
+    result += sheet.mid(start, match.capturedStart(1) - start);
+    result += classic;
+    start = match.capturedEnd(1);
+  }
+  return start ? result + sheet.mid(start) : sheet;
 }
 
 class Engine final : public QIconEngine

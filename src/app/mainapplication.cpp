@@ -587,7 +587,7 @@ void MainApplication::applyApplicationStyle(const QString &id)
   }
   const qint64 paletteEndNs = timer.nsecsElapsed();
 
-  const QString sheet = ApplicationStyles::styleSheet(selected, palette());
+  const QString sheet = AppIcon::styleSheet(ApplicationStyles::styleSheet(selected, palette()));
   const qint64 sheetEndNs = timer.nsecsElapsed();
   setStyleSheet(sheet);
   const qint64 applyEndNs = timer.nsecsElapsed();

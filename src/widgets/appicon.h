@@ -7,6 +7,7 @@
 namespace AppIcon {
 void initialize(const QString &id);
 QIcon icon(const QString &path);
+QString styleSheet(const QString &sheet);
 QString imagePath(const QString &path, int physicalSize = 0);
 }
 #endif

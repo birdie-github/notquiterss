@@ -277,7 +277,7 @@ QString ApplicationStyles::styleSheet(const ApplicationStyle &style, const QPale
   }
   const QColor base = palette.color(QPalette::Active, QPalette::Base);
   const QColor text = palette.color(QPalette::Active, QPalette::Text);
-  // Marks are neutral, embedded PNGs; no SVG plugin or native theme is needed.
+  // Select a contrasting mark before resolving the icon style.
   const QString mark = qGray(base.rgb()) < 128 ? QStringLiteral("light") : QStringLiteral("dark");
   const QString controls = QString::fromUtf8(file.readAll())
       .arg(mix(text, base, 65).name(), mark,

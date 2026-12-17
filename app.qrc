@@ -127,6 +127,9 @@
         <file alias="categories-pane-show">resources/embedded/icons/categories-pane-show.png</file>
         <file alias="cleanup">resources/embedded/icons/cleanup.png</file>
         <file alias="clear">resources/embedded/icons/clear.png</file>
+        <file alias="close">resources/embedded/icons/close.png</file>
+        <file alias="close-hover">resources/embedded/icons/close-hover.png</file>
+        <file alias="combo-box-down-arrow">resources/embedded/icons/combo-box-down-arrow.png</file>
         <file alias="download">resources/embedded/icons/download.png</file>
         <file alias="download-list-clear">resources/embedded/icons/download-list-clear.png</file>
         <file alias="feed-default">resources/embedded/icons/feed-default.png</file>
@@ -151,6 +154,18 @@
         <file alias="full-screen">resources/embedded/icons/full-screen.png</file>
         <file alias="image-auto-load-disabled">resources/embedded/icons/image-auto-load-disabled.png</file>
         <file alias="image-auto-load-enabled">resources/embedded/icons/image-auto-load-enabled.png</file>
+        <file alias="indicators/checkbox-checked-dark-disabled">resources/embedded/icons/indicators/checkbox-checked-dark-disabled.png</file>
+        <file alias="indicators/checkbox-checked-dark">resources/embedded/icons/indicators/checkbox-checked-dark.png</file>
+        <file alias="indicators/checkbox-checked-light-disabled">resources/embedded/icons/indicators/checkbox-checked-light-disabled.png</file>
+        <file alias="indicators/checkbox-checked-light">resources/embedded/icons/indicators/checkbox-checked-light.png</file>
+        <file alias="indicators/checkbox-indeterminate-dark-disabled">resources/embedded/icons/indicators/checkbox-indeterminate-dark-disabled.png</file>
+        <file alias="indicators/checkbox-indeterminate-dark">resources/embedded/icons/indicators/checkbox-indeterminate-dark.png</file>
+        <file alias="indicators/checkbox-indeterminate-light-disabled">resources/embedded/icons/indicators/checkbox-indeterminate-light-disabled.png</file>
+        <file alias="indicators/checkbox-indeterminate-light">resources/embedded/icons/indicators/checkbox-indeterminate-light.png</file>
+        <file alias="indicators/radio-button-checked-dark-disabled">resources/embedded/icons/indicators/radio-button-checked-dark-disabled.png</file>
+        <file alias="indicators/radio-button-checked-dark">resources/embedded/icons/indicators/radio-button-checked-dark.png</file>
+        <file alias="indicators/radio-button-checked-light-disabled">resources/embedded/icons/indicators/radio-button-checked-light-disabled.png</file>
+        <file alias="indicators/radio-button-checked-light">resources/embedded/icons/indicators/radio-button-checked-light.png</file>
         <file alias="item-add">resources/embedded/icons/item-add.png</file>
         <file alias="item-add-small">resources/embedded/icons/item-add-small.png</file>
         <file alias="item-delete">resources/embedded/icons/item-delete.png</file>
@@ -167,6 +182,8 @@
         <file alias="mark-read-all">resources/embedded/icons/mark-read-all.png</file>
         <file alias="options">resources/embedded/icons/options.png</file>
         <file alias="share">resources/embedded/icons/share.png</file>
+        <file alias="sort-arrow-down">resources/embedded/icons/sort-arrow-down.png</file>
+        <file alias="sort-arrow-up">resources/embedded/icons/sort-arrow-up.png</file>
         <file alias="sound-preview">resources/embedded/icons/sound-preview.png</file>
         <file alias="warning">resources/embedded/icons/warning.png</file>
         <file alias="zoom">resources/embedded/icons/zoom.png</file>

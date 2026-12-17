@@ -90,6 +90,18 @@ class ResourceTests(unittest.TestCase):
             stage.stage(self.source, self.source)
         self.assertEqual((self.source / 'resources/external/icons/256x256/notquiterss.png').read_bytes(), before)
 
+    def test_classic_icon_coverage(self):
+        resources = ET.parse(ROOT / 'app.qrc')
+        modern = resources.find("qresource[@prefix='/icons']")
+        classic = resources.find("qresource[@prefix='/classic/icons']")
+        expected = {}
+        for entry in modern:
+            if entry.text.endswith('.svg'):
+                png = Path(entry.text).with_suffix('.png')
+                if (ROOT / png).is_file():
+                    expected[entry.get('alias')] = png.as_posix()
+        self.assertEqual(expected, {entry.get('alias'): entry.text for entry in classic})
+
     def test_qrc_paths_and_aliases(self):
         seen = set()
         for section in ET.parse(ROOT / 'app.qrc').getroot():

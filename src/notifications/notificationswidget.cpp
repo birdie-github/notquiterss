@@ -134,11 +134,11 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
 
   closeButton_ = new QToolButton(this);
   closeButton_->setToolTip(tr("Close"));
-  closeButton_->setStyleSheet(
+  closeButton_->setStyleSheet(AppIcon::styleSheet(QStringLiteral(
         "QToolButton { border: none; padding: 0px; background: none; "
         "image: url(:/icons/close); }"
         "QToolButton:hover {"
-        "image: url(:/icons/close-hover); }");
+        "image: url(:/icons/close-hover); }")));
 
   QHBoxLayout *titleLayout = new QHBoxLayout();
   titleLayout->setContentsMargins(4, 4, 4, 4);
