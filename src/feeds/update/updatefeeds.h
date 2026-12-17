@@ -140,6 +140,7 @@ private slots:
                       const QDateTime &date, int auth, bool manual = false, bool force = false);
 
 private:
+  QString saveFeedIcon(int feedId, const QByteArray &faviconData, const QString &feedUrl);
   void finishUpdate(int feedId, bool changed, int newCount, QString status, bool checkedUnchanged);
   void queueAllFeeds(bool manual);
   void checkScheduledFeeds(bool globalEnabled, int globalIntervalSeconds);

@@ -968,46 +968,48 @@ void UpdateObject::slotIconSave(QString feedUrl, QByteArray faviconData)
   if (feedUrl.isEmpty()) return;
 
   QSqlQuery q(db_);
-  if (!q.prepare("SELECT id FROM feeds WHERE xmlUrl = ? LIMIT 2")) return;
+  if (!q.prepare("SELECT id FROM feeds WHERE xmlUrl = ? LIMIT 2")) {
+    qWarning() << "Could not prepare favicon lookup:" << q.lastError();
+    return;
+  }
   q.addBindValue(feedUrl);
-  if (!q.exec() || !q.next()) return;
+  if (!q.exec() || !q.next()) {
+    if (q.lastError().isValid()) qWarning() << "Favicon lookup failed:" << q.lastError();
+    return;
+  }
   const int feedId = q.value(0).toInt();
   // A URL alone cannot identify the intended feed if subscriptions share it.
-  if (q.next() || q.lastError().isValid()) return;
+  if (q.next()) return;
+  if (q.lastError().isValid()) {
+    qWarning() << "Favicon lookup failed:" << q.lastError();
+    return;
+  }
 
-  if (!q.prepare("UPDATE feeds SET image = ? WHERE id = ? AND xmlUrl = ?")) return;
-  q.addBindValue(faviconData.toBase64());
-  q.addBindValue(feedId);
-  q.addBindValue(feedUrl);
-  if (!q.exec() || q.numRowsAffected() != 1) return;
-
-  emit signalIconUpdate(feedId, faviconData);
+  const QString error = saveFeedIcon(feedId, faviconData, feedUrl);
+  if (!error.isEmpty()) qWarning() << "Could not save favicon for feed" << feedId << error;
 }
 
 void UpdateObject::slotIconSaveById(int feedId, QByteArray faviconData, QString resultKey)
 {
   auto databaseAccess = Database::backgroundAccess();
+  const QString error = saveFeedIcon(feedId, faviconData, {});
+  emit signalIconSaveFinished(resultKey, error.isEmpty() ? faviconData : QByteArray(), error);
+}
+
+QString UpdateObject::saveFeedIcon(int feedId, const QByteArray &faviconData, const QString &feedUrl)
+{
   QSqlQuery q(db_);
-  const auto reportSqlError = [&]() {
-    emit signalIconSaveFinished(resultKey, {}, tr("Database error: %1").arg(q.lastError().text()));
-  };
-  if (!q.prepare("UPDATE feeds SET image = ? WHERE id == ?")) {
-    reportSqlError();
-    return;
-  }
+  QString sql = QStringLiteral("UPDATE feeds SET image = ? WHERE id = ?");
+  if (!feedUrl.isEmpty()) sql += QStringLiteral(" AND xmlUrl = ?");
+  if (!q.prepare(sql)) return tr("Database error: %1").arg(q.lastError().text());
   q.addBindValue(faviconData.toBase64());
   q.addBindValue(feedId);
-  if (!q.exec()) {
-    reportSqlError();
-    return;
-  }
-  if (q.numRowsAffected() != 1) {
-    emit signalIconSaveFinished(resultKey, {}, tr("The feed was not updated."));
-    return;
-  }
+  if (!feedUrl.isEmpty()) q.addBindValue(feedUrl);
+  if (!q.exec()) return tr("Database error: %1").arg(q.lastError().text());
+  if (q.numRowsAffected() != 1) return tr("The feed was not updated.");
 
   emit signalIconUpdate(feedId, faviconData);
-  emit signalIconSaveFinished(resultKey, faviconData, {});
+  return {};
 }
 
 void UpdateObject::slotSqlQueryExec(QString query)

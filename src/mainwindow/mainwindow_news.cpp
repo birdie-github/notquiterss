@@ -33,6 +33,7 @@
 #include <QPointer>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QSqlError>
 #include <QTextCodec>
 #include <utility>
 
@@ -943,33 +944,55 @@ void MainWindow::slotSavePageAs()
  *---------------------------------------------------------------------------*/
 void MainWindow::restoreLastNews()
 {
-  QSqlQuery q;
-  q.exec("SELECT id, feedId FROM news WHERE deleted=1 AND deleteDate!='' ORDER BY deleteDate DESC");
-  if (q.next()) {
-    QModelIndex curIndex = newsView_->currentIndex();
-    int newsIdCur = newsModel_->index(curIndex.row(), newsModel_->fieldIndex("id")).data().toInt();
+  const auto reportError = [this](const QString &message, const QString &detail) {
+    qWarning() << message << detail;
+    QMessageBox::warning(this, tr("Restore Last Deleted Article"),
+                         detail.isEmpty() ? message : message + QLatin1Char('\n') + detail);
+  };
+  QSqlQuery q(db_);
+  if (!q.exec("SELECT id, feedId, deleteDate FROM news WHERE deleted=1 AND deleteDate!='' "
+              "ORDER BY deleteDate DESC LIMIT 1") || !q.next()) {
+    if (q.lastError().isValid())
+      reportError(tr("Could not find the last deleted article."), q.lastError().text());
+    return;
+  }
+  const int newsId = q.value(0).toInt();
+  const int feedId = q.value(1).toInt();
+  const QVariant deleteDate = q.value(2);
+  q.finish();
 
-    int newsId = q.value(0).toInt();
-    int feedId = q.value(1).toInt();
-    q.exec(QString("UPDATE news SET deleted=0, deleteDate='' WHERE id=='%1'").
-           arg(newsId));
+  const QModelIndex curIndex = newsView_->currentIndex();
+  const int newsIdCur = newsModel_->index(curIndex.row(), newsModel_->fieldIndex("id")).data().toInt();
 
-    newsModel_->select();
+  if (!q.prepare("UPDATE news SET deleted=0, deleteDate='' "
+                 "WHERE id=? AND deleted=1 AND deleteDate=?")) {
+    reportError(tr("Could not restore the article."), q.lastError().text());
+    return;
+  }
+  q.addBindValue(newsId);
+  q.addBindValue(deleteDate);
+  if (!q.exec() || q.numRowsAffected() != 1) {
+    reportError(tr("Could not restore the article."), q.lastError().text());
+    return;
+  }
 
-    while (newsModel_->canFetchMore())
-      newsModel_->fetchMore();
-
-    currentNewsTab->loadNewspaper(NewsTabWidget::RefreshWithPos);
-
-    QModelIndex index = newsModel_->index(0, newsModel_->fieldIndex("id"));
-    QModelIndexList indexList = newsModel_->match(index, Qt::EditRole, newsIdCur);
-    if (indexList.count()) {
-      int newsRow = indexList.first().row();
-      newsView_->setCurrentIndex(newsModel_->index(newsRow, newsModel_->fieldIndex("title")));
-    }
+  if (!newsModel_->select()) {
+    const QString detail = newsModel_->lastError().text();
     slotUpdateStatus(feedId);
     recountCategoryCounts();
+    reportError(tr("The article was restored, but the article list could not be refreshed."), detail);
+    return;
   }
+  currentNewsTab->loadNewspaper(NewsTabWidget::RefreshWithPos);
+
+  QModelIndex index = newsModel_->index(0, newsModel_->fieldIndex("id"));
+  QModelIndexList indexList = newsModel_->match(index, Qt::EditRole, newsIdCur);
+  if (indexList.count()) {
+    int newsRow = indexList.first().row();
+    newsView_->setCurrentIndex(newsModel_->index(newsRow, newsModel_->fieldIndex("title")));
+  }
+  slotUpdateStatus(feedId);
+  recountCategoryCounts();
 }
 
 /** @brief Switch to next unread news
