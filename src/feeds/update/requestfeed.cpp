@@ -355,14 +355,11 @@ void RequestFeed::finished(QNetworkReply *reply)
           emit getUrlDone(-4, feedId, feedUrl, tr("Redirect error!"));
         }
       } else {
-        QDateTime replyDate = reply->header(QNetworkRequest::LastModifiedHeader).toDateTime();
-        QDateTime replyLocalDate = QDateTime(replyDate.date(), replyDate.time());
-
-        qDebug() << feedDate << replyDate << replyLocalDate;
-        qDebug() << feedDate.toMSecsSinceEpoch() << replyDate.toMSecsSinceEpoch() << replyLocalDate.toMSecsSinceEpoch();
+        const QDateTime replyDate = reply->header(QNetworkRequest::LastModifiedHeader).toDateTime().toUTC();
+        qDebug() << feedDate << replyDate;
         if ((reply->operation() == QNetworkAccessManager::HeadOperation) &&
-            ((!feedDate.isValid()) || (!replyLocalDate.isValid()) ||
-             (feedDate != replyLocalDate) || !replyDate.toMSecsSinceEpoch())) {
+            ((!feedDate.isValid()) || (!replyDate.isValid()) ||
+             (feedDate != replyDate) || !replyDate.toMSecsSinceEpoch())) {
           emit signalGet(replyUrl, feedId, feedUrl, feedDate);
         }
         else {
@@ -384,7 +381,7 @@ void RequestFeed::finished(QNetworkReply *reply)
               reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() != 304)
             emit getUrlDone(-6, feedId, feedUrl, tr("The server returned an empty feed response."));
           else
-            emit getUrlDone(queue_->queuedCount(), feedId, feedUrl, "", data, replyLocalDate, codecName,
+            emit getUrlDone(queue_->queuedCount(), feedId, feedUrl, "", data, replyDate, codecName,
                             replyUrl.adjusted(QUrl::RemoveUserInfo | QUrl::RemoveFragment),
                             contentType.section(';', 0, 0).trimmed().toLower());
         }

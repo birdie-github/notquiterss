@@ -98,6 +98,20 @@ private slots:
     QCOMPARE(utcGapFields.toUTC().time(), QTime(2, 30));
   }
 
+  void localPublicationCutoff()
+  {
+    const QDate cutoff(2026, 1, 15);
+    const QDateTime midnight = cutoff.startOfDay();
+    const auto published = [](const QDateTime &instant) {
+      return FeedDate::storedDate(instant.toUTC().toString("yyyy-MM-ddTHH:mm:ss"));
+    };
+    QVERIFY(FeedDate::publishedBefore(published(midnight.addSecs(-1)), cutoff));
+    QVERIFY(!FeedDate::publishedBefore(published(midnight), cutoff));
+    QVERIFY(!FeedDate::publishedBefore(FeedDate::storedDate(QString()), cutoff));
+    QVERIFY(!FeedDate::publishedBefore(FeedDate::storedDate("invalid"), cutoff));
+    QVERIFY(!FeedDate::publishedBefore(published(midnight), QDate()));
+  }
+
   void publicationRetentionContract()
   {
     const QString published = FeedDate::normalize("2026-10-23T12:00:00+05:45");

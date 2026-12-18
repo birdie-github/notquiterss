@@ -16,7 +16,7 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
-#include <QTimeZone>
+#include "update/feeddate.h"
 #include "feedsmodel.h"
 #include "widgets/appicon.h"
 #include "feedhealth.h"
@@ -169,30 +169,10 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
           arg(indexSibling(index, "undeleteCount").data(Qt::EditRole).toInt());
       return qStr;
     } else if (indexColumnOf("updated") == index.column()) {
-      QDateTime dtLocal;
-      QString strDate = indexSibling(index, "updated").data(Qt::EditRole).toString();
-
-      if (!strDate.isNull()) {
-        QDateTime dtLocalTime = QDateTime::currentDateTime();
-#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
-        QDateTime dtUTC(dtLocalTime.date(), dtLocalTime.time(), QTimeZone(QTimeZone::UTC));
-#else
-        QDateTime dtUTC(dtLocalTime.date(), dtLocalTime.time(), Qt::UTC);
-#endif
-        int nTimeShift = dtLocalTime.secsTo(dtUTC);
-
-        QDateTime dt = QDateTime::fromString(strDate, Qt::ISODate);
-        dtLocal = dt.addSecs(nTimeShift);
-
-        QString strResult;
-        if (QDateTime::currentDateTime().date() <= dtLocal.date())
-          strResult = dtLocal.toString(formatTime_);
-        else
-          strResult = dtLocal.toString(formatDate_);
-        return strResult;
-      } else {
-        return QVariant();
-      }
+      const QString stored = indexSibling(index, "updated").data(Qt::EditRole).toString();
+      const QDateTime local = FeedDate::storedDate(stored).toLocalTime();
+      if (!local.isValid()) return QVariant();
+      return local.toString(local.date() >= QDate::currentDate() ? formatTime_ : formatDate_);
     }
   } else if (role == Qt::ForegroundRole) {
     if (indexColumnOf("unread") == index.column()) {
@@ -290,7 +270,7 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
       }
       const QString failure = FeedHealth::tooltip(title,
           indexSibling(index, "status").data(Qt::EditRole).toString(),
-          indexSibling(index, "updated").data(Qt::EditRole).toDateTime());
+          FeedDate::storedDate(indexSibling(index, "updated").data(Qt::EditRole).toString()));
       if (!failure.isEmpty() && !isFolder(index) &&
           !indexSibling(index, "disableUpdate").data(Qt::EditRole).toBool()) return failure;
       QRect rectText = view_->visualRect(index);

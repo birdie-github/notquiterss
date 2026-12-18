@@ -803,15 +803,10 @@ void ParseObject::insertParsedNews(const ParsedNewsItem &newsItem)
 
   if (isDuplicateArticle(newsItem)) return;
 
-  // Verify old news before a date to avoid adding them to base
-  const QDateTime pubDate = QDateTime::fromString(newsItem.updated, QStringLiteral("yyyy-MM-ddTHH:mm:ss"));
-  const QDateTime avoidedDate = avoidedOldNewsDate_.startOfDay();
-  if (!addSingleNewsAnyDate_) {
-    if (avoidedOldSingleNews_) {
-      if (avoidedOldSingleNewsDate_.startOfDay() > pubDate) return;
-    } else if (avoidOldNews_ && avoidedDate > pubDate) {
-      return;
-    }
+  const QDateTime published = FeedDate::storedDate(newsItem.updated);
+  if (!addSingleNewsAnyDate_ && (avoidedOldSingleNews_ || avoidOldNews_)) {
+    const QDate cutoff = avoidedOldSingleNews_ ? avoidedOldSingleNewsDate_ : avoidedOldNewsDate_;
+    if (FeedDate::publishedBefore(published, cutoff)) return;
   }
 
   QSqlQuery q(db_);
@@ -882,9 +877,8 @@ void ParseObject::insertParsedNews(const ParsedNewsItem &newsItem)
   lastInsertedId_ = insertedId;
   ++insertedCount_;
 
-  const QDateTime itemDate = QDateTime::fromString(newsItem.updated, Qt::ISODate);
-  if (lastBuildDate_ < itemDate)
-    lastBuildDate_ = itemDate;
+  if (published.isValid() && lastBuildDate_ < published)
+    lastBuildDate_ = published;
   feedChanged_ = true;
 }
 

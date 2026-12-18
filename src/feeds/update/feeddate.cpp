@@ -11,14 +11,14 @@ QString stored(const QDateTime &date)
 {
   return date.isValid() ? date.toUTC().toString(QStringLiteral("yyyy-MM-ddTHH:mm:ss")) : QString();
 }
+}
 
-QDateTime storedDate(QString value)
+QDateTime FeedDate::storedDate(QString value)
 {
   // Interpret UTC wall-clock fields as UTC before any local-time conversion,
   // including during a local DST gap. Suffixed dates already specify an instant.
   if (value.size() == 19) value += QLatin1Char('Z');
   return QDateTime::fromString(value, Qt::ISODate);
-}
 }
 
 QString FeedDate::normalize(const QString &input)

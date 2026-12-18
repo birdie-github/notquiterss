@@ -28,6 +28,7 @@
 #include "feeds/feedhealth.h"
 #include <QTextCodec>
 #include "updatefeeds.h"
+#include "feeddate.h"
 #include "feeds/addfeedwizard.h"
 
 #include "app/mainapplication.h"
@@ -37,7 +38,6 @@
 #include <QDebug>
 #include <QElapsedTimer>
 #include <QRegularExpression>
-#include <QTimeZone>
 #include <QUuid>
 #include <sqlite3.h>
 
@@ -62,13 +62,6 @@ QDateTime storedUpdateAttempt(const QString &stored, const QString &identity)
   if (state.value("identity").toString() == identity)
     return QDateTime::fromString(state.value("time").toString(), Qt::ISODate);
   return {};
-}
-
-QDateTime successfulUpdate(const QString &stored)
-{
-  // Historical 'updated' values are UTC even though their text has no Z.
-  const QDateTime parsed = QDateTime::fromString(stored, Qt::ISODate);
-  return parsed.isValid() ? QDateTime(parsed.date(), parsed.time(), QTimeZone(0)) : QDateTime();
 }
 
 QDateTime scheduleAttempt(const QString &stored, const QString &identity,
@@ -421,7 +414,7 @@ void UpdateObject::checkScheduledFeeds(bool globalEnabled, int globalIntervalSec
     if (q.value(4).toBool()) continue;
     if (!lastUpdateAttempts_.contains(identity)) {
       const auto attempt = scheduleAttempt(q.value(9).toString(), identity,
-                                           successfulUpdate(q.value(8).toString()));
+                                           FeedDate::storedDate(q.value(8).toString()));
       // A clock correction or imported future timestamp must not defer forever.
       lastUpdateAttempts_.insert(identity, attempt > now ? now : attempt);
     }
@@ -464,7 +457,7 @@ void UpdateObject::readFeedSchedule(int feedId, bool globalEnabled, int globalIn
       available = true;
       const QString identity = updateIdentity(feedId, q.value(0).toString(), q.value(1).toString());
       const QString stored = q.value(7).toString();
-      lastSuccess = successfulUpdate(q.value(2).toString());
+      lastSuccess = FeedDate::storedDate(q.value(2).toString());
       lastAttempt = storedUpdateAttempt(stored, identity);
       const int interval = effectiveFeedInterval(q.value(4), q.value(5).toInt(), q.value(6).toInt(),
                                                  globalEnabled, globalIntervalSeconds);
