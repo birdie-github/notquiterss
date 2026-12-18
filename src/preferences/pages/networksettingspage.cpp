@@ -155,9 +155,9 @@ void NetworkSettingsPage::applyProxy()
 
 bool NetworkSettingsPage::validate()
 {
-  if (customUserAgent_->isChecked() && userAgentEdit_->text().trimmed().isEmpty()) {
+  if (customUserAgent_->isChecked() && !Globals::isValidUserAgent(userAgentEdit_->text())) {
     QMessageBox::warning(this, OptionsDialog::tr("Custom User-Agent"),
-                         OptionsDialog::tr("Enter a custom User-Agent or disable the custom User-Agent option."));
+                         OptionsDialog::tr("Enter a single-line User-Agent or disable the custom User-Agent option."));
     return false;
   }
   return true;

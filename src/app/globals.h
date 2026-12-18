@@ -31,7 +31,8 @@ public:
 
   void init();
 
-  QString userAgent() const { return userAgent_; }
+  QString userAgent() const;
+  static bool isValidUserAgent(const QString &value);
   QString requestUserAgent(const QUrl &url) const;
   const WebsiteOverrides &overrides() const { return overrides_; }
   static QString defaultUserAgent();
@@ -46,6 +47,7 @@ public:
   QString soundNotifyDir_;
 
 private:
+  mutable QMutex userAgentMutex_;
   QString userAgent_;
   WebsiteOverrides overrides_;
   mutable QMutex userAgentLogMutex_;
