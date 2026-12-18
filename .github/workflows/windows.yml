@@ -11,32 +11,57 @@ jobs:
       - uses: actions/checkout@v4
       - uses: msys2/setup-msys2@v2
         with:
-          msystem: UCRT64
+          # Qt's official MinGW build links MSVCRT.
+          msystem: MINGW64
           update: true
           install: >-
             git
-            mingw-w64-ucrt-x86_64-gcc
-            mingw-w64-ucrt-x86_64-make
-            mingw-w64-ucrt-x86_64-python
-            mingw-w64-ucrt-x86_64-pkgconf
-            mingw-w64-ucrt-x86_64-qt6-base
-            mingw-w64-ucrt-x86_64-qt6-svg
-            mingw-w64-ucrt-x86_64-qt6-tools
-            mingw-w64-ucrt-x86_64-qt6-translations
-            mingw-w64-ucrt-x86_64-qt6-5compat
-            mingw-w64-ucrt-x86_64-qt6-imageformats
-            mingw-w64-ucrt-x86_64-sqlite3
-            mingw-w64-ucrt-x86_64-libxml2
-            mingw-w64-ucrt-x86_64-openssl
-            mingw-w64-ucrt-x86_64-ntldd
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-make
+            mingw-w64-x86_64-python
+            mingw-w64-x86_64-pkgconf
+            mingw-w64-x86_64-sqlite
+            mingw-w64-x86_64-libxml2
+            mingw-w64-x86_64-openssl
+            mingw-w64-x86_64-ntldd
+      - name: Install signed Qt 6.12.1 for MinGW x64
+        shell: pwsh
+        run: |
+          $root = "$env:RUNNER_TEMP/qt-sdk"
+          $repo = 'https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_6121/qt6_6121_mingw'
+          $archives = @{
+            qtbase          = '3331d18efd754166872246e04e32e25809f748a487f04cf2ca3d7d37945e21ae'
+            qt5compat       = 'e02d024c211b3cbb2c9056d2bd7d517463bf050327665eb430443e6fba5c83f0'
+            qtimageformats  = 'ace858959f7d2f4474d798e0e31b4153e08d9ce1e9bd758507ab4285d3ab673a'
+            qtsvg           = 'e270a1f19a031429c2c717a63ddb2d2190f6ac78b25705eb9014c2e45915ea43'
+            qttools         = 'a64857cb59f492ae4557cb4ff48bd70e2a92981642343d3ec53934df8fcdb9e0'
+            qttranslations  = 'e3cf771153cd020c6f4289b5109fe9ae340e23fc80b4117465471eddbf345f1c'
+          }
+          foreach ($module in $archives.Keys) {
+            $addon = if ($module -in 'qt5compat', 'qtimageformats') { "addons.$module." } else { '' }
+            $package = "qt.qt6.6121.${addon}win64_mingw"
+            $name = "6.12.1-0-202611180427$module-Windows-Windows_11_24H2-Mingw-Windows-Windows_11_24H2-X86_64.7z"
+            $file = "$env:RUNNER_TEMP/$name"
+            curl.exe -fsSL --retry 3 --proto '=https' "$repo/$package/$name" -o $file
+            if ($LASTEXITCODE -ne 0 -or (Get-FileHash $file).Hash -ne $archives[$module]) {
+              throw "Failed to download or verify $name"
+            }
+            7z x -y "-o$root" $file | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "Failed to extract $name" }
+          }
+          Set-Content "$root/bin/qt.conf" "[Paths]`nPrefix=.." -Encoding ascii
       - name: Test resource staging
         run: |
+          set -eo pipefail
+          export PATH="$(cygpath -u "$RUNNER_TEMP")/qt-sdk/bin:$PATH"
           python3 tests/resources/test_resources.py
           python3 tests/resources/test_qt_translations.py
           python3 tests/resources/test_translation_build.py --qmake qmake6 --make mingw32-make
       - name: Prepare external QtSingleApplication and build
         run: |
-          export PKG_CONFIG_PATH="$(cygpath -m /ucrt64/lib/pkgconfig)"
+          set -eo pipefail
+          export PATH="$(cygpath -u "$RUNNER_TEMP")/qt-sdk/bin:$PATH"
+          export PKG_CONFIG_PATH="$(cygpath -m /mingw64/lib/pkgconfig)"
           dep_work="$(cygpath -m "$RUNNER_TEMP/app-deps")"
           python3 scripts/prepare-qtsingleapplication.py --work-dir "$dep_work" --qmake qmake6 --make mingw32-make
           export QMAKEFEATURES="$dep_work/install/features"
@@ -55,15 +80,18 @@ jobs:
 
       - name: Deploy with windeployqt
         run: |
+          set -eo pipefail
+          export PATH="$(cygpath -u "$RUNNER_TEMP")/qt-sdk/bin:$PATH"
           DEPLOY_DIR=release/target
           EXE="$DEPLOY_DIR/$PROJECT_EXECUTABLE.exe"
 
           cd _build
           # Deploy into the same folder that contains the executable
           # --release          → only release DLLs
-          # --compiler-runtime → copy MinGW/UCRT runtime DLLs
+          # --compiler-runtime → copy MinGW runtime DLLs
           # --verbose 1        → useful log in the Actions output
-          windeployqt6 \
+          windeployqt \
+            --no-patchqt \
             --release \
             --compiler-runtime \
             --no-translations \
@@ -88,12 +116,12 @@ jobs:
             path=$3
             gsub(/\\/, "/", path)
 
-            if (tolower(path) ~ /\/ucrt64\/bin\//)
+            if (tolower(path) ~ /\/mingw64\/bin\//)
               print name
           }' |
           sort -fu |
           while IFS= read -r dll; do
-            src="/ucrt64/bin/$dll"
+            src="/mingw64/bin/$dll"
 
             if [ -f "$src" ]; then
               if [ ! -f "$DEPLOY_DIR/$dll" ]; then
@@ -104,6 +132,26 @@ jobs:
               echo "WARNING: unresolved MSYS2 dependency: $dll"
             fi
           done
+
+      - name: Verify deployed Qt signatures
+        shell: pwsh
+        run: |
+          $target = (Resolve-Path '_build/release/target').Path
+          foreach ($required in 'Qt6Core.dll', 'Qt6Gui.dll', 'Qt6Widgets.dll', 'Qt6Network.dll',
+                                'Qt6Sql.dll', 'platforms/qwindows.dll', 'tls/qschannelbackend.dll') {
+            if (!(Test-Path "$target/$required" -PathType Leaf)) { throw "Missing $required" }
+          }
+          foreach ($dll in Get-ChildItem $target -Recurse -Filter '*.dll' -File) {
+            $relative = [IO.Path]::GetRelativePath($target, $dll.FullName)
+            if ($dll.Name -notlike 'Qt6*.dll' -and
+                !(Test-Path "$env:RUNNER_TEMP/qt-sdk/plugins/$relative")) { continue }
+            $sig = Get-AuthenticodeSignature -LiteralPath $dll.FullName
+            $publisher = $sig.SignerCertificate?.GetNameInfo('SimpleName', $false)
+            if ($sig.Status -ne 'Valid' -or $publisher -ne 'The Qt Company Oy') {
+              throw "Unexpected signature on $relative ($($sig.Status), $publisher)"
+            }
+            Write-Host "Verified $relative ($publisher)"
+          }
 
       - name: Upload Windows build artifacts
         uses: actions/upload-artifact@v4
