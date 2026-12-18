@@ -94,6 +94,91 @@ private slots:
     QVERIFY(!QFile::exists(path)); // Identical persistent cookies are not dirty.
   }
 
+  void serverCookieRoundTrip()
+  {
+    QTemporaryDir dir;
+    const QString path = dir.filePath("cookies.txt");
+    const QUrl url("https://example.org/");
+    CookieJar::Import data;
+    data.sites.append(QStringLiteral("example.org"));
+    QString error;
+    {
+      CookieJar store(path);
+      QVERIFY(store.importCookies(data, &error));
+      QNetworkCookie good("id", "abc==");
+      good.setExpirationDate(QDateTime::currentDateTimeUtc().addDays(1));
+      good.setHttpOnly(true);
+      good.setSecure(true);
+      QVERIFY(store.setCookiesFromUrl({good}, url));
+
+      auto bad = good;
+      bad.setValue("bad; Path=/");
+      QVERIFY(!store.setCookiesFromUrl({bad}, url));
+      bad = good;
+      bad.setPath("relative");
+      QVERIFY(!store.setCookiesFromUrl({bad}, url));
+      bad.setPath("/bad\tpath");
+      QVERIFY(!store.setCookiesFromUrl({bad}, url));
+
+      QNetworkCookie empty("empty", "");
+      empty.setExpirationDate(good.expirationDate());
+      QVERIFY(store.setCookiesFromUrl({bad, empty}, url));
+      QVERIFY(store.saveCookies(&error));
+    }
+    CookieJar restored(path);
+    const auto cookies = restored.cookiesForUrl(url);
+    QCOMPARE(cookies.size(), 2);
+    for (const auto &cookie : cookies) {
+      if (cookie.name() == "id") {
+        QCOMPARE(cookie.value(), QByteArray("abc=="));
+        QVERIFY(cookie.isHttpOnly() && cookie.isSecure());
+      } else {
+        QCOMPARE(cookie.name(), QByteArray("empty"));
+        QVERIFY(cookie.value().isEmpty());
+      }
+    }
+    QVERIFY(restored.removeSite("example.org", &error));
+  }
+
+  void cookieSizeBoundary()
+  {
+    QTemporaryDir dir;
+    const QString path = dir.filePath("cookies.txt");
+    const QUrl url("https://example.org/");
+    CookieJar::Import data;
+    data.sites.append(QStringLiteral("example.org"));
+    QString error;
+    QNetworkCookie cookie("id", "");
+    cookie.setExpirationDate(QDateTime::currentDateTimeUtc().addDays(1));
+    cookie.setHttpOnly(true);
+    auto normalized = cookie;
+    normalized.normalize(url);
+    const QByteArray value(65536 - normalized.toRawForm().size(), 'x');
+    cookie.setValue(value);
+    {
+      CookieJar store(path);
+      QVERIFY(store.importCookies(data, &error));
+      QVERIFY(store.setCookiesFromUrl({cookie}, url));
+      cookie.setValue(value + 'x');
+      QVERIFY(!store.setCookiesFromUrl({cookie}, url));
+      QVERIFY(store.saveCookies(&error));
+    }
+    CookieJar restored(path);
+    const auto cookies = restored.cookiesForUrl(url);
+    QCOMPARE(cookies.size(), 1);
+    QCOMPARE(cookies.first().value(), value);
+
+    // The Netscape field limit excludes the HttpOnly prefix and newline.
+    QByteArray line = record("example.org", false, "id", cookie.expirationDate().toSecsSinceEpoch());
+    line.chop(1);
+    line.append(QByteArray(65536 - line.size(), 'x'));
+    const QString input = dir.filePath("boundary.txt");
+    QVERIFY(write(input, "#HttpOnly_" + line + '\n'));
+    QVERIFY(CookieJar::readImport(input, &data, &error));
+    QVERIFY(write(input, "#HttpOnly_" + line + "x\n"));
+    QVERIFY(!CookieJar::readImport(input, &data, &error));
+  }
+
   void malformedAndFailedSave()
   {
     QTemporaryDir dir;

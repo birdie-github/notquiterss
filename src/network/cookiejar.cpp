@@ -31,6 +31,7 @@
 
 namespace {
 constexpr qint64 maximumFileSize = 8 * 1024 * 1024;
+constexpr int maximumCookieSize = 64 * 1024;
 constexpr int maximumCookies = 10000;
 const QByteArray sitePrefix("# NotQuiteRSS-site\t");
 
@@ -75,7 +76,7 @@ bool withinLimits(const QList<QNetworkCookie> &cookies)
   qint64 bytes = 0;
   for (const auto &cookie : cookies) {
     const auto size = cookie.toRawForm(QNetworkCookie::Full).size();
-    if (size > 65536) return false;
+    if (size > maximumCookieSize) return false;
     bytes += size;
     if (bytes > maximumFileSize) return false;
   }
@@ -86,6 +87,35 @@ bool safeField(const QByteArray &field)
 {
   for (unsigned char ch : field) if (ch < 32 || ch == 127) return false;
   return true;
+}
+
+bool exactCookiePair(const QByteArray &name, const QByteArray &value)
+{
+  if (name.isEmpty() || !safeField(name) || !safeField(value)) return false;
+  const auto parsed = QNetworkCookie::parseCookies(name + '=' + value);
+  return parsed.size() == 1 && parsed.first().name() == name && parsed.first().value() == value;
+}
+
+// The reader measures the seven fields without the HttpOnly prefix or newline.
+QByteArray cookieRecord(const QNetworkCookie &cookie)
+{
+  QByteArray line;
+  line += cookie.domain().toUtf8() + '\t';
+  line += cookie.domain().startsWith(QLatin1Char('.')) ? "TRUE\t" : "FALSE\t";
+  line += cookie.path().toUtf8() + '\t';
+  line += cookie.isSecure() ? "TRUE\t" : "FALSE\t";
+  line += QByteArray::number(cookie.expirationDate().toSecsSinceEpoch()) + '\t';
+  line += cookie.name() + '\t' + cookie.value();
+  return line;
+}
+
+bool canStore(const QNetworkCookie &cookie)
+{
+  const QByteArray path = cookie.path().toUtf8();
+  return path.startsWith('/') && safeField(path) &&
+         cookie.toRawForm().size() <= maximumCookieSize &&
+         exactCookiePair(cookie.name(), cookie.value()) &&
+         (cookie.isSessionCookie() || cookieRecord(cookie).size() <= maximumCookieSize);
 }
 
 bool readFile(const QString &path, CookieJar::Import *result,
@@ -131,7 +161,7 @@ bool readFile(const QString &path, CookieJar::Import *result,
       *error = CookieJar::tr("Line %1: %2").arg(lineNumber).arg(reason);
       return false;
     };
-    if (line.size() > 65536)
+    if (line.size() > maximumCookieSize)
       return invalid(CookieJar::tr("This cookie exceeds the 64 KiB size limit."));
     if (fields.size() != 7)
       return invalid(CookieJar::tr("Expected 7 tab-separated fields, found %1. "
@@ -173,11 +203,7 @@ bool readFile(const QString &path, CookieJar::Import *result,
       return invalid(CookieJar::tr("The cookie path (field 3) must start with a slash."));
     if (fields[5].isEmpty())
       return invalid(CookieJar::tr("The cookie name (field 6) is empty."));
-    // Validate name/value without interpreting the value as Set-Cookie attributes.
-    const QByteArray raw = fields[5] + '=' + fields[6];
-    const auto parsed = QNetworkCookie::parseCookies(raw);
-    if (parsed.size() != 1 || parsed.first().name() != fields[5] ||
-        parsed.first().value() != fields[6])
+    if (!exactCookiePair(fields[5], fields[6]))
       return invalid(CookieJar::tr("The cookie name or value (fields 6 and 7) could not be read exactly as written."));
     QNetworkCookie cookie(fields[5], fields[6]);
     cookie.setDomain(domain);
@@ -270,9 +296,7 @@ bool CookieJar::setCookiesFromUrl(const QList<QNetworkCookie> &cookies, const QU
     // Do not let an enabled host enable its parent domain or sibling hosts.
     cookie.setDomain(normalizedScope(cookie.domain()));
     if (!cookie.domain().isEmpty() && enabled(cookie.domain()) &&
-        safeField(cookie.name()) && safeField(cookie.value()) &&
-        safeField(cookie.path().toUtf8()) && cookie.toRawForm().size() <= 65536 &&
-        validateCookie(cookie, url)) {
+        canStore(cookie) && validateCookie(cookie, url)) {
       names.append(QString::fromLatin1(cookie.name()));
       // Already normalized: a second normalize() would turn a host-only cookie
       // into a domain cookie. Preserve Qt's validation, then insert directly.
@@ -297,14 +321,9 @@ QByteArray CookieJar::persistentData() const
   const auto now = QDateTime::currentDateTimeUtc();
   for (const auto &cookie : allCookies()) {
     if (cookie.isSessionCookie() || cookie.expirationDate() <= now) continue;
-    QByteArray line;
-    if (cookie.isHttpOnly()) line += "#HttpOnly_";
-    line += cookie.domain().toUtf8() + '\t';
-    line += cookie.domain().startsWith(QLatin1Char('.')) ? "TRUE\t" : "FALSE\t";
-    line += cookie.path().toUtf8() + '\t';
-    line += cookie.isSecure() ? "TRUE\t" : "FALSE\t";
-    line += QByteArray::number(cookie.expirationDate().toSecsSinceEpoch()) + '\t';
-    line += cookie.name() + '\t' + cookie.value() + '\n';
+    QByteArray line = cookieRecord(cookie);
+    if (cookie.isHttpOnly()) line.prepend("#HttpOnly_");
+    line += '\n';
     lines.append(line);
   }
   std::sort(lines.begin(), lines.end());
@@ -390,6 +409,13 @@ bool CookieJar::importCookies(const Import &data, QString *error)
   const auto previous = allCookies();
   const auto previousSites = sites_;
   const bool previousDirty = dirty_;
+  // Normalizing an imported domain can change the serialized size.
+  for (const auto &cookie : data.cookies) {
+    if (!canStore(cookie)) {
+      if (error) *error = tr("A cookie cannot be stored in cookies.txt without changes.");
+      return false;
+    }
+  }
   for (const auto &site : data.sites) addSite(site);
   for (const auto &cookie : data.cookies) insertCookie(cookie);
   dirty_ = true;
