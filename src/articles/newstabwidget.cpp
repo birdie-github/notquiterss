@@ -1240,11 +1240,10 @@ void NewsTabWidget::restoreNews()
 
   if (cnt == 1) {
     const QModelIndex curIndex = indexes.at(0);
+    feedIds.insert(newsModel_->index(curIndex.row(), feedIdCol).data(Qt::EditRole).toInt());
     newsModel_->setData(curIndex, 0);
     newsModel_->setData(newsModel_->index(curIndex.row(), newsModel_->fieldIndex("deleteDate")), "");
     newsModel_->submitAll();
-
-    feedIds.insert(newsModel_->index(curIndex.row(), feedIdCol).data(Qt::EditRole).toInt());
   } else {
     const SelectedBatch batch = collectNewsBatch(indexes, false);
     feedIds.unite(batch.feedIds);
