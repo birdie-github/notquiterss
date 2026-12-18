@@ -55,13 +55,19 @@ bool copySnapshot(sqlite3 *source, sqlite3 *raw, QString &error)
 {
   sqlite3_backup *copy = sqlite3_backup_init(raw, "main", source, "main");
   if (!copy) { error = sqlError(raw); return false; }
-  QElapsedTimer timeout;
-  timeout.start();
+  QElapsedTimer lockWait;
   int rc;
-  do {
+  for (;;) {
     rc = sqlite3_backup_step(copy, 256);
-    if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED) sqlite3_sleep(20);
-  } while ((rc == SQLITE_OK || rc == SQLITE_BUSY || rc == SQLITE_LOCKED) && timeout.elapsed() < 10000);
+    if (rc == SQLITE_OK) {
+      lockWait.invalidate();
+      continue;
+    }
+    if (rc != SQLITE_BUSY && rc != SQLITE_LOCKED) break;
+    if (!lockWait.isValid()) lockWait.start();
+    if (lockWait.elapsed() >= 10000) break;
+    sqlite3_sleep(20);
+  }
   const int finishRc = sqlite3_backup_finish(copy);
   if (rc != SQLITE_DONE || finishRc != SQLITE_OK) {
     error = DatabaseBackup::tr("SQLite snapshot failed (code %1): %2").arg(rc).arg(sqlError(raw));
