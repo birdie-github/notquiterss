@@ -284,12 +284,31 @@ void MainWindow::setThemeColorDefaults()
   }
 }
 
+void MainWindow::applyFeedViewStyle()
+{
+#if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+  // The Windows 11 style paints an inset selection across the whole row.
+  // A cell brush covers it from the icon onwards and leaves the branch exposed.
+  bool native = mainApp->applicationStyle().id == ApplicationStyles::automaticId();
+  for (int row : customColorRows_) {
+    const auto member = ThemeBindings::kColors[row].fmMember;
+    if (member == &FeedsModel::focusedFeedTextColor_ ||
+        member == &FeedsModel::focusedFeedBGColor_) {
+      native = false;
+      break;
+    }
+  }
+  feedsModel_->nativeFeedSelection_ = native;
+#endif
+  feedsView_->setStyleSheet(feedsModel_->backgroundColor_.isEmpty()
+      ? QString() : QString("#feedsView_ {background: %1;}").arg(feedsModel_->backgroundColor_));
+}
+
 void MainWindow::refreshApplicationAppearance()
 {
   const QString divider = qApp->palette().color(QPalette::Mid).name();
 
-  feedsView_->setStyleSheet(feedsModel_->backgroundColor_.isEmpty()
-      ? QString() : QString("#feedsView_ {background: %1;}").arg(feedsModel_->backgroundColor_));
+  applyFeedViewStyle();
   feedsPanel_->setStyleSheet(
         QString("#feedsPanel_ {border-bottom: 1px solid %1;}").arg(divider));
   feedsSplitter_->setStyleSheet(

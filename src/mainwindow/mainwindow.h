@@ -390,6 +390,7 @@ private slots:
   void setThemeColorDefaults();
   QString colorValueForOption(int row) const;
   void setColorValueForOption(int row, const QString &value);
+  void applyFeedViewStyle();
   void refreshApplicationAppearance();
   void slotSwitchFocus();
   void slotSwitchPrevFocus();

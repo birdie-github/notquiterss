@@ -202,6 +202,7 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
     QModelIndex currentIndex = static_cast<FeedsProxyModel *>(view_->model())->mapToSource(view_->currentIndex());
     if ((index.row() == currentIndex.row()) && (index.parent() == currentIndex.parent()) &&
         view_->selectionModel()->selectedRows(0).count()) {
+      if (nativeFeedSelection_) return QVariant();
       return QColor(focusedFeedTextColor_);
     }
 
@@ -217,7 +218,7 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
 
 
     return QColor(textColor_);
-  } else if (role == Qt::BackgroundRole) {
+  } else if (role == Qt::BackgroundRole && !nativeFeedSelection_) {
     QModelIndex currentIndex = static_cast<FeedsProxyModel *>(view_->model())->mapToSource(view_->currentIndex());
     if ((index.row() == currentIndex.row()) && (index.parent() == currentIndex.parent()) &&
         view_->selectionModel()->selectedRows(0).count()) {

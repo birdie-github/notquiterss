@@ -400,8 +400,7 @@ void MainWindow::loadSettings()
     customColorRows_.insert(row);
     setColorValueForOption(row, colorSettings.value(key, colorValueForOption(row)).toString());
   }
-  feedsView_->setStyleSheet(feedsModel_->backgroundColor_.isEmpty()
-      ? QString() : QString("#feedsView_ {background: %1;}").arg(feedsModel_->backgroundColor_));
+  applyFeedViewStyle();
 
 
   Settings stateSettings;
@@ -975,8 +974,6 @@ void MainWindow::showOptionDlg(int index)
       else
         customColorRows_.insert(row);
     }
-    feedsView_->setStyleSheet(feedsModel_->backgroundColor_.isEmpty()
-        ? QString() : QString("#feedsView_ {background: %1;}").arg(feedsModel_->backgroundColor_));
   }
 
   delete optionsDialog_;

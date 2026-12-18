@@ -90,6 +90,7 @@ public:
   QString countNewsUnreadColor_;
   QString focusedFeedTextColor_;
   QString focusedFeedBGColor_;
+  bool nativeFeedSelection_ = false;
   QString feedDisabledUpdateColor_;
 
 public slots:
