@@ -32,6 +32,7 @@
 
 #include <QDebug>
 #include <QElapsedTimer>
+#include <QRegularExpression>
 #include <QThread>
 #include <QDesktopServices>
 #include <QTextDocumentFragment>
@@ -135,6 +136,50 @@ QString buildColumnPredicate(const char *column, FilterMatchOp op, bool caseInse
     break;
   }
   return {};
+}
+
+// Invalid indexes must not become zero (the unconditional match mode).
+int filterIndex(const QString &value)
+{
+  bool ok = false;
+  const int index = value.toInt(&ok);
+  return ok ? index : -1;
+}
+
+QString conditionPredicate(int field, int cond, QString content)
+{
+  if (field == 4) {
+    static constexpr const char *states[2][3] = {
+      {"new==1", "read>=1", "starred==1"},
+      {"new==0", "read==0", "starred==0"}
+    };
+    const int state = filterIndex(content);
+    if (cond < 0 || cond >= 2 || state < 0 || state >= 3) return {};
+    return QString::fromLatin1(states[cond][state]);
+  }
+
+  if (field < 0 || field >= int(sizeof(kFilterFields) / sizeof(kFilterFields[0]))) return {};
+  const FilterFieldSpec &spec = kFilterFields[field];
+  if (cond < 0 || cond >= spec.opCount || content.isEmpty() || content.contains(QLatin1Char('\0')))
+    return {};
+
+  const FilterMatchOp op = spec.ops[cond];
+  if (op == FilterMatchOp::RegExp &&
+      !QRegularExpression(content, QRegularExpression::DotMatchesEverythingOption |
+                                   QRegularExpression::CaseInsensitiveOption).isValid())
+    return {};
+
+  content.replace("'", "''");
+  const QString likeContent = literalTitlePattern(content);
+  const QString upperLikeContent = likeContent.toUpper();
+  const auto predicate = [&](const char *column) {
+    return buildColumnPredicate(column, op, spec.caseInsensitive, content, likeContent, upperLikeContent);
+  };
+  const QString primary = predicate(spec.column);
+  if (!spec.secondaryColumn) return primary;
+  const QLatin1String joiner = (op == FilterMatchOp::NotContains)
+      ? QLatin1String(" AND ") : QLatin1String(" OR ");
+  return QLatin1Char('(') + primary + joiner + predicate(spec.secondaryColumn) + QLatin1Char(')');
 }
 }
 
@@ -943,11 +988,14 @@ void ParseObject::applyUserFilter(int feedId, int filterId, UpdateEffects &effec
 
     if (isAllFilters)
       filterId = q.value(2).toInt();
-    int filterType = q.value(1).toInt();
+    const int filterType = filterIndex(q.value(1).toString());
+    if (filterType < 0 || filterType > 2) {
+      qWarning() << "Skipping article filter" << filterId << "with invalid match mode";
+      continue;
+    }
 
     QString qStr("UPDATE news SET");
     QString qStr1;
-    QString qStr2;
     QString whereStr;
     QList<int> idLabelsList;
     QStringList soundList;
@@ -1012,60 +1060,29 @@ void ParseObject::applyUserFilter(int feedId, int filterId, UpdateEffects &effec
                           .arg(lastNewsId));
     }
 
-    qStr2.clear();
-    switch (filterType) {
-    case 1: // Match all conditions
-      qStr2.append("AND ");
-      break;
-    case 2: // Match any condition
-      qStr2.append("OR ");
-      break;
-    }
-
-    if ((filterType == 1) || (filterType == 2)) {
-      whereStr.append(" AND ( ");
-      qStr1.clear();
-
+    if (filterType != 0) {
       if (!checkQuery(q1.exec(QString("SELECT field, condition, content FROM filterConditions "
                       "WHERE idFilter=='%1'").arg(filterId)), q1)) return;
+
+      QStringList predicates;
       while (q1.next()) {
-        if (!qStr1.isNull()) qStr1.append(qStr2);
-        QString content = q1.value(2).toString().replace("'", "''");
-        const QString likeContent = literalTitlePattern(content);
-        const QString upperLikeContent = likeContent.toUpper();
-        const int field = q1.value(0).toInt();
-        const int cond = q1.value(1).toInt();
-        if (field == 4) { // field -> Status
-          static constexpr const char *kStatePredicates[2][3] = {
-            {"new==1 ", "read>=1 ", "starred==1 "},
-            {"new==0 ", "read==0 ", "starred==0 "}
-          };
-          const int stateIndex = q1.value(2).toInt();
-          if (stateIndex >= 0 && stateIndex < 3) {
-            qStr1.append(QLatin1String(kStatePredicates[cond == 0 ? 0 : 1][stateIndex]));
-          }
-        } else if (field >= 0 &&
-                   field < static_cast<int>(sizeof(kFilterFields) / sizeof(kFilterFields[0]))) {
-          const FilterFieldSpec &spec = kFilterFields[field];
-          if (cond >= 0 && cond < spec.opCount) {
-            const FilterMatchOp op = spec.ops[cond];
-            const QString primary = buildColumnPredicate(
-                spec.column, op, spec.caseInsensitive, content, likeContent, upperLikeContent);
-            if (spec.secondaryColumn) {
-              const QString secondary = buildColumnPredicate(
-                  spec.secondaryColumn, op, spec.caseInsensitive, content, likeContent,
-                  upperLikeContent);
-              const QLatin1String joiner = (op == FilterMatchOp::NotContains)
-                  ? QLatin1String(" AND ") : QLatin1String(" OR ");
-              qStr1.append(QLatin1Char('(') + primary + joiner + secondary + QLatin1String(") "));
-            } else {
-              qStr1.append(primary + QLatin1Char(' '));
-            }
-          }
+        const int field = filterIndex(q1.value(0).toString());
+        const int cond = filterIndex(q1.value(1).toString());
+        const QString predicate = conditionPredicate(field, cond, q1.value(2).toString());
+        // Dropping a condition could broaden a destructive filter.
+        if (predicate.isEmpty()) {
+          predicates.clear();
+          break;
         }
+        predicates.append(predicate);
       }
       if (!checkQuery(!q1.lastError().isValid(), q1)) return;
-      whereStr.append(qStr1).append(")");
+      if (predicates.isEmpty()) {
+        qWarning() << "Skipping article filter" << filterId << "with missing or invalid conditions";
+        continue;
+      }
+      const QString joiner = filterType == 1 ? QStringLiteral(" AND ") : QStringLiteral(" OR ");
+      whereStr.append(" AND (").append(predicates.join(joiner)).append(")");
     }
 
     if (!checkQuery(q1.exec(QString("SELECT id, label FROM news").append(whereStr)), q1)) return;
