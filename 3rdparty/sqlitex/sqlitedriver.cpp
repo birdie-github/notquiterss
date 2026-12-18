@@ -418,7 +418,7 @@ bool SQLiteResult::exec()
         case QMetaType::QByteArray: {
           const QByteArray *ba = static_cast<const QByteArray*>(value.constData());
           res = sqlite3_bind_blob(d->stmt, i + 1, ba->constData(),
-                                  ba->size(), SQLITE_STATIC);
+                                  ba->size(), SQLITE_TRANSIENT);
           break; }
         case QMetaType::Int:
           res = sqlite3_bind_int(d->stmt, i + 1, value.toInt());
@@ -431,10 +431,9 @@ bool SQLiteResult::exec()
           res = sqlite3_bind_int64(d->stmt, i + 1, value.toLongLong());
           break;
         case QMetaType::QString: {
-          // lifetime of string == lifetime of its qvariant
           const QString *str = static_cast<const QString*>(value.constData());
           res = sqlite3_bind_text16(d->stmt, i + 1, str->utf16(),
-                                    (str->size()) * sizeof(QChar), SQLITE_STATIC);
+                                    (str->size()) * sizeof(QChar), SQLITE_TRANSIENT);
           break; }
         default: {
           QString str = value.toString();
