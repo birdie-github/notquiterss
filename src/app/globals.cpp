@@ -68,7 +68,6 @@ Globals::Globals()
   , isPortable_(false)
   , resourcesDir_()
   , dataDir_()
-  , cacheDir_()
   , soundNotifyDir_()
 {
 
@@ -102,11 +101,9 @@ void Globals::init()
 
   if (isPortable_) {
     dataDir_ = QCoreApplication::applicationDirPath();
-    cacheDir_ = QDir(dataDir_).filePath(ProjectMetadata::cache());
     soundNotifyDir_ = QDir(resourcesDir_).filePath(ProjectMetadata::sounds());
   } else {
     dataDir_ = QDir(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)).filePath(QCoreApplication::applicationName());
-    cacheDir_ = QDir(QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation)).filePath(QCoreApplication::applicationName());
     soundNotifyDir_ = QDir(resourcesDir_).filePath(ProjectMetadata::sounds());
 
     QDir dir(dataDir_);

@@ -25,7 +25,6 @@
 #include "preferences/applicationstyle.h"
 #include <QtWidgets>
 #include <qtsingleapplication.h>
-#include <QNetworkDiskCache>
 #include <QLocale>
 #include <QLibraryInfo>
 #include <QNetworkProxy>
@@ -61,7 +60,6 @@ public:
   QString dataDir() const;
   QString absolutePath(const QString &path) const;
   QString dbFileName() const;
-  QString cacheDefaultDir() const;
   QString soundNotifyDefaultFile() const;
   QString styleSheetNewsDefaultFile() const;
 
@@ -73,7 +71,6 @@ public:
   MainWindow *mainWindow();
   NetworkManager *networkManager();
   CookieJar *cookieJar();
-  void setDiskCache();
   UpdateFeeds *updateFeeds();
   void runUserFilter(int feedId, int filterId);
   DownloadManager *downloadManager();
@@ -136,7 +133,6 @@ private:
   MainWindow *mainWindow_;
   NetworkManager *networkManager_;
   CookieJar *cookieJar_;
-  QNetworkDiskCache *diskCache_;
   UpdateFeeds *updateFeeds_;
   DownloadManager *downloadManager_;
   QWidget *closingWidget_;

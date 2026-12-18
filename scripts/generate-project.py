@@ -79,7 +79,7 @@ def load(source):
                     'update_endpoint', 'email', 'copyright', 'original_copyright', 'original_project'},
         'resources': {'root', 'translations', 'qt_translations', 'styles',
                       'sounds', 'sharing_config', 'sharing_icons'},
-        'files': {'database', 'log', 'cookies', 'last_feed', 'portable_marker', 'cache', 'backup'}
+        'files': {'database', 'log', 'cookies', 'last_feed', 'portable_marker', 'backup'}
     }
     for section, values in data.items():
         if section == 'default_feeds':

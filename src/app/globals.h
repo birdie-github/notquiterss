@@ -43,7 +43,6 @@ public:
   bool isPortable_;
   QString resourcesDir_;
   QString dataDir_;
-  QString cacheDir_;
   QString soundNotifyDir_;
 
 private:

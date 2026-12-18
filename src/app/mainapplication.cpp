@@ -21,7 +21,6 @@
 #include <utility>
 #include "mainapplication.h"
 
-#include "common/common.h"
 #include "network/cookiejar.h"
 #include "database/database.h"
 #include "globals.h"
@@ -98,7 +97,6 @@ MainApplication::MainApplication(int &argc, char **argv)
   , mainWindow_(0)
   , networkManager_(0)
   , cookieJar_(0)
-  , diskCache_(0)
   , downloadManager_(0)
 {
   setApplicationName(ProjectMetadata::name());
@@ -726,7 +724,6 @@ NetworkManager *MainApplication::networkManager()
   if (!networkManager_) {
     Q_ASSERT(QThread::currentThread() == thread());
     networkManager_ = new NetworkManager(false, this);
-    setDiskCache();
   }
   return networkManager_;
 }
@@ -740,44 +737,6 @@ CookieJar *MainApplication::cookieJar()
     cookieJar_ = new CookieJar(dataDir() + "/" + ProjectMetadata::cookies(), this);
   }
   return cookieJar_;
-}
-
-void MainApplication::setDiskCache()
-{
-  Settings settings("Settings");
-
-  bool useDiskCache = settings.value("useDiskCache", true).toBool();
-  if (useDiskCache) {
-    if (!diskCache_) {
-      diskCache_ = new QNetworkDiskCache(this);
-    }
-
-    QString diskCacheDirPath = settings.value("dirDiskCache", cacheDefaultDir()).toString();
-    if (diskCacheDirPath.isEmpty()) diskCacheDirPath = cacheDefaultDir();
-    diskCacheDirPath = absolutePath(diskCacheDirPath);
-
-    bool cleanDiskCache = settings.value("cleanDiskCache", true).toBool();
-    if (cleanDiskCache) {
-      Common::removePath(diskCacheDirPath);
-      settings.setValue("cleanDiskCache", false);
-    }
-
-    diskCache_->setCacheDirectory(diskCacheDirPath);
-    int maxDiskCache = settings.value("maxDiskCache", 50).toInt();
-    diskCache_->setMaximumCacheSize(maxDiskCache*1024*1024);
-
-    networkManager()->setCache(diskCache_);
-  } else {
-    if (diskCache_) {
-      diskCache_->setMaximumCacheSize(0);
-      diskCache_->clear();
-    }
-  }
-}
-
-QString MainApplication::cacheDefaultDir() const
-{
-  return globals.cacheDir_;
 }
 
 QString MainApplication::soundNotifyDefaultFile() const

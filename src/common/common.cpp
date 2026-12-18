@@ -21,24 +21,6 @@
 #include <QBuffer>
 #include <QImage>
 #include <QFile>
-#include <QFileInfo>
-
-bool Common::removePath(const QString &path)
-{
-  bool result = true;
-  QFileInfo info(path);
-  if (info.isDir()) {
-    QDir dir(path);
-    for (const QString &entry : dir.entryList(QDir::AllDirs | QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot)) {
-      result &= removePath(dir.absoluteFilePath(entry));
-    }
-    if (!info.dir().rmdir(info.fileName()))
-      return false;
-  } else {
-    result = QFile::remove(path);
-  }
-  return result;
-}
 
 QString Common::ensureUniqueFilename(const QString &name, const QString &appendFormat)
 {

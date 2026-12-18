@@ -51,7 +51,6 @@ namespace Common
     return repaired;
   }
 
-  bool removePath(const QString &path);
   QString ensureUniqueFilename(const QString &name, const QString &appendFormat = QString("(%1)"));
 
   QByteArray labelIconPng(const QByteArray &data);
