@@ -31,6 +31,7 @@
 
 namespace {
 constexpr qint64 maximumFileSize = 8 * 1024 * 1024;
+constexpr qint64 maximumJarSize = 8 * 1024 * 1024; // Combined persistent and session payloads.
 constexpr int maximumCookieSize = 64 * 1024;
 constexpr int maximumCookies = 10000;
 const QByteArray sitePrefix("# NotQuiteRSS-site\t");
@@ -70,19 +71,6 @@ QString normalizedScope(QString text)
   return (subdomains ? QStringLiteral(".") : QString()) + QUrl::fromAce(ace).toLower();
 }
 
-bool withinLimits(const QList<QNetworkCookie> &cookies)
-{
-  if (cookies.size() > maximumCookies) return false;
-  qint64 bytes = 0;
-  for (const auto &cookie : cookies) {
-    const auto size = cookie.toRawForm(QNetworkCookie::Full).size();
-    if (size > maximumCookieSize) return false;
-    bytes += size;
-    if (bytes > maximumFileSize) return false;
-  }
-  return true;
-}
-
 bool safeField(const QByteArray &field)
 {
   for (unsigned char ch : field) if (ch < 32 || ch == 127) return false;
@@ -109,13 +97,33 @@ QByteArray cookieRecord(const QNetworkCookie &cookie)
   return line;
 }
 
+// Session cookies have no Netscape record. For persistent cookies Qt's
+// HTTP attributes would charge extra bytes that never appear on disk.
+qint64 cookieSize(const QNetworkCookie &cookie)
+{
+  return cookie.isSessionCookie() ? cookie.toRawForm(QNetworkCookie::Full).size()
+                                  : cookieRecord(cookie).size();
+}
+
+bool withinLimits(const QList<QNetworkCookie> &cookies)
+{
+  if (cookies.size() > maximumCookies) return false;
+  qint64 bytes = 0;
+  for (const auto &cookie : cookies) {
+    const auto size = cookieSize(cookie);
+    if (size > maximumCookieSize) return false;
+    bytes += size;
+    if (bytes > maximumJarSize) return false;
+  }
+  return true;
+}
+
 bool canStore(const QNetworkCookie &cookie)
 {
   const QByteArray path = cookie.path().toUtf8();
   return path.startsWith('/') && safeField(path) &&
-         cookie.toRawForm().size() <= maximumCookieSize &&
-         exactCookiePair(cookie.name(), cookie.value()) &&
-         (cookie.isSessionCookie() || cookieRecord(cookie).size() <= maximumCookieSize);
+         cookieSize(cookie) <= maximumCookieSize &&
+         exactCookiePair(cookie.name(), cookie.value());
 }
 
 bool readFile(const QString &path, CookieJar::Import *result,
@@ -217,6 +225,9 @@ bool readFile(const QString &path, CookieJar::Import *result,
       cookie.setExpirationDate(date);
       if (date <= now) { ++result->expired; continue; }
     }
+    // Normalization can change the record length (e.g. a leading domain dot).
+    if (cookieSize(cookie) > maximumCookieSize)
+      return invalid(CookieJar::tr("This cookie exceeds the 64 KiB size limit."));
     sites.insert(domain);
     result->cookies.append(cookie);
   }
@@ -409,7 +420,6 @@ bool CookieJar::importCookies(const Import &data, QString *error)
   const auto previous = allCookies();
   const auto previousSites = sites_;
   const bool previousDirty = dirty_;
-  // Normalizing an imported domain can change the serialized size.
   for (const auto &cookie : data.cookies) {
     if (!canStore(cookie)) {
       if (error) *error = tr("A cookie cannot be stored in cookies.txt without changes.");

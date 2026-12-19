@@ -140,7 +140,7 @@ private slots:
     QVERIFY(restored.removeSite("example.org", &error));
   }
 
-  void cookieSizeBoundary()
+  void sessionCookieSizeBoundary()
   {
     QTemporaryDir dir;
     const QString path = dir.filePath("cookies.txt");
@@ -149,7 +149,6 @@ private slots:
     data.sites.append(QStringLiteral("example.org"));
     QString error;
     QNetworkCookie cookie("id", "");
-    cookie.setExpirationDate(QDateTime::currentDateTimeUtc().addDays(1));
     cookie.setHttpOnly(true);
     auto normalized = cookie;
     normalized.normalize(url);
@@ -164,17 +163,53 @@ private slots:
       QVERIFY(store.saveCookies(&error));
     }
     CookieJar restored(path);
-    const auto cookies = restored.cookiesForUrl(url);
-    QCOMPARE(cookies.size(), 1);
-    QCOMPARE(cookies.first().value(), value);
+    QVERIFY(restored.cookiesForUrl(url).isEmpty());
+  }
 
-    // The Netscape field limit excludes the HttpOnly prefix and newline.
-    QByteArray line = record("example.org", false, "id", cookie.expirationDate().toSecsSinceEpoch());
+  void persistentCookieSizeBoundary()
+  {
+    QTemporaryDir dir;
+    const QString path = dir.filePath("cookies.txt");
+    const QString input = dir.filePath("boundary.txt");
+    const QUrl url("https://example.org/");
+    const auto expiry = QDateTime::currentSecsSinceEpoch() + 86400;
+    CookieJar::Import data;
+    QString error;
+
+    // The seven fields exclude the HttpOnly prefix and newline.
+    QByteArray line = record("example.org", false, "id", expiry);
     line.chop(1);
     line.append(QByteArray(65536 - line.size(), 'x'));
-    const QString input = dir.filePath("boundary.txt");
+    const QByteArray value = line.mid(line.lastIndexOf('\t') + 1);
     QVERIFY(write(input, "#HttpOnly_" + line + '\n'));
-    QVERIFY(CookieJar::readImport(input, &data, &error));
+    QVERIFY2(CookieJar::readImport(input, &data, &error), qPrintable(error));
+    {
+      CookieJar store(path);
+      QVERIFY2(store.importCookies(data, &error), qPrintable(error));
+    }
+    {
+      CookieJar restored(path);
+      const auto cookies = restored.cookiesForUrl(url);
+      QCOMPARE(cookies.size(), 1);
+      QCOMPARE(cookies.first().value(), value);
+      QVERIFY(cookies.first().isHttpOnly());
+
+      // Keep the boundary cookie in place while saving another edit.
+      QNetworkCookie other("other", "ok");
+      other.setExpirationDate(cookies.first().expirationDate());
+      QVERIFY(restored.setCookiesFromUrl({other}, url));
+      QVERIFY2(restored.saveCookies(&error), qPrintable(error));
+    }
+    CookieJar reopened(path);
+    QCOMPARE(reopened.cookiesForUrl(url).size(), 2);
+
+    QNetworkCookie replacement("id", value);
+    replacement.setSecure(true);
+    replacement.setHttpOnly(true);
+    replacement.setExpirationDate(data.cookies.first().expirationDate());
+    QVERIFY(reopened.setCookiesFromUrl({replacement}, url));
+    replacement.setValue(value + 'x');
+    QVERIFY(!reopened.setCookiesFromUrl({replacement}, url));
     QVERIFY(write(input, "#HttpOnly_" + line + "x\n"));
     QVERIFY(!CookieJar::readImport(input, &data, &error));
   }
