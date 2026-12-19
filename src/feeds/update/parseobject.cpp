@@ -736,6 +736,8 @@ bool ParseObject::isDuplicateArticle(const ParsedNewsItem &newsItem) const
       }
       return hasCommonArticle(publishedIndex_, newsItem.updated, titleIndex_, newsItem.title);
     }
+    if (duplicateNewsMode_)
+      return identityIndex.contains(identity);
     if (!newsItem.title.isEmpty())
       return hasCommonArticle(identityIndex, identity, titleIndex_, newsItem.title);
     return false;
