@@ -7,6 +7,15 @@
 #include <QUrlQuery>
 #include <algorithm>
 
+bool WebsiteOverrides::isValidUserAgent(const QString &value)
+{
+  if (value.trimmed().isEmpty()) return false;
+  for (const QChar ch : value) {
+    if (ch.unicode() < 0x20 || ch.unicode() == 0x7f) return false;
+  }
+  return true;
+}
+
 void WebsiteOverrides::load(const QString &path)
 {
   path_ = path;
@@ -63,9 +72,8 @@ void WebsiteOverrides::load(const QString &path)
     rule.subdomains = subdomains == QLatin1String("true");
     rule.hasAgent = settings.contains("UserAgent");
     rule.agent = settings.value("UserAgent").toString();
-    if (rule.hasAgent && (rule.agent.isEmpty() || rule.agent.contains(QLatin1Char('\r')) ||
-                         rule.agent.contains(QLatin1Char('\n')))) {
-      fail(section + QStringLiteral("/UserAgent must be nonempty and single-line"));
+    if (rule.hasAgent && !isValidUserAgent(rule.agent)) {
+      fail(section + QStringLiteral("/UserAgent must be nonempty and contain no ASCII control characters"));
       return;
     }
     rule.hasRequired = settings.contains("RequiredQueryParameters");

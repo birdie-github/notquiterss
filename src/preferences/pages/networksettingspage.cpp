@@ -2,6 +2,7 @@
 #include "networksettingspage.h"
 
 #include "app/globals.h"
+#include "network/websiteoverrides.h"
 #include "preferences/optionsdialog.h"
 #include "preferences/optionspagebuilder.h"
 #include "preferences/settings.h"
@@ -155,9 +156,9 @@ void NetworkSettingsPage::applyProxy()
 
 bool NetworkSettingsPage::validate()
 {
-  if (customUserAgent_->isChecked() && !Globals::isValidUserAgent(userAgentEdit_->text())) {
+  if (customUserAgent_->isChecked() && !WebsiteOverrides::isValidUserAgent(userAgentEdit_->text())) {
     QMessageBox::warning(this, OptionsDialog::tr("Custom User-Agent"),
-                         OptionsDialog::tr("Enter a single-line User-Agent or disable the custom User-Agent option."));
+                         OptionsDialog::tr("Enter a nonempty User-Agent without control characters or disable the custom User-Agent option."));
     return false;
   }
   return true;

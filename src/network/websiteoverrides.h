@@ -9,6 +9,7 @@
 class WebsiteOverrides
 {
 public:
+  static bool isValidUserAgent(const QString &value);
   void load(const QString &path);
   QString userAgent(const QUrl &url, const QString &fallback) const;
   QString validationError(const QUrl &url) const;

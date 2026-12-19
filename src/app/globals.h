@@ -32,7 +32,6 @@ public:
   void init();
 
   QString userAgent() const;
-  static bool isValidUserAgent(const QString &value);
   QString requestUserAgent(const QUrl &url) const;
   const WebsiteOverrides &overrides() const { return overrides_; }
   static QString defaultUserAgent();

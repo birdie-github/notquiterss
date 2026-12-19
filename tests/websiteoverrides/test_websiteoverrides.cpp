@@ -65,11 +65,22 @@ private slots:
     QVERIFY(rules.validationError(QUrl("file:///tmp/feed.xml")).isEmpty());
   }
 
+  void userAgentValidation()
+  {
+    QVERIFY(!WebsiteOverrides::isValidUserAgent(QString()));
+    QVERIFY(!WebsiteOverrides::isValidUserAgent(QStringLiteral("   ")));
+    for (int code = 0; code <= 127; ++code) {
+      const QString value = QStringLiteral("Reader") + QChar(code) + QStringLiteral("1.0");
+      QCOMPARE(WebsiteOverrides::isValidUserAgent(value), code >= 32 && code < 127);
+    }
+  }
+
   void invalidFileDoesNotPartiallyApply()
   {
     for (const QByteArray &bad : {QByteArray("[*]\nUserAgent=wildcard\n"),
          QByteArray("[z.example]\nUnknownKey=value\n"),
          QByteArray("[z.example]\nIncludeSubdomains=maybe\n"),
+         QByteArray("[z.example]\nUserAgent=bad\\tagent\n"),
          QByteArray("[z.example]\nUserAgent=\n")}) {
       write(QByteArray("[a.example]\nUserAgent=must-not-apply\n") + bad);
       WebsiteOverrides rules;

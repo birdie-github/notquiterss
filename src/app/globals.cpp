@@ -39,12 +39,6 @@ QString Globals::defaultUserAgent()
   return QStringLiteral("Mozilla/5.0 (iPhone; CPU iPhone OS 18_7_8 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1");
 }
 
-bool Globals::isValidUserAgent(const QString &value)
-{
-  return !value.trimmed().isEmpty() && !value.contains(QLatin1Char('\r')) &&
-         !value.contains(QLatin1Char('\n'));
-}
-
 QString Globals::userAgent() const
 {
   QMutexLocker lock(&userAgentMutex_);
@@ -70,7 +64,7 @@ QString Globals::requestUserAgent(const QUrl &url) const
 
 void Globals::setUserAgent(bool useCustom, const QString &customUserAgent)
 {
-  const QString value = useCustom && isValidUserAgent(customUserAgent)
+  const QString value = useCustom && WebsiteOverrides::isValidUserAgent(customUserAgent)
       ? customUserAgent.trimmed() : defaultUserAgent();
   QMutexLocker lock(&userAgentMutex_);
   userAgent_ = value;
