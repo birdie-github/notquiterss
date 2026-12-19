@@ -534,12 +534,19 @@ int MainWindow::selectArticleOnOpen(NewsTabWidget *tab, int currentNewsId, int o
   }
 
   const int titleCol = model->fieldIndex(QStringLiteral("title"));
-  view->setCurrentIndex(model->index(newsRow, titleCol));
+  const QModelIndex title = model->index(newsRow, titleCol);
+  const bool unreadNavigation = openingAction == OpenFirstUnread || openingAction == OpenLastUnread;
+  if (unreadNavigation && title.isValid()) {
+    view->selectionModel()->setCurrentIndex(
+        title, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
+    view->scrollTo(title, QAbstractItemView::EnsureVisible);
+  } else {
+    view->setCurrentIndex(title);
+  }
   if (newsRow == -1) view->verticalScrollBar()->setValue(newsRow);
 
-  if (openingAction == OpenFirstUnread || openingAction == OpenLastUnread ||
-      (openingAction != 2 && openArticleOnFeedSelection_)) {
-    tab->slotNewsViewSelected(model->index(newsRow, titleCol));
+  if (unreadNavigation || (openingAction != 2 && openArticleOnFeedSelection_)) {
+    tab->slotNewsViewSelected(title);
   } else {
     tab->slotNewsViewSelected(model->index(-1, titleCol));
   }
@@ -1115,7 +1122,10 @@ void MainWindow::navigateUnread(bool next)
         if (!query.isValid()) continue;
         query.finish();
 
-        feedsView_->setCurrentIndex(candidate);
+        // openFeed rejects multi-selection. Ignore any shortcut modifiers.
+        feedsView_->selectionModel()->setCurrentIndex(
+            candidate, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
+        feedsView_->scrollTo(candidate, QAbstractItemView::EnsureVisible);
         openFeed(candidate, next ? OpenFirstUnread : OpenLastUnread);
         return;
       }
