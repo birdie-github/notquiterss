@@ -28,7 +28,10 @@ Automatic backups default to disabled. Exit and subscription changes default to
 selected; scheduling defaults to unselected, with daily frequency selected.
 Retention defaults to 10 complete sets, shared by manual, automatic and upgrade
 backups. Old sets are removed only after both new files have been written and
-the temporary directory has been renamed successfully.
+the temporary directory has been renamed successfully. The new set is always
+kept. Older sets are ranked by the local timestamp in the folder name, then
+by numeric suffix (so `_10` follows `_9`). Copying or touching a folder
+does not change its retention order.
 
 Subscription triggers run after adding, removing, editing, moving or sorting
 subscriptions/folders, and after OPML import completes. A one-second delay groups

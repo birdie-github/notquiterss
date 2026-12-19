@@ -23,6 +23,7 @@
 #include <QDebug>
 #include <sqlite3.h>
 #include <memory>
+#include <algorithm>
 #include <atomic>
 #include <charconv>
 
@@ -305,12 +306,17 @@ DatabaseBackup::Result DatabaseBackup::create(QSqlDatabase db, Trigger trigger, 
   }
   const QString stem = QDateTime::currentDateTime().toString("yyyy-MM-dd_HH-mm-ss") +
       "_v" + QCoreApplication::applicationVersion();
-  QString name = stem;
-  for (int suffix = 2; QDir(root).exists(name); ++suffix) name = stem + '_' + QString::number(suffix);
-  if (!QDir(root).rename(staging.path(), QDir(root).filePath(name)))
+  // Retention may already have removed the unsuffixed set or left gaps.
+  QDir backupDir(root);
+  qint64 last = backupDir.exists(stem) ? 1 : 0;
+  const auto siblings = backupDir.entryList(QStringList{stem + "_*"}, QDir::AllEntries, QDir::Unsorted);
+  for (const QString &sibling : siblings)
+    last = qMax(last, qint64(sibling.mid(stem.size() + 1).toUInt()));
+  const QString name = last ? stem + '_' + QString::number(last + 1) : stem;
+  if (!backupDir.rename(staging.path(), backupDir.filePath(name)))
     return fail(tr("Cannot publish the completed backup."));
   staging.setAutoRemove(false);
-  result.directory = QDir(root).filePath(name);
+  result.directory = backupDir.filePath(name);
   if (prerelease) upgradeBackupHandled = true;
   if (!upgrade) {
     settings.setValue("Backup/lastDigest", digest);
@@ -322,23 +328,43 @@ DatabaseBackup::Result DatabaseBackup::create(QSqlDatabase db, Trigger trigger, 
 
   // Only touch complete sets created under our naming convention. Legacy and
   // unrelated files are deliberately outside this retention policy.
-  const QRegularExpression pattern("^\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2}_v[0-9]+(?:\\.[0-9]+)*(?:_[0-9]+)?$");
-  QStringList sets;
-  const auto entries = QDir(root).entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks, QDir::Time);
+  const QRegularExpression pattern(
+      R"(^([0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2})_v[0-9]+(?:\.[0-9]+)*(?:_([0-9]+))?$)");
+  struct BackupSet {
+    QString name;
+    QString timestamp;
+    qulonglong sequence;
+  };
+  QList<BackupSet> sets;
+  bool newSetComplete = false;
+  const auto entries = backupDir.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks,
+                                               QDir::Unsorted);
   for (const auto &entry : entries) {
+    const auto match = pattern.match(entry.fileName());
+    if (!match.hasMatch()) continue;
     const QDir set(entry.absoluteFilePath());
-    if (pattern.match(entry.fileName()).hasMatch() &&
-        set.entryList(QDir::Files | QDir::Hidden | QDir::System).size() == 2 &&
-        set.entryList(QDir::Dirs | QDir::NoDotAndDotDot).isEmpty() &&
-        QFileInfo(set.filePath(dbName)).isFile() && QFileInfo(set.filePath(iniName)).isFile())
-      sets.append(entry.absoluteFilePath());
+    if (set.entryList(QDir::Files | QDir::Hidden | QDir::System).size() != 2 ||
+        !set.entryList(QDir::Dirs | QDir::Hidden | QDir::NoDotAndDotDot).isEmpty() ||
+        !QFileInfo(set.filePath(dbName)).isFile() || !QFileInfo(set.filePath(iniName)).isFile())
+      continue;
+    if (entry.fileName() == name) newSetComplete = true;
+    sets.append(BackupSet{entry.fileName(), match.captured(1),
+                          match.captured(2).isEmpty() ? 1 : match.captured(2).toULongLong()});
   }
-  sets.removeAll(result.directory);
-  sets.prepend(result.directory);
   const int keep = qMax(1, AppSettings::backupKeep.get());
-  for (int i = keep; i < sets.size(); ++i) {
-    if (!QDir(sets.at(i)).removeRecursively())
-      result.error += tr("Backup created, but an old backup could not be removed: %1\n").arg(sets.at(i));
+  if (newSetComplete && sets.size() > keep) {
+    // Always protect the new set, even if the local clock moved backwards.
+    std::sort(sets.begin(), sets.end(), [&name](const BackupSet &a, const BackupSet &b) {
+      if ((a.name == name) != (b.name == name)) return a.name == name;
+      if (a.timestamp != b.timestamp) return a.timestamp > b.timestamp;
+      if (a.sequence != b.sequence) return a.sequence > b.sequence;
+      return a.name > b.name;
+    });
+    for (int i = keep; i < sets.size(); ++i) {
+      const QString path = backupDir.filePath(sets.at(i).name);
+      if (!QDir(path).removeRecursively())
+        result.error += tr("Backup created, but an old backup could not be removed: %1\n").arg(path);
+    }
   }
   qInfo() << "Database backup created:" << result.directory << "filtered:" << clean
           << "trigger:" << triggerLabel;
