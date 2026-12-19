@@ -196,3 +196,21 @@ QString FeedXml::atomText(const QDomElement &element)
   text.replace(QLatin1Char('\n'), QStringLiteral("<br/>"));
   return text;
 }
+
+QUrl FeedXml::xmlBase(const QUrl &parent, const QDomElement &element)
+{
+  const QString value = element.attribute("xml:base").trimmed();
+  if (value.isEmpty()) return parent;
+  const QUrl base = parent.resolved(QUrl(value));
+  return base.isValid() ? base.adjusted(QUrl::RemoveUserInfo) : parent;
+}
+
+QString FeedXml::resolveLink(const QUrl &base, const QString &value)
+{
+  // DOM text and attributes are already XML-decoded. Keep missing article
+  // links empty because the stored link also serves as a duplicate key.
+  const QString link = value.trimmed();
+  if (link.isEmpty()) return {};
+  const QUrl url(link);
+  return url.isRelative() ? base.resolved(url).toString() : url.toString();
+}

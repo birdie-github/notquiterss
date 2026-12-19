@@ -6,6 +6,29 @@ class FeedXmlTest : public QObject
 {
   Q_OBJECT
 private slots:
+  void feedLinks()
+  {
+    const QUrl base("https://intranet:8443/news/feed.xml");
+    QCOMPARE(FeedXml::resolveLink(base, " article/1 "), QString("https://intranet:8443/news/article/1"));
+    QCOMPARE(FeedXml::resolveLink(base, "../post"), QString("https://intranet:8443/post"));
+    QCOMPARE(FeedXml::resolveLink(base, "/post"), QString("https://intranet:8443/post"));
+    QCOMPARE(FeedXml::resolveLink(base, "//cdn/post"), QString("https://cdn/post"));
+    QVERIFY(FeedXml::resolveLink(base, "  ").isEmpty());
+
+    QDomDocument doc;
+    QString error;
+    int line, column;
+    const QByteArray input("<feed xml:base='../site/'><entry xml:base='posts/'>"
+                           "<link xml:base='en/' href='1?a=1&amp;copy;=2'/></entry></feed>");
+    QVERIFY2(FeedXml::parse(doc, input, error, line, column), qPrintable(error));
+    const auto feed = doc.documentElement();
+    const auto entry = feed.firstChildElement("entry");
+    const auto link = entry.firstChildElement("link");
+    const QUrl entryBase = FeedXml::xmlBase(FeedXml::xmlBase(base, feed), entry);
+    QCOMPARE(FeedXml::resolveLink(FeedXml::xmlBase(entryBase, link), link.attribute("href")),
+             QString("https://intranet:8443/site/posts/en/1?a=1&copy;=2"));
+  }
+
   void atomText_data()
   {
     QTest::addColumn<QByteArray>("input");

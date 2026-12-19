@@ -19,6 +19,7 @@
 #include "feeddate.h"
 #include "database/transaction.h"
 #include "feedxml.h"
+#include "network/networkpolicy.h"
 #include "common/logfile.h"
 #include "projectmetadata.h"
 #include <utility>
@@ -447,43 +448,26 @@ void ParseObject::parseAtom(const QString &feedUrl, const QDomDocument &doc)
   QDomElement rootElem = doc.documentElement();
   FeedItemStruct feedItem;
 
-  feedItem.linkBase = rootElem.attribute("xml:base");
+  const QUrl base = FeedXml::xmlBase(QUrl(feedUrl).adjusted(QUrl::RemoveUserInfo), rootElem);
+  const auto atomLink = [](const QUrl &parent, const QDomElement &link) {
+    return FeedXml::resolveLink(FeedXml::xmlBase(parent, link), link.attribute("href"));
+  };
   feedItem.title = toPlainText(FeedXml::atomText(rootElem.namedItem("title").toElement()));
   feedItem.description = rootElem.namedItem("subtitle").toElement().text();
   feedItem.updated = parseDate(rootElem.namedItem("updated").toElement().text(), feedUrl);
   parseAtomAuthor(rootElem, feedItem.author, feedItem.authorUri, feedItem.authorEmail);
   feedItem.language = rootElem.namedItem("language").toElement().text();
-  QDomNodeList linksList = rootElem.elementsByTagName("link");
-  for (int j = 0; j < linksList.size(); j++) {
-    if (linksList.at(j).toElement().attribute("rel") == "alternate") {
-      feedItem.link = linksList.at(j).toElement().attribute("href");
-      break;
-    }
+  for (QDomElement link = rootElem.firstChildElement("link"); !link.isNull();
+       link = link.nextSiblingElement("link")) {
+    const QString rel = link.attribute("rel", "alternate");
+    if (rel == "self") continue;
+    const QString href = atomLink(base, link);
+    if (href.isEmpty()) continue;
+    if (feedItem.link.isEmpty() || rel == "alternate") feedItem.link = href;
+    if (rel == "alternate") break;
   }
-  if (feedItem.link.isEmpty()) {
-    for (int j = 0; j < linksList.size(); j++) {
-      if (linksList.at(j).toElement().attribute("rel") != "self") {
-        feedItem.link = linksList.at(j).toElement().attribute("href");
-        break;
-      }
-    }
-  }
-
-  if (QUrl(feedItem.link).host().isEmpty() || (QUrl(feedItem.link).host().indexOf('.')) == -1) {
-    if (!feedItem.linkBase.isEmpty() && !QUrl(feedItem.linkBase).host().isEmpty())
-      feedItem.link = QUrl(feedItem.linkBase).scheme() % "://" % QUrl(feedItem.linkBase).host();
-    else
-      feedItem.link = QUrl(feedUrl).scheme() % "://" % QUrl(feedUrl).host();
-  }
-  if (feedItem.linkBase.isEmpty() && !QUrl(feedItem.link).host().isEmpty())
-    feedItem.linkBase = QUrl(feedItem.link).scheme() % "://" % QUrl(feedItem.link).host();
-  if (QUrl(feedItem.link).host().isEmpty())
-    feedItem.link = feedItem.linkBase + feedItem.link;
-  feedItem.link = toPlainText(feedItem.link);
-  QUrl url = QUrl(feedItem.link);
-  if (url.scheme().isEmpty())
-    url.setScheme(QUrl(feedUrl).scheme());
-  feedItem.link = url.toString();
+  if (feedItem.link.isEmpty() && NetworkPolicy::isHttpUrl(base))
+    feedItem.link = base.adjusted(QUrl::RemovePath | QUrl::RemoveQuery | QUrl::RemoveFragment).toString();
 
   if (!updateFeedMetadata(feedItem, true)) return;
 
@@ -514,44 +498,27 @@ void ParseObject::parseAtom(const QString &feedUrl, const QDomDocument &doc)
     }
     parseEnclosure(itemNode, newsItem);
 
-    QDomNodeList linksList = itemNode.toElement().elementsByTagName("link");
-    for (int j = 0; j < linksList.size(); j++) {
-      const QDomElement linkElem = linksList.at(j).toElement();
-      const QString rel = linkElem.attribute("rel");
-      if (linkElem.attribute("type") == "text/html") {
-        if (rel == "self")
-          newsItem.link = linkElem.attribute("href");
-        if (rel == "alternate")
-          newsItem.linkAlternate = linkElem.attribute("href");
-        if (rel == "replies")
-          newsItem.comments = linkElem.attribute("href");
+    const QUrl entryBase = FeedXml::xmlBase(base, itemNode.toElement());
+    QString fallback;
+    for (QDomElement link = itemNode.firstChildElement("link"); !link.isNull();
+         link = link.nextSiblingElement("link")) {
+      const QString rel = link.attribute("rel", "alternate");
+      const QString href = atomLink(entryBase, link);
+      if (href.isEmpty()) continue;
+      if (rel != "self" && fallback.isEmpty()) fallback = href;
+      if (link.attribute("type") == "text/html") {
+        if (rel == "self") newsItem.link = href;
+        if (rel == "alternate") newsItem.linkAlternate = href;
+        if (rel == "replies") newsItem.comments = href;
       } else if (newsItem.linkAlternate.isEmpty() && rel == "alternate") {
-        newsItem.linkAlternate = linkElem.attribute("href");
+        newsItem.linkAlternate = href;
       }
     }
-    for (int j = 0; j < linksList.size(); j++) {
-      if (!newsItem.linkAlternate.isEmpty()) break;
-      const QDomElement linkElem = linksList.at(j).toElement();
-      if (linkElem.attribute("rel") != "self") {
-        newsItem.linkAlternate = linkElem.attribute("href");
-        break;
-      }
-    }
-
-    if (!newsItem.link.isEmpty() && QUrl(newsItem.link).host().isEmpty())
-      newsItem.link = feedItem.linkBase + newsItem.link;
-    newsItem.link = toPlainText(newsItem.link);
-    if (!newsItem.linkAlternate.isEmpty() && QUrl(newsItem.linkAlternate).host().isEmpty())
-      newsItem.linkAlternate = feedItem.linkBase + newsItem.linkAlternate;
-    newsItem.linkAlternate = toPlainText(newsItem.linkAlternate);
+    if (newsItem.linkAlternate.isEmpty()) newsItem.linkAlternate = fallback;
     if (newsItem.link.isEmpty()) {
       newsItem.link = newsItem.linkAlternate;
       newsItem.linkAlternate.clear();
     }
-    url = QUrl(newsItem.link);
-    if (url.scheme().isEmpty())
-      url.setScheme(QUrl(feedUrl).scheme());
-    newsItem.link = url.toString();
 
     insertParsedNews(newsItem);
     if (sqlError_.isValid()) return;
@@ -571,15 +538,16 @@ void ParseObject::parseRss(const QString &feedUrl, const QDomDocument &doc)
   feedItem.description = channel.namedItem("description").toElement().text();
   if (feedItem.description.isEmpty())
     feedItem.description = toPlainText(channel.namedItem("rss:description").toElement().text());
-  feedItem.link = toPlainText(channel.namedItem("link").toElement().text());
-  if (feedItem.link.isEmpty())
-    feedItem.link = toPlainText(channel.namedItem("rss:link").toElement().text());
-  QUrl url = QUrl(feedItem.link);
-  if (url.host().isEmpty())
-    url.setHost(QUrl(feedUrl).host());
-  if (url.scheme().isEmpty())
-    url.setScheme(QUrl(feedUrl).scheme());
-  feedItem.link = url.toString();
+  const QUrl rootBase = FeedXml::xmlBase(QUrl(feedUrl).adjusted(QUrl::RemoveUserInfo), doc.documentElement());
+  const QUrl base = FeedXml::xmlBase(rootBase, channel.toElement());
+  const auto rssLink = [](const QUrl &parent, const QDomNode &node) {
+    QDomElement link = node.firstChildElement("link");
+    if (link.text().trimmed().isEmpty()) link = node.firstChildElement("rss:link");
+    return FeedXml::resolveLink(FeedXml::xmlBase(parent, link), link.text());
+  };
+  feedItem.link = rssLink(base, channel);
+  if (feedItem.link.isEmpty() && NetworkPolicy::isHttpUrl(base))
+    feedItem.link = base.adjusted(QUrl::RemovePath | QUrl::RemoveQuery | QUrl::RemoveFragment).toString();
 
   feedItem.updated = channel.namedItem("pubDate").toElement().text();
   if (feedItem.updated.isEmpty())
@@ -598,7 +566,8 @@ void ParseObject::parseRss(const QString &feedUrl, const QDomDocument &doc)
   for (int i = 0; i < newsList.size(); i++) {
     const QDomNode itemNode = newsList.item(i);
     ParsedNewsItem newsItem;
-    newsItem.id = itemNode.namedItem("guid").toElement().text();
+    const QDomElement guid = itemNode.firstChildElement("guid");
+    newsItem.id = guid.text();
     newsItem.title = toPlainText(itemNode.namedItem("title").toElement().text());
     if (newsItem.title.isEmpty())
       newsItem.title = toPlainText(itemNode.namedItem("rss:title").toElement().text());
@@ -611,23 +580,11 @@ void ParseObject::parseRss(const QString &feedUrl, const QDomDocument &doc)
     newsItem.author = toPlainText(itemNode.namedItem("author").toElement().text());
     if (newsItem.author.isEmpty())
       newsItem.author = toPlainText(itemNode.namedItem("dc:creator").toElement().text());
-    newsItem.link = toPlainText(itemNode.namedItem("link").toElement().text());
-    if (newsItem.link.isEmpty()) {
-      newsItem.link = toPlainText(itemNode.namedItem("rss:link").toElement().text());
-      if (newsItem.link.isEmpty() &&
-          itemNode.namedItem("guid").toElement().attribute("isPermaLink") == "true") {
-        newsItem.link = newsItem.id;
-      }
-    }
-    // Keep an absent article link absent: inventing the feed's website URL
-    // would give every linkless entry the same duplicate identity.
-    if (!newsItem.link.isEmpty()) {
-      url = QUrl(newsItem.link);
-      if (url.host().isEmpty())
-        url.setHost(QUrl(feedUrl).host());
-      if (url.scheme().isEmpty())
-        url.setScheme(QUrl(feedUrl).scheme());
-      newsItem.link = url.toString();
+    const QUrl &parent = itemNode.parentNode() == channel ? base : rootBase;
+    newsItem.link = rssLink(FeedXml::xmlBase(parent, itemNode.toElement()), itemNode);
+    if (newsItem.link.isEmpty() && guid.attribute("isPermaLink", "true") == "true") {
+      const QUrl permalink(newsItem.id.trimmed());
+      if (NetworkPolicy::isHttpUrl(permalink)) newsItem.link = permalink.toString();
     }
 
     QDomNode nodeSummary = itemNode.namedItem("description");

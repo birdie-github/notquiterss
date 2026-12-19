@@ -33,7 +33,6 @@ struct FeedItemStruct {
   QString title;
   QString updated;
   QString link;
-  QString linkBase;
   QString language;
   QString author;
   QString authorUri;

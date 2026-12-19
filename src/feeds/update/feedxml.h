@@ -5,6 +5,7 @@
 #include <QByteArray>
 #include <QDomDocument>
 #include <QString>
+#include <QUrl>
 
 namespace FeedXml {
 // Decode a downloaded feed using its BOM, XML declaration, or HTTP charset.
@@ -23,6 +24,8 @@ inline bool isFeed(const QDomDocument &doc)
 // Convert an Atom text construct into HTML for the existing rendering pipeline.
 // Missing/unknown types are plain text; declared HTML/XHTML still need sanitizing.
 QString atomText(const QDomElement &element);
+QUrl xmlBase(const QUrl &parent, const QDomElement &element);
+QString resolveLink(const QUrl &base, const QString &value);
 }
 
 #endif // FEEDXML_H
