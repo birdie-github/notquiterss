@@ -1369,7 +1369,7 @@ const NewsTabWidget::CachedArticle &NewsTabWidget::prepareCachedArticle(
     QString type = newsModel_->dataField(row, "enclosure_type").toString();
     if (type.contains("image")) {
       if (!content.contains(enclosureUrl) && autoLoadImages_) {
-        enclosureStr = QString("<IMG SRC=\"%1\" class=\"enclosureImg\"><p>").arg(enclosureUrl);
+        enclosureStr = QString("<IMG SRC=\"%1\" class=\"enclosureImg\"><p>").arg(escapeHtmlAttr(enclosureUrl));
       }
     } else {
       if (type.contains("audio")) {
@@ -1383,7 +1383,7 @@ const NewsTabWidget::CachedArticle &NewsTabWidget::prepareCachedArticle(
       }
 
       enclosureStr.append(QString("<a href=\"%1\" class=\"enclosure\"> %2 %3 </a><p>").
-                          arg(enclosureUrl, tr("Link to"), type));
+                          arg(escapeHtmlAttr(enclosureUrl), tr("Link to"), type));
     }
   }
 
@@ -1543,7 +1543,7 @@ void NewsTabWidget::loadNewspaper(int refresh)
       const QString source = byteArray.isEmpty() ? QStringLiteral("qrc:/icons/feed-default")
           : QStringLiteral("data:image/png;base64,") + QString::fromLatin1(byteArray);
       const QString iconHtml = QStringLiteral("<img width='16' height='16' class='%1' src=\"%2\"/>")
-          .arg(ArticleLinks::iconClass(), source);
+          .arg(ArticleLinks::iconClass(), escapeHtmlAttr(source));
       feedIconIt = feedIconHtmlById.insert(feedId, iconHtml);
     }
     const QString &feedImg = feedIconIt.value();

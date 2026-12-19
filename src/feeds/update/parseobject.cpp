@@ -712,28 +712,30 @@ void ParseObject::applyMediaAndBody(const QDomNode &itemNode, ParsedNewsItem &ne
   QString imgUrl = itemNode.namedItem(QStringLiteral("media:thumbnail")).toElement().attribute(QStringLiteral("url"));
   QString community = getCommunity(itemNode.namedItem(QStringLiteral("media:community")));
   const QDomNode nodeContent = itemNode.namedItem(QStringLiteral("media:group"));
+  bool plainMediaDescription = false;
   if (!nodeContent.isNull()) {
-    const QString description = nodeContent.namedItem(QStringLiteral("media:description")).toElement().text();
-    if (description.length() > newsItem.content.length())
+    const QDomElement mediaDescription = nodeContent.namedItem(QStringLiteral("media:description")).toElement();
+    const QString description = mediaDescription.text();
+    if (description.length() > newsItem.content.length()) {
       newsItem.content = description;
-    newsItem.content = fromPlainText(newsItem.content);
+      plainMediaDescription = mediaDescription.attribute(QStringLiteral("type")).compare(
+          QStringLiteral("html"), Qt::CaseInsensitive) != 0;
+    }
     if (imgUrl.isEmpty())
       imgUrl = nodeContent.namedItem(QStringLiteral("media:thumbnail")).toElement().attribute(QStringLiteral("url"));
     if (community.isEmpty())
       community = getCommunity(nodeContent.namedItem(QStringLiteral("media:community")));
   }
-  if (preferContentOverSummary) {
-    // Atom content is the article body; a longer summary must not replace it.
-    if (!newsItem.content.isEmpty())
-      newsItem.description = newsItem.content;
-  } else if (!(newsItem.content.isEmpty() ||
-               (newsItem.description.length() > newsItem.content.length()))) {
-    newsItem.description = newsItem.content;
+  // Compare original lengths before escaping text or inserting line breaks.
+  // Atom content takes precedence even when the summary is longer.
+  if (!newsItem.content.isEmpty() &&
+      (preferContentOverSummary || newsItem.content.length() >= newsItem.description.length())) {
+    newsItem.description = plainMediaDescription ? fromPlainText(newsItem.content) : newsItem.content;
   }
   newsItem.content.clear();
   if (!imgUrl.isEmpty()) {
     newsItem.description = QLatin1String("<p class=\"description\">") + newsItem.description +
-        QLatin1String("</p><img src=\"") + imgUrl + QLatin1String("\" alt=\"image\"/>");
+        QLatin1String("</p><img src=\"") + imgUrl.toHtmlEscaped() + QLatin1String("\" alt=\"image\"/>");
   }
   if (!community.isEmpty())
     newsItem.description += community;
@@ -889,6 +891,7 @@ QString ParseObject::toPlainText(const QString &text)
 
 QString ParseObject::fromPlainText(QString text)
 {
+  text = text.toHtmlEscaped();
   text = text.replace("\r\n", "<br>");
   text = text.replace("\n", "<br>");
   return text;
@@ -905,9 +908,9 @@ QString ParseObject::getCommunity(const QDomNode &nodeContent)
     QString views = nodeContent.namedItem("media:statistics").toElement().attribute("views");
     if (!count.isEmpty())
       community = QString("Count: %1, average: %2, min: %3, max: %4<br>").
-          arg(count).arg(average).arg(min).arg(max);
+          arg(count.toHtmlEscaped(), average.toHtmlEscaped(), min.toHtmlEscaped(), max.toHtmlEscaped());
     if (!views.isEmpty())
-      community += QString("Views: %1").arg(views);
+      community += QString("Views: %1").arg(views.toHtmlEscaped());
     if (!community.isEmpty())
       community = "<p><i>" + community + "</i></p>";
   }
