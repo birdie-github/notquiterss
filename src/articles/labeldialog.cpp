@@ -29,8 +29,12 @@ LabelDialog::LabelDialog(QWidget *parent)
 
   QMenu *iconMenu = new QMenu(this);
   for (int i = 0; i < 6; i++) {
-    iconMenu->addAction(AppIcon::icon(MainWindow::defaultLabelIcon(i)),
-                        MainWindow::trNameLabels().at(i));
+    auto *preset = iconMenu->addAction(AppIcon::icon(MainWindow::defaultLabelIcon(i)),
+                                       MainWindow::trNameLabels().at(i));
+    connect(preset, &QAction::triggered, this, [this, preset]() {
+      icon_ = preset->icon();
+      iconButton_->setIcon(icon_);
+    });
   }
   iconMenu->addSeparator();
   QAction *newIcon = new QAction(tr("Load icon..."), this);
@@ -96,7 +100,6 @@ LabelDialog::LabelDialog(QWidget *parent)
 
   connect(nameEdit_, &QLineEdit::textChanged, this, &LabelDialog::nameEditChanged);
   connect(iconButton_, &QAbstractButton::clicked, iconButton_, &QToolButton::showMenu);
-  connect(iconMenu, &QMenu::triggered, this, &LabelDialog::selectIcon);
   connect(newIcon, &QAction::triggered, this, &LabelDialog::loadIcon);
 }
 
@@ -110,12 +113,6 @@ void LabelDialog::loadData()
 void LabelDialog::nameEditChanged(const QString& text)
 {
   buttonBox->button(QDialogButtonBox::Ok)->setEnabled(!text.isEmpty());
-}
-
-void LabelDialog::selectIcon(QAction *action)
-{
-  icon_ = action->icon();
-  iconButton_->setIcon(action->icon());
 }
 
 void LabelDialog::loadIcon()

@@ -37,7 +37,6 @@ public:
 
 private slots:
   void nameEditChanged(const QString&);
-  void selectIcon(QAction *action);
   void loadIcon();
 
 private:
