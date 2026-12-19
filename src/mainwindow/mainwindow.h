@@ -80,6 +80,7 @@ public:
 
   void loadSettings();
   void saveSettings();
+  void saveArticleLayout() const;
   void updateNewsActionStates(bool hasSelection, bool hasNews, bool hasArticle);
   static const int kColorOptionCount = 23;
   static const int kFontOptionCount = 5;
@@ -514,7 +515,6 @@ private:
   QByteArray trayGeometry_;
   void loadArticleLayout();
   void captureArticleLayout();
-  void saveArticleLayout() const;
   void applyFeedsFilter(bool clicked, bool force);
   void updateFeedActionText();
   void updateSavePageActionText();

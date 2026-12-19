@@ -99,10 +99,11 @@ signals:
   void signalRunUserFilter(int feedId, int filterId);
   void signalSqlQueryExec(const QString &query);
 
-private slots:
-  void commitData(QSessionManager &manager);
-
 private:
+#ifndef QT_NO_SESSIONMANAGER
+  void commitData(QSessionManager &manager);
+  bool committingSession_ = false;
+#endif
   void createSettings();
   bool connectDatabase();
   bool confirmPrerelease();

@@ -42,6 +42,10 @@
 #include <QProcess>
 #include <QThread>
 #include <QDrag>
+#ifndef QT_NO_SESSIONMANAGER
+#include <QScopedValueRollback>
+#include <QSessionManager>
+#endif
 #include "articles/rendering/articlecontent.h"
 
 namespace {
@@ -192,6 +196,10 @@ MainApplication::MainApplication(int &argc, char **argv)
   // still expects currentNewsTab to exist. Signals emitted during restoration
   // are queued to the workers, whose connections are already installed.
   mainWindow_->restoreFeedsOnStartUp();
+#ifndef QT_NO_SESSIONMANAGER
+  connect(this, &QGuiApplication::commitDataRequest, this, &MainApplication::commitData,
+          Qt::DirectConnection);
+#endif
   updateFeeds_->start();
   setProgressSplashScreen(100);
   const qint64 restoreMs = stepTimer.restart();
@@ -394,7 +402,11 @@ void MainApplication::quitApplication()
   }
   QElapsedTimer timer;
   timer.start();
+#ifndef QT_NO_SESSIONMANAGER
+  disconnect(this, &QGuiApplication::commitDataRequest, this, &MainApplication::commitData);
+#endif
   delete mainWindow_;
+  mainWindow_ = nullptr;
   Database::shutdown();
   const qint64 mainWindowMs = timer.restart();
   delete networkManager_;
@@ -409,6 +421,8 @@ void MainApplication::quitApplication()
       "[perf] MainApplication::quitApplication: total=%1 ms (mainWindow+workers=%2, network=%3, cookies=%4, closingWidget=%5)")
       .arg(totalMs).arg(mainWindowMs).arg(netMs).arg(cookiesMs).arg(closingWidgetMs);
 
+  if (!Settings::syncSettings())
+    qWarning() << "Failed to synchronize settings on exit";
   quit();
 }
 
@@ -462,11 +476,55 @@ void MainApplication::reportDatabaseSaveFailure(const QString &error)
   }, Qt::QueuedConnection);
 }
 
+#ifndef QT_NO_SESSIONMANAGER
 void MainApplication::commitData(QSessionManager &manager)
 {
-  manager.release();
-  mainWindow_->quitApp();
+  if (!mainWindow_ || committingSession_) return;
+  QScopedValueRollback<bool> committing(committingSession_, true);
+
+  // The session can continue after this request. Leave normal shutdown alone.
+  if (!isClosing_) {
+    mainWindow_->saveSettings();
+    mainWindow_->saveArticleLayout();
+  }
+
+  QString error;
+  if (storeDBMemory_) {
+    // Use the GUI connection. A queued save may run too late, and waiting
+    // indefinitely for a worker that needs the GUI would deadlock logout.
+    QElapsedTimer wait;
+    wait.start();
+    auto access = Database::tryAccess();
+    while (!access && wait.elapsed() < 2000) {
+      QThread::msleep(10);
+      access = Database::tryAccess();
+    }
+    if (access) {
+      auto db = QSqlDatabase::database(QSqlDatabase::defaultConnection, false);
+      if (!Database::sqliteDBMemFile(db, error) && error.isEmpty())
+        error = tr("Could not save the in-memory database.");
+    } else {
+      error = tr("The in-memory database is busy and could not be saved.");
+    }
+  }
+
+  if (!Settings::syncSettings()) {
+    if (!error.isEmpty()) error += QLatin1Char('\n');
+    error += tr("Could not save application settings.");
+  }
+  if (error.isEmpty()) return;
+
+  qCritical().noquote() << "Session save failed:" << error;
+  if (!manager.allowsErrorInteraction()) return;
+  const auto answer = QMessageBox::critical(nullptr, tr("Session save failed"),
+      tr("Recent changes may be lost. Cancel logout?") + QStringLiteral("\n\n") + error,
+      QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
+  if (answer == QMessageBox::Yes)
+    manager.cancel();
+  else
+    manager.release();
 }
+#endif
 
 bool MainApplication::isPortable() const
 {
