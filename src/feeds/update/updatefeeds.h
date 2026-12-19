@@ -100,6 +100,7 @@ public slots:
   void slotMarkReadCategory(int type, int idLabel);
   void slotIconSave(QString feedUrl, QByteArray faviconData);
   void slotIconSaveById(int feedId, QByteArray faviconData, QString resultKey);
+  void prepareNewsFilter(int feedId, bool folder, quint64 request);
   void slotSqlQueryExec(QString query);
   void slotMarkAllFeedsOld();
   void saveMemoryDatabase();
@@ -109,6 +110,7 @@ public slots:
   void retryQuitApp(const QString &fileName = QString());
 
 signals:
+  void newsFilterReady(int feedId, quint64 request);
   void updateCycleStarted();
   void showProgressBar(int value);
   void scheduledFeedsChecked();

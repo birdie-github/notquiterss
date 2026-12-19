@@ -307,6 +307,7 @@ public slots:
   void slotUpdateStatus(int feedId, bool changed = true);
   void slotScheduledFeedsChecked();
   void setNewsFilter(QAction*, bool clicked = true);
+  void finishNewsFilter(int feedId, quint64 request);
   void slotCloseTab(int index);
   void feedsModelReload(bool checkFilter = false);
   void setStatusFeed(int feedId, QString status);
@@ -344,6 +345,7 @@ signals:
   void signalNextUpdate(bool finish);
   void signalRecountCategoryCounts();
   void signalRecountFeedCounts(int feedId, bool update = true);
+  void prepareNewsFilter(int feedId, bool folder, quint64 request);
   void signalSetFeedRead(int readType, int feedId, int idException, QList<int> idNewsList,
                          bool markAllRead = false, bool markCurrentNewsRead = false);
   void signalPlaySoundNewNews();
@@ -523,7 +525,7 @@ private:
   QTimer quitTimer_;
   QTimer returnFocusAfterLinkTimer_;
 
-  enum class DeferredDatabaseUi { FeedSelection, TabSelection, FeedsReload, NewsRefresh, UnreadNavigation };
+  enum class DeferredDatabaseUi { FeedSelection, TabSelection, FeedsReload, NewsRefresh, UnreadNavigation, NewsFilter };
   void deferDatabaseUi(DeferredDatabaseUi operation, std::function<void()> retry);
   void retryDatabaseUi();
   QTimer databaseUiTimer_;
@@ -558,6 +560,8 @@ private:
   void retranslateStrings();
   void updateTrayWindowActionText();
   void recountFeedCategories(const QList<int> &categoriesList);
+  quint64 newsFilterRequest_ = 0;
+  void applyNewsFilter(QAction *action, bool clicked);
   static QString labelFilter(int labelId);
   QString buildFeedNewsFilter(int feedId, const QAction *filterAction) const;
   // Values 0..3 are the user-configurable actions for ordinary feed opens.

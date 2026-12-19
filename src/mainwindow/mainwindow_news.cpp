@@ -144,27 +144,43 @@ bool MainWindow::openArticleUrl(const QUrl &url)
  *---------------------------------------------------------------------------*/
 void MainWindow::setNewsFilter(QAction* pAct, bool clicked)
 {
-  if (currentNewsTab == nullptr) return;
-  if (currentNewsTab->type_ >= NewsTabWidget::TabTypeDownloads) {
-    filterNewsAll_->setChecked(true);
+  if (!currentNewsTab || currentNewsTab->type_ != NewsTabWidget::TabTypeFeed) return;
+  ++newsFilterRequest_;
+  if (!clicked) {
+    applyNewsFilter(pAct, false);
     return;
   }
 
+  // Queue behind pending read=1 writes from article selection.
+  const int feedId = currentNewsTab->feedId_;
+  emit prepareNewsFilter(feedId, feedsModel_->isFolder(feedsModel_->indexById(feedId)),
+                         newsFilterRequest_);
+}
+
+void MainWindow::finishNewsFilter(int feedId, quint64 request)
+{
+  if (mainApp->isClosing() || request != newsFilterRequest_ || !currentNewsTab ||
+      currentNewsTab->type_ != NewsTabWidget::TabTypeFeed || currentNewsTab->feedId_ != feedId)
+    return;
+
+  auto databaseAccess = Database::tryAccess();
+  if (!databaseAccess.owns_lock()) {
+    deferDatabaseUi(DeferredDatabaseUi::NewsFilter, [this, feedId, request] {
+      finishNewsFilter(feedId, request);
+    });
+    return;
+  }
+  if (auto *action = newsFilterGroup_->checkedAction())
+    applyNewsFilter(action, true);
+}
+
+void MainWindow::applyNewsFilter(QAction *pAct, bool clicked)
+{
   QModelIndex index = newsView_->currentIndex();
   int feedId = currentNewsTab->feedId_;
   int newsId = newsModel_->index(
         index.row(), newsModel_->fieldIndex("id")).data(Qt::EditRole).toInt();
 
-  // Hide news has marrked "Read"
-  // read=1 - show regardless of filter
-  // read=2 - don't display at all
-  if (clicked) {
-    QString qStr = QString("UPDATE news SET read=2 WHERE feedId='%1' AND read=1").
-        arg(feedId);
-    mainApp->sqlQueryExec(qStr);
-  }
-
-  // Create filter for category or for feed and apply selected news filter
   currentNewsTab->feedFilterStr_ = buildFeedNewsFilter(feedId, pAct);
 
   // ... add filter from "search"

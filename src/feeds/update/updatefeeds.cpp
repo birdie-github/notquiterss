@@ -267,6 +267,8 @@ UpdateFeeds::UpdateFeeds(QObject *parent, bool addFeed)
     connect(feedWindow, &MainWindow::signalSetFeedsFilter,
             updateObject_, &UpdateObject::signalSetFeedsFilter);
 
+    connect(feedWindow, &MainWindow::prepareNewsFilter, updateObject_, &UpdateObject::prepareNewsFilter);
+    connect(updateObject_, &UpdateObject::newsFilterReady, feedWindow, &MainWindow::finishNewsFilter);
     connect(mainApp, &MainApplication::signalSqlQueryExec, updateObject_, &UpdateObject::slotSqlQueryExec);
     connect(mainApp, &MainApplication::signalRunUserFilter, parseObject_, &ParseObject::runUserFilter);
     connect(parseObject_, &ParseObject::signalUserFilterApplied,
@@ -1006,6 +1008,23 @@ QString UpdateObject::saveFeedIcon(int feedId, const QByteArray &faviconData, co
 
   emit signalIconUpdate(feedId, faviconData);
   return {};
+}
+
+void UpdateObject::prepareNewsFilter(int feedId, bool folder, quint64 request)
+{
+  {
+    auto databaseAccess = Database::backgroundAccess();
+    QString error;
+    const QString scope = folder ? getIdFeedsString(feedId, error)
+                                 : QStringLiteral("feedId=%1").arg(feedId);
+    QSqlQuery query(db_);
+    if (scope.isEmpty())
+      qWarning() << "Cannot determine article filter scope:" << error;
+    else if (!query.exec(QStringLiteral("UPDATE news SET read=2 WHERE read=1 AND (%1)").arg(scope)))
+      qWarning() << "Cannot finalize temporarily read articles:" << query.lastError();
+  }
+  // Even on failure, display the selected filter against the committed state.
+  emit newsFilterReady(feedId, request);
 }
 
 void UpdateObject::slotSqlQueryExec(QString query)
