@@ -136,8 +136,14 @@ bool ShortcutsSettingsPage::eventFilter(QObject *obj, QEvent *event)
       if (!index.isValid() || keyEvent->key() == Qt::Key_unknown || !keyEvent->key()) return true;
       const auto key = keyEvent->key() == Qt::Key_Backtab
           ? Qt::Key_Tab : static_cast<Qt::Key>(keyEvent->key());
-      const auto modifiers = keyEvent->modifiers() &
+      auto modifiers = keyEvent->modifiers() &
           (Qt::ShiftModifier | Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier | Qt::KeypadModifier);
+#ifdef Q_OS_MACOS
+      // macOS reports even dedicated arrow keys as keypad keys.
+      if (key == Qt::Key_Up || key == Qt::Key_Down ||
+          key == Qt::Key_Left || key == Qt::Key_Right)
+        modifiers &= ~Qt::KeypadModifier;
+#endif
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
       const QKeySequence sequence(QKeyCombination(modifiers, key));
 #else
