@@ -42,6 +42,9 @@ struct UserData
   int parid;
   int rowInParent;
   QSqlRecord record;
+  mutable bool statusDecoded = false;
+  mutable bool updating = false;
+  mutable bool warning = false;
   mutable bool iconDecoded = false;
   mutable QImage customIconImage;
   mutable QPixmap customIconPixmap;
@@ -98,6 +101,7 @@ public slots:
   void refresh();
 
 private:
+  void ensureStatusDecoded(const UserData *userData) const;
   void ensureIconDecoded(const UserData *userData) const;
   mutable bool disabledCountsDirty_ = true;
   mutable QHash<int, QPair<int, int>> disabledCounts_;
@@ -110,6 +114,7 @@ private:
   int indexId_;
   int indexParid_;
   int indexImage_;
+  int indexStatus_ = -1;
 
   QHash<int, QVector<UserData*>> childrenByParent_;
   QHash<int, UserData*> userDataList_;

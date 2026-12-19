@@ -70,6 +70,7 @@ void FeedsModel::refresh()
   indexId_ = baseRecord.indexOf("id");
   indexParid_ = baseRecord.indexOf("parentId");
   indexImage_ = baseRecord.indexOf("image");
+  indexStatus_ = baseRecord.indexOf("status");
   for (int i = 0; i < baseRecord.count(); i++) {
     columnsList_[i] = i;
   }
@@ -158,7 +159,7 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
     if (!proxy || !view_->selectionModel()) return false;
     const QModelIndex current = proxy->mapToSource(view_->currentIndex());
     return index.row() == current.row() && index.parent() == current.parent() &&
-           !view_->selectionModel()->selectedRows(0).isEmpty();
+           view_->selectionModel()->hasSelection();
   };
 
   if (role == Qt::FontRole) {
@@ -221,39 +222,21 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
         return folderIcon;
       } else {
         const UserData *userData = static_cast<const UserData*>(index.internalPointer());
-        const QString strStatus = indexSibling(index, "status").data(Qt::EditRole).toString();
-        const int statusCode = strStatus.section(QLatin1Char(' '), 0, 0).toInt();
-
-        if (!defaultIconFeeds_) {
-          ensureIconDecoded(userData);
-          if (!userData->customIconPixmap.isNull()) {
-            if (statusCode == 0)
-              return userData->customIconPixmap;
-
-            QImage resultImage = userData->customIconImage;
-            QImage image;
-            if (statusCode == 1)
-              image.load(AppIcon::imagePath(":/icons/feed-update-overlay"));
-            QPainter resultPainter(&resultImage);
-            resultPainter.setCompositionMode(QPainter::CompositionMode_SourceOver);
-            resultPainter.drawImage(0, 0, image);
-            resultPainter.end();
-            return resultImage;
-          }
-        }
-        if (statusCode == 0) {
+        ensureStatusDecoded(userData);
+        if (!defaultIconFeeds_) ensureIconDecoded(userData);
+        const bool custom = !defaultIconFeeds_ && !userData->customIconPixmap.isNull();
+        if (!userData->updating) {
+          if (custom) return userData->customIconPixmap;
           static const QIcon defaultFeedIcon = AppIcon::icon(QStringLiteral(":/icons/feed-default"));
           return defaultFeedIcon;
         }
-        QImage resultImage(AppIcon::imagePath(":/icons/feed-default"));
-        QImage image;
-        if (statusCode == 1)
-          image.load(AppIcon::imagePath(":/icons/feed-update-overlay"));
 
-        QPainter resultPainter(&resultImage);
-        resultPainter.setCompositionMode(QPainter::CompositionMode_SourceOver);
-        resultPainter.drawImage(0, 0, image);
-        resultPainter.end();
+        static const QImage overlay(AppIcon::imagePath(QStringLiteral(":/icons/feed-update-overlay")));
+        static const QImage defaultImage(AppIcon::imagePath(QStringLiteral(":/icons/feed-default")));
+        QImage resultImage = custom ? userData->customIconImage : defaultImage;
+        QPainter painter(&resultImage);
+        painter.drawImage(0, 0, overlay);
+        painter.end();
         return resultImage;
       }
     }
@@ -265,9 +248,12 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
   } else if (role == FeedHealth::DisabledRole) {
     return index.column() == indexColumnOf("text") && updatesDisabled(index);
   } else if (role == FeedHealth::WarningRole) {
-    return index.column() == indexColumnOf("text") && !isFolder(index) &&
-        !indexSibling(index, "disableUpdate").data(Qt::EditRole).toBool() &&
-        FeedHealth::read(indexSibling(index, "status").data(Qt::EditRole).toString()).warning;
+    if (index.column() != indexColumnOf("text") || isFolder(index) ||
+        indexSibling(index, "disableUpdate").data(Qt::EditRole).toBool())
+      return false;
+    const auto *userData = static_cast<const UserData *>(index.internalPointer());
+    ensureStatusDecoded(userData);
+    return userData->warning;
   } else if (role == Qt::ToolTipRole) {
     if (indexColumnOf("text") == index.column()) {
       QString title = index.data(Qt::EditRole).toString();
@@ -327,6 +313,7 @@ bool FeedsModel::setData(const QModelIndex &index, const QVariant &value, int)
     userData->customIconPixmap = QPixmap();
   }
   record->setValue(field, value);
+  if (field == indexStatus_) userData->statusDecoded = false;
   if (affectsDisabled) {
     const int lastCol = qMax(0, columnsList_.count() - 1);
     emit dataChanged(this->index(index.row(), 0, index.parent()),
@@ -403,6 +390,15 @@ void FeedsModel::setView(QTreeView *view)
 QVariant FeedsModel::dataField(const QModelIndex &index, const QString &fieldName) const
 {
   return indexSibling(index, fieldName).data(Qt::EditRole);
+}
+
+void FeedsModel::ensureStatusDecoded(const UserData *userData) const
+{
+  if (userData->statusDecoded) return;
+  const QString status = userData->record.value(indexStatus_).toString();
+  userData->updating = status.section(QLatin1Char(' '), 0, 0).toInt() == 1;
+  userData->warning = FeedHealth::read(status).warning;
+  userData->statusDecoded = true;
 }
 
 void FeedsModel::ensureIconDecoded(const UserData *userData) const
