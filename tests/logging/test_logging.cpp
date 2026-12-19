@@ -81,6 +81,32 @@ private slots:
     QVERIFY(!CommandLine::parse({"reader", "--", "--debug"}).debug);
     QVERIFY(!CommandLine::parse({"reader", "feed:https://example.org/\n--exit"}).error.isEmpty());
   }
+  void logFileLimit()
+  {
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    QFile file(directory.filePath("debug.log"));
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    QVERIFY(file.resize(qint64(maxLogFileSize) - 1));
+    file.close();
+
+    LogFile::configure(file.fileName(), true, true);
+    LogFile::msgHandler(QtInfoMsg, {}, "cross limit");
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    QVERIFY(file.readAll().endsWith("cross limit\n"));
+    file.close();
+
+    LogFile::msgHandler(QtInfoMsg, {}, "after reset");
+    LogFile::msgHandler(QtInfoMsg, {}, "still appending");
+    LogFile::configure(QString(), false, true);
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    const QByteArray contents = file.readAll();
+    QCOMPARE(int(contents.count('\n')), 2);
+    QVERIFY(contents.contains("after reset"));
+    QVERIFY(contents.endsWith("still appending\n"));
+    QVERIFY(contents.size() < 1024);
+  }
+
   void loggingSinks()
   {
     QTemporaryDir directory;
@@ -132,6 +158,7 @@ private slots:
     }
     QVERIFY(file.open(QIODevice::ReadOnly));
     const QByteArray persisted = file.readAll();
+    QVERIFY(persisted.startsWith(original));
     QVERIFY(persisted.contains("both sinks"));
     QVERIFY(persisted.contains("https://example.org/feed"));
     for (const QByteArray &secret : {QByteArray("alice"), QByteArray("password"),

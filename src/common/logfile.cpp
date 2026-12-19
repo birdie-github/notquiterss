@@ -36,7 +36,7 @@ LogFile::LogFile()
 namespace {
 struct LogState {
   QMutex mutex;
-  QString fileName;
+  QFile file;
   bool fileEnabled = true;
   bool consoleEnabled = false;
   bool suppressDebug = true;
@@ -55,7 +55,8 @@ void LogFile::configure(const QString &fileName, bool enabled, bool suppressDebu
 {
   auto &state = logState();
   QMutexLocker lock(&state.mutex);
-  state.fileName = fileName;
+  state.file.close();
+  state.file.setFileName(fileName);
   state.fileEnabled = enabled;
   state.suppressDebug = suppressDebug;
 }
@@ -108,6 +109,7 @@ void LogFile::setFileLoggingEnabled(bool enabled)
   auto &state = logState();
   QMutexLocker lock(&state.mutex);
   state.fileEnabled = enabled;
+  if (!enabled) state.file.close();
 }
 
 QString LogFile::urlForLog(const QUrl &url)
@@ -156,14 +158,20 @@ void LogFile::msgHandler(QtMsgType type, const QMessageLogContext &, const QStri
     std::fwrite(line.constData(), 1, size_t(line.size()), stderr);
     std::fflush(stderr);
   }
-  if (!state.fileEnabled || state.fileName.isEmpty()) return;
-  QFile file(state.fileName);
-  QIODevice::OpenMode mode = QIODevice::WriteOnly;
-  if (file.exists() && file.size() < qint64(maxLogFileSize)) mode |= QIODevice::Append;
-  if (file.open(mode)) {
-    file.write(line);
-    file.flush();
+  if (!state.fileEnabled) return;
+  QFile &file = state.file;
+  if (!file.isOpen() && (file.fileName().isEmpty() ||
+                         !file.open(QIODevice::WriteOnly | QIODevice::Append)))
+    return;
+
+  // Append starts at EOF. Use the tracked position instead of querying the
+  // filesystem for every line, and reset before the next line as before.
+  if (file.pos() >= qint64(maxLogFileSize) && !file.resize(0)) {
+    file.close();
+    return;
   }
+  // Keep crash diagnostics visible and retry on the next message after errors.
+  if (file.write(line) != line.size() || !file.flush()) file.close();
   // Returning from a QtFatalMsg handler lets Qt perform its normal fatal abort.
 }
 
@@ -173,7 +181,7 @@ void LogFile::showLocation()
   {
     auto &state = logState();
     QMutexLocker lock(&state.mutex);
-    fileName = state.fileName;
+    fileName = state.file.fileName();
   }
   FileManager::showFile(fileName);
 }
