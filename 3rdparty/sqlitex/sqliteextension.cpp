@@ -30,6 +30,7 @@
 
 #include <QCollator>
 #include <QLocale>
+#include <climits>
 
 static int localeCompare( void* /*arg*/, int len1, const void* data1, int len2, const void* data2 )
 {
@@ -55,15 +56,14 @@ static int nocaseCompare( void* /*arg*/, int len1, const void* data1, int len2, 
 
 static void regexpFunction( sqlite3_context* context, int /*argc*/, sqlite3_value** argv )
 {
-  int len1 = sqlite3_value_bytes16( argv[ 0 ] );
   const void* data1 = sqlite3_value_text16( argv[ 0 ] );
-  int len2 = sqlite3_value_bytes16( argv[ 1 ] );
+  int len1 = sqlite3_value_bytes16( argv[ 0 ] );
   const void* data2 = sqlite3_value_text16( argv[ 1 ] );
+  int len2 = sqlite3_value_bytes16( argv[ 1 ] );
 
   if ( !data1 || !data2 )
     return;
 
-  // do not use fromRawData for pattern string because it may be cached internally by the regexp engine
   QString string1 = QString::fromRawData( reinterpret_cast<const QChar*>( data1 ), len1 / sizeof( QChar ) );
   QString string2 = QString::fromRawData( reinterpret_cast<const QChar*>( data2 ), len2 / sizeof( QChar ) );
 
@@ -76,15 +76,19 @@ static void regexpFunction( sqlite3_context* context, int /*argc*/, sqlite3_valu
 
 static void upperFunction(sqlite3_context* context, int /*argc*/, sqlite3_value** argv)
 {
-  int len = sqlite3_value_bytes16(argv[0]);
   const void* data = sqlite3_value_text16(argv[0]);
+  int len = sqlite3_value_bytes16(argv[0]);
 
   if (!data) return;
 
   QString string = QString::fromRawData(reinterpret_cast<const QChar*>(data), len/sizeof(QChar));
   string = string.toUpper();
 
-  sqlite3_result_text16(context, string.data(), -1, SQLITE_TRANSIENT);
+  if (string.size() > INT_MAX / int(sizeof(QChar))) {
+    sqlite3_result_error_toobig(context);
+    return;
+  }
+  sqlite3_result_text16(context, string.utf16(), int(string.size() * sizeof(QChar)), SQLITE_TRANSIENT);
 }
 
 void installSQLiteExtension( sqlite3* db )

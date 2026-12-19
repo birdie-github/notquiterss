@@ -107,8 +107,8 @@ QString fingerprint(sqlite3 *db, QString &error)
       field("row");
       for (int i = 0; i < sqlite3_column_count(rows); ++i) {
         field(QByteArray::number(sqlite3_column_type(rows, i)));
-        field(QByteArray(static_cast<const char *>(sqlite3_column_blob(rows, i)),
-                         sqlite3_column_bytes(rows, i)));
+        const auto *data = static_cast<const char *>(sqlite3_column_blob(rows, i));
+        field(QByteArray(data, sqlite3_column_bytes(rows, i)));
       }
     }
     if (rowRc != SQLITE_DONE) error = sqlError(db);

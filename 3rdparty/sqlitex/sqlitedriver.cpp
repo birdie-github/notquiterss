@@ -21,6 +21,7 @@
 **************************************************************************/
 
 #include "sqlitedriver.h"
+#include <cstdint>
 #include <utility>
 
 #include "sqliteextension.h"
@@ -244,11 +245,11 @@ bool SQLiteResultPrivate::fetchNext(SqlCachedResult::ValueCache &values, int idx
       return true;
     for (i = 0; i < rInf.count(); ++i) {
       switch (sqlite3_column_type(stmt, i)) {
-      case SQLITE_BLOB:
-        values[i + idx] = QByteArray(static_cast<const char *>(
-                                       sqlite3_column_blob(stmt, i)),
-                                     sqlite3_column_bytes(stmt, i));
+      case SQLITE_BLOB: {
+        const auto *data = static_cast<const char *>(sqlite3_column_blob(stmt, i));
+        values[i + idx] = QByteArray(data, sqlite3_column_bytes(stmt, i));
         break;
+      }
       case SQLITE_INTEGER:
         values[i + idx] = sqlite3_column_int64(stmt, i);
         break;
@@ -274,11 +275,11 @@ bool SQLiteResultPrivate::fetchNext(SqlCachedResult::ValueCache &values, int idx
         values[i + idx] = QVariant(QVariant::String);
 #endif
         break;
-      default:
-        values[i + idx] = QString(reinterpret_cast<const QChar *>(
-                                    sqlite3_column_text16(stmt, i)),
-                                  sqlite3_column_bytes16(stmt, i) / sizeof(QChar));
+      default: {
+        const auto *text = static_cast<const QChar *>(sqlite3_column_text16(stmt, i));
+        values[i + idx] = QString(text, sqlite3_column_bytes16(stmt, i) / sizeof(QChar));
         break;
+      }
       }
     }
     return true;
@@ -420,9 +421,13 @@ bool SQLiteResult::exec()
           res = sqlite3_bind_blob(d->stmt, i + 1, ba->constData(),
                                   ba->size(), SQLITE_TRANSIENT);
           break; }
+        case QMetaType::Bool:
+        case QMetaType::Short:
+        case QMetaType::UShort:
         case QMetaType::Int:
           res = sqlite3_bind_int(d->stmt, i + 1, value.toInt());
           break;
+        case QMetaType::Float:
         case QMetaType::Double:
           res = sqlite3_bind_double(d->stmt, i + 1, value.toDouble());
           break;
@@ -435,6 +440,15 @@ bool SQLiteResult::exec()
           res = sqlite3_bind_text16(d->stmt, i + 1, str->utf16(),
                                     (str->size()) * sizeof(QChar), SQLITE_TRANSIENT);
           break; }
+        case QMetaType::ULongLong: {
+          const qulonglong number = value.toULongLong();
+          if (number <= INT64_MAX) {
+            res = sqlite3_bind_int64(d->stmt, i + 1, static_cast<sqlite3_int64>(number));
+            break;
+          }
+          // Keep the decimal text binding for values outside SQLite's signed range.
+          [[fallthrough]];
+        }
         default: {
           QString str = value.toString();
           // SQLITE_TRANSIENT makes sure that sqlite buffers the data
@@ -538,6 +552,8 @@ SQLiteDriver::SQLiteDriver(sqlite3 *connection, QObject *parent)
 
 SQLiteDriver::~SQLiteDriver()
 {
+  if (isOpen())
+    close();
   delete d;
 }
 
@@ -603,7 +619,8 @@ bool SQLiteDriver::open(const QString & db, const QString &, const QString &, co
   openMode |= sharedCache ? SQLITE_OPEN_SHAREDCACHE : SQLITE_OPEN_PRIVATECACHE;
   if (uri) openMode |= SQLITE_OPEN_URI;
 
-  if (sqlite3_open_v2(db.toUtf8().constData(), &d->access, openMode, nullptr) == SQLITE_OK) {
+  const int rc = sqlite3_open_v2(db.toUtf8().constData(), &d->access, openMode, nullptr);
+  if (rc == SQLITE_OK) {
     sqlite3_busy_timeout(d->access, timeOut);
 #if defined(SQLITEDRIVER_DEBUG)
     sqlite3_trace(d->access, trace, nullptr);
@@ -614,7 +631,9 @@ bool SQLiteDriver::open(const QString & db, const QString &, const QString &, co
     return true;
   } else {
     setLastError(qMakeError(d->access, tr("Error opening database"),
-                            QSqlError::ConnectionError));
+                            QSqlError::ConnectionError, rc));
+    sqlite3_close_v2(d->access);
+    d->access = nullptr;
     setOpenError(true);
     return false;
   }
@@ -627,10 +646,15 @@ void SQLiteDriver::close()
     for (SQLiteResult *result : std::as_const(d->results))
       result->d->finalize();
 
-    if (sqlite3_close(d->access) != SQLITE_OK)
+    const int rc = sqlite3_close(d->access);
+    if (rc != SQLITE_OK) {
       setLastError(qMakeError(d->access, tr("Error closing database"),
-                              QSqlError::ConnectionError));
-    d->access = 0;
+                              QSqlError::ConnectionError, rc));
+      // Let SQLite release the connection when remaining native resources are freed.
+      if (rc == SQLITE_BUSY)
+        sqlite3_close_v2(d->access);
+    }
+    d->access = nullptr;
     setOpen(false);
     setOpenError(false);
   }
