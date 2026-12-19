@@ -766,20 +766,8 @@ void MainWindow::showOptionDlg(int index)
       optionsDialog_->labelsPage() && !optionsDialog_->labelsPage()->modifiedIds().isEmpty()) {
     QTreeWidgetItem *labelTreeItem = categoriesTree_->topLevelItem(CategoriesTreeWidget::LabelsItem);
 
-    bool closeTab = true;
-    int indexTab = -1;
-    int tabLabelId = -1;
-    for (int i = 0; i < stackedWidget_->count(); i++) {
-      NewsTabWidget *widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(i));
-      if (widget->type_ == NewsTabWidget::TabTypeLabel) {
-        indexTab = i;
-        tabLabelId = widget->labelId_;
-        break;
-      }
-    }
-
     QSqlQuery q;
-    // Keep the previous tree and tab if the post-commit reload fails.
+    // Keep the previous tree and tabs if the post-commit reload fails.
     QList<QTreeWidgetItem *> children;
     const auto defaults = nameLabels();
     const auto translated = trNameLabels();
@@ -809,23 +797,38 @@ void MainWindow::showOptionDlg(int index)
     if (!loaded || q.lastError().isValid()) {
       qWarning() << "Cannot refresh labels:" << q.lastError();
       qDeleteAll(children);
-      closeTab = false;
     } else {
       qDeleteAll(labelTreeItem->takeChildren());
       labelTreeItem->addChildren(children);
-      if (auto *child = categoriesTree_->getLabelItem(tabLabelId); indexTab >= 0 && child) {
-        closeTab = false;
-        auto *widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(indexTab));
-        widget->newsIconTitle_->setPixmap(child->icon(0).pixmap(16, 16));
-        widget->setTextTab(child->text(0));
+
+      // Closing a tab shifts all higher indexes.
+      for (int i = stackedWidget_->count() - 1; i >= 0; --i) {
+        auto *widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(i));
+        if (widget->type_ != NewsTabWidget::TabTypeLabel) continue;
+
+        auto *item = widget->labelId_ == 0 ? labelTreeItem : categoriesTree_->getLabelItem(widget->labelId_);
+        if (!item) {
+          if (i != TAB_WIDGET_PERMANENT) {
+            slotCloseTab(i);
+            continue;
+          }
+          // The permanent tab stays open and shows all labeled articles.
+          item = labelTreeItem;
+          widget->labelId_ = 0;
+          widget->categoryFilterStr_ = labelFilter(0);
+          QString filter = widget->categoryFilterStr_;
+          widget->appendSearchFilter(filter);
+          widget->newsModel_->setFilter(filter);
+        }
+        widget->newsIconTitle_->setPixmap(item->icon(0).pixmap(16, 16));
+        widget->setTextTab(item->text(0));
+        if (widget == currentNewsTab) {
+          categoriesTree_->setCurrentItem(item);
+          if (widget->labelId_ == 0)
+            slotUpdateNews(NewsTabWidget::RefreshWithPos);
+        }
       }
       recountCategoryCounts();
-    }
-    if (closeTab && (indexTab > 0) && (tabLabelId > 0)) {
-      slotCloseTab(indexTab);
-    }
-    if ((tabBar_->currentIndex() == indexTab) && (indexTab > 0) && (tabLabelId == 0)) {
-      slotUpdateNews(NewsTabWidget::RefreshWithPos);
     }
   }
 

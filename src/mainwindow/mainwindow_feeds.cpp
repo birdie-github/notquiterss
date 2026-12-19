@@ -1489,14 +1489,7 @@ void MainWindow::slotCategoriesClicked(QTreeWidgetItem *item, int, bool createTa
       currentNewsTab->categoryFilterStr_ = "feedId > 0 AND deleted = 1";
       break;
     case NewsTabWidget::TabTypeLabel:
-      if (currentNewsTab->labelId_ != 0) {
-        currentNewsTab->categoryFilterStr_ =
-            QString("feedId > 0 AND deleted = 0 AND label LIKE '%,%1,%'").
-            arg(currentNewsTab->labelId_);
-      } else {
-        currentNewsTab->categoryFilterStr_ =
-            QString("feedId > 0 AND deleted = 0 AND label!='' AND label!=','");
-      }
+      currentNewsTab->categoryFilterStr_ = labelFilter(currentNewsTab->labelId_);
       break;
     }
     // ... add filter from "search"
@@ -1726,4 +1719,11 @@ void MainWindow::requestDefaultFeedIcons()
     const QString website = feed.websiteUrl.isEmpty() ? feed.feedUrl : feed.websiteUrl;
     emit faviconRequestUrl(website, feed.feedUrl);
   }
+}
+
+QString MainWindow::labelFilter(int labelId)
+{
+  if (labelId == 0)
+    return QStringLiteral("feedId > 0 AND deleted = 0 AND label!='' AND label!=','");
+  return QStringLiteral("feedId > 0 AND deleted = 0 AND label LIKE '%,%1,%'").arg(labelId);
 }

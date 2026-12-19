@@ -558,6 +558,7 @@ private:
   void retranslateStrings();
   void updateTrayWindowActionText();
   void recountFeedCategories(const QList<int> &categoriesList);
+  static QString labelFilter(int labelId);
   QString buildFeedNewsFilter(int feedId, const QAction *filterAction) const;
   int selectArticleOnOpen(NewsTabWidget *tab, int currentNewsId);
   void creatFeedTab(int feedId, int feedParId);
