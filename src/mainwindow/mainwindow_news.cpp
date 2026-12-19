@@ -588,7 +588,7 @@ void MainWindow::creatFeedTab(int feedId, int feedParId)
         widget->newsModel_->fetchMore();
     }
 
-    currentNewsTab->loadNewspaper();
+    widget->loadNewspaper();
 
     // focus feed has displayed before
     const int newsRow = selectArticleOnOpen(widget, newsIdCur);

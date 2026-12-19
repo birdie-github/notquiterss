@@ -525,7 +525,6 @@ const MainWindow::UiBindings::ShortcutSpec MainWindow::UiBindings::kShortcuts[] 
   { &MainWindow::prevFolderAct_,            nullptr },
   { &MainWindow::importFeedsAct_,           nullptr },
   { &MainWindow::exportFeedsAct_,           nullptr },
-  { &MainWindow::createBackupAct_,          nullptr },
   { &MainWindow::autoLoadImagesToggle_,     nullptr },
   { &MainWindow::markAllFeedsRead_,         nullptr },
   { &MainWindow::markFeedRead_,             nullptr },
