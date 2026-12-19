@@ -764,7 +764,7 @@ bool UpdateObject::addFeedInQueue(int feedId, const QString &feedUrl,
     if (auth == 1) {
       CredentialStore::Credentials creds;
       if (CredentialStore::load(db_, CredentialScope::feed(QUrl(feedUrl)), creds)) {
-        userInfo = QStringLiteral("%1:%2").arg(creds.username, creds.password);
+        userInfo = CredentialScope::encodedUserInfo(creds.username, creds.password);
       }
     }
     announceFeedProgress(feedId);

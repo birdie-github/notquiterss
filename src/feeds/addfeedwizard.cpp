@@ -353,7 +353,7 @@ void AddFeedWizard::addFeed()
     showProgressBar();
 
     const QString credentials = authentication_->isChecked()
-        ? QString("%1:%2").arg(user_->text(), pass_->text()) : QString();
+        ? CredentialScope::encodedUserInfo(user_->text(), pass_->text()) : QString();
     emit signalRequestUrl(0, feedUrlString_, QDateTime(), credentials);
   }
 }

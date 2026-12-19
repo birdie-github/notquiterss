@@ -41,6 +41,15 @@ inline QString feed(const QUrl &url)
   return QStringLiteral("feed-auth:") + endpoint.toString(QUrl::FullyEncoded);
 }
 
+// The request queue carries one encoded user-info component.
+inline QString encodedUserInfo(const QString &username, const QString &password)
+{
+  QUrl url;
+  url.setUserName(username, QUrl::DecodedMode);
+  url.setPassword(password, QUrl::DecodedMode);
+  return url.userInfo(QUrl::FullyEncoded);
+}
+
 inline QUrl redirectTarget(const QUrl &source, const QUrl &location)
 {
   QUrl target = source.resolved(location);

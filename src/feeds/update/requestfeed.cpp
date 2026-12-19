@@ -131,7 +131,7 @@ void RequestFeed::requestTrackedUrl(int id, QString urlString, QDateTime date,
 
         QUrl getUrl = QUrl::fromEncoded(urlString.toUtf8());
         if (!userInfo.isEmpty()) {
-          getUrl.setUserInfo(userInfo);
+          getUrl.setUserInfo(userInfo, QUrl::StrictMode);
         }
 
         qDebug() << "getQueuedUrl() >>" << LogFile::urlForLog(QUrl(urlString))

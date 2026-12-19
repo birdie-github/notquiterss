@@ -48,6 +48,19 @@ private slots:
              CredentialScope::server(QUrl("https://[::1]:443/other"), "r"));
   }
 
+  void literalFeedCredentials()
+  {
+    const QString username = QStringLiteral("user%41:name");
+    const QString password = QStringLiteral("p%2F:ss@100%#?");
+    QUrl source("https://example.org/feed");
+    source.setUserInfo(CredentialScope::encodedUserInfo(username, password), QUrl::StrictMode);
+    const QUrl redirected = CredentialScope::redirectTarget(source, QUrl("#section"));
+    for (const QUrl &url : {source, redirected}) {
+      QCOMPARE(url.userName(QUrl::FullyDecoded), username);
+      QCOMPARE(url.password(QUrl::FullyDecoded), password);
+    }
+  }
+
   void redirectCredentialScope()
   {
     const QUrl source("https://alice:secret@example.org/feed?account=one");
