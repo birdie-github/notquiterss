@@ -88,7 +88,5 @@ QNetworkReply* NetworkManagerProxy::createRequest(QNetworkAccessManager::Operati
 
 void NetworkManagerProxy::disconnectObjects()
 {
-
-  disconnect(this);
   disconnect(mainApp->networkManager());
 }

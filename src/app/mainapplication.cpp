@@ -178,10 +178,7 @@ MainApplication::MainApplication(int &argc, char **argv)
   const qint64 mainWindowMs = stepTimer.restart();
   setProgressSplashScreen(60);
 
-  // Worker NetworkManagers forward authentication requests to the primary
-  // manager with BlockingQueuedConnection.  Construct the shared network
-  // objects here, on the GUI thread, before any feed worker can reference
-  // them.
+  // Initialize shared network objects on the GUI thread before starting workers.
   networkManager();
 
   updateFeeds_ = new UpdateFeeds(mainWindow_);

@@ -289,6 +289,7 @@ UpdateFeeds::UpdateFeeds(QObject *parent, bool addFeed)
     connect(this, &UpdateFeeds::signalSaveMemoryDatabase, updateObject_, &UpdateObject::saveMemoryDatabase);
 
     faviconObject_->moveToThread(getFaviconThread_);
+    connect(getFaviconThread_, &QThread::finished, faviconObject_, &QObject::deleteLater);
   }
 
   requestFeed_->moveToThread(getFeedThread_);
@@ -312,13 +313,13 @@ void UpdateFeeds::start()
 UpdateFeeds::~UpdateFeeds()
 {
   if (!addFeed_) {
-    faviconObject_->deleteLater();
-
+    getFaviconThread_->requestInterruption();
     getFaviconThread_->exit();
     getFaviconThread_->wait();
     delete getFaviconThread_;
   }
 
+  getFeedThread_->requestInterruption();
   getFeedThread_->exit();
   getFeedThread_->wait();
   delete getFeedThread_;
@@ -335,12 +336,14 @@ void UpdateFeeds::disconnectObjects()
     updateObject_->disconnect(updateObject_);
     updateObject_->disconnect(parseObject_);
     updateObject_->disconnect(requestFeed_);
+    requestFeed_->disconnect(updateObject_);
     updateObject_->disconnect(parent());
+    faviconObject_->disconnect(parent());
     faviconObject_->disconnectObjects();
   }
 
-  requestFeed_->disconnectObjects();
   requestFeed_->disconnect(parent());
+  requestFeed_->disconnectObjects();
   parseObject_->disconnectObjects();
 }
 

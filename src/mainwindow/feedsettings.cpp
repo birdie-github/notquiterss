@@ -459,8 +459,7 @@ void MainWindow::showBulkFeedSettings()
 
   dialog.exec();
 
-  QMetaObject::invokeMethod(faviconWorker, &FaviconObject::disconnectObjects,
-                            Qt::BlockingQueuedConnection);
+  faviconThread.requestInterruption();
   faviconThread.quit();
   faviconThread.wait();
 }

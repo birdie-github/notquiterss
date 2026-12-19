@@ -97,17 +97,13 @@ RequestFeed::~RequestFeed()
 
 void RequestFeed::disconnectObjects()
 {
-  // Disconnect outward notifications and self-dispatch immediately. Queued
-  // slot calls may still arrive; the shutdown guards reject them in this thread.
-  QObject::disconnect(this, nullptr, nullptr, nullptr);
   if (QThread::currentThread() != thread()) {
     QMetaObject::invokeMethod(this, [this] { disconnectObjects(); }, Qt::QueuedConnection);
     return;
   }
-  if (queue_->isShuttingDown()) return;
-  queue_->setShuttingDown(true);
-  stopRequest();
-  queue_->disconnectManager(this);
+  disconnect(this);
+  queue_->shutdown(this);
+  activeMeta_.clear();
 }
 
 /** @brief Put URL in request queue

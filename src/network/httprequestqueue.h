@@ -26,7 +26,6 @@ public:
   NetworkManager *ensureNetworkManager();
   NetworkManager *networkManager() const { return networkManager_; }
 
-  void setShuttingDown(bool shuttingDown) { shuttingDown_ = shuttingDown; }
   bool isShuttingDown() const { return shuttingDown_; }
 
   int queuedCount() const { return requestQueue_.count(); }
@@ -51,7 +50,7 @@ public:
   bool markHostIfRateLimited(const QString &host, const QNetworkReply *reply);
 
   void stop(bool detachActive);
-  void disconnectManager(QObject *receiver);
+  void shutdown(QObject *receiver);
 
 private slots:
   void processQueue();

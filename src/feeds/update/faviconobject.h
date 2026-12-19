@@ -33,6 +33,7 @@ class FaviconObject : public QObject
 
 public:
   explicit FaviconObject(QObject *parent = 0);
+  ~FaviconObject() override;
 
   void disconnectObjects();
   static QUrl initialPageUrl(const QString &websiteUrl, const QString &feedUrl);

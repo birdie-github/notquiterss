@@ -24,7 +24,13 @@
 #include "preferences/settings.h"
 #include "authenticationdialog.h"
 
+#include <QAuthenticator>
+#include <QNetworkProxy>
 #include <QNetworkReply>
+#include <QSemaphore>
+#include <QThread>
+#include <atomic>
+#include <memory>
 #include <QSslConfiguration>
 #include <QDirIterator>
 #include <QFile>
@@ -46,19 +52,12 @@ NetworkManager::NetworkManager(bool isThread, QObject *parent, bool isolatedTran
 
   connect(this, &QNetworkAccessManager::sslErrors, this, &NetworkManager::slotSslError);
 
-  if (isThread) {
-    connect(this, &QNetworkAccessManager::authenticationRequired,
-            mainApp->networkManager(), &NetworkManager::slotAuthentication, Qt::BlockingQueuedConnection);
-    connect(this, &QNetworkAccessManager::proxyAuthenticationRequired,
-            mainApp->networkManager(), &NetworkManager::slotProxyAuthentication, Qt::BlockingQueuedConnection);
+  connect(this, &QNetworkAccessManager::authenticationRequired,
+          this, &NetworkManager::slotAuthentication);
+  connect(this, &QNetworkAccessManager::proxyAuthenticationRequired,
+          this, &NetworkManager::slotProxyAuthentication);
 
-  } else {
-    connect(this, &QNetworkAccessManager::authenticationRequired, this, &NetworkManager::slotAuthentication);
-    connect(this, &QNetworkAccessManager::proxyAuthenticationRequired,
-            this, &NetworkManager::slotProxyAuthentication);
-
-    if (!isolatedTransport_) loadSettings();
-  }
+  if (!isThread && !isolatedTransport_) loadSettings();
 }
 
 NetworkManager::~NetworkManager()
@@ -102,30 +101,67 @@ void NetworkManager::loadCertificates()
 
 }
 
+namespace {
+template<typename Endpoint>
+bool promptForCredentials(const Endpoint &endpoint, QAuthenticator *auth)
+{
+  if (mainApp->isClosing()) return false;
+  AuthenticationDialog dialog(endpoint, auth);
+  return dialog.save_->isChecked() || dialog.exec() == QDialog::Accepted;
+}
+
+struct AuthChallenge {
+  QAuthenticator credentials;
+  QSemaphore done;
+  std::atomic_bool cancelled{false};
+  bool accepted = false;
+};
+
+template<typename Endpoint>
+void authenticate(const Endpoint &endpoint, QAuthenticator *auth)
+{
+  QThread *worker = QThread::currentThread();
+  if (worker == mainApp->thread()) {
+    promptForCredentials(endpoint, auth);
+    return;
+  }
+  if (worker->isInterruptionRequested()) return;
+
+  // Qt needs an answer before the signal returns. Only copied challenge
+  // data may outlive this callback if the GUI is joining the worker.
+  auto challenge = std::make_shared<AuthChallenge>();
+  challenge->credentials = *auth;
+  if (!QMetaObject::invokeMethod(mainApp, [challenge, endpoint] {
+    if (!challenge->cancelled.load())
+      challenge->accepted = promptForCredentials(endpoint, &challenge->credentials);
+    challenge->done.release();
+  }, Qt::QueuedConnection)) return;
+
+  while (!challenge->done.tryAcquire(1, 50)) {
+    if (worker->isInterruptionRequested()) {
+      challenge->cancelled.store(true);
+      return;
+    }
+  }
+  if (challenge->accepted) {
+    auth->setUser(challenge->credentials.user());
+    auth->setPassword(challenge->credentials.password());
+  }
+}
+} // namespace
+
 /** @brief Request authentication
  *---------------------------------------------------------------------------*/
 void NetworkManager::slotAuthentication(QNetworkReply *reply, QAuthenticator *auth)
 {
   if (reply->request().attribute(NetworkPolicy::DiscoveryProbe).toBool()) return;
-  AuthenticationDialog *authenticationDialog =
-      new AuthenticationDialog(reply->url(), auth);
-
-  if (!authenticationDialog->save_->isChecked())
-    authenticationDialog->exec();
-
-  delete authenticationDialog;
+  authenticate(reply->url(), auth);
 }
 /** @brief Request proxy authentication
  *---------------------------------------------------------------------------*/
 void NetworkManager::slotProxyAuthentication(const QNetworkProxy &proxy, QAuthenticator *auth)
 {
-  AuthenticationDialog *authenticationDialog =
-      new AuthenticationDialog(proxy, auth);
-
-  if (!authenticationDialog->save_->isChecked())
-    authenticationDialog->exec();
-
-  delete authenticationDialog;
+  authenticate(proxy, auth);
 }
 
 void NetworkManager::slotSslError(QNetworkReply *reply, QList<QSslError> errors)

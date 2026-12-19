@@ -28,6 +28,7 @@
 #include "common/common.h"
 
 #include <QDebug>
+#include <QThread>
 #include <QtSql>
 #include <QRegularExpression>
 #include <QTextDocumentFragment>
@@ -107,12 +108,19 @@ FaviconObject::FaviconObject(QObject *parent)
   setObjectName("faviconObject_");
 }
 
+FaviconObject::~FaviconObject()
+{
+  disconnectObjects();
+}
+
 void FaviconObject::disconnectObjects()
 {
-  queue_->setShuttingDown(true);
-  stopRequest();
-  disconnect(this);
-  queue_->disconnectManager(nullptr);
+  if (QThread::currentThread() != thread()) {
+    QMetaObject::invokeMethod(this, &FaviconObject::disconnectObjects, Qt::QueuedConnection);
+    return;
+  }
+  queue_->shutdown(this);
+  activeMeta_.clear();
 }
 
 void FaviconObject::stopRequest()

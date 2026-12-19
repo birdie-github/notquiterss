@@ -4,6 +4,7 @@
 #include "network/networkmanager.h"
 
 #include <QNetworkReply>
+#include <QThread>
 #include <utility>
 
 HttpRequestQueue::HttpRequestQueue(int dispatchIntervalMs, int maxInFlight,
@@ -114,12 +115,12 @@ void HttpRequestQueue::stop(bool detachActive)
   QQueue<QueuedEntry> queued = std::exchange(requestQueue_, {});
   while (!queued.isEmpty()) {
     const QueuedEntry entry = queued.dequeue();
-    if (entry.onCancel) entry.onCancel();
+    if (!shuttingDown_ && entry.onCancel) entry.onCancel();
   }
 
   const QList<PendingRetry> retries = std::exchange(pendingRetries_, {});
   for (const PendingRetry &retry : retries) {
-    if (retry.onCancel) retry.onCancel();
+    if (!shuttingDown_ && retry.onCancel) retry.onCancel();
   }
 
   if (detachActive) {
@@ -143,13 +144,15 @@ void HttpRequestQueue::stop(bool detachActive)
   }
 }
 
-void HttpRequestQueue::disconnectManager(QObject *receiver)
+void HttpRequestQueue::shutdown(QObject *receiver)
 {
-  if (!networkManager_) return;
-  if (receiver)
-    networkManager_->disconnect(receiver);
-  else
-    networkManager_->disconnect(networkManager_);
+  Q_ASSERT(QThread::currentThread() == thread());
+  if (shuttingDown_) return;
+  shuttingDown_ = true;
+
+  // abort() can emit finished() synchronously during worker destruction.
+  if (networkManager_) networkManager_->disconnect(receiver);
+  stop(true);
 }
 
 void HttpRequestQueue::processQueue()
