@@ -18,12 +18,12 @@
 * ============================================================ */
 #include "notificationswidget.h"
 #include "widgets/appicon.h"
-#include <utility>
 #include <QPointer>
 #include <QScreen>
 
 #include "app/mainapplication.h"
 #include "articles/cleanup/newsretention.h"
+#include "articles/rendering/articlecontent.h"
 #include "notificationsfeeditem.h"
 #include "notificationsnewsitem.h"
 #include "preferences/optionsdialog.h"
@@ -37,8 +37,6 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
                                        QWidget *parent)
   : QWidget(parent)
   , idFeedList_(idFeedList)
-  , cntAllNews_(0)
-  , cntReadNews_(0)
 {
   Qt::WindowFlags flags;
 #ifdef Q_OS_MAC
@@ -222,6 +220,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
   setLayout(layout);
 
   addPage(false);
+  int articleCount = 0;
 
   if (!idFeedList.isEmpty()) {
     int countItems = 0;
@@ -233,7 +232,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
       int idFeed = idFeedList[i];
       int cntNews;
 
-      qStr = QString("SELECT text, image, newCount FROM feeds WHERE id=='%1'").
+      qStr = QString("SELECT text, image, newCount, xmlUrl, htmlUrl FROM feeds WHERE id=='%1'").
           arg(idFeed);
       q.exec(qStr);
       if (q.next()) {
@@ -251,7 +250,8 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
       } else {
         continue;
       }
-      cntAllNews_ = cntAllNews_ + cntNewNewsList[i];
+      const QUrl feedUrl(q.value(3).toString());
+      const QUrl homeUrl(q.value(4).toString());
 
       if (showTitlesFeedsNotify) {
         if (countItems >= (numberItems - 1)) {
@@ -269,7 +269,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
 
       int cntNewNews = 0;
 
-      qStr = QString("SELECT id, title, starred, label FROM news WHERE new=1 AND feedId=='%1' ORDER BY received DESC").
+      qStr = QString("SELECT id, title, starred, label, link_href, link_alternate FROM news WHERE new=1 AND feedId=='%1' ORDER BY received DESC").
           arg(idFeed);
       q.exec(qStr);
       while (q.next()) {
@@ -294,6 +294,8 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
 
         int idNews = q.value(0).toInt();
         idNewsList_.append(idNews);
+        pendingNews_.insert(idNews);
+        ++articleCount;
         NewsItem *newsItem = new NewsItem(idFeed, idNews, widthList, this);
         newsItem->setFontText(QFont(fontFamily, fontSize, QFont::Bold));
         newsItem->setText(q.value(1).toString());
@@ -315,8 +317,18 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
 
         connect(newsItem, &NewsItem::signalMarkRead, this, &NotificationWidget::slotMarkRead);
         connect(newsItem, &NewsItem::signalTitleClicked, this, &NotificationWidget::slotOpenNew);
-        connect(newsItem, &NewsItem::signalOpenExternalBrowser,
-                this, &NotificationWidget::signalOpenExternalBrowser);
+        QString link = q.value(4).toString().trimmed();
+        if (link.isEmpty()) link = q.value(5).toString().trimmed();
+        const QUrl url = link.isEmpty() ? QUrl() : ArticleContent::resolveArticleUrl(feedUrl, homeUrl, link);
+        newsItem->openExternalBrowserButton_->setEnabled(!url.isEmpty());
+        connect(newsItem->openExternalBrowserButton_, &QAbstractButton::clicked, this,
+                [this, newsItem, idFeed, idNews, url] {
+          QPointer<NewsItem> item(newsItem);
+          auto *window = mainApp->mainWindow();
+          if (closing_ || !window || !window->openArticleUrl(url) || !item) return;
+          item->setRead(true);
+          slotMarkRead(idFeed, idNews, 1);
+        });
         connect(newsItem, &NewsItem::signalDeleteNews, this, &NotificationWidget::slotDeleteNews);
       }
     }
@@ -356,6 +368,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
           }
         } else countItems++;
 
+        ++articleCount;
         NewsItem *newsItem = new NewsItem(0, 0, widthList, this);
         newsItem->setFontText(QFont(fontFamily, fontSize, QFont::Bold));
         newsItem->setColorText(textColor, linkColor);
@@ -369,25 +382,22 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
         pageLayout_->addWidget(newsItem);
       }
     }
-    for (int cntNews : std::as_const(cntNewNewsList)) {
-      cntAllNews_ = cntAllNews_ + cntNews;
-    }
   }
 
-  textTitle_->setText(QString(tr("Incoming News: %1")).arg(cntAllNews_));
-  if ((cntAllNews_ + idFeedList.count()) > numberItems) nextButton_->setEnabled(true);
-  else nextButton_->setEnabled(false);
+  textTitle_->setText(tr("Incoming News: %1").arg(articleCount));
+  nextButton_->setEnabled(stackedWidget_->count() > 1);
 
   pageLayout_->addStretch();
   numPage_->setText(QString(tr("Page %1 of %2").arg("1").arg(stackedWidget_->count())));
 
   showTimer_ = new QTimer(this);
-  connect(showTimer_, &QTimer::timeout, this, &NotificationWidget::signalClose);
-  connect(closeButton_, &QAbstractButton::clicked, this, &NotificationWidget::signalClose);
+  showTimer_->setSingleShot(true);
+  connect(showTimer_, &QTimer::timeout, this, &NotificationWidget::requestClose);
+  connect(closeButton_, &QAbstractButton::clicked, this, &NotificationWidget::requestClose);
   connect(prevButton_, &QAbstractButton::clicked, this, &NotificationWidget::previousPage);
   connect(nextButton_, &QAbstractButton::clicked, this, &NotificationWidget::nextPage);
   connect(markAllReadButton_, &QAbstractButton::clicked, this, &NotificationWidget::signalMarkAllRead);
-  connect(markAllReadButton_, &QAbstractButton::clicked, this, &NotificationWidget::signalClose);
+  connect(markAllReadButton_, &QAbstractButton::clicked, this, &NotificationWidget::requestClose);
 
   if (timeShowNews_ != 0)
     showTimer_->start(timeShowNews_*1000);
@@ -427,8 +437,9 @@ void NotificationWidget::showEvent(QShowEvent*)
 bool NotificationWidget::eventFilter(QObject *obj, QEvent *event)
 {
   if (event->type() == QEvent::MouseButtonPress) {
+    QPointer<NotificationWidget> guard(this);
     emit signalShow();
-    emit signalClose();
+    if (guard) requestClose();
     return true;
   } else {
     return QObject::eventFilter(obj, event);
@@ -446,7 +457,7 @@ void NotificationWidget::enterEvent(QEvent*)
 
 void NotificationWidget::leaveEvent(QEvent*)
 {
-  if (timeShowNews_ != 0)
+  if (!closing_ && timeShowNews_ != 0)
     showTimer_->start(timeShowNews_*1000);
 }
 
@@ -486,18 +497,27 @@ void NotificationWidget::previousPage()
                             arg(stackedWidget_->count())));
 }
 
+void NotificationWidget::requestClose()
+{
+  if (closing_) return;
+  closing_ = true;
+  showTimer_->stop();
+  emit signalClose();
+}
+
 void NotificationWidget::slotMarkRead(int feedId, int newsId, int read)
 {
-  if (read) cntReadNews_++;
-  else cntReadNews_--;
-  if (cntReadNews_ == cntAllNews_) {
-    emit signalClose();
-  }
+  if (closing_) return;
+  if (read) pendingNews_.remove(newsId);
+  else pendingNews_.insert(newsId);
+  QPointer<NotificationWidget> guard(this);
   emit signalMarkRead(feedId, newsId, read);
+  if (guard && pendingNews_.isEmpty()) requestClose();
 }
 
 void NotificationWidget::slotDeleteNews(int feedId, int newsId)
 {
+  if (closing_) return;
   QPointer<NewsItem> newsItem = qobject_cast<NewsItem *>(sender());
   if (!idFeedList_.isEmpty()) {
     auto *mainWindow = mainApp->mainWindow();
@@ -512,17 +532,18 @@ void NotificationWidget::slotDeleteNews(int feedId, int newsId)
       return;
   }
 
-  if (newsItem) newsItem->markDeleted();
-  cntReadNews_++;
-  if (cntReadNews_ == cntAllNews_) {
-    emit signalClose();
-  }
+  if (!newsItem) return;
+  newsItem->markDeleted();
   idNewsList_.removeOne(newsId);
+  pendingNews_.remove(newsId);
+  if (pendingNews_.isEmpty()) requestClose();
 }
 
 void NotificationWidget::slotOpenNew(int feedId, int newsId)
 {
-  if (closeNotify_)
-    emit signalClose();
+  if (closing_) return;
+  pendingNews_.remove(newsId);
+  QPointer<NotificationWidget> guard(this);
   emit signalOpenNews(feedId, newsId);
+  if (guard && closeNotify_) requestClose();
 }

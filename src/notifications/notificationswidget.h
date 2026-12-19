@@ -21,6 +21,7 @@
 
 #include <QtWidgets>
 #include <QtSql>
+#include <QSet>
 
 #include "widgets/toolbutton.h"
 
@@ -43,7 +44,6 @@ signals:
   void signalShow();
   void signalClose();
   void signalOpenNews(int feedId, int newsId);
-  void signalOpenExternalBrowser(const QUrl &url);
   void signalMarkRead(int feedId, int newsId, int read);
   void signalMarkAllRead();
 
@@ -65,6 +65,7 @@ private slots:
   void slotOpenNew(int feedId, int newsId);
 
 private:
+  void requestClose();
   void addPage(bool next = true);
 
   QLabel *iconTitle_;
@@ -83,8 +84,8 @@ private:
   int screen_;
   int position_;
   int transparency_;
-  int cntAllNews_;
-  int cntReadNews_;
+  QSet<int> pendingNews_;
+  bool closing_ = false;
   bool closeNotify_;
 
 };

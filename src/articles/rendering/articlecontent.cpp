@@ -216,6 +216,13 @@ struct Writer {
 };
 }
 
+QUrl ArticleContent::resolveArticleUrl(const QUrl &feed, const QUrl &home, const QString &link)
+{
+  const QUrl base = home.isEmpty() ? feed : feed.resolved(home);
+  const QUrl result = base.resolved(QUrl(link.trimmed()));
+  return isExternalLink(result) ? result : QUrl();
+}
+
 bool ArticleContent::isExternalLink(const QUrl &url) {
   return url.isValid() && url.userInfo().isEmpty() &&
     (((url.scheme() == "http" || url.scheme() == "https") && !url.host().isEmpty()) || url.scheme() == "mailto");

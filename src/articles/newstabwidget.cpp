@@ -2213,13 +2213,11 @@ QUrl NewsTabWidget::articleUrl(int row) const
 {
   const int feedId = newsModel_->dataField(row, "feedId").toInt();
   const QModelIndex feed = feedsModel_->indexById(feedId);
-  QUrl base(feedsModel_->dataField(feed, "xmlUrl").toString());
+  const QUrl base(feedsModel_->dataField(feed, "xmlUrl").toString());
   const QUrl home(feedsModel_->dataField(feed, "htmlUrl").toString());
-  if (!home.isEmpty()) base = base.resolved(home);
   QString link = newsModel_->dataField(row, "link_href").toString();
   if (link.isEmpty()) link = newsModel_->dataField(row, "link_alternate").toString();
-  const QUrl result = base.resolved(QUrl(link.trimmed()));
-  return ArticleContent::isExternalLink(result) ? result : QUrl();
+  return ArticleContent::resolveArticleUrl(base, home, link);
 }
 
 QString NewsTabWidget::getLinkNews(int row)

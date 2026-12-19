@@ -662,6 +662,7 @@ void OptionsDialog::showNotification()
 
 void OptionsDialog::deleteNotification()
 {
+  if (!notificationWidget_ || sender() != notificationWidget_) return;
   notificationWidget_->deleteLater();
   notificationWidget_ = nullptr;
 }

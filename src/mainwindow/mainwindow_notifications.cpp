@@ -89,8 +89,6 @@ void MainWindow::showNotification(bool bShowRecentNews/*=false*/)
   connect(notificationWidget, &NotificationWidget::signalShow, this, [this] { showWindows(); });
   connect(notificationWidget, &NotificationWidget::signalClose, this, &MainWindow::deleteNotification);
   connect(notificationWidget, &NotificationWidget::signalOpenNews, this, &MainWindow::slotOpenNew);
-  connect(notificationWidget, &NotificationWidget::signalOpenExternalBrowser,
-          this, &MainWindow::slotOpenNewBrowser);
   connect(notificationWidget, &NotificationWidget::signalMarkRead,
           this, &MainWindow::slotMarkReadNewsInNotification);
   connect(notificationWidget, &NotificationWidget::signalMarkAllRead,
@@ -103,10 +101,9 @@ void MainWindow::showNotification(bool bShowRecentNews/*=false*/)
  *---------------------------------------------------------------------------*/
 void MainWindow::deleteNotification()
 {
-  if (notificationWidget) {
-    notificationWidget->deleteLater();
-    notificationWidget = nullptr;
-  }
+  if (!notificationWidget || sender() != notificationWidget) return;
+  notificationWidget->deleteLater();
+  notificationWidget = nullptr;
   if (pendingNotification_ && !mainApp->isClosing()) {
     pendingNotification_ = false;
     emit signalShowNotification();
@@ -199,13 +196,6 @@ void MainWindow::slotOpenNew(int feedId, int newsId)
   openArticleOnFeedSelection_ = AppSettings::openArticleOnFeedSelection.get();
   showWindows();
   newsView_->setFocus();
-}
-
-/** @brief Open news in external browser on click in notification window
- *---------------------------------------------------------------------------*/
-void MainWindow::slotOpenNewBrowser(const QUrl &url)
-{
-  currentNewsTab->openUrl(url);
 }
 
 void MainWindow::slotMarkReadNewsInNotification(int feedId, int newsId, int read)

@@ -36,6 +36,7 @@ public:
   void setColorText(const QString &color, const QString &linkColor);
   void setDeleteProtected(bool protectedDeletion);
   void markDeleted();
+  void setRead(bool read);
 
   QLabel *iconLabel_;
   ToolButton *readButton_;
@@ -43,7 +44,6 @@ public:
   ToolButton *deleteButton_;
 
 signals:
-  void signalOpenExternalBrowser(const QUrl &url);
   void signalMarkRead(int feedId, int newsId, int read);
   void signalTitleClicked(int feedId, int newsId);
   void signalDeleteNews(int feedId, int newsId);
@@ -52,7 +52,6 @@ protected:
   bool eventFilter(QObject *obj, QEvent *event);
 
 private slots:
-  void openExternalBrowser();
   void markRead();
   void deleteNews();
 

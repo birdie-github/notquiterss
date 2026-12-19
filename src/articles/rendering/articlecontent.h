@@ -34,6 +34,7 @@ const QString &iconClass();
 }
 
 namespace ArticleContent {
+QUrl resolveArticleUrl(const QUrl &feed, const QUrl &home, const QString &link);
 bool isExternalLink(const QUrl &url);
 bool isRemoteImage(const QUrl &url);
 bool isInlineImage(const QUrl &url);

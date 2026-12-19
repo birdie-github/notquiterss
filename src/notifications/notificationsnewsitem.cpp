@@ -60,7 +60,6 @@ NewsItem::NewsItem(int idFeed, int idNews, int width, QWidget * parent)
   setLayout(mainLayout);
 
   connect(readButton_, &QAbstractButton::clicked, this, &NewsItem::markRead);
-  connect(openExternalBrowserButton_, &QAbstractButton::clicked, this, &NewsItem::openExternalBrowser);
   connect(deleteButton_, &QAbstractButton::clicked, this, &NewsItem::deleteNews);
 
   installEventFilter(this);
@@ -120,51 +119,25 @@ void NewsItem::markDeleted()
 bool NewsItem::eventFilter(QObject *obj, QEvent *event)
 {
   if ((event->type() == QEvent::MouseButtonPress) && isEnabled()) {
-    read_ = 1;
-    readButton_->setIcon(AppIcon::icon(":/icons/article-read"));
-    QFont font = textLabel_->font();
-    font.setBold(false);
-    textLabel_->setFont(font);
+    setRead(true);
     emit signalTitleClicked(feedId_, newsId_);
     return true;
   }
   return QObject::eventFilter(obj, event);
 }
 
-void NewsItem::openExternalBrowser()
+void NewsItem::setRead(bool read)
 {
-  read_ = 1;
-  readButton_->setIcon(AppIcon::icon(":/icons/article-read"));
+  read_ = read;
+  readButton_->setIcon(AppIcon::icon(read ? ":/icons/article-read" : ":/icons/article-unread"));
   QFont font = textLabel_->font();
-  font.setBold(false);
+  font.setBold(!read);
   textLabel_->setFont(font);
-  emit signalMarkRead(feedId_, newsId_, read_);
-
-  QString linkString;
-  QSqlQuery q;
-  q.exec(QString("SELECT link_href, link_alternate FROM news WHERE id=='%1'").arg(newsId_));
-  if (q.next()) {
-    linkString = q.value(0).toString();
-    if (linkString.isEmpty()) {
-      linkString = q.value(1).toString();
-    }
-  }
-  emit signalOpenExternalBrowser(linkString.simplified());
 }
 
 void NewsItem::markRead()
 {
-  QFont font = textLabel_->font();
-  read_ = !read_;
-  if (read_) {
-    readButton_->setIcon(AppIcon::icon(":/icons/article-read"));
-    font.setBold(false);
-  }
-  else {
-    readButton_->setIcon(AppIcon::icon(":/icons/article-unread"));
-    font.setBold(true);
-  }
-  textLabel_->setFont(font);
+  setRead(!read_);
   emit signalMarkRead(feedId_, newsId_, read_);
 }
 
