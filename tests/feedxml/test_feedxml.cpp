@@ -187,6 +187,29 @@ private slots:
     QCOMPARE(doc.elementsByTagName("title").at(0).toElement().text(), QString::fromUtf8("Пример"));
   }
 
+  void repairOnlyMalformedMarkup()
+  {
+    QDomDocument doc;
+    QString error;
+    int line = 0, column = 0;
+    const QString literal = QStringLiteral("<![CDATA[A & B<br>]]>");
+    const QString valid = "<rss>" + literal + "<br>paired</br></rss>";
+    QVERIFY(FeedXml::parse(doc, valid, error, line, column));
+    QCOMPARE(doc.documentElement().text(), QString("A & B<br>paired"));
+
+    const QString padded = "  <?xml version='1.0'?>" + valid;
+    QVERIFY2(FeedXml::parse(doc, padded, error, line, column), qPrintable(error));
+    QCOMPARE(doc.documentElement().text(), QString("A & B<br>paired"));
+
+    const QString broken = "<rss><!-- & <br> --><?test & <br>?>" + literal +
+        "<title>R&D &amp; &#65;<br>end</title></rss>";
+    QVERIFY2(FeedXml::parse(doc, broken, error, line, column), qPrintable(error));
+    QCOMPARE(doc.documentElement().text(), QString("A & B<br>R&D & Aend"));
+    QCOMPARE(doc.elementsByTagName("br").count(), 1);
+    QVERIFY(doc.toString().contains("<!-- & <br> -->"));
+    QVERIFY(doc.toString().contains("<?test & <br>?>"));
+  }
+
   void malformedRootIsNotRecovered_data()
   {
     QTest::addColumn<QByteArray>("input");

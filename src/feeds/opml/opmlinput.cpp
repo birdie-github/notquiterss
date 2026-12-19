@@ -1,51 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "opmlinput.h"
-#include <utility>
-#include "common/common.h"
+#include "feeds/update/feedxml.h"
 #include "network/feedurl.h"
 #include "network/networkpolicy.h"
-#include <QRegularExpression>
-#include <QTextCodec>
-#include <QStringList>
 #include <QXmlStreamReader>
 #include <QObject>
 
-QByteArray OpmlInput::prepare(QByteArray xmlData)
+QString OpmlInput::prepare(const QByteArray &xmlData)
 {
-  QString convertData;
-  bool codecOk = false;
-
-  xmlData = Common::repairXmlAmpersands(xmlData);
-
-  QRegularExpression rx("encoding=\"([^\"]+)",
-      QRegularExpression::DotMatchesEverythingOption | QRegularExpression::CaseInsensitiveOption);
-  int pos = rx.match(QString::fromUtf8(xmlData)).capturedStart();
-  if (pos == -1) {
-    rx.setPattern("encoding='([^']+)");
-    pos = rx.match(QString::fromUtf8(xmlData)).capturedStart();
-  }
-  if (pos == -1) {
-    QStringList codecNameList;
-    codecNameList << "UTF-8" << "Windows-1251" << "KOI8-R" << "KOI8-U"
-                  << "ISO 8859-5" << "IBM 866";
-    for (const QString &codecNameT : std::as_const(codecNameList)) {
-      QTextCodec *codec = QTextCodec::codecForName(codecNameT.toUtf8());
-      if (codec && codec->canEncode(xmlData)) {
-        convertData = codec->toUnicode(xmlData);
-        codecOk = true;
-        break;
-      }
-    }
-  }
-  if (codecOk) {
-    return convertData.toUtf8();
-  } else {
-    return xmlData;
-  }
-
+  const QString decoded = FeedXml::decode(xmlData, QString());
+  QXmlStreamReader xml(decoded);
+  while (!xml.atEnd()) xml.readNext();
+  return xml.hasError() ? FeedXml::repair(decoded, false) : decoded;
 }
 
-bool OpmlInput::inspect(const QByteArray &data, int &httpCount, QString &error)
+bool OpmlInput::inspect(const QString &data, int &httpCount, QString &error)
 {
   httpCount = 0;
   QXmlStreamReader xml(data);

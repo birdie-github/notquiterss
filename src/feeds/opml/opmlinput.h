@@ -4,7 +4,7 @@
 #include <QByteArray>
 #include <QString>
 namespace OpmlInput {
-QByteArray prepare(QByteArray xmlData);
-bool inspect(const QByteArray &data, int &httpCount, QString &error);
+QString prepare(const QByteArray &xmlData);
+bool inspect(const QString &data, int &httpCount, QString &error);
 }
 #endif

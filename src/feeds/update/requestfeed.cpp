@@ -25,7 +25,6 @@
 #include "network/credentialscope.h"
 #include "app/mainapplication.h"
 #include "app/globals.h"
-#include "common/common.h"
 
 #include <QDebug>
 #include <QtSql>
@@ -366,14 +365,8 @@ void RequestFeed::finished(QNetworkReply *reply)
           const auto match = charsetRx.match(contentType);
           const QString codecName = match.capturedStart(1) >= 0 ? match.captured(1) : match.captured(2);
 
-          QByteArray data = reply->readAll();
-          data = data.trimmed();
-
-          data = Common::repairXmlAmpersands(data);
-
-          data.replace("<br>", "<br/>");
-
-          if (data.isEmpty() && reply->operation() != QNetworkAccessManager::HeadOperation &&
+          const QByteArray data = reply->readAll();
+          if (data.trimmed().isEmpty() && reply->operation() != QNetworkAccessManager::HeadOperation &&
               reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() != 304)
             emit getUrlDone(-6, feedId, feedUrl, tr("The server returned an empty feed response."));
           else

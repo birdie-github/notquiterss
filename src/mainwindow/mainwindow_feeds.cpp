@@ -220,15 +220,13 @@ void MainWindow::slotImportFeeds()
   qDebug() << "import file:" << fileName;
 
   QFile file(fileName);
-  if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+  if (!file.open(QIODevice::ReadOnly)) {
     statusBar()->showMessage(tr("Import: could not open file"), 3000);
     return;
   }
 
-  QByteArray xmlData = file.readAll();
+  const QString xmlData = OpmlInput::prepare(file.readAll());
   file.close();
-
-  xmlData = OpmlInput::prepare(xmlData);
   int httpCount = 0;
   QString error;
   if (!OpmlInput::inspect(xmlData, httpCount, error)) {

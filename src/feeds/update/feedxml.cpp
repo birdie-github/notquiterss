@@ -28,8 +28,7 @@ bool parseComplete(QDomDocument &doc, const Input &input, QString &error, int &l
   return true;
 }
 
-template<typename Input>
-bool parseFeed(QDomDocument &doc, const Input &input, QString &error, int &line, int &column)
+bool parseFeed(QDomDocument &doc, const QString &input, QString &error, int &line, int &column)
 {
   if (parseComplete(doc, input, error, line, column)) return true;
 
@@ -92,10 +91,7 @@ QString FeedXml::decode(const QByteArray &input, const QString &httpCharset)
       return codec->toUnicode(input);
     qWarning() << "Unsupported feed XML encoding:" << encoding;
     if (encoding.compare(QLatin1String("us-ascii"), Qt::CaseInsensitive) == 0) {
-      QString decoded = QString::fromUtf8(input);
-      const QString attribute = QStringLiteral("encoding=%1%2%1").arg(match.captured(1), match.captured(2));
-      decoded.remove(attribute, Qt::CaseInsensitive);
-      return decoded;
+      return QString::fromUtf8(input);
     }
   }
 
@@ -115,14 +111,66 @@ QString FeedXml::decode(const QByteArray &input, const QString &httpCharset)
   return QString::fromLocal8Bit(input);
 }
 
+QString FeedXml::repair(const QString &input, bool repairBreaks)
+{
+  // Consume opaque XML sections as whole tokens. Decline to edit DTDs
+  // (including internal subsets) or unterminated markup.
+  static const QRegularExpression tokens(
+      QStringLiteral(R"(<!\[CDATA\[.*?\]\]>|<!--.*?-->|<\?.*?\?>)"
+                     R"(|(?<unsupported><!|<\?)|(?<open><br>)|(?<close></br\s*>))"
+                     R"(|(?<bare>&(?!#(?:[0-9]+|x[0-9a-fA-F]+);|[\w:.-]+;)))"),
+      QRegularExpression::DotMatchesEverythingOption | QRegularExpression::UseUnicodePropertiesOption);
+  auto matches = tokens.globalMatch(input);
+  QString result;
+  qsizetype copied = 0;
+  while (matches.hasNext()) {
+    const auto match = matches.next();
+    const auto pos = match.capturedStart();
+    if (match.capturedStart(QStringLiteral("unsupported")) >= 0) return input;
+    const bool amp = match.capturedStart(QStringLiteral("bare")) >= 0;
+    if (!amp) {
+      if (!repairBreaks) continue;
+      // A paired XML element must not become a self-closing HTML break.
+      if (match.capturedStart(QStringLiteral("close")) >= 0) return input;
+      if (match.capturedStart(QStringLiteral("open")) < 0) continue;
+    }
+    if (!copied) result.reserve(input.size());
+    result.append(input.constData() + copied, pos - copied);
+    result += amp ? QStringLiteral("&amp;") : QStringLiteral("<br/>");
+    copied = match.capturedEnd();
+  }
+  if (!copied) return input;
+  result.append(input.constData() + copied, input.size() - copied);
+  return result;
+}
+
 bool FeedXml::parse(QDomDocument &doc, const QByteArray &input, QString &error, int &line, int &column)
 {
-  return parseFeed(doc, input, error, line, column);
+  return parse(doc, decode(input, QString()), error, line, column);
 }
 
 bool FeedXml::parse(QDomDocument &doc, const QString &input, QString &error, int &line, int &column)
 {
-  return parseFeed(doc, input, error, line, column);
+  if (parseFeed(doc, input, error, line, column)) return true;
+
+  // Preserve the original diagnostic if neither limited repair succeeds.
+  auto retry = [&](const QString &candidate) {
+    QDomDocument recovered;
+    QString detail;
+    int row = 0, col = 0;
+    if (!parseFeed(recovered, candidate, detail, row, col)) return false;
+    doc = recovered;
+    error.clear();
+    line = column = 0;
+    return true;
+  };
+  // Some publishers put whitespace before the XML declaration. Trim
+  // decoded characters only, never the bytes of a multibyte encoding.
+  const QString escaped = repair(input.trimmed(), false);
+  if (escaped != input && retry(escaped)) return true;
+  if (!escaped.contains(QLatin1String("<br>"))) return false;
+  const QString fixed = repair(escaped, true);
+  return fixed != escaped && retry(fixed);
 }
 
 QString FeedXml::atomText(const QDomElement &element)

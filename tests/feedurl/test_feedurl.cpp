@@ -98,11 +98,32 @@ private slots:
     QVERIFY(!NetworkPolicy::isRequestUrl(FeedUrl::normalize("")));
     QVERIFY(!NetworkPolicy::isRequestUrl(FeedUrl::normalize("ftp://example.org/rss")));
   }
+  void opmlEncoding()
+  {
+    const QByteArray bytes = "<?xml version='1.0' encoding='windows-1251'?>"
+        "<opml><body><![CDATA[A & B<br>]]><outline text='\xCF\xF0\xE8\xEC\xE5\xF0 & Co'/>"
+        "</body></opml>";
+    const QString data = OpmlInput::prepare(bytes);
+    QVERIFY(data.contains(QString::fromUtf8("Пример &amp; Co")));
+    QVERIFY(data.contains("<![CDATA[A & B<br>]]>"));
+    int count = 0;
+    QString error;
+    QVERIFY2(OpmlInput::inspect(data, count, error), qPrintable(error));
+
+    const QString valid = QString::fromUtf8("<opml><!-- & --><body>Пример</body></opml>");
+    QByteArray utf16("\xff\xfe", 2);
+    for (QChar ch : valid) {
+      utf16.append(char(ch.unicode() & 255));
+      utf16.append(char(ch.unicode() >> 8));
+    }
+    QCOMPARE(OpmlInput::prepare(utf16), valid);
+  }
+
   void opmlPreflight()
   {
     int count = -1;
     QString error;
-    const QByteArray data = OpmlInput::prepare(
+    const QString data = OpmlInput::prepare(
         "<opml><body><outline text='Folder'><outline xmlUrl='feed:http://example.org/rss?a=1&b=2'/>"
         "<outline xmlUrl='https://example.net/rss'/><outline xmlUrl='feed://example.com/rss'/>"
         "</outline></body></opml>");

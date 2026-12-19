@@ -566,7 +566,7 @@ void UpdateObject::queueAllFeeds(bool manual)
  * Calls open file system dialog with filter *.opml.
  * Adds all feeds to DB include hierarchy, ignore duplicate feeds
  *---------------------------------------------------------------------------*/
-void UpdateObject::slotImportFeeds(QByteArray xmlData, bool upgradeHttp)
+void UpdateObject::slotImportFeeds(const QString &xmlData, bool upgradeHttp)
 {
   auto reportFailure = [this](const QString &error) {
     emit signalMessageStatusBar(error, 5000);
@@ -588,8 +588,7 @@ void UpdateObject::slotImportFeeds(QByteArray xmlData, bool upgradeHttp)
   QSqlQuery existing(db_);
   QList<int> idsList;
   QList<QString> urlsList;
-  QXmlStreamReader xml;
-  xml.addData(xmlData);
+  QXmlStreamReader xml(xmlData);
 
   QHash<QString, int> knownUrls;
   if (!existing.exec("SELECT id, xmlUrl FROM feeds WHERE xmlUrl != ''")) {

@@ -9,6 +9,8 @@
 namespace FeedXml {
 // Decode a downloaded feed using its BOM, XML declaration, or HTTP charset.
 QString decode(const QByteArray &input, const QString &httpCharset);
+// Used only after a syntax failure. OPML never enables HTML break repair.
+QString repair(const QString &input, bool repairBreaks);
 // Parse the complete input first. Only a complete RSS/Atom root may be recovered
 // when trailing material makes the full document invalid.
 bool parse(QDomDocument &doc, const QByteArray &input, QString &error, int &line, int &column);
