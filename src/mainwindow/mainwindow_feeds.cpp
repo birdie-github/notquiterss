@@ -22,6 +22,7 @@
 #include "network/feedurl.h"
 #include "feeds/addfeedwizard.h"
 #include "feeds/addfolderdialog.h"
+#include "feeds/feedselectiontree.h"
 #include "articles/cleanup/newsretention.h"
 #include "articles/rendering/articlecontent.h"
 #include "database/database.h"
@@ -106,15 +107,17 @@ void MainWindow::addFolder()
     curFolderId = feedsModel_->paridByIndex(curIndex);
   }
 
-  AddFolderDialog *addFolderDialog = new AddFolderDialog(this, curFolderId);
+  QPointer<AddFolderDialog> addFolderDialog = new AddFolderDialog(this, curFolderId);
 
-  if (addFolderDialog->exec() == QDialog::Rejected) {
+  const int result = addFolderDialog->exec();
+  if (!addFolderDialog) return;
+  if (result == QDialog::Rejected) {
     delete addFolderDialog;
     return;
   }
 
   QString folderText = addFolderDialog->nameFeedEdit_->text();
-  int parentId = addFolderDialog->foldersTree_->currentItem()->text(1).toInt();
+  const int parentId = FeedSelectionTree::currentFolderId(addFolderDialog->foldersTree_);
 
   QSqlQuery q;
 
@@ -1392,7 +1395,7 @@ void MainWindow::slotCategoriesClicked(QTreeWidgetItem *item, int, bool createTa
 {
   deferredDatabaseUi_.erase(DeferredDatabaseUi::FeedSelection);
   deferredDatabaseUi_.erase(DeferredDatabaseUi::TabSelection);
-  if (mainApp->isClosing() || !item) return;
+  if (mainApp->isClosing() || !item || !currentNewsTab) return;
   auto databaseAccess = Database::tryAccess();
   if (!createTab && !databaseAccess.owns_lock()) {
     const QPersistentModelIndex selected(categoriesTree_->currentIndex());
@@ -1522,7 +1525,7 @@ void MainWindow::slotCategoriesClicked(QTreeWidgetItem *item, int, bool createTa
     emit signalSetCurrentTab(indexTab, true);
   }
 
-  int unreadCount = currentNewsTab->getUnreadCount(categoriesTree_->currentItem()->text(4));
+  const int unreadCount = currentNewsTab->getUnreadCount(item->text(4));
   int allCount = currentNewsTab->newsModel_->rowCount();
   setStatusCounts(unreadCount, allCount);
 

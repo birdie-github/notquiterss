@@ -96,7 +96,6 @@ NewsFiltersDialog::NewsFiltersDialog(QWidget *parent)
   QPushButton *moveDownButton = new QPushButton(tr("Move down"), this);
 
   QPushButton *runFilterButton = new QPushButton(tr("Apply Filter"), this);
-  buttonsLayout->insertWidget(0, runFilterButton);
   connect(runFilterButton, &QAbstractButton::clicked, this, &NewsFiltersDialog::applyFilter);
 
   QVBoxLayout *buttonsVLayout = new QVBoxLayout();
@@ -196,8 +195,9 @@ void NewsFiltersDialog::newFilter()
 
 void NewsFiltersDialog::editFilter()
 {
-  int filterRow = filtersTree_->currentIndex().row();
-  int filterId = filtersTree_->topLevelItem(filterRow)->text(0).toInt();
+  const QPersistentModelIndex selected(filtersTree_->currentIndex());
+  if (!selected.isValid()) return;
+  const int filterId = selected.sibling(selected.row(), 0).data().toInt();
 
   QPointer<FilterRulesDialog> filterRulesDialog = new FilterRulesDialog(
         parentWidget(), filterId);
@@ -224,20 +224,25 @@ void NewsFiltersDialog::editFilter()
     const QString strNameFeeds = feedScopeText(q.value(1).toString());
 
     const QSignalBlocker blocker(filtersTree_);
-    filtersTree_->topLevelItem(filterRow)->setText(0, QString::number(filterId));
-    filtersTree_->topLevelItem(filterRow)->setText(1, q.value(0).toString());
-    filtersTree_->topLevelItem(filterRow)->setText(2, strNameFeeds);
-    filtersTree_->topLevelItem(filterRow)->setToolTip(2, strNameFeeds);
+    if (!selected.isValid()) return;
+    auto *item = filtersTree_->topLevelItem(selected.row());
+    if (!item || item->text(0).toInt() != filterId) return;
+    item->setText(1, q.value(0).toString());
+    item->setText(2, strNameFeeds);
+    item->setToolTip(2, strNameFeeds);
   }
 }
 
 void NewsFiltersDialog::deleteFilter()
 {
+  const QPersistentModelIndex selected(filtersTree_->currentIndex());
+  if (!selected.isValid()) return;
+  const int filterId = selected.sibling(selected.row(), 0).data().toInt();
   QPointer<QMessageBox> msgBox = new QMessageBox(this);
   msgBox->setIcon(QMessageBox::Question);
   msgBox->setWindowTitle(tr("Delete Filter"));
   msgBox->setText(QString(tr("Are you sure you want to delete the filter '%1'?")).
-                 arg(filtersTree_->currentItem()->text(1)));
+                 arg(selected.sibling(selected.row(), 1).data().toString()));
   msgBox->setStandardButtons(QMessageBox::Yes | QMessageBox::No);
   msgBox->setDefaultButton(QMessageBox::No);
 
@@ -246,8 +251,7 @@ void NewsFiltersDialog::deleteFilter()
   delete msgBox.data();
   if (result != QMessageBox::Yes) return;
 
-  int filterRow = filtersTree_->currentIndex().row();
-  int filterId = filtersTree_->topLevelItem(filterRow)->text(0).toInt();
+  if (!selected.isValid()) return;
 
   QSqlDatabase db = QSqlDatabase::database();
   QString error;
@@ -262,15 +266,15 @@ void NewsFiltersDialog::deleteFilter()
     return;
   }
 
-  delete filtersTree_->takeTopLevelItem(filterRow);
+  delete filtersTree_->takeTopLevelItem(selected.row());
 }
 
 void NewsFiltersDialog::applyFilter()
 {
+  auto *item = filtersTree_->currentItem();
+  if (!item) return;
+  const int filterId = item->text(0).toInt();
   QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
-
-  int filterRow = filtersTree_->currentIndex().row();
-  int filterId = filtersTree_->topLevelItem(filterRow)->text(0).toInt();
   QSqlQuery q;
   QString qStr = QString("SELECT feeds FROM filters WHERE id='%1'").
       arg(filterId);

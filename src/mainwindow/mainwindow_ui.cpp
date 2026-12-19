@@ -1202,7 +1202,7 @@ void MainWindow::retranslateStrings()
   QApplication::translate("QWizard", "&Next >");
 
   QSqlQuery q;
-  q.exec("SELECT id, name FROM labels WHERE id <= 6");
+  q.exec("SELECT id, name FROM labels WHERE id BETWEEN 1 AND 6");
   while (q.next()) {
     int idLabel = q.value(0).toInt();
     QString nameLabel = q.value(1).toString();

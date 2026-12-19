@@ -199,7 +199,7 @@ void LabelsSettingsPage::load()
   while (q.next()) {
     const int idLabel = q.value(0).toInt();
     QString nameLabel = q.value(1).toString();
-    if (idLabel <= 6 && MainWindow::nameLabels().at(idLabel - 1) == nameLabel) {
+    if (idLabel >= 1 && idLabel <= 6 && MainWindow::nameLabels().at(idLabel - 1) == nameLabel) {
       nameLabel = MainWindow::trNameLabels().at(idLabel - 1);
     }
     const QByteArray byteArray = q.value(2).toByteArray();
@@ -393,8 +393,9 @@ bool LabelsSettingsPage::apply(QSqlDatabase &db, QSqlQuery &q, QString &error)
       if (!removeLabelFilterActions(q, idLabelInt, affectedFilterIds)) return false;
     } else {
       QString nameLabel = treeItems.at(0)->text(1);
-      if (idLabel.toInt() <= 6 && MainWindow::trNameLabels().at(idLabel.toInt() - 1) == nameLabel) {
-        nameLabel = MainWindow::nameLabels().at(idLabel.toInt() - 1);
+      const int id = idLabel.toInt();
+      if (id >= 1 && id <= 6 && MainWindow::trNameLabels().at(id - 1) == nameLabel) {
+        nameLabel = MainWindow::nameLabels().at(id - 1);
       }
       const QPixmap icon = treeItems.at(0)->icon(1).pixmap(16, 16);
       QByteArray iconData;

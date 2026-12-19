@@ -13,6 +13,12 @@ bool populate(QTreeWidget *tree, QSqlDatabase db, bool defaultIcons,
               const QString &rootTitle, int precheckedFeed, QString &error);
 bool populateFolders(QTreeWidget *tree, QSqlDatabase db,
                      const QString &rootTitle, int currentFolderId, QString &error);
+// The All Feeds root has ID zero, also used when the selection is cleared.
+inline int currentFolderId(const QTreeWidget *tree)
+{
+  const auto *item = tree->currentItem();
+  return item ? item->text(1).toInt() : 0;
+}
 QList<int> checkedFeeds(QTreeWidget *tree);
 // Tri-state folder rollup for bulk feed selection.
 void updateChecks(QTreeWidget *tree, QTreeWidgetItem *changed);

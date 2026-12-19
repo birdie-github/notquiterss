@@ -112,7 +112,7 @@ public:
   int feedParId_;
   int currentNewsIdOld;
   bool autoLoadImages_;
-  int labelId_;
+  int labelId_ = 0;
   QString feedFilterStr_ = QStringLiteral("feedId=-1");
   QString categoryFilterStr_;
 

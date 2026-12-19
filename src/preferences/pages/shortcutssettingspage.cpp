@@ -132,20 +132,20 @@ bool ShortcutsSettingsPage::eventFilter(QObject *obj, QEvent *event)
   }
   if (obj == editShortcut_) {
     if (keyEvent->key() < Qt::Key_Shift || keyEvent->key() > Qt::Key_Alt) {
-      QString str;
-      if ((keyEvent->modifiers() & Qt::ShiftModifier) ||
-          (keyEvent->modifiers() & Qt::ControlModifier) ||
-          (keyEvent->modifiers() & Qt::AltModifier)) {
-        str.append(QKeySequence(keyEvent->modifiers()).toString());
-      }
-      if (keyEvent->key() == Qt::Key_Backtab) {
-        str.append(QKeySequence(Qt::Key_Tab).toString());
-      } else {
-        str.append(QKeySequence(keyEvent->key()).toString());
-      }
+      const QModelIndex index = shortcutProxyModel_->mapToSource(shortcutTree_->currentIndex());
+      if (!index.isValid() || keyEvent->key() == Qt::Key_unknown || !keyEvent->key()) return true;
+      const auto key = keyEvent->key() == Qt::Key_Backtab
+          ? Qt::Key_Tab : static_cast<Qt::Key>(keyEvent->key());
+      const auto modifiers = keyEvent->modifiers() &
+          (Qt::ShiftModifier | Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier | Qt::KeypadModifier);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+      const QKeySequence sequence(QKeyCombination(modifiers, key));
+#else
+      const QKeySequence sequence(int(modifiers) | int(key));
+#endif
+      const QString str = sequence.toString();
       editShortcut_->setText(str);
 
-      const QModelIndex index = shortcutProxyModel_->mapToSource(shortcutTree_->currentIndex());
       const int row = index.row();
       const QString oldShortcut = shortcutModel_->item(row, 2)->text();
       clearDuplicateHighlight(oldShortcut, row);
@@ -387,6 +387,12 @@ void ShortcutsSettingsPage::slotShortcutTreeUpDownPressed()
 void ShortcutsSettingsPage::shortcutTreeClicked(const QModelIndex &index)
 {
   const QModelIndex indexCur = shortcutProxyModel_->mapToSource(index);
+  if (!indexCur.isValid()) {
+    editShortcut_->clear();
+    editShortcutBox_->setEnabled(false);
+    warningShortcut_->clear();
+    return;
+  }
   editShortcut_->setText(shortcutModel_->item(indexCur.row(), 2)->text());
   editShortcutBox_->setEnabled(true);
   editShortcut_->setFocus();
@@ -396,6 +402,7 @@ void ShortcutsSettingsPage::shortcutTreeClicked(const QModelIndex &index)
 void ShortcutsSettingsPage::slotClearShortcut()
 {
   const QModelIndex index = shortcutProxyModel_->mapToSource(shortcutTree_->currentIndex());
+  if (!index.isValid()) return;
   const int row = index.row();
   clearDuplicateHighlight(shortcutModel_->item(row, 2)->text(), row);
   editShortcut_->clear();
@@ -408,7 +415,9 @@ void ShortcutsSettingsPage::slotClearShortcut()
 void ShortcutsSettingsPage::slotResetShortcut()
 {
   const QModelIndex index = shortcutProxyModel_->mapToSource(shortcutTree_->currentIndex());
+  if (!index.isValid()) return;
   const int row = index.row();
+  if (!listDefaultShortcut_ || row >= listDefaultShortcut_->size()) return;
   if (shortcutModel_->item(row, 3)->text().contains(QStringLiteral("labelAction_"))) return;
 
   clearDuplicateHighlight(shortcutModel_->item(row, 2)->text(), row);

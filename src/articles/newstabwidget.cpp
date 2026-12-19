@@ -643,12 +643,17 @@ void NewsTabWidget::slotNewsViewSelected(QModelIndex index, bool clicked)
       QModelIndex feedIndex = feedsModel_->indexById(feedId_);
       feedsModel_->setData(feedsModel_->indexSibling(feedIndex, "currentNews"), newsId);
     } else if (type_ == TabTypeLabel) {
-      QString qStr = QString("UPDATE labels SET currentNews='%1' WHERE id=='%2'").
-          arg(newsId).
-          arg(mainWindow_->categoriesTree_->currentItem()->text(2).toInt());
-      mainApp->sqlQueryExec(qStr);
-
-      mainWindow_->categoriesTree_->currentItem()->setText(3, QString::number(newsId));
+      // The selected category can belong to a different tab. ID zero
+      // represents the aggregate Labels node, which has no database row.
+      auto *tree = mainWindow_->categoriesTree_;
+      auto *label = labelId_ == 0 ? tree->topLevelItem(CategoriesTreeWidget::LabelsItem)
+                                  : tree->getLabelItem(labelId_);
+      if (label) {
+        if (labelId_ > 0)
+          mainApp->sqlQueryExec(QString("UPDATE labels SET currentNews=%1 WHERE id=%2")
+                                .arg(newsId).arg(labelId_));
+        label->setText(3, QString::number(newsId));
+      }
     }
 
     updateArticleView(index);

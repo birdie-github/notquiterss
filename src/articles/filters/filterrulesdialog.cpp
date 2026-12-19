@@ -57,16 +57,16 @@ FilterRulesDialog::FilterRulesDialog(QWidget *parent, int filterId, int feedId)
     loadFailed(treeError);
   }
 
-  if (feedId != -1) {
+  if (auto *root = feedsTree_->topLevelItem(0); root && !loadFailed_ && feedId != -1) {
     int rowCount = 0;
-    QTreeWidgetItem *childItem = feedsTree_->topLevelItem(0);
+    QTreeWidgetItem *childItem = root;
     while (childItem) {
       if (childItem->text(1).toInt() == feedId) break;
       rowCount++;
       childItem = feedsTree_->itemBelow(childItem);
     }
     feedsTree_->verticalScrollBar()->setValue(rowCount);
-    feedsTree_->topLevelItem(0)->setCheckState(0, Qt::Unchecked);
+    root->setCheckState(0, Qt::Unchecked);
   }
   connect(feedsTree_, &QTreeWidget::itemChanged, this, [this](QTreeWidgetItem *item, int column) {
     if (column == 0) FeedSelectionTree::cascadeChecks(feedsTree_, item);
@@ -510,7 +510,7 @@ ItemAction *FilterRulesDialog::addAction()
   while (q.next()) {
     int idLabel = q.value(0).toInt();
     QString nameLabel = q.value(1).toString();
-    if ((idLabel <= 6) && (MainWindow::nameLabels().at(idLabel-1) == nameLabel)) {
+    if (idLabel >= 1 && idLabel <= 6 && (MainWindow::nameLabels().at(idLabel-1) == nameLabel)) {
       nameLabel = MainWindow::trNameLabels().at(idLabel-1);
     }
     QByteArray byteArray = q.value(2).toByteArray();

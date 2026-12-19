@@ -575,7 +575,8 @@ void FeedPropertiesDialog::setFeedProperties(FEED_PROPERTIES properties)
   columnsTree_->clear();
   for (int i = 0; i < feedProperties.column.columns.count(); ++i) {
     int index = feedProperties.column.indexList.indexOf(feedProperties.column.columns.at(i));
-    QString name = feedProperties.column.nameList.at(index);
+    if (index < 0 || index >= feedProperties.column.nameList.size()) continue;
+    const QString name = feedProperties.column.nameList.at(index);
     columnsTree_->addTopLevelItem(new QTreeWidgetItem(QStringList{
         name, QString::number(feedProperties.column.columns.at(i))}));
   }
@@ -646,7 +647,8 @@ void FeedPropertiesDialog::defaultColumns()
   columnsTree_->clear();
   for (int i = 0; i < feedProperties.columnDefault.columns.count(); ++i) {
     int index = feedProperties.column.indexList.indexOf(feedProperties.columnDefault.columns.at(i));
-    QString name = feedProperties.column.nameList.at(index);
+    if (index < 0 || index >= feedProperties.column.nameList.size()) continue;
+    const QString name = feedProperties.column.nameList.at(index);
     QStringList treeItem;
     treeItem << name
              << QString::number(feedProperties.columnDefault.columns.at(i));

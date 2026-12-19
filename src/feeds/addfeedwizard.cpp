@@ -520,7 +520,7 @@ void AddFeedWizard::finish()
   if (q.first())
     htmlUrlString_ = q.value(0).toString();
 
-  feedParentId_ = foldersTree_->currentItem()->text(1).toInt();
+  feedParentId_ = FeedSelectionTree::currentFolderId(foldersTree_);
 
   // Correct rowToParent field
   QSqlDatabase db = QSqlDatabase::database();
@@ -562,18 +562,19 @@ void AddFeedWizard::finish()
 /*! \brief Adding new folder **************************************************/
 void AddFeedWizard::newFolder()
 {
-  const int selectedFolderId =
-      foldersTree_->currentItem() ? foldersTree_->currentItem()->text(1).toInt() : 0;
-  AddFolderDialog *addFolderDialog = new AddFolderDialog(this, selectedFolderId);
+  const int selectedFolderId = FeedSelectionTree::currentFolderId(foldersTree_);
+  QPointer<AddFolderDialog> addFolderDialog = new AddFolderDialog(this, selectedFolderId);
 
-  if (addFolderDialog->exec() == QDialog::Rejected) {
+  const int result = addFolderDialog->exec();
+  if (!addFolderDialog) return;
+  if (result == QDialog::Rejected) {
     delete addFolderDialog;
     return;
   }
 
   int folderId = 0;
   QString folderText = addFolderDialog->nameFeedEdit_->text();
-  int parentId = addFolderDialog->foldersTree_->currentItem()->text(1).toInt();
+  const int parentId = FeedSelectionTree::currentFolderId(addFolderDialog->foldersTree_);
 
   // Calculate row number to insert folder
   int rowToParent = 0;

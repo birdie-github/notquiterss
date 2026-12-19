@@ -68,8 +68,9 @@ private:
   QActionGroup *columnVisibleActGroup_;
   QPushButton *buttonColumnView_;
   bool move_;
-  int idxCol_;
-  int posX_;
+  int idxCol_ = -1;
+  int posX_ = 0;
+  int idxColSize_ = -1;
 
 };
 

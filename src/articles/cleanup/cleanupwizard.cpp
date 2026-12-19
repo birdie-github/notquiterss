@@ -284,7 +284,7 @@ void CleanUpWizard::finishCleanUp(int countDeleted, const QString &warning)
   QTreeWidgetItem *treeItem = feedsTree_->itemBelow(feedsTree_->topLevelItem(0));
   while (treeItem) {
     if (treeItem->checkState(0) == Qt::Checked) {
-      if (mainWindow->currentNewsTab->feedId_ == treeItem->text(1).toInt())
+      if (mainWindow->currentNewsTab && mainWindow->currentNewsTab->feedId_ == treeItem->text(1).toInt())
         feedId = treeItem->text(1).toInt();
     }
     treeItem = feedsTree_->itemBelow(treeItem);

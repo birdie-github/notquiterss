@@ -35,6 +35,13 @@ private slots:
     QString error;
     QVERIFY(FeedSelectionTree::populate(&tree, db, true, "All feeds", -1, error));
   }
+  void folderSelection() {
+    QString error;
+    QVERIFY(FeedSelectionTree::populateFolders(&tree, db, "All feeds", 3, error));
+    QCOMPARE(FeedSelectionTree::currentFolderId(&tree), 3);
+    tree.setCurrentItem(nullptr);
+    QCOMPARE(FeedSelectionTree::currentFolderId(&tree), 0);
+  }
   void cleanup() {
     tree.clear();
     db.close();

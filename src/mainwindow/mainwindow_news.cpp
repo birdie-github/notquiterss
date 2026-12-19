@@ -384,7 +384,8 @@ void MainWindow::slotTabCurrentChanged(int index)
   if (feedSearchSelection_)
     feedSearchSelection_ = widget->type_ == NewsTabWidget::TabTypeFeed ? widget->feedId_ : 0;
 
-  if ((tabBar_->closingTabState_ == TabBar::CloseTabIdle) && (currentNewsTab->type_ < NewsTabWidget::TabTypeDownloads)) {
+  if (currentTabAlive && tabBar_->closingTabState_ == TabBar::CloseTabIdle &&
+      currentNewsTab->type_ < NewsTabWidget::TabTypeDownloads) {
     setFeedRead(currentNewsTab->type_, currentNewsTab->feedId_, FeedReadSwitchingTab, currentNewsTab);
 
     currentNewsTab->newsHeader_->captureColumnLayout(currentNewsTab);
@@ -431,7 +432,8 @@ void MainWindow::slotTabCurrentChanged(int index)
                                              Qt::MatchFixedString,
                                              1);
     }
-    categoriesTree_->setCurrentItem(treeItems.at(0));
+    // A removed label must not prevent switching away from a closing tab.
+    categoriesTree_->setCurrentItem(treeItems.value(0));
 
     currentNewsTab = static_cast<NewsTabWidget *>(stackedWidget_->widget(index));
     currentNewsTab->setSettings(false);
@@ -444,7 +446,8 @@ void MainWindow::slotTabCurrentChanged(int index)
     slotUpdateNews(NewsTabWidget::RefreshWithPos);
     newsView_->setFocus();
 
-    int unreadCount = widget->getUnreadCount(categoriesTree_->currentItem()->text(4));
+    const auto *category = categoriesTree_->currentItem();
+    const int unreadCount = category ? widget->getUnreadCount(category->text(4)) : 0;
     int allCount = widget->newsModel_->rowCount();
     setStatusCounts(unreadCount, allCount);
 
@@ -884,7 +887,7 @@ void MainWindow::increaseNewsList()
  *---------------------------------------------------------------------------*/
 void MainWindow::slotSavePageAs()
 {
-  if (currentNewsTab->type_ == NewsTabWidget::TabTypeDownloads) return;
+  if (!currentNewsTab || currentNewsTab->type_ == NewsTabWidget::TabTypeDownloads) return;
 
   QString fileName;
   if (newsLayout_ == 0) {
@@ -895,8 +898,8 @@ void MainWindow::slotSavePageAs()
       QModelIndex feedIndex = feedsView_->currentIndex();
       feedIndex = feedsProxyModel_->mapToSource(feedIndex);
       fileName = feedsModel_->dataField(feedIndex, "text").toString();
-    } else {
-      fileName = categoriesTree_->currentItem()->text(0);
+    } else if (auto *category = categoriesTree_->currentItem()) {
+      fileName = category->text(0);
     }
   }
   const QString title = fileName.trimmed();

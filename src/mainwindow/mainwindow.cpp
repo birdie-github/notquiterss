@@ -466,7 +466,7 @@ void MainWindow::slotPlaceToTray()
 
   if (emptyWorking_)
     QTimer::singleShot(10000, this, &MainWindow::myEmptyWorkingSet);
-  if (markReadMinimize_)
+  if (markReadMinimize_ && currentNewsTab)
     setFeedRead(currentNewsTab->type_, currentNewsTab->feedId_, FeedReadPlaceToTray, currentNewsTab);
   if (clearStatusNew_)
     QTimer::singleShot(0, this, &MainWindow::signalMarkAllFeedsOld);

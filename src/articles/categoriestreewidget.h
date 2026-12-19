@@ -39,8 +39,10 @@ public:
     return items;
   }
   QTreeWidgetItem* getLabelItem(int id) const {
-    for (int i = 0; i < topLevelItem(LabelsItem)->childCount(); ++i) {
-      QTreeWidgetItem *item = topLevelItem(LabelsItem)->child(i);
+    auto *labels = topLevelItem(LabelsItem);
+    if (!labels) return nullptr;
+    for (int i = 0; i < labels->childCount(); ++i) {
+      QTreeWidgetItem *item = labels->child(i);
       if (item->text(2).toInt() == id)
         return item;
     }

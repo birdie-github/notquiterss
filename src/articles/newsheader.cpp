@@ -174,8 +174,7 @@ bool NewsHeader::eventFilter(QObject *obj, QEvent *event)
     event->ignore();
     return true;
   } else if ((event->type() == QEvent::HoverMove) ||
-             (event->type() == QEvent::HoverEnter) ||
-             (event->type() == QEvent::HoverLeave)) {
+             (event->type() == QEvent::HoverEnter)) {
     QHoverEvent *hoverEvent = static_cast<QHoverEvent*>(event);
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     const QPoint hoverPos = hoverEvent->position().toPoint();
@@ -215,7 +214,8 @@ bool NewsHeader::eventFilter(QObject *obj, QEvent *event)
 /*virtual*/ void NewsHeader::mouseMoveEvent(QMouseEvent *event)
 {
   bool sizeMin = false;
-  if ((event->buttons() & Qt::LeftButton) && cursor().shape() == Qt::SplitHCursor) {
+  if (idxCol_ >= 0 && idxCol_ < count() &&
+      (event->buttons() & Qt::LeftButton) && cursor().shape() == Qt::SplitHCursor) {
     int oldWidth = width();
     int newWidth = totalSectionWidth();
     if (posX_ > event->pos().x()) sizeMin =  true;
@@ -277,55 +277,62 @@ bool NewsHeader::eventFilter(QObject *obj, QEvent *event)
 
 void NewsHeader::adjustAllColumnsWidths(int newWidth)
 {
+  const int sections = count();
+  if (!sections) return;
+  const int title = model_->fieldIndex("title");
+  if (title < 0 || title >= sections) return;
+  const int titleIndex = visualIndex(title);
+  if (titleIndex < 0 || titleIndex >= sections) return;
+  if (idxColSize_ < 0 || idxColSize_ >= sections) idxColSize_ = sections - 1;
+
   bool minSize = false;
   int size = 0;
-  QVector<int> widthCol(count(), 0);
-  static int idxColSize = count()-1;
+  QVector<int> widthCol(sections, 0);
   int tWidth = totalSectionWidth();
   if (tWidth > newWidth) {
     minSize = true;
     size = tWidth - newWidth;
-    int titleSectionSize = sectionSize(model_->fieldIndex("title"));
+    int titleSectionSize = sectionSize(title);
     if ((titleSectionSize - size) >= 40) {
-      widthCol[visualIndex(model_->fieldIndex("title"))] = size;
+      widthCol[titleIndex] = size;
       size = 0;
     } else {
-      widthCol[visualIndex(model_->fieldIndex("title"))] = titleSectionSize - 40;
+      widthCol[titleIndex] = titleSectionSize - 40;
       size = size + 40 - titleSectionSize;
     }
   } else {
     size = newWidth - tWidth;
-    widthCol[visualIndex(model_->fieldIndex("title"))] = size;
+    widthCol[titleIndex] = size;
     size = 0;
   }
   int countCol = 0;
   bool sizeOne = false;
   while (size) {
-    int lIdx = logicalIndex(idxColSize);
+    int lIdx = logicalIndex(idxColSize_);
     if (!isSectionHidden(lIdx)) {
-      if (!isIconColumn(lIdx) && (model_->fieldIndex("title") != lIdx)) {
+      if (!isIconColumn(lIdx) && (title != lIdx)) {
         if (((sectionSize(lIdx) >= 40) && !minSize) ||
-            ((sectionSize(lIdx) - widthCol[idxColSize] > 40) && minSize)) {
-          widthCol[idxColSize]++;
+            ((sectionSize(lIdx) - widthCol[idxColSize_] > 40) && minSize)) {
+          widthCol[idxColSize_]++;
           size--;
           sizeOne = true;
         }
       }
     }
-    if (idxColSize == 0) idxColSize = count()-1;
-    else idxColSize--;
+    if (idxColSize_ == 0) idxColSize_ = sections-1;
+    else idxColSize_--;
 
-    if (++countCol == count()) {
+    if (++countCol == sections) {
       if (!sizeOne) break;
       sizeOne = false;
       countCol = 0;
     }
   }
 
-  for (int i = count()-1; i >= 0; i--) {
+  for (int i = sections-1; i >= 0; i--) {
     int lIdx = logicalIndex(i);
     if ((!isSectionHidden(lIdx) && (sectionSize(lIdx) >= 40)) ||
-        (model_->fieldIndex("title") == lIdx)) {
+        (title == lIdx)) {
       if (!minSize) {
         resizeSection(lIdx, sectionSize(lIdx) + widthCol[i]);
       } else {
