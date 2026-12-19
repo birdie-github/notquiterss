@@ -37,6 +37,7 @@
 #include "preferences/settings.h"
 #include "statusbarcontroller.h"
 #include "trayiconcontroller.h"
+#include "feeds/update/feeddate.h"
 #include "feeds/update/updatefeeds.h"
 
 #include <QMessageBox>
@@ -802,7 +803,7 @@ void MainWindow::slotGetFeed()
     const bool force = explicitFeeds.contains(id);
     if (!force && feedsModel_->dataField(index, "disableUpdate").toBool()) continue;
     emit signalGetFeed(id, feedsModel_->dataField(index, "xmlUrl").toString(),
-                      feedsModel_->dataField(index, "lastBuildDate").toDateTime(),
+                      FeedDate::storedDate(feedsModel_->dataField(index, "lastBuildDate").toString()),
                       feedsModel_->dataField(index, "authentication").toInt(), force);
   }
 }

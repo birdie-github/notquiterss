@@ -425,7 +425,8 @@ void UpdateObject::checkScheduledFeeds(bool globalEnabled, int globalIntervalSec
     QDateTime &attempt = lastUpdateAttempts_[identity];
     if (attempt > now) attempt = now;
     if (!attempt.isValid() || attempt.secsTo(now) >= interval) {
-      queued = addFeedInQueue(id, q.value(1).toString(), q.value(2).toDateTime(),
+      queued = addFeedInQueue(id, q.value(1).toString(),
+                              FeedDate::storedDate(q.value(2).toString()),
                               q.value(3).toInt()) || queued;
     }
   }
@@ -527,7 +528,7 @@ void UpdateObject::slotGetFeedsFolder(QString query)
   q.exec(query);
   while (q.next()) {
     addFeedInQueue(q.value(0).toInt(), q.value(1).toString(),
-                   q.value(2).toDateTime(), q.value(3).toInt(), true);
+                   FeedDate::storedDate(q.value(2).toString()), q.value(3).toInt(), true);
   }
 
   emit showProgressBar(updateFeedsCount_);
@@ -552,7 +553,7 @@ void UpdateObject::queueAllFeeds(bool manual)
   q.exec("SELECT id, xmlUrl, lastBuildDate, authentication FROM feeds WHERE xmlUrl!='' AND disableUpdate=0");
   while (q.next()) {
     addFeedInQueue(q.value(0).toInt(), q.value(1).toString(),
-                   q.value(2).toDateTime(), q.value(3).toInt(), manual);
+                   FeedDate::storedDate(q.value(2).toString()), q.value(3).toInt(), manual);
   }
   emit showProgressBar(updateFeedsCount_);
 }
