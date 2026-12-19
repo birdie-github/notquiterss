@@ -24,6 +24,7 @@
 #include "newstabwidget.h"
 
 #include "app/mainapplication.h"
+#include "downloads/downloadmanager.h"
 #include "preferences/settings.h"
 #include "sharing/shareservice.h"
 #include "articles/cleanup/newsretention.h"
@@ -1886,7 +1887,7 @@ void NewsTabWidget::saveImageAs(const QUrl &url, const QByteArray &data)
 
   Settings settings;
   const QString key = QStringLiteral("Settings/curDownloadLocation");
-  const QDir dir(settings.value(key, mainWindow_->downloadLocation_).toString());
+  const QDir dir = DownloadManager::saveDirectory(settings.value(key).toString());
   const QString extension = QLatin1Char('.') + format;
   QString path = QFileDialog::getSaveFileName(this, caption, dir.filePath(name + extension),
                                               tr("%1 Image (*.%2)").arg(format.toUpper(), format),

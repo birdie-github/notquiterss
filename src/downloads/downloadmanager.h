@@ -32,6 +32,7 @@ public:
   explicit DownloadManager(QWidget *parent = 0);
   ~DownloadManager();
 
+  static QDir saveDirectory(const QString &lastUsed);
   void download(const QNetworkRequest &request);
   void retranslateStrings();
 

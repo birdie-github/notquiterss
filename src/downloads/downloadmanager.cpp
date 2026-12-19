@@ -29,6 +29,7 @@
 #include "common/common.h"
 
 #include <QRegularExpression>
+#include <QStandardPaths>
 
 DownloadManager::DownloadManager(QWidget *parent)
   : QWidget(parent)
@@ -162,8 +163,29 @@ QString suggestedName(const QNetworkReply *reply)
 }
 }
 
+QDir DownloadManager::saveDirectory(const QString &lastUsed)
+{
+  const QStringList candidates = {
+    lastUsed,
+    mainApp->mainWindow()->downloadLocation_,
+    QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)
+  };
+  for (const QString &path : candidates) {
+    // QDir("") would silently select the process working directory.
+    if (path.trimmed().isEmpty()) continue;
+    const QDir dir(mainApp->absolutePath(path));
+    if (dir.exists()) return dir;
+  }
+  return QDir::home();
+}
+
 void DownloadManager::chooseDestination(QNetworkReply *reply, const QUrl &original, int redirects)
 {
+  if (mainApp->isClosing()) {
+    reply->abort();
+    reply->deleteLater();
+    return;
+  }
   const auto fail = [this, reply](const QString &message) {
     reply->abort();
     reply->deleteLater();
@@ -190,25 +212,26 @@ void DownloadManager::chooseDestination(QNetworkReply *reply, const QUrl &origin
     return fail(DownloadItem::tr("Unexpected HTTP response: %1").arg(status));
 
   Settings settings;
-  const QDir directory(settings.value("Settings/curDownloadLocation",
-                                      mainApp->mainWindow()->downloadLocation_).toString());
+  const QString key = QStringLiteral("Settings/curDownloadLocation");
+  const QDir directory = saveDirectory(settings.value(key).toString());
   const QString suggested = Common::ensureUniqueFilename(directory.filePath(suggestedName(reply)));
   const QString suffix = QFileInfo(suggested).suffix();
   QString filter = tr("All Files (*.*)");
   static const QRegularExpression extension(QStringLiteral("^[a-zA-Z0-9_-]+$"));
   if (suffix.contains(extension))
     filter.prepend(tr("File %1 (*.%2)").arg(suffix.toUpper(), suffix.toLower()) + ";;");
-  const QPointer<QNetworkReply> guard(reply);
+  const QPointer<DownloadManager> managerGuard(this);
+  const QPointer<QNetworkReply> replyGuard(reply);
   const QString fileName = QFileDialog::getSaveFileName(mainApp->mainWindow(), tr("Save As..."),
                                                         suggested, filter);
-  if (!guard) return;
-  if (fileName.isEmpty()) {
+  if (!replyGuard) return;
+  if (!managerGuard || mainApp->isClosing() || fileName.isEmpty()) {
     reply->abort();
     reply->deleteLater();
     return;
   }
 
-  settings.setValue("Settings/curDownloadLocation", QFileInfo(fileName).absolutePath());
+  settings.setValue(key, QFileInfo(fileName).absolutePath());
 
   // A pending QSaveFile does not reserve its destination on disk.
   for (int i = 0; i < listWidget_->count(); ++i) {
