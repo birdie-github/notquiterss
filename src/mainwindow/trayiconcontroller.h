@@ -19,7 +19,6 @@ public:
 
   QSystemTrayIcon *systemTrayIcon() const;
   void activateMenu();
-  QString toolTip() const;
   void setToolTip(const QString &text);
   void show();
   void hide();

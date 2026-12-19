@@ -43,11 +43,6 @@ void TrayIconController::activateMenu()
   trayMenu_->activateWindow();
 }
 
-QString TrayIconController::toolTip() const
-{
-  return trayIcon_->toolTip();
-}
-
 void TrayIconController::setToolTip(const QString &text)
 {
   trayIcon_->setToolTip(text);

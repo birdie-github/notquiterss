@@ -1109,22 +1109,9 @@ void MainWindow::showMainMenu()
 // ----------------------------------------------------------------------------
 void MainWindow::retranslateStrings()
 {
-  QString str = statusBarController_->unreadText();
-  str = str.right(str.length() - str.indexOf(':') - 1).replace(" ", "");
-  const QString unreadText = QString(" " + tr("Unread: %1") + " ").arg(str);
-  str = statusBarController_->allText();
-  str = str.right(str.length() - str.indexOf(':') - 1).replace(" ", "");
-  statusBarController_->setCountTexts(
-        unreadText, QString(" " + tr("All: %1") + " ").arg(str));
+  setStatusCounts(statusUnreadCount_, statusAllCount_);
   updateGlobalStatusBar();
-
-  str = trayIconController_->toolTip();
-  QString info =
-      QGuiApplication::applicationDisplayName() + "\n" +
-      QString(tr("New Articles: %1")).arg(str.section(": ", 1).section("\n", 0, 0)) +
-      QString("\n") +
-      QString(tr("Unread Articles: %1")).arg(str.section(": ", 2));
-  trayIconController_->setToolTip(info);
+  updateTrayToolTip();
 
   mainMenuButton_->setToolTip(tr("Menu"));
 #ifdef HAVE_X11

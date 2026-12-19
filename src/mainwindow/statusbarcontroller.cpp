@@ -263,16 +263,6 @@ void StatusBarController::setCountTexts(const QString &unreadText, const QString
   statusAll_->setText(allText);
 }
 
-QString StatusBarController::unreadText() const
-{
-  return statusUnread_->text();
-}
-
-QString StatusBarController::allText() const
-{
-  return statusAll_->text();
-}
-
 void StatusBarController::syncSelectionCountsVisibility()
 {
   const bool messageActive = !statusBar_->currentMessage().isEmpty();

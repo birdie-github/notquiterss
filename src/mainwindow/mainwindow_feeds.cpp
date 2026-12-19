@@ -872,6 +872,8 @@ void MainWindow::slotCountsStatusBar(int unreadCount, int allCount)
 
 void MainWindow::setStatusCounts(int unreadCount, int allCount)
 {
+  statusUnreadCount_ = unreadCount;
+  statusAllCount_ = allCount;
   statusBarController_->setCountTexts(
         QString(" " + tr("Unread: %1") + " ").arg(unreadCount),
         QString(" " + tr("All: %1") + " ").arg(allCount));

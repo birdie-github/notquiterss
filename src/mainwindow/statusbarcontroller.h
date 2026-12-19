@@ -27,8 +27,6 @@ public:
 
   void showMessage(const QString &message, int timeout = 0);
   void setCountTexts(const QString &unreadText, const QString &allText);
-  QString unreadText() const;
-  QString allText() const;
   void setCountsVisible(bool unreadVisible, bool allVisible);
   void setGlobalTexts(const QString &totalUnreadText, const QString &totalAllText,
                       const QString &feedsText, const QString &feedsToolTip);

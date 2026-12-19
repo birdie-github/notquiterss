@@ -649,6 +649,14 @@ void MainWindow::updateGlobalStatusBar()
             .arg(globalStats_.totalFeeds));
 }
 
+void MainWindow::updateTrayToolTip()
+{
+  trayIconController_->setToolTip(
+        QGuiApplication::applicationDisplayName() + "\n" +
+        tr("New Articles: %1").arg(globalStats_.newCount) + "\n" +
+        tr("Unread Articles: %1").arg(globalStats_.unreadCount));
+}
+
 void MainWindow::slotRefreshInfoTray(GlobalFeedStats stats)
 {
   globalStats_ = stats;
@@ -669,13 +677,7 @@ void MainWindow::slotRefreshInfoTray(GlobalFeedStats stats)
 
   if (!showTrayIcon_) return;
 
-  // Setting tooltip text
-  QString info =
-      QGuiApplication::applicationDisplayName() + "\n" +
-      QString(tr("New Articles: %1")).arg(newCount) +
-      QString("\n") +
-      QString(tr("Unread Articles: %1")).arg(unreadCount);
-  trayIconController_->setToolTip(info);
+  updateTrayToolTip();
 
   // Display new number or unread number of news
   if (behaviorIconTray_ > CHANGE_ICON_TRAY) {

@@ -539,6 +539,7 @@ private:
   void saveFolderProperties(FeedPropertiesDialog *dialog, int folderId);
   void refreshFeedSettings(const QList<int> &ids, bool columns, bool images, bool direction);
   bool bulkFeedSettingsConfirmed_ = false;
+  void updateTrayToolTip();
   void setStatusCounts(int unreadCount, int allCount);
   void updateCurrentTabStatusCounts(int updatedFeedId = -1);
   void closeEvent(QCloseEvent *event);
@@ -729,6 +730,8 @@ private:
 
   StatusBarController *statusBarController_;
   TrayIconController *trayIconController_;
+  int statusUnreadCount_ = 0;
+  int statusAllCount_ = 0;
   GlobalFeedStats globalStats_;
 
   QPushButton *pushButtonNull_;
