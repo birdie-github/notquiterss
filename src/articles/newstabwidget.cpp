@@ -1603,6 +1603,7 @@ void NewsTabWidget::loadNewspaper(int refresh)
       ++it;
   }
 
+  cssStr += QStringLiteral("\n.title img { vertical-align: middle; }");
   QString html = newspaperHeadHtml_.arg(cssStr);
   html.replace("</body>", body + "</body>");
   articleView_->setArticleHtml(html, refresh != RefreshAll);
