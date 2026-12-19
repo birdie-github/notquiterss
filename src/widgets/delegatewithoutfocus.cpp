@@ -18,6 +18,7 @@
 * ============================================================ */
 #include "delegatewithoutfocus.h"
 #include <QPixmap>
+#include <QPixmapCache>
 #include <QStyleOptionViewItem>
 
 DelegateWithoutFocus::DelegateWithoutFocus(QObject *parent)
@@ -48,8 +49,17 @@ void FeedTreeDelegate::initStyleOption(QStyleOptionViewItem *option, const QMode
   if (actual.width() < target.width() && actual.height() < target.height()) {
     const QPixmap source = option->icon.pixmap(target);
     if (!source.isNull()) {
-      QPixmap scaled = source.scaled(target * source.devicePixelRatio(),
-                                     Qt::KeepAspectRatio, Qt::SmoothTransformation);
+      // The delegate can receive a new QIcon wrapper for the same source pixmap.
+      const qreal dpr = source.devicePixelRatio();
+      const QSize pixels = target * dpr;
+      const QString key = QStringLiteral("NotQuiteRSS/tree/%1/%2x%3/%4")
+          .arg(source.cacheKey()).arg(pixels.width()).arg(pixels.height()).arg(dpr, 0, 'g', 17);
+      QPixmap scaled;
+      if (!QPixmapCache::find(key, &scaled)) {
+        scaled = source.scaled(pixels, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        if (scaled.isNull()) return;
+        QPixmapCache::insert(key, scaled);
+      }
       option->icon = QIcon(scaled);
     }
   }
