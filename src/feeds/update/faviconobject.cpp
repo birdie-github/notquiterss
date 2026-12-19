@@ -154,7 +154,7 @@ void FaviconObject::requestUrlWithKey(QString urlString, QString feedUrl, QStrin
   }
 
   const QUrl pageUrl = initialPageUrl(urlString, feedUrl);
-  const RequestIdentity identity{QUrl(feedUrl).host(), resultKey};
+  const RequestIdentity identity{QUrl(feedUrl).host(), resultKey, {}};
   queue_->enqueue(identity.feedHost, [this, pageUrl, identity] {
     if (pageUrl.isEmpty()) {
       emit signalIconFailed(identity.resultKey);
@@ -220,25 +220,42 @@ void FaviconObject::finished(QNetworkReply *reply)
 {
   if (queue_->takeReply(reply)) {
     // Retries dispatch directly here, so retire the old reply first.
-    const ActiveRequestMeta active = activeMeta_.take(reply);
+    ActiveRequestMeta active = activeMeta_.take(reply);
     const QUrl url = reply->url();
-    const RequestIdentity &identity = active.identity;
-    int cntRequests = active.count;
+    RequestIdentity &identity = active.identity;
+    const int cntRequests = active.count;
 
     const bool isIcon = reply->property("faviconImage").toBool();
+    const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+
+    // A declared icon may live on a CDN. Fall back on the discovery site
+    // once, without starting another page lookup on either host.
+    if (!isIcon)
+      identity.fallbackIcon = url.resolved(QUrl(QStringLiteral("/favicon.ico")));
+    else if (url.adjusted(QUrl::RemoveFragment) == identity.fallbackIcon)
+      identity.fallbackIcon.clear();
+
+    const auto tryDefaultIcon = [&] {
+      const QUrl target = identity.fallbackIcon;
+      identity.fallbackIcon.clear();
+      if (target.isEmpty())
+        emit signalIconFailed(identity.resultKey);
+      else
+        requestResource(target, identity, isIcon ? qMax(3, cntRequests) : cntRequests + 1, true);
+    };
+
     const qint64 limit = isIcon ? FaviconImageLimit : FaviconPageLimit;
     if (NetworkPolicy::replyExceedsSizeLimit(reply, limit)) {
       qWarning() << "Favicon" << (isIcon ? "image" : "page")
                  << "exceeds size limit:" << limit << "bytes";
-      if (!isIcon) {
-        // An oversized discovery page is not useful. Try the conventional icon
-        // directly; an oversized icon must not start another page/icon cycle.
-        const QUrl iconUrl = url.resolved(QUrl(QStringLiteral("/favicon.ico")));
-        requestResource(iconUrl, identity, cntRequests + 1, true);
-      } else {
+      if (isIcon)
         emit signalIconFailed(identity.resultKey);
-      }
-    } else if ((reply->error() == QNetworkReply::NoError) || (reply->error() == QNetworkReply::UnknownContentError)) {
+      else
+        tryDefaultIcon();
+    } else if (status == 404 || reply->error() == QNetworkReply::ContentNotFoundError) {
+      tryDefaultIcon();
+    } else if (status < 400 && (reply->error() == QNetworkReply::NoError ||
+                               reply->error() == QNetworkReply::UnknownContentError)) {
       QUrl redirectionTarget = reply->attribute(QNetworkRequest::RedirectionTargetAttribute).toUrl();
       if (redirectionTarget.isValid()) {
         if ((cntRequests == 0) || (cntRequests == 1) || (cntRequests == 3)) {
@@ -251,36 +268,27 @@ void FaviconObject::finished(QNetworkReply *reply)
           emit signalIconFailed(identity.resultKey);
         }
       } else {
-        QByteArray data = reply->readAll();
-        if (!data.isNull()) {
-          if (!isIcon) {
-            const QUrl iconUrl = faviconUrl(data, url);
-            if (!iconUrl.isEmpty())
-              qDebug() << "Favicon URL:" << LogFile::urlForLog(iconUrl);
-            const QUrl target = iconUrl.isEmpty() ? url.resolved(QUrl(QStringLiteral("/favicon.ico"))) : iconUrl;
-            requestResource(target, identity, cntRequests + 1, true);
-          } else {
-            // Emit receiced data in main thread
-            emit signalIconRecived(identity.resultKey, data);
-          }
+        const QByteArray data = reply->readAll();
+        if (data.isEmpty()) {
+          tryDefaultIcon();
+        } else if (isIcon) {
+          emit signalIconRecived(identity.resultKey, data);
         } else {
-          if (!isIcon) {
-            const QUrl iconUrl = url.resolved(QUrl(QStringLiteral("/favicon.ico")));
-            requestResource(iconUrl, identity, cntRequests + 1, true);
+          const QUrl iconUrl = faviconUrl(data, url);
+          if (iconUrl.isEmpty()) {
+            tryDefaultIcon();
           } else {
-            emit signalIconFailed(identity.resultKey);
+            qDebug() << "Favicon URL:" << LogFile::urlForLog(iconUrl);
+            requestResource(iconUrl, identity, cntRequests + 1, true);
           }
         }
       }
     } else {
       queue_->markHostIfRateLimited(identity.feedHost, reply);
-
-      if ((cntRequests == 0) || (cntRequests == 1)) {
-        requestResource(siteRoot(url), identity, 2, false);
-        qDebug() << "Request Url error: " << LogFile::urlForLog(reply->url()) << reply->errorString();
-      } else {
+      if (cntRequests == 0 && status == 0)
+        requestResource(url, identity, 2, false);
+      else
         emit signalIconFailed(identity.resultKey);
-      }
     }
   } else {
     // Timed-out replies have already been retired; their abort completion

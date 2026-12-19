@@ -57,6 +57,7 @@ private:
     // Host throttling follows the feed, while callers choose the result key.
     QString feedHost;
     QString resultKey;
+    QUrl fallbackIcon;
   };
 
   struct ActiveRequestMeta {
