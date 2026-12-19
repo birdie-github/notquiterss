@@ -33,72 +33,93 @@ NewsModel::NewsModel(QObject *parent, QTreeView *view)
   setEditStrategy(QSqlTableModel::OnManualSubmit);
 }
 
+void NewsModel::setTable(const QString &tableName)
+{
+  QSqlTableModel::setTable(tableName);
+  columns_.read = fieldIndex(QStringLiteral("read"));
+  columns_.isNew = fieldIndex(QStringLiteral("new"));
+  columns_.starred = fieldIndex(QStringLiteral("starred"));
+  columns_.feedId = fieldIndex(QStringLiteral("feedId"));
+  columns_.label = fieldIndex(QStringLiteral("label"));
+  columns_.title = fieldIndex(QStringLiteral("title"));
+  columns_.rights = fieldIndex(QStringLiteral("rights"));
+  columns_.published = fieldIndex(QStringLiteral("published"));
+  columns_.received = fieldIndex(QStringLiteral("received"));
+  columns_.linkHref = fieldIndex(QStringLiteral("link_href"));
+  columns_.linkAlternate = fieldIndex(QStringLiteral("link_alternate"));
+}
+
 QVariant NewsModel::data(const QModelIndex &index, int role) const
 {
   if (index.row() > (view_->verticalScrollBar()->value() + view_->verticalScrollBar()->pageStep()))
     return QSqlTableModel::data(index, role);
 
   MainWindow *mainWindow = mainApp->mainWindow();
+  const auto cell = [this, &index](int column) {
+    return QSqlTableModel::data(QSqlTableModel::index(index.row(), column), Qt::EditRole);
+  };
+  const auto firstLabel = [&]() -> QTreeWidgetItem * {
+    const QString ids = cell(columns_.label).toString();
+    // IDs are comma-delimited. Removing the last label can leave just ",".
+    if (ids.size() < 3) return nullptr;
+    const auto labels = mainWindow->categoriesTree_->getLabelListItems();
+    for (auto *item : labels) {
+      if (ids.contains(QStringLiteral(",%1,").arg(item->text(2))))
+        return item;
+    }
+    return nullptr;
+  };
 
   if (role == Qt::DecorationRole) {
-    if (QSqlTableModel::fieldIndex("read") == index.column()) {
+    if (columns_.read == index.column()) {
       static const QIcon bulletNew = AppIcon::icon(QStringLiteral(":/icons/article-new"));
       static const QIcon bulletUnread = AppIcon::icon(QStringLiteral(":/icons/article-unread"));
       static const QIcon bulletRead = AppIcon::icon(QStringLiteral(":/icons/article-read"));
-      if (1 == QSqlTableModel::index(index.row(), fieldIndex("new")).data(Qt::EditRole).toInt())
+      if (1 == cell(columns_.isNew).toInt())
         return bulletNew;
-      else if (0 == index.data(Qt::EditRole).toInt())
+      else if (0 == QSqlTableModel::data(index, Qt::EditRole).toInt())
         return bulletUnread;
       else return bulletRead;
-    } else if (QSqlTableModel::fieldIndex("starred") == index.column()) {
+    } else if (columns_.starred == index.column()) {
       static const QIcon starOff = AppIcon::icon(QStringLiteral(":/icons/article-unstarred"));
       static const QIcon starOn = AppIcon::icon(QStringLiteral(":/icons/article-starred"));
-      if (0 == index.data(Qt::EditRole).toInt())
+      if (0 == QSqlTableModel::data(index, Qt::EditRole).toInt())
         return starOff;
       else return starOn;
-    } else if (QSqlTableModel::fieldIndex("feedId") == index.column()) {
-      int feedId = QSqlTableModel::index(index.row(), fieldIndex("feedId")).data(Qt::EditRole).toInt();
+    } else if (columns_.feedId == index.column()) {
+      int feedId = cell(columns_.feedId).toInt();
       QModelIndex feedIndex = mainWindow->feedsModel_->indexById(feedId);
       return mainWindow->feedsModel_->feedIcon(feedIndex);
-    } else if (QSqlTableModel::fieldIndex("label") == index.column()) {
-      QIcon icon;
-      QString strIdLabels = index.data(Qt::EditRole).toString();
-      QList<QTreeWidgetItem *> labelListItems = mainApp->mainWindow()->
-          categoriesTree_->getLabelListItems();
-      for (QTreeWidgetItem *item : std::as_const(labelListItems)) {
-        if (strIdLabels.contains(QString(",%1,").arg(item->text(2)))) {
-          icon = item->icon(0);
-          break;
-        }
-      }
-      return icon;
+    } else if (columns_.label == index.column()) {
+      const auto *label = firstLabel();
+      return label ? label->icon(0) : QIcon();
     }
   } else if (role == Qt::ToolTipRole) {
-    if (QSqlTableModel::fieldIndex("feedId") == index.column()) {
-      int feedId = QSqlTableModel::index(index.row(), fieldIndex("feedId")).data(Qt::EditRole).toInt();
+    if (columns_.feedId == index.column()) {
+      int feedId = cell(columns_.feedId).toInt();
       QModelIndex feedIndex = mainWindow->feedsModel_->indexById(feedId);
       return mainWindow->feedsModel_->dataField(feedIndex, "text").toString();
-    } else if (QSqlTableModel::fieldIndex("title") == index.column()) {
-      QString title = index.data(Qt::EditRole).toString();
+    } else if (columns_.title == index.column()) {
+      QString title = QSqlTableModel::data(index, Qt::EditRole).toString();
       if ((view_->header()->sectionSize(index.column()) - 14) < view_->header()->fontMetrics().horizontalAdvance(title))
         return title;
     }
     return QString("");
   } else if (role == Qt::DisplayRole) {
-    if (QSqlTableModel::fieldIndex("read") == index.column()) {
+    if (columns_.read == index.column()) {
       return QVariant();
-    } else if (QSqlTableModel::fieldIndex("starred") == index.column()) {
+    } else if (columns_.starred == index.column()) {
       return QVariant();
-    } else if (QSqlTableModel::fieldIndex("feedId") == index.column()) {
+    } else if (columns_.feedId == index.column()) {
       return QVariant();
-    } else if (QSqlTableModel::fieldIndex("rights") == index.column()) {
-      int feedId = QSqlTableModel::index(index.row(), fieldIndex("feedId")).data(Qt::EditRole).toInt();
+    } else if (columns_.rights == index.column()) {
+      int feedId = cell(columns_.feedId).toInt();
       QModelIndex feedIndex = mainWindow->feedsModel_->indexById(feedId);
       return mainWindow->feedsModel_->dataField(feedIndex, "text").toString();
-    } else if (QSqlTableModel::fieldIndex("published") == index.column()) {
+    } else if (columns_.published == index.column()) {
       const QDateTime dtLocal = FeedDate::articleLocalTime(
-          index.data(Qt::EditRole).toString(),
-          QSqlTableModel::index(index.row(), fieldIndex("received")).data(Qt::EditRole).toString());
+          QSqlTableModel::data(index, Qt::EditRole).toString(),
+          cell(columns_.received).toString());
       if (simplifiedDateTime_) {
         if (QDateTime::currentDateTime().date() <= dtLocal.date())
           return dtLocal.toString(formatTime_);
@@ -107,9 +128,9 @@ QVariant NewsModel::data(const QModelIndex &index, int role) const
       } else {
         return dtLocal.toString(formatDate_ + " " + formatTime_);
       }
-    } else if (QSqlTableModel::fieldIndex("received") == index.column()) {
+    } else if (columns_.received == index.column()) {
       QDateTime dateTime = QDateTime::fromString(
-            index.data(Qt::EditRole).toString(),
+            QSqlTableModel::data(index, Qt::EditRole).toString(),
             Qt::ISODate);
       if (simplifiedDateTime_) {
         if (QDateTime::currentDateTime().date() == dateTime.date()) {
@@ -118,34 +139,31 @@ QVariant NewsModel::data(const QModelIndex &index, int role) const
       } else {
         return dateTime.toString(formatDate_ + " " + formatTime_);
       }
-    } else if (QSqlTableModel::fieldIndex("label") == index.column()) {
+    } else if (columns_.label == index.column()) {
+      const QString ids = QSqlTableModel::data(index, Qt::EditRole).toString();
+      if (ids.size() < 3) return QString();
       QStringList nameLabelList;
-      QString strIdLabels = index.data(Qt::EditRole).toString();
-      QList<QTreeWidgetItem *> labelListItems = mainApp->mainWindow()->
-          categoriesTree_->getLabelListItems();
-      for (QTreeWidgetItem *item : std::as_const(labelListItems)) {
-        if (strIdLabels.contains(QString(",%1,").arg(item->text(2)))) {
+      const auto labels = mainWindow->categoriesTree_->getLabelListItems();
+      for (auto *item : labels) {
+        if (ids.contains(QStringLiteral(",%1,").arg(item->text(2))))
           nameLabelList << item->text(0);
-        }
       }
       return nameLabelList.join(", ");
-    } else if (QSqlTableModel::fieldIndex("link_href") == index.column()) {
-      QString linkStr = index.data(Qt::EditRole).toString();
+    } else if (columns_.linkHref == index.column()) {
+      QString linkStr = QSqlTableModel::data(index, Qt::EditRole).toString();
       if (linkStr.isEmpty()) {
-        linkStr = QSqlTableModel::index(index.row(), fieldIndex("link_alternate")).
-            data(Qt::EditRole).toString();
+        linkStr = cell(columns_.linkAlternate).toString();
       }
       linkStr = linkStr.simplified();
       linkStr = linkStr.remove("http://");
       linkStr = linkStr.remove("https://");
       return linkStr;
-    } else if (QSqlTableModel::fieldIndex("title") == index.column()) {
-      if (index.data(Qt::EditRole).toString().isEmpty())
+    } else if (columns_.title == index.column()) {
+      if (QSqlTableModel::data(index, Qt::EditRole).toString().isEmpty())
         return tr("(no title)");
     }
   } else if (role == Qt::TextAlignmentRole) {
-    int feedId = QSqlTableModel::index(index.row(), fieldIndex("feedId"))
-        .data(Qt::EditRole).toInt();
+    int feedId = cell(columns_.feedId).toInt();
     QModelIndex feedIndex = mainWindow->feedsModel_->indexById(feedId);
     if (feedIndex.isValid() &&
         mainWindow->feedsModel_->dataField(feedIndex, "layoutDirection").toInt()) {
@@ -153,7 +171,7 @@ QVariant NewsModel::data(const QModelIndex &index, int role) const
     }
   } else if (role == Qt::FontRole) {
     QFont font = view_->font();
-    if (0 == QSqlTableModel::index(index.row(), fieldIndex("read")).data(Qt::EditRole).toInt())
+    if (0 == cell(columns_.read).toInt())
       font.setBold(true);
     return font;
   } else if (role == Qt::BackgroundRole) {
@@ -162,42 +180,24 @@ QVariant NewsModel::data(const QModelIndex &index, int role) const
         return QColor(focusedNewsBGColor_);
     }
 
-    if (QSqlTableModel::index(index.row(), fieldIndex("label")).data(Qt::EditRole).isValid()) {
-      QString strIdLabels = QSqlTableModel::index(index.row(), fieldIndex("label")).data(Qt::EditRole).toString();
-      QList<QTreeWidgetItem *> labelListItems = mainApp->mainWindow()->
-          categoriesTree_->getLabelListItems();
-      for (QTreeWidgetItem *item : std::as_const(labelListItems)) {
-        if (strIdLabels.contains(QString(",%1,").arg(item->text(2)))) {
-          QString strColor = item->data(0, CategoriesTreeWidget::colorBgRole).toString();
-          if (!strColor.isEmpty())
-            return QColor(strColor);
-          break;
-        }
-      }
+    if (const auto *label = firstLabel()) {
+      const QString color = label->data(0, CategoriesTreeWidget::colorBgRole).toString();
+      if (!color.isEmpty()) return QColor(color);
     }
   } else if (role == Qt::ForegroundRole) {
     if (index.row() == view_->currentIndex().row()) {
       return QColor(focusedNewsTextColor_);
     }
 
-    if (QSqlTableModel::index(index.row(), fieldIndex("label")).data(Qt::EditRole).isValid()) {
-      QString strIdLabels = QSqlTableModel::index(index.row(), fieldIndex("label")).data(Qt::EditRole).toString();
-      QList<QTreeWidgetItem *> labelListItems = mainApp->mainWindow()->
-          categoriesTree_->getLabelListItems();
-      for (QTreeWidgetItem *item : std::as_const(labelListItems)) {
-        if (strIdLabels.contains(QString(",%1,").arg(item->text(2)))) {
-          QString strColor = item->data(0, CategoriesTreeWidget::colorTextRole).toString();
-          if (!strColor.isEmpty())
-            return QColor(strColor);
-          break;
-        }
-      }
+    if (const auto *label = firstLabel()) {
+      const QString color = label->data(0, CategoriesTreeWidget::colorTextRole).toString();
+      if (!color.isEmpty()) return QColor(color);
     }
 
-    if (1 == QSqlTableModel::index(index.row(), fieldIndex("new")).data(Qt::EditRole).toInt())
+    if (1 == cell(columns_.isNew).toInt())
       return QColor(newNewsTextColor_);
 
-    if (0 == QSqlTableModel::index(index.row(), fieldIndex("read")).data(Qt::EditRole).toInt())
+    if (0 == cell(columns_.read).toInt())
       return QColor(unreadNewsTextColor_);
 
     return QColor(textColor_);

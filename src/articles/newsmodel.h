@@ -27,6 +27,7 @@ class NewsModel : public QSqlTableModel
   Q_OBJECT
 public:
   NewsModel(QObject *parent, QTreeView *view);
+  void setTable(const QString &tableName) override;
   virtual QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
   virtual QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const;
   virtual bool setData(const QModelIndex &index, const QVariant &value, int role = Qt::EditRole);
@@ -57,6 +58,20 @@ protected:
   virtual QString orderByClause() const;
 
 private:
+  struct Columns {
+    int read = -1;
+    int isNew = -1;
+    int starred = -1;
+    int feedId = -1;
+    int label = -1;
+    int title = -1;
+    int rights = -1;
+    int published = -1;
+    int received = -1;
+    int linkHref = -1;
+    int linkAlternate = -1;
+  } columns_;
+
   QTreeView *view_;
   int sortColumn_;
   Qt::SortOrder sortOrder_;
