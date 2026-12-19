@@ -523,7 +523,7 @@ private:
   QTimer quitTimer_;
   QTimer returnFocusAfterLinkTimer_;
 
-  enum class DeferredDatabaseUi { FeedSelection, TabSelection, FeedsReload, NewsRefresh };
+  enum class DeferredDatabaseUi { FeedSelection, TabSelection, FeedsReload, NewsRefresh, UnreadNavigation };
   void deferDatabaseUi(DeferredDatabaseUi operation, std::function<void()> retry);
   void retryDatabaseUi();
   QTimer databaseUiTimer_;
@@ -560,6 +560,9 @@ private:
   void recountFeedCategories(const QList<int> &categoriesList);
   static QString labelFilter(int labelId);
   QString buildFeedNewsFilter(int feedId, const QAction *filterAction) const;
+  // Values 0..3 are the user-configurable actions for ordinary feed opens.
+  enum { OpenFirstUnread = 4, OpenLastUnread = 5 };
+  void navigateUnread(bool next);
   void openFeed(QModelIndex index, std::optional<int> unreadAction);
   void showFeed(QModelIndex index, bool createTab, int openingAction);
   int selectArticleOnOpen(NewsTabWidget *tab, int currentNewsId, int openingAction);
@@ -810,8 +813,6 @@ private:
   qint64 activationStateChangedTime_;
 
   bool isStartImportFeed_;
-
-  bool changeBehaviorActionNUN_;
 
   bool recountCategoryCountsOn_;
   bool recountCategoryCountsPending_ = false;

@@ -685,7 +685,8 @@ void MainWindow::showFeed(QModelIndex index, bool createTab, int openingAction)
   const int newsIdCur = feedsModel_->dataField(feedsModel_->indexById(feedId), "currentNews").toInt();
   const int newsRow = selectArticleOnOpen(currentNewsTab, newsIdCur, openingAction);
 
-  if ((openingAction == 2) || !openArticleOnFeedSelection_) {
+  if (openingAction == 2 || (!openArticleOnFeedSelection_ &&
+                             openingAction != OpenFirstUnread && openingAction != OpenLastUnread)) {
     const int newsId = newsModel_->index(newsRow, newsModel_->fieldIndex("id")).data(Qt::EditRole).toInt();
     QString qStr = QString("UPDATE feeds SET currentNews='%1' WHERE id=='%2'").arg(newsId).arg(feedId);
     mainApp->sqlQueryExec(qStr);

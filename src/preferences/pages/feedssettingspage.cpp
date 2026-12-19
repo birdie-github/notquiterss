@@ -223,8 +223,6 @@ FeedsSettingsPage::FeedsSettingsPage(QSqlDatabase db,
         sub.check(notDeleteStarred_, OptionsDialog::tr("starred news"), QString(), QStringLiteral("protect keep"));
         sub.check(notDeleteLabeled_, OptionsDialog::tr("labeled news"), QString(), QStringLiteral("protect keep"));
       });
-      b.check(changeBehaviorActionNUN_, OptionsDialog::tr("Change behavior of the 'Next Unread Article' action"), QString(),
-              QStringLiteral("next unread navigation"));
       b.stretch();
     }},
     {OptionsDialog::tr("Clean Up"), [this](OptionsPageBuilder &b) {

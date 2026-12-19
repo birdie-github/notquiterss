@@ -65,7 +65,6 @@ public:
   QComboBox *mainNewsFilter_ = nullptr;
   LineEdit *styleSheetNewsEdit_ = nullptr;
 
-  QCheckBox *changeBehaviorActionNUN_ = nullptr;
   QCheckBox *notDeleteStarred_ = nullptr;
   QCheckBox *notDeleteLabeled_ = nullptr;
   QCheckBox *markIdenticalNewsRead_ = nullptr;

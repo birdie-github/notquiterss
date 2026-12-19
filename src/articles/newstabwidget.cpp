@@ -2112,30 +2112,24 @@ void NewsTabWidget::increaseNewsList()
   newsTabWidgetSplitter_->setSizes(sizes);
 }
 
-/** @brief Search unread news
- * @param next search condition: true - search next, else - previous
- *----------------------------------------------------------------------------*/
-int NewsTabWidget::findUnreadNews(bool next)
+void NewsTabWidget::applyPendingArticleSearch()
 {
-  int newsRow = -1;
+  if (articleSearchTimer_->isActive())
+    slotFindText();
+  while (newsModel_->canFetchMore())
+    newsModel_->fetchMore();
+}
 
-  int newsRowCur = newsView_->currentIndex().row();
-  QModelIndex index;
-  QModelIndexList indexList;
-  if (next) {
-    index = newsModel_->index(newsRowCur+1, newsModel_->fieldIndex("read"));
-    indexList = newsModel_->match(index, Qt::EditRole, 0);
-    if (indexList.isEmpty()) {
-      index = newsModel_->index(0, newsModel_->fieldIndex("read"));
-      indexList = newsModel_->match(index, Qt::EditRole, 0);
-    }
-  } else {
-    index = newsModel_->index(newsRowCur, newsModel_->fieldIndex("read"));
-    indexList = newsModel_->match(index, Qt::EditRole, 0, -1);
+// Scan in display order, excluding the stop row. Never wrap implicitly.
+int NewsTabWidget::findUnreadNews(bool next, int start, int stop) const
+{
+  const int read = newsModel_->fieldIndex(QStringLiteral("read"));
+  const int count = newsModel_->rowCount();
+  for (int row = start; row >= 0 && row < count && row != stop; row += next ? 1 : -1) {
+    if (newsModel_->index(row, read).data(Qt::EditRole).toInt() == 0)
+      return row;
   }
-  if (!indexList.isEmpty()) newsRow = indexList.last().row();
-
-  return newsRow;
+  return -1;
 }
 
 /** @brief Set tab title

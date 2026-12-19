@@ -372,7 +372,9 @@ QModelIndex FeedsView::indexPrevious(const QModelIndex &indexCur, bool isParent)
       return index;
   }
 
-  for (int i = indexCur.row()-1; i >= 0; --i) {
+  // As in indexNext(), an invalid starting index means the tree boundary.
+  const int end = indexCur.isValid() ? indexCur.row() : model()->rowCount();
+  for (int i = end - 1; i >= 0; --i) {
     index = model()->index(i, columnIndex("text"), indexCur.parent());
     if (isFolder(index))
       index = lastFeedInFolder(index);

@@ -93,7 +93,8 @@ public:
   void reduceNewsList();
   void increaseNewsList();
 
-  int findUnreadNews(bool next);
+  void applyPendingArticleSearch();
+  int findUnreadNews(bool next, int start, int stop) const;
 
   void setTextTab(const QString &text);
   void updateActionStates();

@@ -527,19 +527,18 @@ int MainWindow::selectArticleOnOpen(NewsTabWidget *tab, int currentNewsId, int o
     if (!indexList.isEmpty()) newsRow = indexList.first().row();
   } else if (openingAction == 1) {
     newsRow = 0;
-  } else if ((openingAction == 3) || (openingAction == 4)) {
-    const QModelIndex index = model->index(0, model->fieldIndex(QStringLiteral("read")));
-    const int hits = ((view->header()->sortIndicatorOrder() == Qt::DescendingOrder) &&
-                      (openingAction != 4)) ? -1 : 1;
-    const QModelIndexList indexList = model->match(index, Qt::EditRole, 0, hits);
-    if (!indexList.isEmpty()) newsRow = indexList.last().row();
+  } else if (openingAction == 3 || openingAction == OpenFirstUnread || openingAction == OpenLastUnread) {
+    const bool forward = openingAction == OpenFirstUnread ||
+        (openingAction == 3 && view->header()->sortIndicatorOrder() != Qt::DescendingOrder);
+    newsRow = tab->findUnreadNews(forward, forward ? 0 : model->rowCount() - 1, -1);
   }
 
   const int titleCol = model->fieldIndex(QStringLiteral("title"));
   view->setCurrentIndex(model->index(newsRow, titleCol));
   if (newsRow == -1) view->verticalScrollBar()->setValue(newsRow);
 
-  if ((openingAction != 2) && openArticleOnFeedSelection_) {
+  if (openingAction == OpenFirstUnread || openingAction == OpenLastUnread ||
+      (openingAction != 2 && openArticleOnFeedSelection_)) {
     tab->slotNewsViewSelected(model->index(newsRow, titleCol));
   } else {
     tab->slotNewsViewSelected(model->index(-1, titleCol));
@@ -1035,72 +1034,103 @@ void MainWindow::restoreLastNews()
   recountCategoryCounts();
 }
 
-/** @brief Switch to next unread news
- *---------------------------------------------------------------------------*/
 void MainWindow::nextUnreadNews()
 {
-  if (currentNewsTab->type_ >= NewsTabWidget::TabTypeDownloads) return;
-
-  int newsRow = currentNewsTab->findUnreadNews(true);
-
-  if (newsRow == -1) {
-    if (currentNewsTab->type_ != NewsTabWidget::TabTypeFeed) return;
-
-    QModelIndex indexPrevUnread = QModelIndex();
-    if (feedsView_->currentIndex().isValid())
-      indexPrevUnread = feedsView_->indexNextUnread(feedsView_->currentIndex(), 1);
-    if (!indexPrevUnread.isValid()) {
-      indexPrevUnread = feedsView_->indexNextUnread(QModelIndex(), 1);
-    }
-    if (indexPrevUnread.isValid()) {
-      feedsView_->clearSelection();
-      feedsView_->setCurrentIndex(indexPrevUnread);
-      openFeed(indexPrevUnread, changeBehaviorActionNUN_ ? 4 : 3);
-    }
-    return;
-  }
-
-  int value = newsView_->verticalScrollBar()->value();
-  int pageStep = newsView_->verticalScrollBar()->pageStep();
-  if (newsRow > (value + pageStep/2))
-    newsView_->verticalScrollBar()->setValue(newsRow - pageStep/2);
-
-  QModelIndex index = newsModel_->index(newsRow, newsModel_->fieldIndex("title"));
-  newsView_->selectionModel()->setCurrentIndex(
-      index, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
-  currentNewsTab->slotNewsViewSelected(index);
+  navigateUnread(true);
 }
 
-/** @brief Switch to previous unread news
- *---------------------------------------------------------------------------*/
 void MainWindow::prevUnreadNews()
 {
-  if (currentNewsTab->type_ >= NewsTabWidget::TabTypeDownloads) return;
+  navigateUnread(false);
+}
 
-  int newsRow = currentNewsTab->findUnreadNews(false);
+void MainWindow::navigateUnread(bool next)
+{
+  if (!currentNewsTab || currentNewsTab->type_ >= NewsTabWidget::TabTypeDownloads ||
+      mainApp->isClosing()) return;
 
-  int newsRowCur = newsView_->currentIndex().row();
-  if ((newsRow >= newsRowCur) || (newsRow == -1)) {
-    if (currentNewsTab->type_ != NewsTabWidget::TabTypeFeed) return;
-
-    QModelIndex indexNextUnread =
-        feedsView_->indexNextUnread(feedsView_->currentIndex(), 2);
-    if (indexNextUnread.isValid()) {
-      feedsView_->clearSelection();
-      feedsView_->setCurrentIndex(indexNextUnread);
-      openFeed(indexNextUnread, 3);
-    }
+  auto access = Database::tryAccess();
+  if (!access.owns_lock()) {
+    const QPointer<NewsTabWidget> tab(currentNewsTab);
+    const int feedId = tab->feedId_;
+    const auto type = tab->type_;
+    const int label = tab->labelId_;
+    deferDatabaseUi(DeferredDatabaseUi::UnreadNavigation, [this, tab, feedId, type, label, next] {
+      if (tab && tab == currentNewsTab && tab->feedId_ == feedId &&
+          tab->type_ == type && tab->labelId_ == label)
+        navigateUnread(next);
+    });
     return;
   }
+  deferredDatabaseUi_.erase(DeferredDatabaseUi::UnreadNavigation);
 
-  int value = newsView_->verticalScrollBar()->value();
-  int pageStep = newsView_->verticalScrollBar()->pageStep();
-  if (newsRow < (value + pageStep/2))
-    newsView_->verticalScrollBar()->setValue(newsRow - pageStep/2);
+  currentNewsTab->applyPendingArticleSearch();
+  const int current = newsView_->currentIndex().row();
+  const int edge = next ? 0 : newsModel_->rowCount() - 1;
+  const int start = current < 0 ? edge : current + (next ? 1 : -1);
+  int row = currentNewsTab->findUnreadNews(next, start, -1);
 
-  QModelIndex index = newsModel_->index(newsRow, newsModel_->fieldIndex("title"));
+  // Folders, categories and article searches already represent a result set.
+  const auto searching = [](NewsTabWidget *tab) {
+    return !tab->findText_->text().isEmpty() &&
+        tab->findText_->findGroup_->checkedAction()->objectName() != QLatin1String("findInBrowserAct");
+  };
+  if (row < 0 && currentNewsTab->type_ == NewsTabWidget::TabTypeFeed && !searching(currentNewsTab)) {
+    const QModelIndex source = feedsModel_->indexById(currentNewsTab->feedId_);
+    const QModelIndex origin = feedsProxyModel_->mapFromSource(source);
+    if (origin.isValid() && !feedsModel_->isFolder(source)) {
+      QModelIndex candidate = origin;
+      bool wrapped = false;
+      for (;;) {
+        candidate = feedsView_->indexNextUnread(candidate, next ? 1 : 2);
+        if (!candidate.isValid()) {
+          if (wrapped) break;
+          wrapped = true;
+          continue;
+        }
+        const int id = feedsModel_->idByIndex(feedsProxyModel_->mapToSource(candidate));
+        if (id == currentNewsTab->feedId_) break;
+
+        // Unread counters include articles hidden by list filters. Check the
+        // destination before switching, which can mark the old feed read.
+        NewsTabWidget *existing = nullptr;
+        for (int i = 0; i < stackedWidget_->count(); ++i) {
+          auto *tab = static_cast<NewsTabWidget *>(stackedWidget_->widget(i));
+          if (tab->type_ == NewsTabWidget::TabTypeFeed && tab->feedId_ == id) {
+            existing = tab;
+            break;
+          }
+        }
+        auto *target = existing ? existing :
+            static_cast<NewsTabWidget *>(stackedWidget_->widget(TAB_WIDGET_PERMANENT));
+        if (searching(target)) continue;
+        const QString filter = existing ? existing->newsModel_->filter() :
+            buildFeedNewsFilter(id, newsFilterGroup_->checkedAction());
+        QSqlQuery query(db_);
+        if (!query.exec(QStringLiteral("SELECT 1 FROM news WHERE read=0 AND (%1) LIMIT 1").arg(filter)) ||
+            (!query.next() && query.lastError().isValid())) {
+          qWarning() << "Unread navigation failed:" << query.lastError();
+          return;
+        }
+        if (!query.isValid()) continue;
+        query.finish();
+
+        feedsView_->setCurrentIndex(candidate);
+        openFeed(candidate, next ? OpenFirstUnread : OpenLastUnread);
+        return;
+      }
+    }
+  }
+
+  // Only revisit the other side of the current list after the tree wraps.
+  if (row < 0 && current >= 0)
+    row = currentNewsTab->findUnreadNews(next, edge, current);
+  if (row < 0) return;
+
+  const QModelIndex index = newsModel_->index(row, newsModel_->fieldIndex(QStringLiteral("title")));
   newsView_->selectionModel()->setCurrentIndex(
       index, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
+  newsView_->scrollTo(index, QAbstractItemView::EnsureVisible);
   currentNewsTab->slotNewsViewSelected(index);
 }
 
