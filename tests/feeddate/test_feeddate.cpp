@@ -29,6 +29,17 @@ private slots:
     QTest::newRow("RFC GMT") << "Fri, 23 Oct 2026 12:00:00 GMT" << "2026-10-23T12:00:00";
     QTest::newRow("RFC EDT") << "23 Oct 2026 12:00:00 EDT" << "2026-10-23T16:00:00";
     QTest::newRow("RFC EST") << "23 Oct 2026 12:00:00 EST" << "2026-10-23T17:00:00";
+    QTest::newRow("single hour") << "Fri, 23 Oct 2026 9:05:00 +0530" << "2026-10-23T03:35:00";
+    QTest::newRow("single hour minutes") << "2026-10-23T9:05Z" << "2026-10-23T09:05:00";
+    QTest::newRow("WET") << "23 Oct 2026 12:00:00 WET" << "2026-10-23T12:00:00";
+    QTest::newRow("WEST") << "23 Oct 2026 12:00:00 WEST" << "2026-10-23T11:00:00";
+    QTest::newRow("CET") << "23 Oct 2026 12:00:00 CET" << "2026-10-23T11:00:00";
+    QTest::newRow("CEST") << "23 Oct 2026 12:00:00 cest" << "2026-10-23T10:00:00";
+    QTest::newRow("EET") << "23 Oct 2026 12:00:00 EET" << "2026-10-23T10:00:00";
+    QTest::newRow("EEST") << "23 Oct 2026 12:00:00 EEST" << "2026-10-23T09:00:00";
+    QTest::newRow("AEST") << "23 Oct 2026 9:05:00 AEST" << "2026-10-22T23:05:00";
+    QTest::newRow("AEDT") << "23 Oct 2026 12:00:00 AEDT" << "2026-10-23T01:00:00";
+    QTest::newRow("unknown EST suffix") << "23 Oct 2026 12:00:00 XEST" << QString();
     QTest::newRow("RFC comment") << "23 Oct 2026 12:00:00 +0530 (IST)" << "2026-10-23T06:30:00";
     QTest::newRow("legacy space") << "2026-10-23 12:00:00 +05:45" << "2026-10-23T06:15:00";
     QTest::newRow("ISO-shaped GMT") << "2026-10-23 12:00:00 GMT" << "2026-10-23T12:00:00";

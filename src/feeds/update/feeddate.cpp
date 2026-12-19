@@ -42,9 +42,9 @@ QString FeedDate::normalize(const QString &input)
   // A trailing RFC date comment does not change the numeric/known zone before it.
   static const QRegularExpression comment(QStringLiteral("\\s*\\([^()]*\\)$"));
   body.remove(comment);
+  // Capture the entire zone name so an unknown suffix cannot match EST.
   static const QRegularExpression zone(QStringLiteral(
-      "\\s*(Z|UT|UTC|GMT|EST|EDT|CST|CDT|MST|MDT|PST|PDT|[+-][0-9]{2}(?::?[0-9]{2})?)$"),
-      QRegularExpression::CaseInsensitiveOption);
+      "((?<![A-Za-z])[A-Za-z]{1,4}|[+-][0-9]{2}(?::?[0-9]{2})?)$"));
   const auto zoneMatch = zone.match(body);
   const bool explicitZone = zoneMatch.hasMatch();
   int offset = 0;
@@ -60,11 +60,16 @@ QString FeedDate::normalize(const QString &input)
       if (hours > 23 || minutes > 59) return QString();
       offset = (hours * 60 + minutes) * 60 * (suffix.at(0) == QLatin1Char('-') ? -1 : 1);
     } else {
-      // Fixed offsets for RFC 822's obsolete US zone names, not the machine's
-      // current timezone or its current daylight-saving offset.
-      static const QHash<QString, int> offsets{{"EST", -5}, {"EDT", -4}, {"CST", -6}, {"CDT", -5},
-                                              {"MST", -7}, {"MDT", -6}, {"PST", -8}, {"PDT", -7}};
-      offset = offsets.value(suffix, 0) * 3600;
+      // Named zones specify fixed offsets, independent of the reader's DST.
+      static const QHash<QString, int> offsets{
+          {"Z", 0}, {"UT", 0}, {"UTC", 0}, {"GMT", 0},
+          {"EST", -5}, {"EDT", -4}, {"CST", -6}, {"CDT", -5},
+          {"MST", -7}, {"MDT", -6}, {"PST", -8}, {"PDT", -7},
+          {"WET", 0}, {"WEST", 1}, {"CET", 1}, {"CEST", 2},
+          {"EET", 2}, {"EEST", 3}, {"AEST", 10}, {"AEDT", 11}};
+      const auto it = offsets.constFind(suffix);
+      if (it == offsets.constEnd()) return QString();
+      offset = it.value() * 3600;
     }
   }
 
@@ -87,7 +92,8 @@ QString FeedDate::normalize(const QString &input)
   const auto match = parts.match(body);
   if (!match.hasMatch()) return QString();
   QString dateText = match.captured(1);
-  const QString clock = match.captured(2);
+  QString clock = match.captured(2);
+  if (clock.indexOf(QLatin1Char(':')) == 1) clock.prepend(QLatin1Char('0'));
   const QTime time = clock.isEmpty() ? QTime(0, 0) : QTime::fromString(clock, Qt::ISODate);
   if (!time.isValid()) return QString();
   // Preserve the former two-digit-year pivot in the legacy month-name fallback.
