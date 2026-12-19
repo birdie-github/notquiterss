@@ -230,6 +230,8 @@ void NewsTabWidget::createNewsList()
 {
   newsView_ = new NewsView(this);
   newsView_->setFrameStyle(QFrame::NoFrame);
+  // NewsModel supplies focus colors for every cell in the current row.
+  newsView_->setAllColumnsShowFocus(true);
   newsModel_ = new NewsModel(this, newsView_);
   newsModel_->setTable("news");
   newsModel_->setFilter(feedFilterStr_);
@@ -421,8 +423,23 @@ void NewsTabWidget::refreshAppearance(bool reloadArticle)
   newsModel_->formatTime_ = mainWindow_->formatTime_;
   newsModel_->simplifiedDateTime_ = mainWindow_->simplifiedDateTime_;
   newsModel_->textColor_ = mainWindow_->newsListTextColor_;
-  newsView_->setStyleSheet(mainWindow_->newsListBackgroundColor_.isEmpty()
-      ? QString() : QString("#newsView_ {background: %1;}").arg(mainWindow_->newsListBackgroundColor_));
+  QString listStyle;
+  if (!mainWindow_->newsListBackgroundColor_.isEmpty())
+    listStyle = QStringLiteral("#newsView_ {background: %1;}").arg(mainWindow_->newsListBackgroundColor_);
+#if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+  // The Windows 11 style can paint selected and hovered items alike.
+  // Keep the selection visible on every selected row, including on hover.
+  if (mainApp->applicationStyle().id == ApplicationStyles::automaticId()) {
+    listStyle += QStringLiteral(
+        "#newsView_::item:selected, #newsView_::item:selected:hover {"
+        "background-color: %1; color: %2;}")
+        .arg(mainWindow_->focusedNewsBGColor_.isEmpty() ? QStringLiteral("palette(highlight)")
+                                                       : mainWindow_->focusedNewsBGColor_,
+             mainWindow_->focusedNewsTextColor_.isEmpty() ? QStringLiteral("palette(highlighted-text)")
+                                                         : mainWindow_->focusedNewsTextColor_);
+  }
+#endif
+  newsView_->setStyleSheet(listStyle);
   newsModel_->newNewsTextColor_ = mainWindow_->newNewsTextColor_;
   newsModel_->unreadNewsTextColor_ = mainWindow_->unreadNewsTextColor_;
   newsModel_->focusedNewsTextColor_ = mainWindow_->focusedNewsTextColor_;
