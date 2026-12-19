@@ -125,7 +125,7 @@ QList<int> checkedFeeds(QTreeWidget *tree)
 void updateChecks(QTreeWidget *tree, QTreeWidgetItem *changed)
 {
   const QSignalBlocker blocker(tree);
-  if (!changed->data(0, IsFeedRole).toBool()) {
+  if (changed && !changed->data(0, IsFeedRole).toBool()) {
     const auto state = changed->checkState(0) == Qt::Unchecked ? Qt::Unchecked : Qt::Checked;
     QQueue<QTreeWidgetItem *> queue;
     queue.enqueue(changed);

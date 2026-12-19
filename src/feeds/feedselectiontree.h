@@ -21,7 +21,8 @@ inline int currentFolderId(const QTreeWidget *tree)
 }
 QList<int> checkedFeeds(QTreeWidget *tree);
 // Tri-state folder rollup for bulk feed selection.
-void updateChecks(QTreeWidget *tree, QTreeWidgetItem *changed);
+// Omit changed to recompute folders from the current feed checks.
+void updateChecks(QTreeWidget *tree, QTreeWidgetItem *changed = nullptr);
 // Propagate check state to descendants and clear ancestors on uncheck.
 void cascadeChecks(QTreeWidget *tree, QTreeWidgetItem *changed);
 }

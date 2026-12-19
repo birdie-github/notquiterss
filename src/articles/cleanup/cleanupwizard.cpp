@@ -27,8 +27,12 @@
 
 #include <QDebug>
 #include <QSet>
-#include <QSignalBlocker>
-#include <utility>
+#include <optional>
+
+namespace {
+// No cleanup yet this session means all feeds. An empty set means none.
+std::optional<QSet<QString>> sessionFeedIds;
+}
 
 CleanUpWizard::CleanUpWizard(QWidget *parent)
   : QWizard(parent)
@@ -85,9 +89,6 @@ QWizardPage *CleanUpWizard::createChooseFeedsPage()
   QWizardPage *page = new QWizardPage;
   page->setTitle(tr("Choose Feeds"));
 
-  Settings settings;
-  QStringList feedsIdList = settings.value("CleanUpWizard/feedsIdList").toStringList();
-
   feedsTree_ = new QTreeWidget(this);
   FeedSelectionTree::configure(feedsTree_, QStringLiteral("feedsTreeFR"));
 
@@ -98,21 +99,16 @@ QWizardPage *CleanUpWizard::createChooseFeedsPage()
     qWarning().noquote() << treeError;
   }
 
-  {
-    const QSignalBlocker blocker(feedsTree_);
-    QSet<QString> savedIds;
-    for (const QString &id : std::as_const(feedsIdList)) savedIds.insert(id);
-    const bool checkAll = savedIds.isEmpty();
-    QTreeWidgetItem *root = feedsTree_->topLevelItem(0);
-    for (QTreeWidgetItemIterator it(feedsTree_); *it; ++it) {
-      QTreeWidgetItem *item = *it;
-      const bool checked = (item == root) ? checkAll : (checkAll || savedIds.contains(item->text(1)));
-      item->setCheckState(0, checked ? Qt::Checked : Qt::Unchecked);
-    }
+  for (QTreeWidgetItemIterator it(feedsTree_); *it; ++it) {
+    auto *item = *it;
+    if (!item->data(0, FeedSelectionTree::IsFeedRole).toBool()) continue;
+    const bool checked = !sessionFeedIds || sessionFeedIds->contains(item->text(1));
+    item->setCheckState(0, checked ? Qt::Checked : Qt::Unchecked);
   }
+  FeedSelectionTree::updateChecks(feedsTree_);
 
   connect(feedsTree_, &QTreeWidget::itemChanged, this, [this](QTreeWidgetItem *item, int column) {
-    if (column == 0) FeedSelectionTree::cascadeChecks(feedsTree_, item);
+    if (column == 0) FeedSelectionTree::updateChecks(feedsTree_, item);
   });
 
   QVBoxLayout *layout = new QVBoxLayout;
@@ -220,21 +216,20 @@ void CleanUpWizard::finishButtonClicked()
   progressBar_->show();
   qApp->processEvents();
 
-  feedsTree_->expandAll();
-
   QStringList feedsIdList;
   QList<int> foldersIdList;
-  QTreeWidgetItem *treeItem = feedsTree_->itemBelow(feedsTree_->topLevelItem(0));
-  while (treeItem) {
-    if (treeItem->checkState(0) == Qt::Checked)
-      feedsIdList << treeItem->text(1);
-    if (!treeItem->data(0, FeedSelectionTree::IsFeedRole).toBool())
-      foldersIdList << treeItem->text(1).toInt();
-    treeItem = feedsTree_->itemBelow(treeItem);
+  for (QTreeWidgetItemIterator it(feedsTree_); *it; ++it) {
+    auto *item = *it;
+    if (!item->parent()) continue;
+    if (!item->data(0, FeedSelectionTree::IsFeedRole).toBool())
+      foldersIdList << item->text(1).toInt();
+    else if (item->checkState(0) == Qt::Checked)
+      feedsIdList << item->text(1);
   }
+  sessionFeedIds.emplace(feedsIdList.cbegin(), feedsIdList.cend());
 
   Settings settings("CleanUpWizard");
-  settings.setValue("feedsIdList", feedsIdList);
+  settings.remove("feedsIdList");
   settings.setValue("maxDayClearUp", maxDayCleanUp_->value());
   settings.setValue("maxNewsClearUp", maxNewsCleanUp_->value());
   settings.setValue("dayClearUpOn", dayCleanUpOn_->isChecked());
@@ -280,14 +275,15 @@ void CleanUpWizard::finishCleanUp(int countDeleted, const QString &warning)
   int feedId = -1;
   MainWindow *mainWindow = mainApp->mainWindow();
 
-  feedsTree_->expandAll();
-  QTreeWidgetItem *treeItem = feedsTree_->itemBelow(feedsTree_->topLevelItem(0));
-  while (treeItem) {
-    if (treeItem->checkState(0) == Qt::Checked) {
-      if (mainWindow->currentNewsTab && mainWindow->currentNewsTab->feedId_ == treeItem->text(1).toInt())
-        feedId = treeItem->text(1).toInt();
+  if (mainWindow->currentNewsTab) {
+    for (QTreeWidgetItemIterator it(feedsTree_); *it; ++it) {
+      auto *item = *it;
+      if (item->parent() && item->checkState(0) != Qt::Unchecked &&
+          item->text(1).toInt() == mainWindow->currentNewsTab->feedId_) {
+        feedId = mainWindow->currentNewsTab->feedId_;
+        break;
+      }
     }
-    treeItem = feedsTree_->itemBelow(treeItem);
   }
   if (feedId != -1)
     mainWindow->slotUpdateNews(NewsTabWidget::RefreshAll);
