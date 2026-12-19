@@ -37,10 +37,7 @@
 
 #include "app/mainapplication.h"
 #include "network/networkpolicy.h"
-
-#if defined(Q_OS_WIN)
-#include <qt_windows.h>
-#endif
+#include "platform/filemanager.h"
 
 DownloadItem::DownloadItem(QListWidgetItem *item,
                            QNetworkReply *reply,
@@ -369,15 +366,5 @@ void DownloadItem::openFile()
 
 void DownloadItem::openFolder()
 {
-#ifdef Q_OS_WIN
-  QString winFileName = fileName_;
-  winFileName.replace(QLatin1Char('/'), "\\");
-  QString shExArg = "/e,/select,\"" + winFileName + "\"";
-  qInfo() << "Launching" << QStringLiteral("explorer.exe") << "arguments:" << shExArg;
-  ShellExecute(nullptr, nullptr, TEXT("explorer.exe"), reinterpret_cast<const wchar_t *>(shExArg.utf16()), nullptr, SW_SHOW);
-#else
-  QFileInfo info(fileName_);
-  qInfo() << "Opening" << info.path() << "using system folder handler";
-  QDesktopServices::openUrl(QUrl::fromLocalFile(info.path()));
-#endif
+  FileManager::showFile(fileName_);
 }

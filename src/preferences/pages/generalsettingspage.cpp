@@ -10,12 +10,19 @@
 #include <QCheckBox>
 #include <QCoreApplication>
 #include <QDir>
-#include <QFileInfo>
 #include <QGuiApplication>
 #include <QPushButton>
 #include <QSettings>
 #include <QSpinBox>
 #include <QVBoxLayout>
+
+#ifdef Q_OS_WIN
+static QString autoRunKey()
+{
+  const QString name = QCoreApplication::applicationName();
+  return mainApp->isPortableAppsCom() ? name + QStringLiteral("Portable") : name;
+}
+#endif
 
 GeneralSettingsPage::GeneralSettingsPage(QWidget *parent,
                                          QVector<OptionSearchEntry> *searchEntries,
@@ -51,11 +58,8 @@ GeneralSettingsPage::GeneralSettingsPage(QWidget *parent,
           QString(), QStringLiteral("autostart boot login"));
   autoRunSettings_ = new QSettings(
       QStringLiteral("HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run"),
-      QSettings::NativeFormat);
-  const QString autoRunKey = mainApp->isPortableAppsCom()
-      ? (QCoreApplication::applicationName() + QStringLiteral("Portable"))
-      : QCoreApplication::applicationName();
-  autoRunEnabled_->setChecked(autoRunSettings_->value(autoRunKey, false).toBool());
+      QSettings::NativeFormat, this);
+  autoRunEnabled_->setChecked(!autoRunSettings_->value(autoRunKey()).toString().trimmed().isEmpty());
 #endif
 
   b.check(updateCheckEnabled_, OptionsDialog::tr("Automatically check for updates"), QString(),
@@ -89,22 +93,17 @@ GeneralSettingsPage::GeneralSettingsPage(QWidget *parent,
 void GeneralSettingsPage::save()
 {
 #if defined(Q_OS_WIN)
-  if (mainApp->isPortableAppsCom()) {
-    const QString key = QCoreApplication::applicationName() + QStringLiteral("Portable");
-    if (autoRunEnabled_->isChecked()) {
-      const QFileInfo file(QCoreApplication::applicationDirPath() + QStringLiteral("/../../")
-                           + QCoreApplication::applicationName() + QStringLiteral("Portable.exe"));
-      autoRunSettings_->setValue(key, QDir::toNativeSeparators(file.absoluteFilePath()));
-    } else {
-      autoRunSettings_->remove(key);
-    }
-  } else {
-    if (autoRunEnabled_->isChecked()) {
-      autoRunSettings_->setValue(QCoreApplication::applicationName(),
-                                 QDir::toNativeSeparators(QCoreApplication::applicationFilePath()));
-    } else {
-      autoRunSettings_->remove(QCoreApplication::applicationName());
-    }
+  const QString key = autoRunKey();
+  if (!autoRunEnabled_->isChecked()) {
+    autoRunSettings_->remove(key);
+    return;
   }
+
+  const QString executable = mainApp->isPortableAppsCom()
+      ? QCoreApplication::applicationDirPath() + QStringLiteral("/../../") + key + QStringLiteral(".exe")
+      : QCoreApplication::applicationFilePath();
+  // Run values are command lines, including when there are no arguments.
+  const QString path = QDir::toNativeSeparators(QDir::cleanPath(executable));
+  autoRunSettings_->setValue(key, QStringLiteral("\"%1\"").arg(path));
 #endif
 }

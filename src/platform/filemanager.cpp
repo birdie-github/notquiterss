@@ -4,7 +4,12 @@
 #include <QDesktopServices>
 #include <QDir>
 #include <QFileInfo>
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+#include <shlobj.h>
+#elif defined(Q_OS_MAC)
 #include <QProcess>
+#endif
 #include <QUrl>
 #include <QDebug>
 #ifdef HAVE_FILEMANAGER_DBUS
@@ -16,18 +21,34 @@
 
 void FileManager::openDirectory(const QString &directory)
 {
-  if (!QDesktopServices::openUrl(QUrl::fromLocalFile(directory)))
+  if (directory.isEmpty()) return;
+  if (!QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(directory).absoluteFilePath())))
     qWarning() << "Could not open directory:" << directory;
 }
 
-void FileManager::showFile(const QString &fileName)
+void FileManager::showFile(const QString &path)
 {
-  if (fileName.isEmpty()) return;
-  const QString directory = QFileInfo(fileName).absolutePath();
-  if (QFileInfo::exists(fileName)) {
+  if (path.isEmpty()) return;
+  const QFileInfo info(path);
+  const QString fileName = info.absoluteFilePath();
+  const QString directory = info.absolutePath();
+  if (info.exists()) {
 #ifdef Q_OS_WIN
-    if (QProcess::startDetached("explorer.exe", {"/select,", QDir::toNativeSeparators(fileName)})) return;
-    qWarning() << "Could not start explorer.exe to show file:" << fileName;
+    const QString nativePath = QDir::toNativeSeparators(fileName);
+    HRESULT result = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+    if (SUCCEEDED(result)) {
+      PIDLIST_ABSOLUTE item = nullptr;
+      result = SHParseDisplayName(reinterpret_cast<LPCWSTR>(nativePath.utf16()),
+                                  nullptr, &item, 0, nullptr);
+      if (SUCCEEDED(result)) {
+        // A zero child count selects the absolute item in its parent folder.
+        result = SHOpenFolderAndSelectItems(item, 0, nullptr, 0);
+        CoTaskMemFree(item);
+      }
+      CoUninitialize();
+    }
+    if (SUCCEEDED(result)) return;
+    qWarning() << "Could not select file in Explorer:" << fileName << "HRESULT:" << result;
 #elif defined(Q_OS_MAC)
     if (QProcess::startDetached("/usr/bin/open", {"-R", fileName})) return;
     qWarning() << "Could not start open to show file:" << fileName;

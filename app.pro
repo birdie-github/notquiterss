@@ -302,17 +302,17 @@ win32|mac {
 }
 
 win32 {
+  LIBS += -lshell32 -lole32
   RC_FILE = $$PROJECT_GENERATED_DIR/application.rc
   RC_INCLUDEPATH += $$PROJECT_GENERATED_DIR
 }
 
 win32-g++ {
-  LIBS += -lkernel32 -lpsapi -lshell32 -luser32
+  LIBS += -lkernel32 -lpsapi -luser32
 }
 
 win32-msvc* {
   LIBS += -lpsapi
-  LIBS += -lShell32
   LIBS += -lUser32
 
   QMAKE_CXXFLAGS += -D__PRETTY_FUNCTION__=__FUNCTION__

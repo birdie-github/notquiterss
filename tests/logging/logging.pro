@@ -9,3 +9,4 @@ isEmpty(PYTHON): PYTHON = python3
 INCLUDEPATH += $$PROJECT_ROOT/src $$OUT_PWD/generated
 SOURCES += test_logging.cpp ../../src/app/commandline.cpp ../../src/common/logfile.cpp
 SOURCES += ../../src/platform/filemanager.cpp
+win32: LIBS += -lshell32 -lole32
