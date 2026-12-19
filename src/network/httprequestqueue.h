@@ -78,6 +78,8 @@ private:
     std::function<void(int)> onTick;
   };
 
+  void scheduleDispatch();
+  void replyRemoved();
   int indexOfReply(QNetworkReply *reply) const;
 
   NetworkManager *networkManager_ = nullptr;

@@ -67,8 +67,7 @@ DownloadManager::DownloadManager(QWidget *parent)
   connect(listClaerAct_, &QAction::triggered, this, &DownloadManager::clearList);
   connect(this, &DownloadManager::signalItemCreated, this, &DownloadManager::itemCreated);
   connect(&updateInfoTimer_, &QTimer::timeout, this, &DownloadManager::updateInfo);
-
-  updateInfoTimer_.start(2000);
+  updateInfoTimer_.setInterval(2000);
 
   hide();
 }
@@ -254,6 +253,7 @@ void DownloadManager::chooseDestination(QNetworkReply *reply, const QUrl &origin
 void DownloadManager::itemCreated(QListWidgetItem* item, DownloadItem* downItem)
 {
   connect(downItem, &DownloadItem::deleteItem, this, &DownloadManager::deleteItem);
+  connect(downItem, &DownloadItem::downloadFinished, this, &DownloadManager::updateInfo);
 
   listWidget_->setItemWidget(item, downItem);
   item->setSizeHint(downItem->sizeHint());
@@ -305,8 +305,12 @@ void DownloadManager::updateInfo()
   }
 
   QString info;
-  if (remTimes.count())
+  if (remTimes.isEmpty()) {
+    updateInfoTimer_.stop();
+  } else {
+    if (!updateInfoTimer_.isActive()) updateInfoTimer_.start();
     info = QString("%1 (%2)").arg(remaining.toString("mm:ss")).arg(remTimes.count());
+  }
 
   emit signalUpdateInfo(info);
 }

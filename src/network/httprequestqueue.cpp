@@ -39,13 +39,8 @@ void HttpRequestQueue::enqueue(const QString &host,
 
   ensureNetworkManager();
 
-  if (!timeoutTimer_->isActive())
-    timeoutTimer_->start();
-
   requestQueue_.enqueue({host, std::move(onDispatch), std::move(onCancel)});
-
-  if (!dispatchTimer_->isActive())
-    dispatchTimer_->start();
+  scheduleDispatch();
 }
 
 void HttpRequestQueue::scheduleRetry(const QString &host, int delayMs,
@@ -61,6 +56,7 @@ void HttpRequestQueue::scheduleRetry(const QString &host, int delayMs,
     for (int i = 0; i < pendingRetries_.size(); ++i) {
       if (pendingRetries_.at(i).token == token) {
         const PendingRetry retry = pendingRetries_.takeAt(i);
+        scheduleDispatch();
         if (retry.onDispatch) retry.onDispatch();
         return;
       }
@@ -72,6 +68,7 @@ void HttpRequestQueue::trackReply(const QString &host, QNetworkReply *reply,
                                   std::function<void(const QUrl &)> onTimeout,
                                   std::function<void(int)> onTick)
 {
+  if (!timeoutTimer_->isActive()) timeoutTimer_->start();
   activeRequests_.append({host, timeoutSeconds_, reply, std::move(onTimeout), std::move(onTick)});
 }
 
@@ -94,6 +91,7 @@ bool HttpRequestQueue::takeReply(QNetworkReply *reply)
   const int index = indexOfReply(reply);
   if (index < 0) return false;
   activeRequests_.removeAt(index);
+  replyRemoved();
   return true;
 }
 
@@ -155,31 +153,42 @@ void HttpRequestQueue::shutdown(QObject *receiver)
   stop(true);
 }
 
+void HttpRequestQueue::replyRemoved()
+{
+  if (activeRequests_.isEmpty()) timeoutTimer_->stop();
+  scheduleDispatch();
+}
+
+void HttpRequestQueue::scheduleDispatch()
+{
+  if (!shuttingDown_ && !requestQueue_.isEmpty() && !dispatchTimer_->isActive() &&
+      activeRequests_.size() + pendingRetries_.size() < maxInFlight_)
+    dispatchTimer_->start();
+}
+
 void HttpRequestQueue::processQueue()
 {
-  if (shuttingDown_) return;
-
-  const int inFlightCount = activeRequests_.count() + pendingRetries_.count();
-  if (inFlightCount >= maxInFlight_) {
-    dispatchTimer_->start();
+  if (shuttingDown_ || activeRequests_.size() + pendingRetries_.size() >= maxInFlight_)
     return;
-  }
 
-  if (requestQueue_.isEmpty()) return;
-
-  dispatchTimer_->start();
-  const QString &candidateHost = requestQueue_.head().host;
-  if (rateLimitedHosts_.contains(candidateHost)) {
+  QSet<QString> blocked;
+  if (!rateLimitedHosts_.isEmpty()) {
     for (const ActiveEntry &entry : std::as_const(activeRequests_)) {
-      if (entry.host == candidateHost) return;
+      if (rateLimitedHosts_.contains(entry.host)) blocked.insert(entry.host);
     }
     for (const PendingRetry &retry : std::as_const(pendingRetries_)) {
-      if (retry.host == candidateHost) return;
+      if (rateLimitedHosts_.contains(retry.host)) blocked.insert(retry.host);
     }
   }
 
-  const QueuedEntry entry = requestQueue_.dequeue();
-  if (entry.onDispatch) entry.onDispatch();
+  // If every host is busy, completion or retry dispatch will wake the queue.
+  for (int i = 0; i < requestQueue_.size(); ++i) {
+    if (blocked.contains(requestQueue_.at(i).host)) continue;
+    const QueuedEntry entry = requestQueue_.takeAt(i);
+    if (entry.onDispatch) entry.onDispatch();
+    scheduleDispatch();
+    return;
+  }
 }
 
 void HttpRequestQueue::onTimeoutTick()
@@ -190,6 +199,7 @@ void HttpRequestQueue::onTimeoutTick()
     const int time = activeRequests_.at(i).timeLeft - 1;
     if (time <= 0) {
       const ActiveEntry active = activeRequests_.takeAt(i);
+      replyRemoved();
       QNetworkReply *reply = active.reply;
       const QUrl replyUrl = reply ? reply->url() : QUrl();
       if (active.onTick) active.onTick(0);
