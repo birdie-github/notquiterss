@@ -154,7 +154,11 @@ void authenticate(const Endpoint &endpoint, QAuthenticator *auth)
  *---------------------------------------------------------------------------*/
 void NetworkManager::slotAuthentication(QNetworkReply *reply, QAuthenticator *auth)
 {
-  if (reply->request().attribute(NetworkPolicy::DiscoveryProbe).toBool()) return;
+  // The outer manager can forward signals for an isolated reply. Never
+  // answer a rejected subscription login with shared origin credentials.
+  if (isolatedTransport_ || reply->property("explicitCredentials").toBool() ||
+      reply->request().attribute(NetworkPolicy::DiscoveryProbe).toBool())
+    return;
   authenticate(reply->url(), auth);
 }
 /** @brief Request proxy authentication
@@ -195,6 +199,7 @@ QNetworkReply *NetworkManager::createRequest(QNetworkAccessManager::Operation op
     // Return the raw reply: the outer head()/get() call installs Qt's normal
     // reply forwarding once, while the HTTP backend belongs to this transport.
     QNetworkReply *reply = transport->createRequest(op, checked, outgoingData);
+    reply->setProperty("explicitCredentials", true);
     // Callers may retain or reparent a finished reply (e.g. downloads). Keep its
     // backend alive until the reply itself is released, including cancellation.
     connect(reply, &QObject::destroyed, transport, &QObject::deleteLater);

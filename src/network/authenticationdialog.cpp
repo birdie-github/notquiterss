@@ -45,7 +45,11 @@ AuthenticationDialog::AuthenticationDialog(const QString &server, const QString 
   save_->setChecked(false);
 
   CredentialStore::Credentials creds;
-  if (CredentialStore::load(scope_, creds)) {
+  // Qt returns the attempted credentials on a repeated HTTP or proxy
+  // challenge. Let the user correct them instead of replaying the store.
+  if (auth->user().isEmpty() && auth->password().isEmpty() &&
+      CredentialStore::load(scope_, creds) &&
+      (!creds.username.isEmpty() || !creds.password.isEmpty())) {
     auth_->setUser(creds.username);
     auth_->setPassword(creds.password);
     save_->setChecked(true);
