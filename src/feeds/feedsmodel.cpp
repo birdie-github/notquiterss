@@ -30,7 +30,6 @@
 FeedsModel::FeedsModel(QObject *parent)
   : QAbstractItemModel(parent)
   , defaultIconFeeds_(false)
-  , view_(0)
   , rootParentId_(0)
   , indexId_(-1)
   , indexParid_(-1)
@@ -148,6 +147,20 @@ QModelIndex FeedsModel::parent(const QModelIndex &index) const
 
 QVariant FeedsModel::data(const QModelIndex &index, int role) const
 {
+  if (!index.isValid() || index.model() != this) return {};
+
+  const auto viewProxy = [this]() -> const FeedsProxyModel * {
+    const auto *proxy = view_ ? qobject_cast<FeedsProxyModel *>(view_->model()) : nullptr;
+    return proxy && proxy->sourceModel() == this ? proxy : nullptr;
+  };
+  const auto isFocusedRow = [&]() {
+    const auto *proxy = viewProxy();
+    if (!proxy || !view_->selectionModel()) return false;
+    const QModelIndex current = proxy->mapToSource(view_->currentIndex());
+    return index.row() == current.row() && index.parent() == current.parent() &&
+           !view_->selectionModel()->selectedRows(0).isEmpty();
+  };
+
   if (role == Qt::FontRole) {
     QFont font = font_;
     if (indexColumnOf("text") == index.column()) {
@@ -179,9 +192,7 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
       return QColor(countNewsUnreadColor_);
     }
 
-    QModelIndex currentIndex = static_cast<FeedsProxyModel *>(view_->model())->mapToSource(view_->currentIndex());
-    if ((index.row() == currentIndex.row()) && (index.parent() == currentIndex.parent()) &&
-        view_->selectionModel()->selectedRows(0).count()) {
+    if (isFocusedRow()) {
       if (nativeFeedSelection_) return QVariant();
       return QColor(focusedFeedTextColor_);
     }
@@ -199,9 +210,7 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
 
     return QColor(textColor_);
   } else if (role == Qt::BackgroundRole && !nativeFeedSelection_) {
-    QModelIndex currentIndex = static_cast<FeedsProxyModel *>(view_->model())->mapToSource(view_->currentIndex());
-    if ((index.row() == currentIndex.row()) && (index.parent() == currentIndex.parent()) &&
-        view_->selectionModel()->selectedRows(0).count()) {
+    if (isFocusedRow()) {
       if (!focusedFeedBGColor_.isEmpty())
         return QColor(focusedFeedBGColor_);
     }
@@ -273,8 +282,14 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
           FeedDate::storedDate(indexSibling(index, "updated").data(Qt::EditRole).toString()));
       if (!failure.isEmpty() && !isFolder(index) &&
           !indexSibling(index, "disableUpdate").data(Qt::EditRole).toBool()) return failure;
-      QRect rectText = view_->visualRect(index);
-      int width = rectText.width() - view_->iconSize().width() - 12;
+
+      const auto *proxy = viewProxy();
+      if (!proxy) return {};
+      const QModelIndex visible = proxy->mapFromSource(index);
+      if (!visible.isValid()) return {};
+      const QRect rectText = view_->visualRect(visible);
+      if (rectText.isEmpty()) return {};
+      const int width = rectText.width() - view_->iconSize().width() - 12;
       QFont font = font_;
       if (0 < indexSibling(index, "unread").data(Qt::EditRole).toInt())
         font.setBold(true);

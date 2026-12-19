@@ -1697,9 +1697,12 @@ void MainWindow::slotNextFolder()
 void MainWindow::slotExpandFolder()
 {
   QModelIndex index = feedsView_->currentIndex();
-  if (!feedsModel_->isFolder(index)) {
-    index = feedsModel_->parent(index);
-  }
+  if (!index.isValid()) return;
+  if (!feedsView_->isFolder(index))
+    index = index.parent();
+  if (!index.isValid()) return;
+
+  index = index.siblingAtColumn(0);
   feedsView_->setExpanded(index, !feedsView_->isExpanded(index));
 }
 

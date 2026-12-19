@@ -22,6 +22,7 @@
 #include <QHash>
 #include <QImage>
 #include <QPixmap>
+#include <QPointer>
 #include <QSqlRecord>
 #include <QSqlQueryModel>
 #include <QTreeView>
@@ -103,7 +104,7 @@ private:
   void clear();
   UserData * userDataById(int id) const;
 
-  QTreeView *view_;
+  QPointer<QTreeView> view_;
   QSqlQueryModel queryModel_;
   int rootParentId_;
   int indexId_;
