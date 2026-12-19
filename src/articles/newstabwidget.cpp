@@ -1539,9 +1539,16 @@ void NewsTabWidget::loadNewspaper(int refresh)
 
     auto feedIconIt = feedIconHtmlById.constFind(feedId);
     if (feedIconIt == feedIconHtmlById.cend()) {
-      const QByteArray byteArray = feedsModel_->dataField(feedIndex, "image").toByteArray();
-      const QString source = byteArray.isEmpty() ? QStringLiteral("qrc:/icons/feed-default")
-          : QStringLiteral("data:image/png;base64,") + QString::fromLatin1(byteArray);
+      QString source = QStringLiteral("qrc:/icons/feed-default");
+      QPixmap icon = feedsModel_->feedIcon(feedIndex);
+      if (!icon.isNull()) {
+        // Keep up to 2x resolution for the 16px newspaper icon.
+        if (icon.width() > 32 || icon.height() > 32)
+          icon = icon.scaled(32, 32, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        QBuffer png;
+        if (png.open(QIODevice::WriteOnly) && icon.save(&png, "PNG"))
+          source = QStringLiteral("data:image/png;base64,") + QString::fromLatin1(png.data().toBase64());
+      }
       const QString iconHtml = QStringLiteral("<img width='16' height='16' class='%1' src=\"%2\"/>")
           .arg(ArticleLinks::iconClass(), escapeHtmlAttr(source));
       feedIconIt = feedIconHtmlById.insert(feedId, iconHtml);
