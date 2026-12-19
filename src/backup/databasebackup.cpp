@@ -25,6 +25,7 @@
 #include <sqlite3.h>
 #include <memory>
 #include <atomic>
+#include <charconv>
 
 namespace {
 using Handle = std::unique_ptr<sqlite3, decltype(&sqlite3_close)>;
@@ -82,8 +83,27 @@ bool copySnapshot(sqlite3 *source, sqlite3 *raw, QString &error)
 QString fingerprint(sqlite3 *db, QString &error)
 {
   QCryptographicHash hash(QCryptographicHash::Sha256);
-  auto field = [&hash](const QByteArray &value) {
-    hash.addData(QByteArray::number(value.size()) + ':' + value);
+  const auto append = [&hash](const char *data, int size) {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 3, 0)
+    hash.addData(QByteArrayView(data, size));
+#else
+    hash.addData(data, size);
+#endif
+  };
+  // Preserve the stored digest format: each SQLite type (1..5) is itself
+  // a one-byte field, followed by the decimal byte count and the raw value.
+  const auto field = [&append](const char *data, int size, int type = 0) {
+    char prefix[16]; // "1:T" + up to 10 decimal digits + ':'
+    char *end = prefix;
+    if (type) {
+      *end++ = '1';
+      *end++ = ':';
+      *end++ = char('0' + type);
+    }
+    end = std::to_chars(end, prefix + sizeof(prefix) - 1, size).ptr;
+    *end++ = ':';
+    append(prefix, int(end - prefix));
+    if (size) append(data, size);
   };
   sqlite3_stmt *tables = nullptr;
   if (sqlite3_prepare_v2(db, "SELECT name, sql FROM sqlite_master WHERE type='table' "
@@ -93,8 +113,9 @@ QString fingerprint(sqlite3 *db, QString &error)
   int rc;
   while ((rc = sqlite3_step(tables)) == SQLITE_ROW) {
     const QByteArray name(reinterpret_cast<const char *>(sqlite3_column_text(tables, 0)));
-    field(name);
-    field(QByteArray(reinterpret_cast<const char *>(sqlite3_column_text(tables, 1))));
+    field(name.constData(), int(name.size()));
+    const auto *schema = reinterpret_cast<const char *>(sqlite3_column_text(tables, 1));
+    field(schema, sqlite3_column_bytes(tables, 1));
     QByteArray quoted = name;
     quoted.replace("\"", "\"\"");
     const QByteArray sql = "SELECT * FROM \"" + quoted + "\" ORDER BY rowid";
@@ -102,13 +123,14 @@ QString fingerprint(sqlite3 *db, QString &error)
     if (sqlite3_prepare_v2(db, sql.constData(), -1, &rows, nullptr) != SQLITE_OK) {
       error = sqlError(db); break;
     }
+    const int columns = sqlite3_column_count(rows);
     int rowRc;
     while ((rowRc = sqlite3_step(rows)) == SQLITE_ROW) {
-      field("row");
-      for (int i = 0; i < sqlite3_column_count(rows); ++i) {
-        field(QByteArray::number(sqlite3_column_type(rows, i)));
+      append("3:row", 5);
+      for (int i = 0; i < columns; ++i) {
+        const int type = sqlite3_column_type(rows, i);
         const auto *data = static_cast<const char *>(sqlite3_column_blob(rows, i));
-        field(QByteArray(data, sqlite3_column_bytes(rows, i)));
+        field(data, sqlite3_column_bytes(rows, i), type);
       }
     }
     if (rowRc != SQLITE_DONE) error = sqlError(db);
@@ -282,8 +304,10 @@ DatabaseBackup::Result DatabaseBackup::create(QSqlDatabase db, Trigger trigger, 
     if (!copySnapshot(source, raw, error)) return fail(error);
 
     if (clean && !filterCopy(raw, error)) return fail(error);
-    digest = fingerprint(raw, error) + (clean ? ":clean" : ":full");
-    if (!error.isEmpty()) return fail(error);
+    if (!upgrade) {
+      digest = fingerprint(raw, error) + (clean ? ":clean" : ":full");
+      if (!error.isEmpty()) return fail(error);
+    }
     target.reset(); // Close every handle before publishing/renaming on Windows.
   }
   // The GUI saves the article layout before handing shutdown to the worker.
