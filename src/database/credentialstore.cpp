@@ -2,7 +2,6 @@
 #include "credentialstore.h"
 
 #include <QByteArray>
-#include <QSqlError>
 #include <QSqlQuery>
 #include <QVariant>
 
@@ -15,29 +14,6 @@ QByteArray encodePassword(const QString &password)
 QString decodePassword(const QVariant &value)
 {
   return QString::fromUtf8(QByteArray::fromBase64(value.toByteArray()));
-}
-
-bool hasServerRow(QSqlQuery &q, const QString &server)
-{
-  if (!q.prepare(QStringLiteral("SELECT id FROM passwords WHERE server=?"))) return false;
-  q.addBindValue(server);
-  if (!q.exec()) return false;
-  const bool exists = q.next();
-  q.finish();
-  return exists;
-}
-
-bool insertRow(QSqlQuery &q, const QString &server,
-               const QString &username, const QString &password)
-{
-  if (!q.prepare(QStringLiteral(
-          "INSERT INTO passwords (server, username, password) VALUES (?, ?, ?)"))) {
-    return false;
-  }
-  q.addBindValue(server);
-  q.addBindValue(username);
-  q.addBindValue(encodePassword(password));
-  return q.exec();
 }
 } // namespace
 
@@ -75,9 +51,15 @@ bool CredentialStore::insertIfMissing(const QSqlDatabase &db, const QString &ser
 {
   QSqlQuery q(db);
   q.setForwardOnly(true);
-  if (hasServerRow(q, server)) return true;
-  if (q.lastError().isValid()) return false;
-  return insertRow(q, server, username, password);
+  if (!q.prepare(QStringLiteral(
+          "INSERT INTO passwords(server, username, password) "
+          "SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM passwords WHERE server=?)")))
+    return false;
+  q.addBindValue(server);
+  q.addBindValue(username);
+  q.addBindValue(encodePassword(password));
+  q.addBindValue(server);
+  return q.exec();
 }
 
 bool CredentialStore::save(const QSqlDatabase &db, const QString &server,
@@ -86,16 +68,14 @@ bool CredentialStore::save(const QSqlDatabase &db, const QString &server,
 {
   QSqlQuery q(db);
   q.setForwardOnly(true);
-  if (hasServerRow(q, server)) {
-    if (!q.prepare(QStringLiteral("UPDATE passwords SET username=?, password=? WHERE server=?")))
-      return false;
-    q.addBindValue(username);
-    q.addBindValue(encodePassword(password));
-    q.addBindValue(server);
-    return q.exec();
-  }
-  if (q.lastError().isValid() || !insertWhenMissing) return !q.lastError().isValid();
-  return insertRow(q, server, username, password);
+  if (!q.prepare(QStringLiteral("UPDATE passwords SET username=?, password=? WHERE server=?")))
+    return false;
+  q.addBindValue(username);
+  q.addBindValue(encodePassword(password));
+  q.addBindValue(server);
+  if (!q.exec()) return false;
+  return !insertWhenMissing || q.numRowsAffected() > 0 ||
+         insertIfMissing(db, server, username, password);
 }
 
 bool CredentialStore::removeById(QSqlQuery &q, int id)

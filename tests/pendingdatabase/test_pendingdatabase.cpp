@@ -6,17 +6,20 @@
 #include <memory>
 #include <sqlite3.h>
 #include "database/pendingdatabase.h"
+#include "database/databaseschema.h"
 
 namespace {
 using Handle = std::unique_ptr<sqlite3, decltype(&sqlite3_close)>;
-bool create(const QString &path, int id)
+bool create(const QString &path, int id, int version = 0)
 {
   sqlite3 *raw = nullptr;
   const int rc = sqlite3_open(path.toUtf8().constData(), &raw);
   Handle db(raw, sqlite3_close);
-  const QByteArray sql = "CREATE TABLE feeds(id); CREATE TABLE news(id); "
+  QByteArray sql = "CREATE TABLE feeds(id); CREATE TABLE news(id); "
                          "CREATE TABLE info(name,value); INSERT INTO feeds VALUES(" +
                          QByteArray::number(id) + ");";
+  if (version)
+    sql += "INSERT INTO info VALUES('version','" + QByteArray::number(version) + "');";
   return rc == SQLITE_OK && sqlite3_exec(db.get(), sql.constData(), nullptr, nullptr, nullptr) == SQLITE_OK;
 }
 
@@ -67,6 +70,29 @@ private slots:
     QVERIFY2(PendingDatabase::install(path, error), qPrintable(error));
     QCOMPARE(value(path), 2);
     QVERIFY(!QFileInfo::exists(path + ".bak"));
+  }
+
+  void newerSchema_data()
+  {
+    QTest::addColumn<bool>("newerSource");
+    QTest::newRow("newer pending file") << true;
+    QTest::newRow("newer destination") << false;
+  }
+
+  void newerSchema()
+  {
+    QFETCH(bool, newerSource);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("feeds.db");
+    const int current = DatabaseSchema::version;
+    QVERIFY(create(path, 1, newerSource ? current : current + 1));
+    QVERIFY(create(path + ".bak", 2, newerSource ? current + 1 : current));
+    QString error;
+    QVERIFY(!PendingDatabase::install(path, error));
+    QVERIFY(error.contains(QString::number(current + 1)));
+    QCOMPARE(value(path), 1);
+    QCOMPARE(value(path + ".bak"), 2);
   }
 
   void invalidReplacement_data()

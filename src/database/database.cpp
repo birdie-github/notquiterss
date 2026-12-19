@@ -20,6 +20,7 @@
 #include "database/transaction.h"
 #include <QSet>
 #include "database.h"
+#include "databaseschema.h"
 
 #include "common/common.h"
 #include "app/mainapplication.h"
@@ -70,8 +71,6 @@ Database::AccessLock Database::backgroundAccess()
     lock.lock();
   return lock;
 }
-
-const int versionDB = 17;
 
 const QString kCreateFeedsTableQuery(
     "CREATE TABLE feeds("
@@ -260,7 +259,7 @@ const QString kCreatePasswordsTable(
 // Version 17 columns are already part of kCreateFeedsTableQuery.
 int Database::version()
 {
-  return versionDB;
+  return DatabaseSchema::version;
 }
 
 bool Database::createdNewDatabase()
@@ -438,6 +437,14 @@ bool Database::prepareDatabase()
           }
         }
         q.finish();
+        if (hasSchema) {
+          if (!q.exec(QLatin1String(DatabaseSchema::versionQuery)) || !q.next()) {
+            error = q.lastError().text();
+            schemaCheckOk = false;
+          } else {
+            schemaCheckOk = DatabaseSchema::supported(q.value(0).toLongLong(), error);
+          }
+        }
       }
 
       if (schemaCheckOk && setPragma(db, &error)) {

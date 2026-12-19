@@ -67,7 +67,6 @@ private slots:
   void nameFeedEditChanged(const QString&);
   void backButtonClicked();
   void nextButtonClicked();
-  void finishButtonClicked();
   void slotCurrentIdChanged(int);
   void titleFeedAsNameStateChanged(int);
   void slotProgressBarUpdate();

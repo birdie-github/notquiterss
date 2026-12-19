@@ -25,6 +25,7 @@
 #include "common/logfile.h"
 #include "database/credentialstore.h"
 #include "database/database.h"
+#include "database/transaction.h"
 #include "network/credentialscope.h"
 #include "network/feedurl.h"
 #include "network/networkpolicy.h"
@@ -61,8 +62,6 @@ AddFeedWizard::AddFeedWizard(QWidget *parent, int curFolderId)
 
   connect(button(QWizard::BackButton), &QAbstractButton::clicked, this, &AddFeedWizard::backButtonClicked);
   connect(button(QWizard::NextButton), &QAbstractButton::clicked, this, &AddFeedWizard::nextButtonClicked);
-  connect(button(QWizard::FinishButton), &QAbstractButton::clicked,
-          this, &AddFeedWizard::finishButtonClicked);
   connect(this, &QWizard::currentIdChanged, this, &AddFeedWizard::slotCurrentIdChanged, Qt::QueuedConnection);
   resize(400, 300);
 
@@ -81,6 +80,16 @@ AddFeedWizard::~AddFeedWizard()
 
 /*virtual*/ void AddFeedWizard::done(int result)
 {
+  // QWizard handles Finish itself. Only complete the dialog after commit.
+  if (result == QDialog::Accepted) {
+    if (selectedPage) {
+      finish();
+    } else {
+      finishOn = true;
+      addFeed();
+    }
+    return;
+  }
   if (result == QDialog::Rejected || result == FeedSkipped) {
     // Leave the provisional row in place until the in-flight parser reports
     // its result. Cancel and Skip are already disabled during this step.
@@ -305,16 +314,6 @@ void AddFeedWizard::nextButtonClicked()
   }
 }
 
-void AddFeedWizard::finishButtonClicked()
-{
-  if (currentId() == 0) {
-    finishOn = true;
-    addFeed();
-  } else if (currentId() == 1) {
-    finish();
-  }
-}
-
 void AddFeedWizard::addFeed()
 {
   if (!page(0)->isEnabled()) return;
@@ -515,48 +514,46 @@ void AddFeedWizard::slotUpdateFeed(int feedId, bool, int newCount, const QString
 
 void AddFeedWizard::finish()
 {
-  QSqlQuery q;
-  q.exec(QString("SELECT htmlUrl FROM feeds WHERE id=='%1'").arg(feedId_));
-  if (q.first())
-    htmlUrlString_ = q.value(0).toString();
-
-  feedParentId_ = FeedSelectionTree::currentFolderId(foldersTree_);
-
-  // Correct rowToParent field
   QSqlDatabase db = QSqlDatabase::database();
-  FeedCounters::renumberSiblings(db, 0, feedId_);
+  feedParentId_ = FeedSelectionTree::currentFolderId(foldersTree_);
+  const bool auth = authentication_->isChecked();
+  QString error;
+  if (!DbTransaction::run(db, "Finish subscription", [&](QSqlQuery &q) {
+    if (!FeedCounters::renumberSiblings(db, 0, feedId_, nullptr, &error)) return false;
+    if (!q.prepare("SELECT htmlUrl, (SELECT count(*) FROM feeds WHERE parentId=? AND id!=?) "
+                   "FROM feeds WHERE id=? AND xmlUrl=? AND disableUpdate=1")) return false;
+    q.addBindValue(feedParentId_);
+    q.addBindValue(feedId_);
+    q.addBindValue(feedId_);
+    q.addBindValue(feedUrlString_);
+    if (!q.exec() || !q.next()) return false;
+    htmlUrlString_ = q.value(0).toString();
+    const int row = q.value(1).toInt();
+    q.finish();
 
-  // Calculate row number to insert feed
-  int rowToParent = 0;
-  q.exec(QString("SELECT count(id) FROM feeds WHERE parentId='%1' AND id!='%2'").
-         arg(feedParentId_).arg(feedId_));
-  if (q.next()) rowToParent = q.value(0).toInt();
-
-  int auth = 0;
-  if (authentication_->isChecked()) auth = 1;
-
-  q.prepare("UPDATE feeds SET text = ?, parentId = ?, rowToParent = ?, authentication = ? WHERE id == ?");
-  q.addBindValue(nameFeedEdit_->text());
-  q.addBindValue(feedParentId_);
-  q.addBindValue(rowToParent);
-  q.addBindValue(auth);
-  q.addBindValue(feedId_);
-  q.exec();
-
-  if (auth) {
-    CredentialStore::insertIfMissing(CredentialScope::feed(QUrl(feedUrlString_)),
-                                     user_->text(), pass_->text());
-  }
-
-  // Publish the subscription only after its properties and credentials are saved.
-  q.prepare("UPDATE feeds SET disableUpdate=0 WHERE id=?");
-  q.addBindValue(feedId_);
-  if (!q.exec()) {
-    QMessageBox::warning(this, tr("Error"), q.lastError().text());
+    if (auth && !CredentialStore::insertIfMissing(db, CredentialScope::feed(QUrl(feedUrlString_)),
+                                                  user_->text(), pass_->text())) {
+      error = tr("Could not save feed credentials.");
+      return false;
+    }
+    if (!q.prepare("UPDATE feeds SET text=?, parentId=?, rowToParent=?, authentication=?, "
+                   "disableUpdate=0 WHERE id=?")) return false;
+    q.addBindValue(nameFeedEdit_->text());
+    q.addBindValue(feedParentId_);
+    q.addBindValue(row);
+    q.addBindValue(int(auth));
+    q.addBindValue(feedId_);
+    return q.exec() && q.numRowsAffected() == 1;
+  }, &error)) {
+    // The one-page Finish path disabled navigation during discovery.
+    if (currentId() == 0) {
+      button(QWizard::CancelButton)->setEnabled(true);
+      next();
+    }
+    QMessageBox::warning(this, tr("Error"), error);
     return;
   }
-
-  accept();
+  QWizard::done(QDialog::Accepted);
 }
 
 /*! \brief Adding new folder **************************************************/

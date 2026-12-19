@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "pendingdatabase.h"
+#include "databaseschema.h"
 
 #include <QCoreApplication>
 #include <QElapsedTimer>
@@ -11,6 +12,18 @@
 namespace {
 using Handle = std::unique_ptr<sqlite3, decltype(&sqlite3_close)>;
 using Statement = std::unique_ptr<sqlite3_stmt, decltype(&sqlite3_finalize)>;
+
+bool checkVersion(sqlite3 *db, QString &error)
+{
+  sqlite3_stmt *raw = nullptr;
+  const int rc = sqlite3_prepare_v2(db, DatabaseSchema::versionQuery, -1, &raw, nullptr);
+  Statement query(raw, sqlite3_finalize);
+  if (rc != SQLITE_OK || sqlite3_step(query.get()) != SQLITE_ROW) {
+    error = QString::fromUtf8(sqlite3_errmsg(db));
+    return false;
+  }
+  return DatabaseSchema::supported(sqlite3_column_int64(query.get(), 0), error);
+}
 
 bool validate(sqlite3 *source, QString &error)
 {
@@ -45,7 +58,7 @@ bool validate(sqlite3 *source, QString &error)
       return false;
     }
   }
-  return true;
+  return checkVersion(source, error);
 }
 }
 
@@ -93,6 +106,18 @@ bool PendingDatabase::install(const QString &databasePath, QString &error)
                        SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, nullptr);
   Handle target(raw, sqlite3_close);
   if (rc != SQLITE_OK) return fail(target.get(), rc);
+  // A valid older backup must not overwrite a newer live database.
+  // A new or incomplete destination may have no info table.
+  sqlite3_stmt *table = nullptr;
+  rc = sqlite3_prepare_v2(target.get(),
+      "SELECT 1 FROM sqlite_master WHERE type='table' AND name='info'", -1, &table, nullptr);
+  Statement info(table, sqlite3_finalize);
+  if (rc != SQLITE_OK) return fail(target.get(), rc);
+  rc = sqlite3_step(info.get());
+  info.reset();
+  if (rc != SQLITE_ROW && rc != SQLITE_DONE) return fail(target.get(), rc);
+  if (rc == SQLITE_ROW && !checkVersion(target.get(), error)) return false;
+
   // Use SQLite's transaction and journals, rather than unlinking/replacing an
   // openable database file. This also preserves a database symlink's target.
   rc = sqlite3_exec(target.get(), "PRAGMA synchronous=FULL", nullptr, nullptr, nullptr);
