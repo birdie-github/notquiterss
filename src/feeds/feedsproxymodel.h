@@ -20,9 +20,7 @@ public:
   QModelIndex index(int row, const QString &fieldName, const QModelIndex & parent = QModelIndex()) const;
 
 private:
-  bool filterAcceptsRow(int source_row, const QModelIndex &sourceParent) const;
-  bool acceptRowSearch(int sourceRow, const QModelIndex &sourceParent) const;
-  bool acceptFolder(const QModelIndex &indexFolder) const;
+  bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const override;
   QString filterAct_;
   QList<int> idList_;
   QString findAct_;
