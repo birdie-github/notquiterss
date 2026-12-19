@@ -138,7 +138,8 @@ QString suggestedName(const QNetworkReply *reply)
   while (matches.hasNext()) {
     const auto match = matches.next();
     const QString key = match.captured(1).toLower();
-    QString value = match.capturedStart(2) >= 0 ? match.captured(2) : match.captured(3).trimmed();
+    const bool quoted = match.capturedStart(2) >= 0;
+    QString value = quoted ? match.captured(2) : match.captured(3).trimmed();
     if (key == QLatin1String("filename*")) {
       const auto extended = utf8.match(value);
       if (!extended.hasMatch() || value.contains(badEscape)) continue;
@@ -148,7 +149,10 @@ QString suggestedName(const QNetworkReply *reply)
       const QString name = safeDownloadName(decoded);
       if (!name.isEmpty()) return name;
     } else if (key == QLatin1String("filename") && plain.isEmpty()) {
-      value.replace(QStringLiteral("\\\""), QStringLiteral("\""));
+      if (quoted) {
+        static const QRegularExpression quotedPair(QStringLiteral(R"(\\(.))"));
+        value.replace(quotedPair, QStringLiteral("\\1"));
+      }
       plain = safeDownloadName(value);
     }
   }
