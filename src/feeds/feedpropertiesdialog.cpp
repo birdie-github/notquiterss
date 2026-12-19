@@ -30,6 +30,7 @@
 #include <QTextBlockFormat>
 #include <QTextCharFormat>
 #include <QTextDocument>
+#include <QTextDocumentFragment>
 
 namespace {
 template <typename Fn>
@@ -377,6 +378,7 @@ QWidget *FeedPropertiesDialog::createStatusTab()
 {
   return buildPropertiesTab([this](OptionsPageBuilder &b) {
     statusFeed_ = new QLabel();
+    statusFeed_->setTextFormat(Qt::PlainText);
     statusFeed_->setWordWrap(true);
     createdFeed_ = new QLabel();
     newsCount_ = new QLabel();
@@ -599,7 +601,10 @@ void FeedPropertiesDialog::setFeedProperties(FEED_PROPERTIES properties)
   const auto health = FeedHealth::read(feedProperties.status.feedStatus);
   statusFeed_->setText(health.error.isEmpty() ? tr("Good") : health.error);
 
-  descriptionText_->setText(feedProperties.status.description);
+  const QString &description = feedProperties.status.description;
+  descriptionText_->setPlainText(Qt::mightBeRichText(description)
+      ? QTextDocumentFragment::fromHtml(description).toPlainText()
+      : description);
   if (feedProperties.status.createdTime.isValid())
     createdFeed_->setText(feedProperties.status.createdTime.toString("dd.MM.yy hh:mm"));
   else

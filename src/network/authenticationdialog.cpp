@@ -62,11 +62,18 @@ AuthenticationDialog::AuthenticationDialog(const QString &server, const QString 
     pass_ = new LineEdit(this);
     pass_->setEchoMode(QLineEdit::Password);
 
+    const auto plainLabel = [](const QString &text) {
+      auto *label = new QLabel();
+      label->setTextFormat(Qt::PlainText);
+      label->setText(text);
+      return label;
+    };
+
     QGridLayout *layout = new QGridLayout();
     layout->addWidget(new QLabel(tr("Server:")), 0, 0);
-    layout->addWidget(new QLabel(server_), 0, 1);
+    layout->addWidget(plainLabel(server_), 0, 1);
     layout->addWidget(new QLabel(tr("Message:")), 1, 0);
-    layout->addWidget(new QLabel(auth->realm()), 1, 1);
+    layout->addWidget(plainLabel(auth->realm()), 1, 1);
     layout->addWidget(new QLabel(tr("Username:")), 2, 0);
     layout->addWidget(user_, 2, 1);
     layout->addWidget(new QLabel(tr("Password:")), 3, 0);
