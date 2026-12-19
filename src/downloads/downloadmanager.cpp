@@ -23,6 +23,7 @@
 #include "app/mainapplication.h"
 #include "network/networkmanager.h"
 #include "network/networkpolicy.h"
+#include "network/credentialscope.h"
 #include "downloaditem.h"
 #include "preferences/settings.h"
 #include "common/common.h"
@@ -82,46 +83,128 @@ void DownloadManager::download(const QNetworkRequest &request)
     QMessageBox::warning(this, tr("Download failed"), tr("Only HTTP and HTTPS downloads are supported."));
     return;
   }
-  QNetworkRequest downloadRequest(request);
-  downloadRequest.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
-  handleUnsupportedContent(mainApp->networkManager()->get(downloadRequest), true);
+  requestDownload(request, request.url(), 0);
 }
 
-void DownloadManager::handleUnsupportedContent(QNetworkReply* reply, bool askDownloadLocation)
+void DownloadManager::requestDownload(QNetworkRequest request, const QUrl &original, int redirects)
 {
-  if (!NetworkPolicy::isHttpUrl(reply->url())) {
+  request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
+  QNetworkReply *reply = mainApp->networkManager()->get(request);
+  reply->setReadBufferSize(256 * 1024);
+  reply->setProperty("downloadReply", true);
+  // Wait for response headers. Leave the network callback before opening a
+  // modal dialog and handle replies that finish without sending metadata.
+  const auto ready = [this, reply, original, redirects]() {
+    const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    if (!reply->isFinished() && (status < 200 || status == 401 || status == 407)) return;
+    disconnect(reply, nullptr, this, nullptr);
+    QTimer::singleShot(0, this, [this, pending = QPointer<QNetworkReply>(reply), original, redirects]() {
+      if (pending) chooseDestination(pending, original, redirects);
+    });
+  };
+  connect(reply, &QNetworkReply::metaDataChanged, this, ready);
+  connect(reply, &QNetworkReply::finished, this, ready);
+  ready();
+}
+
+namespace {
+QString safeDownloadName(QString name)
+{
+  // Treat both path separators alike even on Unix.
+  name.replace(QLatin1Char('\\'), QLatin1Char('/'));
+  name = name.section(QLatin1Char('/'), -1).trimmed();
+  static const QRegularExpression invalid(QStringLiteral(R"rx([:*?"<>|;\x00-\x1f\x7f])rx"));
+  static const QRegularExpression edges(QStringLiteral("^[. ]+|[. ]+$"));
+  static const QRegularExpression device(
+      QStringLiteral(R"rx(^(CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|COM[1-9\x{b9}\x{b2}\x{b3}]|LPT[1-9\x{b9}\x{b2}\x{b3}]) *(?:\.|$))rx"),
+      QRegularExpression::CaseInsensitiveOption);
+  name.replace(invalid, QStringLiteral("_"));
+  name.remove(edges);
+  if (name.contains(device)) name.prepend(QLatin1Char('_'));
+  return name.toUtf8().size() <= 240 ? name : QString();
+}
+
+QString suggestedName(const QNetworkReply *reply)
+{
+  // Consume complete parameters so quoted semicolons cannot start a new one.
+  static const QRegularExpression parameter(QStringLiteral(
+      R"rx(;\s*([^=;\s]+)\s*=\s*(?:"((?:\\.|[^"\\])*)"|([^;"]*)))rx"));
+  static const QRegularExpression utf8(QStringLiteral("^UTF-8'[^']*'(.+)$"),
+                                       QRegularExpression::CaseInsensitiveOption);
+  static const QRegularExpression badEscape(QStringLiteral("%(?![0-9a-fA-F]{2})"));
+  const QString header = QString::fromUtf8(reply->rawHeader("Content-Disposition"));
+  auto matches = parameter.globalMatch(header);
+  QString plain;
+  while (matches.hasNext()) {
+    const auto match = matches.next();
+    const QString key = match.captured(1).toLower();
+    QString value = match.capturedStart(2) >= 0 ? match.captured(2) : match.captured(3).trimmed();
+    if (key == QLatin1String("filename*")) {
+      const auto extended = utf8.match(value);
+      if (!extended.hasMatch() || value.contains(badEscape)) continue;
+      const QByteArray bytes = QByteArray::fromPercentEncoding(extended.captured(1).toUtf8());
+      const QString decoded = QString::fromUtf8(bytes);
+      if (decoded.toUtf8() != bytes) continue;
+      const QString name = safeDownloadName(decoded);
+      if (!name.isEmpty()) return name;
+    } else if (key == QLatin1String("filename") && plain.isEmpty()) {
+      value.replace(QStringLiteral("\\\""), QStringLiteral("\""));
+      plain = safeDownloadName(value);
+    }
+  }
+  if (!plain.isEmpty()) return plain;
+  const QString name = safeDownloadName(reply->url().fileName(QUrl::FullyDecoded));
+  return name.isEmpty() ? QStringLiteral("no_name") : name;
+}
+}
+
+void DownloadManager::chooseDestination(QNetworkReply *reply, const QUrl &original, int redirects)
+{
+  const auto fail = [this, reply](const QString &message) {
     reply->abort();
     reply->deleteLater();
-    QMessageBox::warning(this, tr("Download failed"), tr("Only HTTP and HTTPS downloads are supported."));
-    return;
+    QMessageBox::warning(this, tr("Download failed"), message);
+  };
+  if (reply->error() != QNetworkReply::NoError) return fail(reply->errorString());
+  if (!NetworkPolicy::isHttpUrl(reply->url()))
+    return fail(tr("Only HTTP and HTTPS downloads are supported."));
+  const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+  if (status == 301 || status == 302 || status == 303 || status == 307 || status == 308) {
+    const QUrl location = reply->attribute(QNetworkRequest::RedirectionTargetAttribute).toUrl();
+    const QUrl target = CredentialScope::redirectTarget(reply->url(), location);
+    if (location.isEmpty() || !NetworkPolicy::isHttpUrl(target))
+      return fail(DownloadItem::tr("Invalid redirect or unsupported redirect scheme; only HTTP and HTTPS are allowed."));
+    if (!NetworkPolicy::isSafeRedirect(reply->url(), target))
+      return fail(DownloadItem::tr("Redirect from HTTPS to HTTP is not allowed."));
+    if (redirects >= 10) return fail(DownloadItem::tr("Too many redirects."));
+    reply->abort();
+    reply->deleteLater();
+    // Do not forward request headers across hosts.
+    return requestDownload(QNetworkRequest(target), original, redirects + 1);
   }
+  if (status < 200 || status >= 300)
+    return fail(DownloadItem::tr("Unexpected HTTP response: %1").arg(status));
+
   Settings settings;
-  QString downloadLocation = mainApp->mainWindow()->downloadLocation_;
-  if (askDownloadLocation || !QFile::exists(downloadLocation))
-    downloadLocation = settings.value("Settings/curDownloadLocation", downloadLocation).toString();
-
-  QString fileName(getFileName(reply));
-  fileName = Common::ensureUniqueFilename(downloadLocation + "/" + fileName);
-  QFileInfo fileInfo(fileName);
-  if (askDownloadLocation || fileInfo.exists() ||
-      !QFile::exists(downloadLocation)) {
-    QString filter = QString(tr("File %1 (*.%2)") + ";;" + tr("All Files (*.*)")).
-        arg(fileInfo.suffix().toUpper()).
-        arg(fileInfo.suffix().toLower());
-    fileName = QFileDialog::getSaveFileName(mainApp->mainWindow(),
-                                            tr("Save As..."),
-                                            fileName, filter);
-
-    fileInfo.setFile(fileName);
-    if (!fileName.isEmpty())
-      settings.setValue("Settings/curDownloadLocation", fileInfo.absolutePath());
-
-  }
+  const QDir directory(settings.value("Settings/curDownloadLocation",
+                                      mainApp->mainWindow()->downloadLocation_).toString());
+  const QString suggested = Common::ensureUniqueFilename(directory.filePath(suggestedName(reply)));
+  const QString suffix = QFileInfo(suggested).suffix();
+  QString filter = tr("All Files (*.*)");
+  static const QRegularExpression extension(QStringLiteral("^[a-zA-Z0-9_-]+$"));
+  if (suffix.contains(extension))
+    filter.prepend(tr("File %1 (*.%2)").arg(suffix.toUpper(), suffix.toLower()) + ";;");
+  const QPointer<QNetworkReply> guard(reply);
+  const QString fileName = QFileDialog::getSaveFileName(mainApp->mainWindow(), tr("Save As..."),
+                                                        suggested, filter);
+  if (!guard) return;
   if (fileName.isEmpty()) {
     reply->abort();
     reply->deleteLater();
     return;
   }
+
+  settings.setValue("Settings/curDownloadLocation", QFileInfo(fileName).absolutePath());
 
   // A pending QSaveFile does not reserve its destination on disk.
   for (int i = 0; i < listWidget_->count(); ++i) {
@@ -135,61 +218,10 @@ void DownloadManager::handleUnsupportedContent(QNetworkReply* reply, bool askDow
     }
   }
 
-  reply->setProperty("downloadReply", QVariant(true));
+  reply->setReadBufferSize(0);
   QListWidgetItem *item = new QListWidgetItem(listWidget_);
-  DownloadItem *downItem = new DownloadItem(item, reply, fileName, false);
+  DownloadItem *downItem = new DownloadItem(item, reply, fileName, false, original);
   emit signalItemCreated(item, downItem);
-}
-
-QString DownloadManager::getFileName(QNetworkReply* reply)
-{
-  QString path;
-  if (reply->hasRawHeader("Content-Disposition")) {
-    QString value = QString::fromUtf8(reply->rawHeader("Content-Disposition"));
-
-    if (value.contains(QRegularExpression("filename\\s*\\*\\s*=\\s*UTF-8",
-        QRegularExpression::DotMatchesEverythingOption | QRegularExpression::CaseInsensitiveOption))) {
-      QRegularExpression reg("filename\\s*\\*\\s*=\\s*UTF-8''([^;]*)",
-          QRegularExpression::DotMatchesEverythingOption | QRegularExpression::CaseInsensitiveOption);
-      const QRegularExpressionMatch match = reg.match(value);
-      path = QUrl::fromPercentEncoding(match.captured(1).toUtf8()).trimmed();
-    }
-    else if (value.contains(QRegularExpression("filename\\s*=",
-        QRegularExpression::DotMatchesEverythingOption | QRegularExpression::CaseInsensitiveOption))) {
-      QRegularExpression reg("filename\\s*=([^;]*)",
-          QRegularExpression::DotMatchesEverythingOption | QRegularExpression::CaseInsensitiveOption);
-      const QRegularExpressionMatch match = reg.match(value);
-      path = QUrl::fromPercentEncoding(match.captured(1).toUtf8()).trimmed();
-
-      if (path.startsWith(QLatin1Char('"')) && path.endsWith(QLatin1Char('"'))) {
-        path = path.mid(1, path.length() - 2);
-      } else if (path.startsWith(QLatin1Char('"'))) {
-        path = path.right(path.length() - 1);
-      }
-    }
-  }
-
-  if (path.isEmpty()) {
-    path = reply->url().path();
-  }
-
-  QFileInfo info(path);
-  QString baseName = info.completeBaseName();
-  QString endName = info.suffix();
-
-  if (baseName.isEmpty()) {
-    baseName = "no_name";
-  }
-
-  if (!endName.isEmpty()) {
-    endName.prepend(QLatin1Char('.'));
-  }
-
-  QString name = baseName + endName;
-
-  name.replace(QRegularExpression("[;:<>?\"]", QRegularExpression::DotMatchesEverythingOption), "_");
-
-  return name;
 }
 
 void DownloadManager::itemCreated(QListWidgetItem* item, DownloadItem* downItem)

@@ -36,9 +36,7 @@
 #include "downloaditem.h"
 
 #include "app/mainapplication.h"
-#include "network/networkmanager.h"
 #include "network/networkpolicy.h"
-#include "network/credentialscope.h"
 
 #if defined(Q_OS_WIN)
 #include <qt_windows.h>
@@ -47,14 +45,13 @@
 DownloadItem::DownloadItem(QListWidgetItem *item,
                            QNetworkReply *reply,
                            const QString &fileName,
-                           bool openAfterDownload)
+                           bool openAfterDownload, const QUrl &original)
   : QWidget()
   , item_(item)
   , reply_(reply)
-  , redirectCount_(0)
   , fileName_(fileName)
   , outputFile_(new QSaveFile(fileName))
-  , downloadUrl_(reply->url())
+  , downloadUrl_(original)
   , downloading_(false)
   , openAfterFinish_(openAfterDownload)
   , downloadStopped_(false)
@@ -140,7 +137,6 @@ void DownloadItem::startDownloading()
     return;
   }
   reply_->setParent(this);
-  reply_->setProperty("downloadReply", true);
   QNetworkReply *connectedReply = reply_;
   connect(reply_, &QNetworkReply::readyRead, this, [this, connectedReply]() {
     if (reply_ == connectedReply) readyRead();
@@ -152,9 +148,6 @@ void DownloadItem::startDownloading()
   connect(reply_, &QNetworkReply::errorOccurred, this, [this, connectedReply](QNetworkReply::NetworkError) {
     if (reply_ == connectedReply) error();
   });
-  connect(reply_, &QNetworkReply::metaDataChanged, this, [this, connectedReply]() {
-    if (reply_ == connectedReply) metaDataChanged();
-  });
   connect(reply_, &QNetworkReply::finished, this, [this, connectedReply]() {
     if (reply_ == connectedReply) finished();
   });
@@ -163,7 +156,6 @@ void DownloadItem::startDownloading()
     error();
     return;
   }
-  if (followRedirect()) return;
   readyRead();
   // A reply can finish while the save dialog is open, before we connect it.
   QNetworkReply *current = reply_;
@@ -174,43 +166,9 @@ void DownloadItem::startDownloading()
   }
 }
 
-bool DownloadItem::followRedirect()
-{
-  if (!reply_ || !downloading_) return false;
-  const int status = reply_->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-  if (status != 301 && status != 302 && status != 303 && status != 307 && status != 308)
-    return false;
-  const QUrl location = reply_->attribute(QNetworkRequest::RedirectionTargetAttribute).toUrl();
-  const QUrl target = CredentialScope::redirectTarget(reply_->url(), location);
-  if (location.isEmpty() || !NetworkPolicy::isHttpUrl(target)) {
-    fail(tr("Invalid redirect or unsupported redirect scheme; only HTTP and HTTPS are allowed."));
-    return true;
-  }
-  if (!NetworkPolicy::isSafeRedirect(reply_->url(), target)) {
-    fail(tr("Redirect from HTTPS to HTTP is not allowed."));
-    return true;
-  }
-  if (++redirectCount_ > 10) {
-    fail(tr("Too many redirects."));
-    return true;
-  }
-  // A fresh request avoids forwarding credentials or sensitive headers across hosts.
-  QNetworkRequest request(target);
-  request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
-  discardReply();
-  received_ = 0;
-  total_ = 0;
-  curSpeed_ = 0;
-  downloadTimer_.restart();
-  reply_ = mainApp->networkManager()->get(request);
-  startDownloading();
-  return true;
-}
-
 void DownloadItem::readyRead()
 {
   if (!downloading_ || !reply_ || reply_->error() != QNetworkReply::NoError) return;
-  if (followRedirect()) return;
   const int status = reply_->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
   // Never save a redirect/error response body as the requested file.
   if (status < 200 || status >= 300) return;
@@ -225,17 +183,11 @@ void DownloadItem::readyRead()
 void DownloadItem::downloadProgress(qint64 received, qint64 total)
 {
   if (!downloading_ || !reply_) return;
-  if (followRedirect()) return;
   progressBar_->setMaximum(total > 0 ? 100 : 0);
   progressBar_->setValue(total > 0 ? received * 100 / total : 0);
   total_ = total;
   curSpeed_ = received * 1000.0 / qMax<qint64>(1, downloadTimer_.elapsed());
   received_ = received;
-}
-
-void DownloadItem::metaDataChanged()
-{
-  if (downloading_) followRedirect();
 }
 
 void DownloadItem::error()
@@ -251,7 +203,6 @@ void DownloadItem::finished()
     error();
     return;
   }
-  if (followRedirect()) return;
   const int status = reply_->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
   if (status < 200 || status >= 300) {
     fail(tr("Unexpected HTTP response: %1").arg(status));

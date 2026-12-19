@@ -50,7 +50,7 @@ class DownloadItem : public QWidget
   Q_OBJECT
 public:
   explicit DownloadItem(QListWidgetItem *item, QNetworkReply *reply,
-                        const QString &fileName, bool openAfterDownload);
+                        const QString &fileName, bool openAfterDownload, const QUrl &original);
   ~DownloadItem();
 
   void startDownloading();
@@ -69,7 +69,6 @@ protected:
 
 private slots:
   void finished();
-  void metaDataChanged();
   void updateInfo();
   void downloadProgress(qint64 received, qint64 total);
   void stop();
@@ -85,12 +84,10 @@ private slots:
 private:
   QString fileSizeToString(qint64 size);
   void discardReply();
-  bool followRedirect();
   void fail(const QString &message);
 
   QListWidgetItem *item_;
   QNetworkReply *reply_;
-  int redirectCount_;
   QString fileName_;
   QElapsedTimer downloadTimer_;
   QTime remTime_;

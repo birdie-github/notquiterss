@@ -21,6 +21,7 @@
 #include <QBuffer>
 #include <QImage>
 #include <QFile>
+#include <QFileInfo>
 
 QString Common::ensureUniqueFilename(const QString &name, const QString &appendFormat)
 {
@@ -28,20 +29,14 @@ QString Common::ensureUniqueFilename(const QString &name, const QString &appendF
     return name;
   }
 
+  const QString leaf = QFileInfo(name).fileName();
+  const auto dot = leaf.lastIndexOf(QLatin1Char('.'));
+  const auto index = dot > 0 ? name.size() - leaf.size() + dot : name.size();
   QString tmpFileName = name;
   int i = 1;
   while (QFile::exists(tmpFileName)) {
     tmpFileName = name;
-    int index = tmpFileName.lastIndexOf(QLatin1Char('.'));
-
-    QString appendString = appendFormat.arg(i);
-    if (index == -1) {
-      tmpFileName.append(appendString);
-    }
-    else {
-      tmpFileName = tmpFileName.left(index) + appendString + tmpFileName.mid(index);
-    }
-    i++;
+    tmpFileName.insert(index, appendFormat.arg(i++));
   }
   return tmpFileName;
 }

@@ -33,7 +33,6 @@ public:
   ~DownloadManager();
 
   void download(const QNetworkRequest &request);
-  void handleUnsupportedContent(QNetworkReply *reply, bool askDownloadLocation);
   void retranslateStrings();
 
 public slots:
@@ -44,13 +43,14 @@ signals:
   void signalUpdateInfo(const QString &text);
 
 private slots:
-  QString getFileName(QNetworkReply* reply);
   void itemCreated(QListWidgetItem* item, DownloadItem* downItem);
   void clearList();
   void deleteItem(DownloadItem* item);
   void updateInfo();
 
 private:
+  void requestDownload(QNetworkRequest request, const QUrl &original, int redirects);
+  void chooseDestination(QNetworkReply *reply, const QUrl &original, int redirects);
   QListWidget *listWidget_;
   QAction *listClaerAct_;
   QTimer updateInfoTimer_;
