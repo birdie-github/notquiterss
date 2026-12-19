@@ -459,7 +459,7 @@ QImage ArticleView::readImage(const QUrl &url, const QByteArray &bytes) {
   if (url.scheme() == QLatin1String("data") && ArticleImages::validatedFormat(reader, url).isEmpty())
     return {};
 
-  const bool animated = reader.supportsAnimation();
+  const bool animated = reader.supportsAnimation() && reader.imageCount() > 1;
   const QImage image = reader.read();
   if (image.isNull()) return image;
 
