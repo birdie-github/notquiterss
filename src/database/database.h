@@ -49,7 +49,7 @@ private:
   static bool setPragma(QSqlDatabase &db, QString *error = nullptr);
   static bool createDatabase(QSqlDatabase &db, QString &error);
   static bool createTables(QSqlDatabase &db, QString &error);
-  static bool ensureIndexes(QSqlDatabase &db, QString &error);
+  static bool maintainIndexes(QSqlDatabase &db, QString &error);
   static bool prepareDatabase();
   static bool upgradeDatabase(QSqlDatabase &db, QString &error);
   static bool createLabels(QSqlDatabase &db, QString &error);

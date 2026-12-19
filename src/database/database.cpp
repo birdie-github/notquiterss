@@ -449,7 +449,7 @@ bool Database::prepareDatabase()
           qWarning() << "Preparation database";
           prepared = upgradeDatabase(db, error);
           if (prepared) {
-            if (!ensureIndexes(db, error)) prepared = false;
+            if (!maintainIndexes(db, error)) prepared = false;
             else Settings().setValue("VersionDB", version());
           }
         }
@@ -569,26 +569,30 @@ bool Database::createTables(QSqlDatabase &db, QString &error)
   }
   q.finish();
 
-  return ensureIndexes(db, error);
+  return maintainIndexes(db, error);
 }
 
-bool Database::ensureIndexes(QSqlDatabase &db, QString &error)
+bool Database::maintainIndexes(QSqlDatabase &db, QString &error)
 {
-  static const char *const indexes[] = {
-    "CREATE INDEX IF NOT EXISTS feedId ON news(feedId)",
+  static const char *const statements[] = {
     "CREATE INDEX IF NOT EXISTS idx_news_feed_state ON news(feedId, deleted, read, new)",
     "CREATE INDEX IF NOT EXISTS idx_news_title_nocase ON news(title COLLATE NOCASE, feedId)",
     "CREATE INDEX IF NOT EXISTS idx_news_category_state ON news(deleted, starred, read)",
     "CREATE INDEX IF NOT EXISTS idx_feeds_parent_row ON feeds(parentId, rowToParent)",
     "CREATE INDEX IF NOT EXISTS idx_feeds_ex_feed_name ON feeds_ex(feedId, name)",
     "CREATE INDEX IF NOT EXISTS idx_news_ex_feed ON news_ex(feedId)",
-    "CREATE INDEX IF NOT EXISTS idx_news_ex_news ON news_ex(newsId)"
+    "CREATE INDEX IF NOT EXISTS idx_news_ex_news ON news_ex(newsId)",
+    "CREATE INDEX IF NOT EXISTS idx_feeds_xmlurl ON feeds(xmlUrl)",
+    "CREATE INDEX IF NOT EXISTS idx_filter_conditions_filter ON filterConditions(idFilter)",
+    "CREATE INDEX IF NOT EXISTS idx_filter_actions_filter ON filterActions(idFilter)",
+    // The leading column of idx_news_feed_state covers lookups by feed.
+    "DROP INDEX IF EXISTS feedId"
   };
   QSqlQuery q(db);
-  for (const char *sql : indexes) {
+  for (const char *sql : statements) {
     if (!q.exec(QLatin1String(sql))) {
       error = q.lastError().text();
-      qWarning() << "Could not create index:" << sql << error;
+      qWarning() << "Index maintenance failed:" << sql << error;
       q.finish();
       return false;
     }
