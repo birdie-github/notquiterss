@@ -1040,7 +1040,6 @@ void MainWindow::restoreLastNews()
 void MainWindow::nextUnreadNews()
 {
   if (currentNewsTab->type_ >= NewsTabWidget::TabTypeDownloads) return;
-  newsView_->clearSelection();
 
   int newsRow = currentNewsTab->findUnreadNews(true);
 
@@ -1067,7 +1066,8 @@ void MainWindow::nextUnreadNews()
     newsView_->verticalScrollBar()->setValue(newsRow - pageStep/2);
 
   QModelIndex index = newsModel_->index(newsRow, newsModel_->fieldIndex("title"));
-  newsView_->setCurrentIndex(index);
+  newsView_->selectionModel()->setCurrentIndex(
+      index, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
   currentNewsTab->slotNewsViewSelected(index);
 }
 
@@ -1076,7 +1076,6 @@ void MainWindow::nextUnreadNews()
 void MainWindow::prevUnreadNews()
 {
   if (currentNewsTab->type_ >= NewsTabWidget::TabTypeDownloads) return;
-  newsView_->clearSelection();
 
   int newsRow = currentNewsTab->findUnreadNews(false);
 
@@ -1100,7 +1099,8 @@ void MainWindow::prevUnreadNews()
     newsView_->verticalScrollBar()->setValue(newsRow - pageStep/2);
 
   QModelIndex index = newsModel_->index(newsRow, newsModel_->fieldIndex("title"));
-  newsView_->setCurrentIndex(index);
+  newsView_->selectionModel()->setCurrentIndex(
+      index, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
   currentNewsTab->slotNewsViewSelected(index);
 }
 
