@@ -514,23 +514,23 @@ QString MainWindow::buildFeedNewsFilter(int feedId, const QAction *filterAction)
   return filter;
 }
 
-int MainWindow::selectArticleOnOpen(NewsTabWidget *tab, int currentNewsId)
+int MainWindow::selectArticleOnOpen(NewsTabWidget *tab, int currentNewsId, int openingAction)
 {
   if (!tab) return -1;
   NewsModel *model = tab->newsModel_;
   NewsView *view = tab->newsView_;
 
   int newsRow = -1;
-  if (openingFeedAction_ == 0) {
+  if (openingAction == 0) {
     const QModelIndex index = model->index(0, model->fieldIndex(QStringLiteral("id")));
     const QModelIndexList indexList = model->match(index, Qt::EditRole, currentNewsId);
     if (!indexList.isEmpty()) newsRow = indexList.first().row();
-  } else if (openingFeedAction_ == 1) {
+  } else if (openingAction == 1) {
     newsRow = 0;
-  } else if ((openingFeedAction_ == 3) || (openingFeedAction_ == 4)) {
+  } else if ((openingAction == 3) || (openingAction == 4)) {
     const QModelIndex index = model->index(0, model->fieldIndex(QStringLiteral("read")));
     const int hits = ((view->header()->sortIndicatorOrder() == Qt::DescendingOrder) &&
-                      (openingFeedAction_ != 4)) ? -1 : 1;
+                      (openingAction != 4)) ? -1 : 1;
     const QModelIndexList indexList = model->match(index, Qt::EditRole, 0, hits);
     if (!indexList.isEmpty()) newsRow = indexList.last().row();
   }
@@ -539,7 +539,7 @@ int MainWindow::selectArticleOnOpen(NewsTabWidget *tab, int currentNewsId)
   view->setCurrentIndex(model->index(newsRow, titleCol));
   if (newsRow == -1) view->verticalScrollBar()->setValue(newsRow);
 
-  if ((openingFeedAction_ != 2) && openArticleOnFeedSelection_) {
+  if ((openingAction != 2) && openArticleOnFeedSelection_) {
     tab->slotNewsViewSelected(model->index(newsRow, titleCol));
   } else {
     tab->slotNewsViewSelected(model->index(-1, titleCol));
@@ -591,7 +591,7 @@ void MainWindow::creatFeedTab(int feedId, int feedParId)
     widget->loadNewspaper();
 
     // focus feed has displayed before
-    const int newsRow = selectArticleOnOpen(widget, newsIdCur);
+    const int newsRow = selectArticleOnOpen(widget, newsIdCur, openingFeedAction_);
 
     if ((openingFeedAction_ >= 2) || !openArticleOnFeedSelection_) {
       const int newsId = widget->newsModel_->index(newsRow, widget->newsModel_->fieldIndex("id")).data(Qt::EditRole).toInt();
@@ -1054,19 +1054,9 @@ void MainWindow::nextUnreadNews()
       indexPrevUnread = feedsView_->indexNextUnread(QModelIndex(), 1);
     }
     if (indexPrevUnread.isValid()) {
-      if (changeBehaviorActionNUN_)
-        openingFeedAction_ = 4;
-      else
-        openingFeedAction_ = 3;
       feedsView_->clearSelection();
       feedsView_->setCurrentIndex(indexPrevUnread);
-      slotFeedClicked(indexPrevUnread);
-
-      if (tabBar_->currentIndex() != TAB_WIDGET_PERMANENT) {
-        selectArticleOnOpen(currentNewsTab, 0);
-      }
-
-      openingFeedAction_ = AppSettings::openingFeedAction.get();
+      openFeed(indexPrevUnread, changeBehaviorActionNUN_ ? 4 : 3);
     }
     return;
   }
@@ -1097,11 +1087,9 @@ void MainWindow::prevUnreadNews()
     QModelIndex indexNextUnread =
         feedsView_->indexNextUnread(feedsView_->currentIndex(), 2);
     if (indexNextUnread.isValid()) {
-      openingFeedAction_ = 3;
       feedsView_->clearSelection();
       feedsView_->setCurrentIndex(indexNextUnread);
-      slotFeedClicked(indexNextUnread);
-      openingFeedAction_ = AppSettings::openingFeedAction.get();
+      openFeed(indexNextUnread, 3);
     }
     return;
   }

@@ -555,6 +555,11 @@ void MainWindow::slotUpdateFeed(int feedId, bool changed, int newCount, bool fin
  *---------------------------------------------------------------------------*/
 void MainWindow::slotFeedClicked(QModelIndex index)
 {
+  openFeed(index, std::nullopt);
+}
+
+void MainWindow::openFeed(QModelIndex index, std::optional<int> unreadAction)
+{
   deferredDatabaseUi_.erase(DeferredDatabaseUi::FeedSelection);
   deferredDatabaseUi_.erase(DeferredDatabaseUi::TabSelection);
   if (mainApp->isClosing() || feedsView_->selectionModel()->selectedRows(0).count() > 1) return;
@@ -564,10 +569,10 @@ void MainWindow::slotFeedClicked(QModelIndex index)
 
   auto databaseAccess = Database::tryAccess();
   if (!databaseAccess.owns_lock()) {
-    deferDatabaseUi(DeferredDatabaseUi::FeedSelection, [this, feedIdCur] {
+    deferDatabaseUi(DeferredDatabaseUi::FeedSelection, [this, feedIdCur, unreadAction] {
       const QModelIndex selected = feedsView_->currentIndex();
       if (feedsModel_->idByIndex(feedsProxyModel_->mapToSource(selected)) == feedIdCur)
-        slotFeedClicked(selected);
+        openFeed(selected, unreadAction);
     });
     return;
   }
@@ -610,9 +615,11 @@ void MainWindow::slotFeedClicked(QModelIndex index)
       categoriesTree_->setCurrentIndex(QModelIndex());
     }
 
-    slotFeedSelected(feedsModel_->indexById(feedIdCur));
-  } else if (indexTab != -1) {
+    showFeed(feedsModel_->indexById(feedIdCur), false, unreadAction.value_or(openingFeedAction_));
+  } else {
     tabBar_->setCurrentIndex(indexTab);
+    if (unreadAction && currentNewsTab && currentNewsTab->feedId_ == feedIdCur)
+      selectArticleOnOpen(currentNewsTab, 0, *unreadAction);
   }
   feedIdOld_ = feedIdCur;
 }
@@ -620,6 +627,11 @@ void MainWindow::slotFeedClicked(QModelIndex index)
 /** @brief Process feed choosing
  *---------------------------------------------------------------------------*/
 void MainWindow::slotFeedSelected(QModelIndex index, bool createTab)
+{
+  showFeed(index, createTab, openingFeedAction_);
+}
+
+void MainWindow::showFeed(QModelIndex index, bool createTab, int openingAction)
 {
   int feedId = feedsModel_->idByIndex(index);
   int feedParId = feedsModel_->paridByIndex(index);
@@ -671,9 +683,9 @@ void MainWindow::slotFeedSelected(QModelIndex index, bool createTab)
 
   // Search feed news that displayed before
   const int newsIdCur = feedsModel_->dataField(feedsModel_->indexById(feedId), "currentNews").toInt();
-  const int newsRow = selectArticleOnOpen(currentNewsTab, newsIdCur);
+  const int newsRow = selectArticleOnOpen(currentNewsTab, newsIdCur, openingAction);
 
-  if ((openingFeedAction_ == 2) || !openArticleOnFeedSelection_) {
+  if ((openingAction == 2) || !openArticleOnFeedSelection_) {
     const int newsId = newsModel_->index(newsRow, newsModel_->fieldIndex("id")).data(Qt::EditRole).toInt();
     QString qStr = QString("UPDATE feeds SET currentNews='%1' WHERE id=='%2'").arg(newsId).arg(feedId);
     mainApp->sqlQueryExec(qStr);
@@ -1510,7 +1522,7 @@ void MainWindow::slotCategoriesClicked(QTreeWidgetItem *item, int, bool createTa
     currentNewsTab->loadNewspaper();
 
     // Search and display previous displayed news of the category
-    selectArticleOnOpen(currentNewsTab, item->text(3).toInt());
+    selectArticleOnOpen(currentNewsTab, item->text(3).toInt(), openingFeedAction_);
 
     if (createTab)
       emit signalSetCurrentTab(indexTab);

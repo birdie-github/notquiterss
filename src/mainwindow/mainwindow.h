@@ -560,7 +560,9 @@ private:
   void recountFeedCategories(const QList<int> &categoriesList);
   static QString labelFilter(int labelId);
   QString buildFeedNewsFilter(int feedId, const QAction *filterAction) const;
-  int selectArticleOnOpen(NewsTabWidget *tab, int currentNewsId);
+  void openFeed(QModelIndex index, std::optional<int> unreadAction);
+  void showFeed(QModelIndex index, bool createTab, int openingAction);
+  int selectArticleOnOpen(NewsTabWidget *tab, int currentNewsId, int openingAction);
   void creatFeedTab(int feedId, int feedParId);
   void initUpdateFeeds();
   int globalFeedIntervalSeconds() const;
