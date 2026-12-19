@@ -217,14 +217,13 @@ void DatabaseBackup::skipUpgradeBackup()
 
 DatabaseBackup::Result DatabaseBackup::create(QSqlDatabase db, Trigger trigger, int cleanOverride)
 {
-  // Finish a coalesced subscription request even if the user exits during its
-  // one-second delay and has disabled the independent exit trigger.
-  if (trigger == Trigger::Exit && subscriptionPending.exchange(false)) {
-    qInfo() << "[backup] Processing pending subscription backup before exit";
-    const Result pending = create(db, Trigger::Subscription);
-    if (!pending.error.isEmpty()) return pending;
-  }
   QMutexLocker lock(&backupMutex);
+  // One post-cleanup snapshot satisfies both triggers. Honour a pending
+  // subscription request even when independent exit backups are disabled.
+  if (trigger == Trigger::Exit && subscriptionPending.exchange(false) &&
+      !AppSettings::backupExit.get())
+    trigger = Trigger::Subscription;
+
   Result result;
   const char *triggerLabel = triggerName(trigger);
   Settings settings;
