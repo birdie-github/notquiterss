@@ -811,12 +811,12 @@ void MainWindow::setFullScreen()
     // hide menu
     menuBar()->hide();
 #ifdef HAVE_X11
-    show();
-    raise();
-    setWindowState(windowState() | Qt::WindowFullScreen);
-#else
-    setWindowState(windowState() | Qt::WindowFullScreen);
+    if (QGuiApplication::platformName() == QLatin1String("xcb")) {
+      show();
+      raise();
+    }
 #endif
+    setWindowState(windowState() | Qt::WindowFullScreen);
   } else {
     if (showMenuBarAct_->isChecked())
       menuBar()->show();
