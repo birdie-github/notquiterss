@@ -100,6 +100,8 @@ FilterRulesDialog::FilterRulesDialog(QWidget *parent, int filterId, int feedId)
   conditionLayout_ = new QVBoxLayout();
   conditionLayout_->setContentsMargins(1, 1, 1, 1);
   conditionLayout_->setSpacing(1);
+  conditionLayout_->addStretch();
+  conditionLayout_->addSpacing(25);
   if (filterId_ == -1)
     addCondition();
 
@@ -124,6 +126,8 @@ FilterRulesDialog::FilterRulesDialog(QWidget *parent, int filterId, int feedId)
   actionsLayout_ = new QVBoxLayout();
   actionsLayout_->setContentsMargins(1, 1, 1, 1);
   actionsLayout_->setSpacing(1);
+  actionsLayout_->addStretch();
+  actionsLayout_->addSpacing(25);
   if (filterId_ == -1)
     addAction();
 
@@ -254,7 +258,7 @@ void FilterRulesDialog::setData()
         itemCondition->lineEdit_->setText(q.value(2).toString());
     }
     if (q.lastError().isValid()) return loadFailed(q.lastError().text());
-    if (conditionLayout_->count() == 0)
+    if (conditionLayout_->count() == 2)
       addCondition();
 
     qStr = QString("SELECT action, params "
@@ -281,7 +285,7 @@ void FilterRulesDialog::setData()
       }
     }
     if (q.lastError().isValid()) return loadFailed(q.lastError().text());
-    if (actionsLayout_->count() == 0)
+    if (actionsLayout_->count() == 2)
       addPlaceholderAction();
   }
 }
@@ -468,12 +472,8 @@ void FilterRulesDialog::selectMatch(int index)
 
 ItemCondition *FilterRulesDialog::addCondition()
 {
-  conditionLayout_->removeItem(conditionLayout_->itemAt(conditionLayout_->count()-1));
-  conditionLayout_->removeItem(conditionLayout_->itemAt(conditionLayout_->count()-1));
   ItemCondition *itemCondition = new ItemCondition(this);
-  conditionLayout_->addWidget(itemCondition);
-  conditionLayout_->addStretch();
-  conditionLayout_->addSpacing(25);
+  conditionLayout_->insertWidget(conditionLayout_->count() - 2, itemCondition);
   connect(itemCondition->addButton_, &QAbstractButton::clicked, this, &FilterRulesDialog::addCondition);
   connect(itemCondition, &ItemCondition::signalDeleteCondition, this, &FilterRulesDialog::deleteCondition);
 
@@ -500,8 +500,6 @@ void FilterRulesDialog::deleteCondition(ItemCondition *item)
 
 ItemAction *FilterRulesDialog::addAction()
 {
-  actionsLayout_->removeItem(actionsLayout_->itemAt(actionsLayout_->count()-1));
-  actionsLayout_->removeItem(actionsLayout_->itemAt(actionsLayout_->count()-1));
   ItemAction *itemAction = new ItemAction(this);
 
   QSqlQuery q;
@@ -523,9 +521,7 @@ ItemAction *FilterRulesDialog::addAction()
 
   if (q.lastError().isValid()) loadFailed(q.lastError().text());
 
-  actionsLayout_->addWidget(itemAction);
-  actionsLayout_->addStretch();
-  actionsLayout_->addSpacing(25);
+  actionsLayout_->insertWidget(actionsLayout_->count() - 2, itemAction);
   connect(itemAction, &ItemAction::signalPlaySound,
           qobject_cast<MainWindow *>(parent()), &MainWindow::slotPlaySound);
   connect(itemAction->addButton_, &QAbstractButton::clicked, this, &FilterRulesDialog::addAction);

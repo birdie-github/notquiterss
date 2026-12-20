@@ -102,7 +102,7 @@ NewsTabWidget::NewsTabWidget(QWidget *parent, TabType type, int feedId, int feed
   feedsProxyModel_ = mainWindow_->feedsProxyModel_;
 
   newsIconTitle_ = new QLabel();
-  newsIconMovie_ = new QMovie(":/icons/article-loading-light");
+  newsIconMovie_ = new QMovie(":/icons/article-loading-light", QByteArray(), this);
   newsIconTitle_->setMovie(newsIconMovie_);
   newsTextTitle_ = new QLabel();
   newsTextTitle_->setTextFormat(Qt::PlainText);
