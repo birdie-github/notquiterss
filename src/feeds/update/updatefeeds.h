@@ -78,6 +78,9 @@ public:
   // Thread-safe: wake a rollback attempt without dispatching SQL-worker events.
   void retryCleanUpRollback();
 
+  // Caller holds Database's access lock and supplies its own thread's connection.
+  bool flushPolls(QSqlDatabase &db, QString &error);
+
   std::atomic_bool isSaveMemoryDatabase;
 
 public slots:
@@ -91,7 +94,7 @@ public slots:
   void getUrlDone(int result, int feedId, QString feedUrlStr,
                   QString error, QByteArray data,
                   QDateTime dtReply, QString codecName);
-  void finishParsedUpdate(int feedId, bool changed, int newCount, QString status);
+  void finishUpdate(int feedId, bool changed, int newCount, QString status);
   void slotNextUpdateFeed(bool finish);
   void slotMarkFeedRead(int id, bool isFolder, bool openFeed);
   void slotUpdateStatus(int feedId, bool changed);
@@ -125,7 +128,7 @@ signals:
                         QDateTime date, QString userInfo, QString identity);
   void xmlReadyParse(QByteArray data, int feedId,
                      QDateTime dtReply, QString codecName);
-  void setStatusFeed(int feedId, QString status);
+  void setStatusFeed(int feedId, QString status, QString updated);
   void feedUpdated(int feedId, bool changed, int newCount, bool finish);
   void signalUpdateModel(bool checkFilter = true);
   void signalUpdateNews(int refresh = NewsTabWidget::RefreshInsert);
@@ -142,7 +145,6 @@ private slots:
 
 private:
   QString saveFeedIcon(int feedId, const QByteArray &faviconData, const QString &feedUrl);
-  void finishUpdate(int feedId, bool changed, int newCount, QString status, bool checkedUnchanged);
   void queueAllFeeds(bool manual);
   void checkScheduledFeeds(bool globalEnabled, int globalIntervalSeconds);
   void announceFeedProgress(int feedId);
@@ -150,6 +152,14 @@ private:
                       const QList<int> &foldersIdList, int &countDeleted, QString &error);
   bool rollbackCleanUp(QString &error);
 
+  struct PendingPoll {
+    QString identity;
+    QDateTime attempt;
+    QDateTime success;
+    QString status;
+  };
+  PendingPoll &pendingPoll(int feedId, const QString &identity);
+  QHash<int, PendingPoll> pendingPolls_;
   QHash<QString, QDateTime> lastUpdateAttempts_;
   QHash<int, QString> queuedUpdateIdentities_;
   QSet<int> manualFeeds_;

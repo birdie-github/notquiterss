@@ -488,7 +488,7 @@ void MainApplication::commitData(QSessionManager &manager)
   }
 
   QString error;
-  if (storeDBMemory_) {
+  if (storeDBMemory_ || !isClosing_) {
     // Use the GUI connection. A queued save may run too late, and waiting
     // indefinitely for a worker that needs the GUI would deadlock logout.
     QElapsedTimer wait;
@@ -500,10 +500,18 @@ void MainApplication::commitData(QSessionManager &manager)
     }
     if (access) {
       auto db = QSqlDatabase::database(QSqlDatabase::defaultConnection, false);
-      if (!Database::sqliteDBMemFile(db, error) && error.isEmpty())
-        error = tr("Could not save the in-memory database.");
+      if (!isClosing_ && updateFeeds_)
+        updateFeeds_->updateObject_->flushPolls(db, error);
+      if (storeDBMemory_) {
+        QString copyError;
+        if (!Database::sqliteDBMemFile(db, copyError)) {
+          if (!error.isEmpty()) error += QLatin1Char('\n');
+          error += copyError.isEmpty() ? tr("Could not save the in-memory database.") : copyError;
+        }
+      }
     } else {
-      error = tr("The in-memory database is busy and could not be saved.");
+      error = storeDBMemory_ ? tr("The in-memory database is busy and could not be saved.")
+                             : tr("The database is busy and feed check times could not be saved.");
     }
   }
 

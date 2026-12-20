@@ -413,10 +413,16 @@ bool ParseObject::storeFeed(const QDomDocument &doc, int feedId, int &newCount,
   const QString updated = QLocale::c().toString(QDateTime::currentDateTimeUtc(),
                                                "yyyy-MM-ddTHH:mm:ss");
   const QString lastBuildDate = lastBuildDate_.toString(Qt::ISODate);
-  if (!checkQuery(q.prepare("UPDATE feeds SET updated=?, lastBuildDate=? WHERE id=?"), q)) return false;
-  q.addBindValue(updated);
+  // The first successful parse establishes the retention cutoff for future
+  // refreshes. Later checks defer the poll time but keep HTTP validators live.
+  if (!checkQuery(q.prepare("UPDATE feeds SET lastBuildDate=?, "
+                            "updated=CASE WHEN COALESCE(updated,'')='' THEN ? ELSE updated END "
+                            "WHERE id=? AND (lastBuildDate IS NOT ? OR COALESCE(updated,'')='')"), q))
+    return false;
   q.addBindValue(lastBuildDate);
+  q.addBindValue(updated);
   q.addBindValue(feedId);
+  q.addBindValue(lastBuildDate);
   if (!checkQuery(q.exec(), q)) return false;
   q.finish();
 
