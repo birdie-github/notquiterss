@@ -17,6 +17,8 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "settings.h"
+#include "common/logfile.h"
+#include <QDebug>
 
 #include <QCoreApplication>
 #include <memory>
@@ -109,6 +111,12 @@ void Settings::setValue(const QString &key, const QVariant &value)
   default:
     break;
   }
+  // Log keys and types only. Settings can contain credentials and private paths.
+  if (LogFile::consoleLoggingEnabled()) {
+    qInfo() << "[ini] set" << name
+            << (old.isValid() ? old.typeName() : "<missing>") << "->"
+            << (value.isValid() ? value.typeName() : "<invalid>");
+  }
   settings->setValue(name, value);
 }
 
@@ -124,7 +132,10 @@ bool Settings::contains(const QString &key)
 
 void Settings::remove(const QString &key)
 {
-  storage()->remove(fullKey(key));
+  const QString name = fullKey(key);
+  if (LogFile::consoleLoggingEnabled())
+    qInfo() << "[ini] remove requested" << name;
+  storage()->remove(name);
 }
 
 namespace AppSettings {
