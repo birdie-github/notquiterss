@@ -325,7 +325,7 @@ DISTFILES += \
     COPYING \
     AUTHORS \
     SUPPORTERS \
-    CHANGELOG \
+    CHANGELOG.md \
     README.md
 
 unix:!mac {
@@ -377,7 +377,7 @@ mac {
 
   bundle_target.files += AUTHORS
   bundle_target.files += COPYING
-  bundle_target.files += CHANGELOG
+  bundle_target.files += CHANGELOG.md
   bundle_target.files += README.md
   bundle_target.path = Contents/Resources
   QMAKE_BUNDLE_DATA += bundle_target
@@ -394,7 +394,7 @@ RESOURCES += \
 OTHER_FILES += \
     COPYING \
     AUTHORS \
-    CHANGELOG \
+    CHANGELOG.md \
     INSTALL \
     $$PWD/$${PROJECT_RESOURCE_ROOT}/$${PROJECT_SHARING_ICONS}/$${PROJECT_SHARING_CONFIG}
 
