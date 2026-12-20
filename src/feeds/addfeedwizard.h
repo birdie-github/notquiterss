@@ -60,7 +60,7 @@ signals:
 protected:
   virtual bool validateCurrentPage();
   virtual void done(int result);
-  void changeEvent(QEvent *event);
+  void changeEvent(QEvent *event) override;
 
 private slots:
   void urlFeedEditChanged(const QString&);
@@ -78,6 +78,7 @@ private:
   bool insertFeed();
   QStringList selectedUrls_;
   int scanId_ = RequestFeed::FirstProbe;
+  bool firstActivation_ = true;
   bool configuring_ = false;
   QString deleteFeed();
   void showProgressBar();

@@ -107,20 +107,23 @@ AddFeedWizard::~AddFeedWizard()
 
 void AddFeedWizard::changeEvent(QEvent *event)
 {
-  if ((event->type() == QEvent::ActivationChange) &&
-      isActiveWindow() && (currentId() == 0) && urlFeedEdit_->isEnabled()) {
-    QClipboard *clipboard_ = QApplication::clipboard();
-    QString clipboardStr = clipboard_->text().left(8);
-    if (clipboardStr.startsWith("feed:", Qt::CaseInsensitive) ||
-        clipboardStr.contains("http://", Qt::CaseInsensitive) ||
-        clipboardStr.contains("https://", Qt::CaseInsensitive) ||
-        clipboardStr.contains("www.", Qt::CaseInsensitive) ||
-        clipboardStr.contains("feed://", Qt::CaseInsensitive) ||
-        clipboardStr.contains("file://", Qt::CaseInsensitive)) {
-      urlFeedEdit_->setText(clipboard_->text());
-      urlFeedEdit_->selectAll();
-      urlFeedEdit_->setFocus();
-    }
+  QWizard::changeEvent(event);
+  if (!firstActivation_ || event->type() != QEvent::ActivationChange || !isActiveWindow()) return;
+  firstActivation_ = false;
+  if (configuring_ || currentId() != 0 || !urlFeedEdit_->isEnabled() || !urlFeedEdit_->text().isEmpty())
+    return;
+
+  const QString text = QApplication::clipboard()->text();
+  const QString prefix = text.left(8);
+  if (prefix.startsWith("feed:", Qt::CaseInsensitive) ||
+      prefix.contains("http://", Qt::CaseInsensitive) ||
+      prefix.contains("https://", Qt::CaseInsensitive) ||
+      prefix.contains("www.", Qt::CaseInsensitive) ||
+      prefix.contains("feed://", Qt::CaseInsensitive) ||
+      prefix.contains("file://", Qt::CaseInsensitive)) {
+    urlFeedEdit_->setText(text);
+    urlFeedEdit_->selectAll();
+    urlFeedEdit_->setFocus();
   }
 }
 

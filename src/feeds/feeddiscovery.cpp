@@ -189,7 +189,7 @@ FeedDiscovery::FeedDiscovery(const QByteArray &html, const QString &charset, con
       // Standard Root Slugs & Extensions
       "/feed", "/feeds", "/rss", "/atom", "/feed/", "/feeds/", "/rss/", "/atom/",
       "/feed.xml", "/feeds.xml", "/rss.xml", "/atom.xml", "/index.xml",
-      "/index.rss", "/index.atom", "/feed.json", "/index.json",
+      "/index.rss", "/index.atom",
       "/rdf", "/feed.rdf", "/index.rdf", "/rss.rdf", "/rss.rss",
 
       // Sub-directory & Content Paths
