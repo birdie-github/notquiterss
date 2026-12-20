@@ -1,3 +1,37 @@
+Version 0.95.15 beta (2026-12-20)
+### New features and improvements
+* Windows builds now use official signed Qt 6.12.1 MinGW binaries (verified with SHA-256 checksums and Authenticode signatures) instead of MSYS2-built Qt packages, eliminating a large number of extra DLLs and making the Windows distribution significantly lighter.
+* **Help → About → Information** now asynchronously scans the live SQLite database (including in-memory mode) to show database storage usage and the five largest feeds by payload.
+* Unified Next/Previous Unread navigation to follow feed tree and article display order in both directions, wrap once before revisiting the starting feed, handle deferred feed switches, and preserve selection when no unread destination exists. Removed the obsolete Next-only behavior option.
+* Reduced routine SQLite and INI disk writes: feed check timestamps are batched in memory and flushed on exit or session save, feed and label reading positions are kept in session memory, unused feed-level publication dates are no longer stored, unchanged INI values are not rewritten, and automatic article column fitting no longer dirties saved layouts.
+* Improved automatic backups: settings-only changes no longer trigger redundant database backups (current settings are still bundled with each backup), pending subscription and exit backups are coalesced into a single pass, retention order now uses embedded creation timestamps rather than filesystem mtimes, and database fingerprinting avoids per-cell allocations.
+* Improved SQLite, UI, network, and startup performance: added indexes for feed URL and filter lookups while dropping the redundant `news(feedId)` index, reused forward-only SQLite row buffers, cached article column indices and upscaled feed/label icons, avoided repeated status parsing and `QMovie` creation for single-frame GIFs, stopped idle network/download timers, skipped busy throttled hosts during HTTP dispatch, reused startup language/theme discovery, and kept the debug log file handle open between writes.
+* Added synchronous in-memory database saving on OS session shutdown (with logout cancellation if saving fails) and explicit INI settings sync on exit.
+* Rejected databases and pending replacements whose schema version is newer than supported by the running build, and made Add Feed subscription finalization (properties, ordering, and credentials) transactional.
+* The article search field now expands into unused toolbar space (up to 400 logical pixels).
+* Registered `x-scheme-handler/feed` in the Linux `.desktop` entry, refreshed AppStream metadata, and passed command-line/IPC subscription URLs directly into the Add Feed wizard without overwriting the clipboard.
+* Cleanup wizard now remembers selected feeds only for the current session and refreshes the active folder even after partial cleanup.
+* Removed the irreversible **Sort by Name** action from the feed tree and removed the obsolete HTTP disk cache.
+
+### Bug fixes
+* Fixed multi-selection drag-and-drop in the feed tree to move selected feeds and folders as one ordered block in a single transaction while rejecting drops inside moved subtrees.
+* Fixed split feed selection highlighting and hover selection visibility on Windows Qt 6 with the System theme, and ensured full-row repaints in the article list.
+* Fixed feed XML parsing to attempt normal parsing before repairing malformed markup (protecting CDATA, comments, and processing instructions), unified OPML decoding, resolved RSS/Atom links against `xml:base`, accepted single-digit hours and additional timezone abbreviations, interpreted stored UTC and legacy `lastBuildDate` timestamps consistently, and fixed automatic duplicate removal for dateless RSS articles.
+* Fixed malformed article filters aborting entire feed update transactions by validating conditions and regular expressions before execution.
+* Fixed potential shutdown deadlocks during network authentication by replacing blocking queued calls with an interruptible semaphore and unifying worker teardown on the owning thread.
+* Isolated explicit per-feed authentication from the shared credential store, allowed correcting rejected passwords without auto-resubmitting them, and encoded literal `%` and `:` characters in feed credentials.
+* Unified cookie validation and serialized size limits across network acceptance, import, and Netscape persistence so malformed server cookies cannot break the saved cookie file; synchronized global User-Agent access and rejected ASCII control characters in User-Agent values.
+* Fixed download filename derivation to wait for the final HTTP response after redirects, decode RFC 5987 UTF-8 and quoted-pair filenames, sanitize paths consistently, and guard the download dialog across shutdown.
+* Fixed notification popup dismissal races and unread article tracking, disabled browser actions for invalid links, and only marked articles read when launching the external browser succeeds.
+* Fixed SQLite backups timing out on large databases or slow storage by counting only consecutive lock contention toward the timeout.
+* Escaped article media metadata and restricted newline-to-`<br>` conversion to plain-text media descriptions; forced plain-text rendering for remote server names, auth realms, feed statuses, and HTML feed descriptions in dialogs.
+* Fixed newspaper mode favicons (rendering from the cached model pixmap), heading icon vertical alignment, loading newspaper content into the newly opened tab, and duplicate **Create Backup** shortcut registration.
+* Fixed feed tree filtering to apply filters and search criteria together per descendant, fixed proxy-to-source index mapping for folder expansion and tooltips, and fixed Page Up, Page Down, and End navigation in expanded folders.
+* Fixed article list resize shortcuts in Top and Left layouts, included alternate URLs in link searches, deferred article filter re-application until pending read-state updates complete, and captured the article's feed ID before restoring from Trash.
+* Fixed synchronizing open label tabs after editing or deleting labels, preserving custom label icons when loading or cancelling, and clearing label color preview brushes on reset.
+* Fixed Add Feed overwriting URL edits on window reactivation (and skipped unsupported JSON Feed discovery probes), validated manual proxy ports and restored proxy type selection, normalized macOS arrow key shortcuts, quoted Windows autostart paths, unified file-manager integration (`SHOpenFolderAndSelectItems` on Windows), restricted the fullscreen raise workaround to X11, and retranslated status bar/tray counters from numeric values.
+* Hardened the bundled SQLite driver (`SQLITE_TRANSIENT` for string/blob bindings, proper connection cleanup, storage-class binding, and UTF-16 length handling), guarded UI selections and column indices across tabs and dialogs, and avoided redundant favicon discovery requests on HTTP errors.
+
 Version 0.95.14 beta (2026-12-17)
 ### New features and improvements
 * Right-click an image in an article and choose **Save Image As...** to save the original image, including any animation, without downloading it again.
