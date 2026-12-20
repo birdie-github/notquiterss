@@ -197,6 +197,10 @@ MainApplication::MainApplication(int &argc, char **argv)
   // are queued to the workers, whose connections are already installed.
   mainWindow_->restoreFeedsOnStartUp();
 #ifndef QT_NO_SESSIONMANAGER
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+  // Closing windows after commitData can turn close-to-tray into a logout veto.
+  QGuiApplication::setFallbackSessionManagementEnabled(false);
+#endif
   connect(this, &QGuiApplication::commitDataRequest, this, &MainApplication::commitData,
           Qt::DirectConnection);
 #endif
