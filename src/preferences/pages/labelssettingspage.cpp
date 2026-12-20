@@ -294,8 +294,8 @@ void LabelsSettingsPage::editLabel()
   treeWidgetItem->setText(2, colorText);
   treeWidgetItem->setText(3, colorBg);
   treeWidgetItem->setIcon(1, labelDialog.icon_);
-  if (!colorText.isEmpty()) treeWidgetItem->setForeground(1, QColor(colorText));
-  if (!colorBg.isEmpty()) treeWidgetItem->setBackground(1, QColor(colorBg));
+  treeWidgetItem->setForeground(1, colorText.isEmpty() ? QBrush() : QBrush(QColor(colorText)));
+  treeWidgetItem->setBackground(1, colorBg.isEmpty() ? QBrush() : QBrush(QColor(colorBg)));
   markModified(idLabelStr);
 
   emit labelEdited(idLabelStr, nameLabel, labelDialog.icon_);
