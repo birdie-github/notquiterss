@@ -19,6 +19,13 @@
 #include "common/common.h"
 #include "aboutdialog.h"
 #include "backup/databasebackup.h"
+#include "database/databasestatistics.h"
+#include <QGroupBox>
+#include <QHeaderView>
+#include <QLocale>
+#include <QSqlDatabase>
+#include <QTreeWidget>
+#include <utility>
 #include "platform/filemanager.h"
 #include <QMap>
 #include <QMouseEvent>
@@ -157,10 +164,10 @@ AboutDialog::AboutDialog(QWidget *parent) :
 
   tabWidget->addTab(mainWidget, tr("Version"));
 
-  auto addReadOnlyTextTab = [&tabWidget](const QString &title, QTextEdit *edit = nullptr) {
+  auto addReadOnlyTextTab = [&tabWidget](const QString &title) {
     auto *tab = new QWidget(tabWidget);
     auto *layout = new QHBoxLayout(tab);
-    if (!edit) edit = new QTextEdit(tab);
+    auto *edit = new QTextEdit(tab);
     edit->setReadOnly(true);
     layout->addWidget(edit);
     tabWidget->addTab(tab, title);
@@ -195,9 +202,81 @@ AboutDialog::AboutDialog(QWidget *parent) :
   } else if (!globals.overrides().loaded()) {
     overridesTooltip = tr("Restart the application to load this file.");
   }
+  auto *informationPage = new QWidget(tabWidget);
+  auto *informationLayout = new QVBoxLayout(informationPage);
+  const int informationIndex = tabWidget->addTab(informationPage, tr("Information"));
+  auto *database = new QGroupBox(tr("Database"), informationPage);
+  auto *databaseLayout = new QVBoxLayout(database);
+  auto *summary = new QLabel(tr("Calculating…"), database);
+  summary->setTextFormat(Qt::PlainText);
+  summary->setWordWrap(true);
+  summary->setTextInteractionFlags(Qt::TextSelectableByMouse);
+  databaseLayout->addWidget(summary);
+  auto *ranking = new QLabel(tr("Top 5 feeds by estimated article storage"), database);
+  ranking->setToolTip(tr("Size includes stored article text and binary data, including deleted articles. "
+                         "Share is relative to all article data. SQLite indexes and overhead are excluded."));
+  databaseLayout->addWidget(ranking);
+  auto *feeds = new QTreeWidget(database);
+  feeds->setRootIsDecorated(false);
+  feeds->setUniformRowHeights(true);
+  feeds->setAlternatingRowColors(true);
+  feeds->setSelectionMode(QAbstractItemView::NoSelection);
+  feeds->setHeaderLabels({tr("Feed"), tr("Articles"), tr("Size"), tr("Share")});
+  feeds->header()->setStretchLastSection(false);
+  feeds->header()->setSectionResizeMode(0, QHeaderView::Stretch);
+  for (int column = 1; column < 4; ++column)
+    feeds->header()->setSectionResizeMode(column, QHeaderView::ResizeToContents);
+  feeds->setFixedHeight(feeds->header()->sizeHint().height() +
+                        5 * (feeds->fontMetrics().height() + 4) + 2 * feeds->frameWidth());
+  databaseLayout->addWidget(feeds);
+  informationLayout->addWidget(database);
+
   auto *information = new InformationBrowser();
-  addReadOnlyTextTab(tr("Information"), information);
+  informationLayout->addWidget(information, 1);
+  information->setMinimumHeight(7 * information->fontMetrics().lineSpacing());
   information->setOpenLinks(false);
+
+  const bool memory = mainApp->storeDBMemory();
+  auto *stats = new DatabaseStatistics(QSqlDatabase::database().databaseName(), memory, database);
+  connect(tabWidget, &QTabWidget::currentChanged, database,
+          [stats, informationIndex](int index) {
+    if (index == informationIndex && !stats->isRunning() && !stats->isFinished())
+      stats->start(QThread::LowPriority);
+  });
+  connect(stats, &QThread::finished, database, [stats, memory, summary, ranking, feeds] {
+    const QLocale locale;
+    const QFileInfo file(mainApp->dbFileName());
+    QStringList lines;
+    lines << tr("File size: %1").arg(file.isFile() ? locale.formattedDataSize(file.size(), 2)
+                                                  : tr("Not saved yet"));
+    if (!stats->complete) {
+      lines << tr("Database statistics unavailable.");
+      ranking->hide();
+      feeds->hide();
+      summary->setText(lines.join(QLatin1Char('\n')));
+      return;
+    }
+    if (memory)
+      lines.last() += tr("    In memory: %1").arg(locale.formattedDataSize(stats->databaseBytes, 2));
+    lines << tr("Reusable space: %1    Articles: %2    Subscriptions: %3")
+             .arg(locale.formattedDataSize(stats->reusableBytes, 2),
+                  locale.toString(stats->articles), locale.toString(stats->subscriptions));
+    summary->setText(lines.join(QLatin1Char('\n')));
+    for (const auto &feed : std::as_const(stats->largest)) {
+      const QString name = feed.unknown ? tr("Unknown feed") :
+                           feed.name.isEmpty() ? tr("Unnamed feed") : feed.name;
+      const double share = stats->articleBytes ? 100.0 * feed.bytes / stats->articleBytes : 0;
+      auto *item = new QTreeWidgetItem(feeds, {name, locale.toString(feed.articles),
+          locale.formattedDataSize(feed.bytes, 2), tr("%1%").arg(locale.toString(share, 'f', 1))});
+      item->setToolTip(0, QStringLiteral("<qt>%1</qt>").arg(name.toHtmlEscaped()));
+      for (int column = 1; column < 4; ++column)
+        item->setTextAlignment(column, Qt::AlignRight | Qt::AlignVCenter);
+    }
+    if (stats->largest.isEmpty()) {
+      ranking->setText(tr("No articles stored."));
+      feeds->hide();
+    }
+  }, Qt::QueuedConnection);
 
   enum class Action { Directory, Reveal, Open };
   struct Entry {

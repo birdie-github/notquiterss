@@ -154,6 +154,7 @@ HEADERS += \
     src/articles/rendering/articleview.h \
     src/database/credentialstore.h \
     src/database/database.h \
+    src/database/databasestatistics.h \
     src/database/databaseschema.h \
     src/database/transaction.h \
     src/database/pendingdatabase.h \
@@ -255,6 +256,7 @@ SOURCES += \
     src/articles/rendering/articleview.cpp \
     src/database/credentialstore.cpp \
     src/database/database.cpp \
+    src/database/databasestatistics.cpp \
     src/feeds/feedcounters.cpp \
     src/feeds/feeddeletion.cpp \
     src/feeds/feedmove.cpp \
