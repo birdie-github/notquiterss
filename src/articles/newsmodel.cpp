@@ -16,6 +16,7 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
+#include "common/tooltip.h"
 #include "feeds/update/feeddate.h"
 #include "widgets/appicon.h"
 #include "newsmodel.h"
@@ -98,11 +99,11 @@ QVariant NewsModel::data(const QModelIndex &index, int role) const
     if (columns_.feedId == index.column()) {
       int feedId = cell(columns_.feedId).toInt();
       QModelIndex feedIndex = mainWindow->feedsModel_->indexById(feedId);
-      return mainWindow->feedsModel_->dataField(feedIndex, "text").toString();
+      return ToolTip::wrap(mainWindow->feedsModel_->dataField(feedIndex, "text").toString());
     } else if (columns_.title == index.column()) {
       QString title = QSqlTableModel::data(index, Qt::EditRole).toString();
       if ((view_->header()->sectionSize(index.column()) - 14) < view_->header()->fontMetrics().horizontalAdvance(title))
-        return title;
+        return ToolTip::wrap(title);
     }
     return QString("");
   } else if (role == Qt::DisplayRole) {

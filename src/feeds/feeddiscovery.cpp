@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "common/tooltip.h"
 #include "feeddiscovery.h"
 #include "network/feedurl.h"
 #include "feeds/update/feedxml.h"
@@ -307,8 +308,9 @@ void FeedDiscovery::addResult(const QUrl &url, QString title, const QString &det
   item->setCheckState(0, Qt::Unchecked);
   item->setDisabled(subscribed);
   if (!detail.isEmpty()) {
-    item->setToolTip(0, detail.toHtmlEscaped());
-    item->setToolTip(1, detail.toHtmlEscaped());
+    const QString tip = ToolTip::wrap(detail).toHtmlEscaped();
+    item->setToolTip(0, tip);
+    item->setToolTip(1, tip);
   }
   if (!subscribed && !selectAllButton_) {
     selectAllButton_ = buttons_->addButton(tr("Select all"), QDialogButtonBox::ActionRole);

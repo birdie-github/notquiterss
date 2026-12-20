@@ -162,6 +162,7 @@ HEADERS += \
     src/feeds/feedcounters.h \
     src/feeds/feeddeletion.h \
     src/feeds/feedmove.h \
+    src/common/tooltip.h \
     src/common/common.h \
     src/feeds/update/feedxml.h \
     src/feeds/update/feeddate.h \

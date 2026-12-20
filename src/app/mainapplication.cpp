@@ -16,6 +16,7 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
+#include "common/tooltip.h"
 #include "database/pendingdatabase.h"
 #include "backup/databasebackup.h"
 #include <utility>
@@ -35,6 +36,9 @@
 #include <cstdio>
 #include <QElapsedTimer>
 #include <QTimer>
+#include <QHelpEvent>
+#include <QTextDocument>
+#include <QToolTip>
 
 #include <QScreen>
 #include <QVersionNumber>
@@ -53,6 +57,28 @@ QString styleMsText(qint64 ns)
 {
   return QString::number(ns / 1e6, 'f', 2);
 }
+
+// Format only the displayed copy. Some widgets also use their original
+// tooltip as the unelided title. Qt already wraps rich text itself.
+class ToolTipFilter final : public QObject
+{
+public:
+  using QObject::QObject;
+
+  bool eventFilter(QObject *object, QEvent *event) override
+  {
+    if (event->type() != QEvent::ToolTip) return false;
+    auto *widget = qobject_cast<QWidget *>(object);
+    if (!widget) return false;
+    const QString text = widget->toolTip();
+    const QString wrapped = ToolTip::wrap(text);
+    if (wrapped == text || Qt::mightBeRichText(text)) return false;
+    const auto *help = static_cast<QHelpEvent *>(event);
+    QToolTip::showText(help->globalPos(), wrapped, widget, QRect(), widget->toolTipDuration());
+    event->accept();
+    return true;
+  }
+};
 
 class FirstPaintTimer final : public QObject
 {
@@ -139,6 +165,7 @@ MainApplication::MainApplication(int &argc, char **argv)
 
   setWindowIcon(QIcon(":/icons/application-256"));
   setQuitOnLastWindowClosed(false);
+  installEventFilter(new ToolTipFilter(this));
 
   QElapsedTimer stepTimer;
   stepTimer.start();

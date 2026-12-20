@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "common/tooltip.h"
 #include "optionssearchpanel.h"
 
 #include <QAbstractAnimation>
@@ -150,7 +151,7 @@ void OptionsSearchPanel::updateResults(const QString &query,
     const OptionSearchEntry &entry = entries.at(m.index);
     auto *item = new QTreeWidgetItem({entry.title, m.section});
     item->setData(0, Qt::UserRole, m.index);
-    if (!entry.tooltip.isEmpty()) item->setToolTip(0, entry.tooltip);
+    if (!entry.tooltip.isEmpty()) item->setToolTip(0, ToolTip::wrap(entry.tooltip));
     QFont sectionFont = item->font(1);
     sectionFont.setItalic(true);
     item->setFont(1, sectionFont);

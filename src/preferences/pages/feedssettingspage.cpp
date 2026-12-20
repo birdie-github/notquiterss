@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "common/tooltip.h"
 #include "feedssettingspage.h"
 #include "widgets/appicon.h"
 
@@ -37,7 +38,7 @@ public:
   GroupTitleToolTipFilter(QGroupBox *box, QString tooltip)
     : QObject(box)
     , box_(box)
-    , tooltip_(std::move(tooltip))
+    , tooltip_(ToolTip::wrap(tooltip))
   {
   }
 

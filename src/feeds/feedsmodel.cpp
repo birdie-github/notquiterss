@@ -16,6 +16,7 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
+#include "common/tooltip.h"
 #include "update/feeddate.h"
 #include "feedsmodel.h"
 #include "widgets/appicon.h"
@@ -282,6 +283,7 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
     if (indexColumnOf("text") == index.column()) {
       QString title = index.data(Qt::EditRole).toString();
       if (isFolder(index)) {
+        title = ToolTip::wrap(title);
         const auto counts = folderDisabledCounts(idByIndex(index));
         if (counts.first > 0 && counts.first == counts.second)
           return tr("%1\nAll %2 feeds in this folder are disabled.").arg(title).arg(counts.first);
@@ -306,7 +308,7 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
       QFontMetrics fontMetrics(font);
 
       if (width < fontMetrics.horizontalAdvance(title))
-        return title;
+        return ToolTip::wrap(title);
     }
     return QString("");
   }

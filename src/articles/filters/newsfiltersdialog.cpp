@@ -16,6 +16,7 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
+#include "common/tooltip.h"
 #include "newsfiltersdialog.h"
 
 #include "app/mainapplication.h"
@@ -68,7 +69,7 @@ NewsFiltersDialog::NewsFiltersDialog(QWidget *parent)
       treeWidgetItem->setCheckState(1, Qt::Checked);
     else
       treeWidgetItem->setCheckState(1, Qt::Unchecked);
-    treeWidgetItem->setToolTip(2, strNameFeeds);
+    treeWidgetItem->setToolTip(2, ToolTip::wrap(strNameFeeds));
     filtersTree_->addTopLevelItem(treeWidgetItem);
   }
   if (loaded && !q.lastError().isValid() && needsOrderRepair) {
@@ -185,7 +186,7 @@ void NewsFiltersDialog::newFilter()
       treeWidgetItem->setCheckState(1, Qt::Checked);
     else
       treeWidgetItem->setCheckState(1, Qt::Unchecked);
-    treeWidgetItem->setToolTip(2, strNameFeeds);
+    treeWidgetItem->setToolTip(2, ToolTip::wrap(strNameFeeds));
     filtersTree_->addTopLevelItem(treeWidgetItem);
   }
 
@@ -229,7 +230,7 @@ void NewsFiltersDialog::editFilter()
     if (!item || item->text(0).toInt() != filterId) return;
     item->setText(1, q.value(0).toString());
     item->setText(2, strNameFeeds);
-    item->setToolTip(2, strNameFeeds);
+    item->setToolTip(2, ToolTip::wrap(strNameFeeds));
   }
 }
 
