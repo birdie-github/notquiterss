@@ -179,6 +179,7 @@ MainApplication::MainApplication(int &argc, char **argv)
   const qint64 dbMs = stepTimer.restart();
 
   mainWindow_ = new MainWindow();
+  startupStyles_.clear();
   const qint64 mainWindowMs = stepTimer.restart();
   setProgressSplashScreen(60);
 
@@ -276,8 +277,7 @@ void MainApplication::createSettings()
   showSplashScreen_ = AppSettings::showSplashScreen.get();
   updateFeedsStartUp_ = AppSettings::autoUpdatefeedsStartUp.get();
 
-  const QString defaultLanguage = languageCatalog().defaultLanguage(QLocale::system().uiLanguages());
-  langFileName_ = settings.value("langFileName", defaultLanguage).toString();
+  langFileName_ = settings.value("langFileName").toString();
 
   proxyLoadSettings();
 }
@@ -589,6 +589,7 @@ bool MainApplication::storeDBMemory() const
 
 QList<ApplicationStyle> MainApplication::applicationStyles() const
 {
+  if (!startupStyles_.isEmpty()) return startupStyles_;
   return ApplicationStyles::available(
       QDir(resourcesDir()).filePath(ProjectMetadata::styles()));
 }
@@ -661,14 +662,17 @@ void MainApplication::setStyleApplication()
 {
   Settings settings("Settings");
   QString id = settings.value("theme").toString();
+  // Share discovery with theme application and the initial menu builds.
+  // Once the main window exists, menu openings should see edits on disk.
+  QElapsedTimer timer;
+  timer.start();
+  startupStyles_ = applicationStyles();
+  qInfo().noquote() << QStringLiteral("[perf] MainApplication::startupThemeDiscovery: total=%1 ms")
+      .arg(styleMsText(timer.nsecsElapsed()));
   if (!settings.contains("theme")) {
-    QElapsedTimer timer;
-    timer.start();
-    for (const ApplicationStyle &style : applicationStyles()) {
+    for (const ApplicationStyle &style : std::as_const(startupStyles_)) {
       if (style.isDefault) { id = style.id; break; }
     }
-    qInfo().noquote() << QStringLiteral("[perf] MainApplication::defaultThemeDiscovery: total=%1 ms")
-        .arg(styleMsText(timer.nsecsElapsed()));
   }
   applyApplicationStyle(id);
 }
@@ -683,7 +687,13 @@ void MainApplication::setTranslateApplication()
   if (!translator_)
     translator_ = new QTranslator(this);
   removeTranslator(translator_);
-  const QString translationFile = languageCatalog().translationFile(langFileName_);
+  QString translationFile;
+  if (langFileName_ != QLatin1String("en")) {
+    const LanguageCatalog catalog = languageCatalog();
+    if (langFileName_.isEmpty())
+      langFileName_ = catalog.defaultLanguage(QLocale::system().uiLanguages());
+    translationFile = catalog.translationFile(langFileName_);
+  }
   if (!translationFile.isEmpty() && translator_->load(translationFile) &&
       translator_->filePath() == translationFile) {
     installTranslator(translator_);

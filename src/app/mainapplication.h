@@ -122,6 +122,7 @@ private:
   bool dbFileExists_;
   bool isSaveDataLastFeed_;
   ApplicationStyle applicationStyle_;
+  QList<ApplicationStyle> startupStyles_;
   QString systemStyleName_;
   QPalette systemPalette_;
   bool showSplashScreen_;
