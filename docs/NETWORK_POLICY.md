@@ -6,6 +6,11 @@ there is no bundled FTP implementation, authentication cache or external FTP han
 Article links, feed homepage links and dialog links use the existing HTTP/HTTPS/mailto
 allowlist. Fixed application-sharing actions keep their explicit application schemes.
 
+Options → Network sets the minimum TLS version for HTTPS connections after
+restart. The default allows TLS 1.2 and newer. Choosing 1.3 excludes servers
+that only support older versions, including those serving feeds, images and
+downloads. This setting does not change plain HTTP or external browser links.
+
 Downloads accept HTTP(S) only. Redirects use QUrl::resolved against the current
 response URL, follow only 301/302/303/307/308, and stop after ten hops. Unsupported
 schemes, invalid targets and HTTPS-to-HTTP downgrades fail the download. A Location

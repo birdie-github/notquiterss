@@ -55,6 +55,8 @@ struct Setting
   void set(const T &value) const { Settings().setValue(key, value); }
 };
 
+constexpr Setting<bool> requireTls13 = {"SSL-Configuration/requireTls13", false};
+
 constexpr Setting<bool> backupEnabled = {"Backup/enabled", false};
 constexpr Setting<bool> backupExit = {"Backup/onExit", true};
 constexpr Setting<bool> backupSubscriptions = {"Backup/onSubscriptions", true};

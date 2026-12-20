@@ -4638,6 +4638,26 @@ just cleared a huge backlog and want a smaller file on disk.</source>
         <source>Enter a nonempty User-Agent without control characters or disable the custom User-Agent option.</source>
         <translation>请输入非空且不含控制字符的 User-Agent，或禁用自定义 User-Agent 选项。</translation>
     </message>
+    <message>
+        <source>Minimum TLS version (requires restart):</source>
+        <translation>最低 TLS 版本（需重启应用）：</translation>
+    </message>
+    <message>
+        <source>Require TLS 1.3?</source>
+        <translation>要求使用 TLS 1.3？</translation>
+    </message>
+    <message>
+        <source>Some feeds may stop updating if their servers do not support TLS 1.3. Images and downloads from those servers will also stop working.</source>
+        <translation>如果服务器不支持 TLS 1.3，部分订阅源可能会停止更新。来自这些服务器的图片也将无法加载，文件将无法下载。</translation>
+    </message>
+    <message>
+        <source>Confirm</source>
+        <translation>确认</translation>
+    </message>
+    <message>
+        <source>The default (1.2) allows TLS 1.3 when available. Choose 1.3 to reject HTTPS connections to servers that only support older versions. This can prevent feeds, images and downloads from loading. Plain HTTP is unaffected. Restart to apply.</source>
+        <translation>默认设置（1.2）也允许使用 TLS 1.3。选择 1.3 后，将拒绝与仅支持较早版本的服务器建立 HTTPS 连接。这可能导致订阅源和图片无法加载，文件无法下载。普通 HTTP 连接不受影响。重启应用后生效。</translation>
+    </message>
 </context>
 <context>
     <name>ParseObject</name>

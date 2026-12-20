@@ -110,7 +110,8 @@ folder or work through all your unread articles without touching the mouse.
 - **No scripts in articles.** The article pane displays formatted feed
   content without running JavaScript.
 - **Stricter HTTPS checks.** NotQuiteRSS verifies certificates and requires
-  TLS 1.2 or newer for HTTPS connections.
+  TLS 1.2 or newer for HTTPS connections. You can require TLS 1.3 under
+  **Options → Network**.
 - **Site-specific credentials.** Saved feed logins are restricted to their
   intended sites.
 - **More private diagnostic logs.** Sensitive details in URLs are masked.

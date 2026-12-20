@@ -65,6 +65,36 @@ NetworkSettingsPage::NetworkSettingsPage(QWidget *parent,
   });
   b.spacing(20);
 
+  b.comboRow(minimumTls_, OptionsDialog::tr("Minimum TLS version (requires restart):"),
+             {QStringLiteral("1.2"), QStringLiteral("1.3")},
+             QStringLiteral("https ssl security protocol 1.2 1.3"));
+  minimumTls_->setToolTip(OptionsDialog::tr(
+      "The default (1.2) allows TLS 1.3 when available. Choose 1.3 to reject HTTPS "
+      "connections to servers that only support older versions. This can prevent feeds, "
+      "images and downloads from loading. Plain HTTP is unaffected. Restart to apply."));
+  minimumTls_->setCurrentIndex(AppSettings::requireTls13.get() ? 1 : 0);
+  connect(minimumTls_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int index) {
+    // Options pages are recreated each time the dialog opens.
+    static bool confirmedThisSession = false;
+    if (index != 1 || confirmedThisSession) return;
+
+    QMessageBox warning(QMessageBox::Warning, OptionsDialog::tr("Require TLS 1.3?"),
+                        OptionsDialog::tr("Some feeds may stop updating if their servers do not support TLS 1.3. "
+                                          "Images and downloads from those servers will also stop working."),
+                        QMessageBox::NoButton, this);
+    auto *confirm = warning.addButton(OptionsDialog::tr("Confirm"), QMessageBox::AcceptRole);
+    warning.addButton(QMessageBox::Cancel);
+    warning.setDefaultButton(QMessageBox::Cancel);
+    warning.exec();
+    if (warning.clickedButton() == confirm) {
+      confirmedThisSession = true;
+    } else {
+      QSignalBlocker blocker(minimumTls_);
+      minimumTls_->setCurrentIndex(0);
+    }
+  });
+  b.spacing(20);
+
   b.check(customUserAgent_, OptionsDialog::tr("Use custom User-Agent"), QString(),
           QStringLiteral("ua header browser fingerprint"));
   b.indented(QMargins(15, 0, 5, 0), [this](OptionsPageBuilder &sub) {
@@ -173,6 +203,9 @@ bool NetworkSettingsPage::validate()
 void NetworkSettingsPage::save()
 {
   Settings userAgentSettings(QStringLiteral("Settings"));
+  const bool requireTls13 = minimumTls_->currentIndex() == 1;
+  if (requireTls13 != AppSettings::requireTls13.get())
+    AppSettings::requireTls13.set(requireTls13);
   const bool useCustomUserAgent = customUserAgent_->isChecked();
   const QString customUserAgent = userAgentEdit_->text().trimmed();
   userAgentSettings.setValue(QStringLiteral("useCustomUserAgent"), useCustomUserAgent);

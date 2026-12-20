@@ -114,8 +114,7 @@ private:
     if (target.scheme() == QLatin1String("https")) {
       if (imageSsl_.isNull()) {
         // Use platform roots only, independently of the feed manager's custom CAs.
-        imageSsl_ = request.sslConfiguration();
-        imageSsl_.setProtocol(QSsl::TlsV1_2OrLater);
+        imageSsl_ = QSslConfiguration::defaultConfiguration();
         imageSsl_.setCaCertificates(QSslConfiguration::systemCaCertificates());
         imageSsl_.setPeerVerifyMode(QSslSocket::VerifyPeer);
         if (ArticleImages::tracingEnabled())

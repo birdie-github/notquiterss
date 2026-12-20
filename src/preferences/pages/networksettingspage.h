@@ -42,6 +42,7 @@ private:
   QRadioButton *systemProxyButton_ = nullptr;
   QRadioButton *directConnectionButton_ = nullptr;
   QRadioButton *manualProxyButton_ = nullptr;
+  QComboBox *minimumTls_ = nullptr;
   QComboBox *typeProxy_ = nullptr;
   LineEdit *editHost_ = nullptr;
   LineEdit *editPort_ = nullptr;
