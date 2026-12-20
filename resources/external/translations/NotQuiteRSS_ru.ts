@@ -4539,6 +4539,10 @@ just cleared a huge backlog and want a smaller file on disk.</source>
         <source>No matching settings found.</source>
         <translation>Соответствующих настроек не найдено.</translation>
     </message>
+    <message>
+        <source>Enter a proxy port from 1 to 65535.</source>
+        <translation>Введите порт прокси-сервера от 1 до 65535.</translation>
+    </message>
 </context>
 <context>
     <name>ParseObject</name>

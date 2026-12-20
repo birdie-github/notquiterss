@@ -121,8 +121,7 @@ void NetworkSettingsPage::updateProxy()
   case QNetworkProxy::HttpProxy:
   case QNetworkProxy::Socks5Proxy:
     manualProxyButton_->setChecked(true);
-    if (networkProxy_.type() == QNetworkProxy::Socks5Proxy)
-      typeProxy_->setCurrentIndex(1);
+    typeProxy_->setCurrentIndex(networkProxy_.type() == QNetworkProxy::Socks5Proxy ? 1 : 0);
     break;
   case QNetworkProxy::NoProxy:
     directConnectionButton_->setChecked(true);
@@ -149,13 +148,20 @@ void NetworkSettingsPage::applyProxy()
     networkProxy_.setType(QNetworkProxy::NoProxy);
   }
   networkProxy_.setHostName(editHost_->text());
-  networkProxy_.setPort(editPort_->text().toInt());
+  networkProxy_.setPort(editPort_->text().toUShort());
   networkProxy_.setUser(editUser_->text());
   networkProxy_.setPassword(editPassword_->text());
 }
 
 bool NetworkSettingsPage::validate()
 {
+  if (manualProxyButton_->isChecked() && editPort_->text().toUShort() == 0) {
+    QMessageBox::warning(this, OptionsDialog::tr("Manual proxy configuration:"),
+                         OptionsDialog::tr("Enter a proxy port from 1 to 65535."));
+    editPort_->setFocus();
+    editPort_->selectAll();
+    return false;
+  }
   if (customUserAgent_->isChecked() && !WebsiteOverrides::isValidUserAgent(userAgentEdit_->text())) {
     QMessageBox::warning(this, OptionsDialog::tr("Custom User-Agent"),
                          OptionsDialog::tr("Enter a nonempty User-Agent without control characters or disable the custom User-Agent option."));

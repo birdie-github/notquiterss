@@ -4527,6 +4527,10 @@ just cleared a huge backlog and want a smaller file on disk.</source>
         <source>No matching settings found.</source>
         <translation>未找到匹配的设置。</translation>
     </message>
+    <message>
+        <source>Enter a proxy port from 1 to 65535.</source>
+        <translation>请输入 1 到 65535 之间的代理端口号。</translation>
+    </message>
 </context>
 <context>
     <name>ParseObject</name>
