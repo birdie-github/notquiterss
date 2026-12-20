@@ -195,7 +195,7 @@ def generate(source, output):
                  'SHARING_CONFIG': 'sharingConfig', 'SHARING_ICONS': 'sharingIcons'}
     pri = ''.join(f'PROJECT_{key} = {qmake(values[value])}\n' for key, value in variables.items())
     write(output / 'project.pri', pri)
-    for filename, transform in [('Doxyfile', lambda s: s), ('Info.plist', escape), ('appdata.xml', escape),
+    for filename, transform in [('Info.plist', escape), ('appdata.xml', escape),
                                 ('application.desktop', lambda s: s.replace('\\', '\\\\'))]:
         template = (source / 'packaging' / (filename + '.in')).read_text(encoding='utf-8')
         write(output / filename, render(template, values, transform))
