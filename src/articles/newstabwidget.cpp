@@ -260,14 +260,15 @@ void NewsTabWidget::createNewsList()
   newsToolBar_->addAction(mainWindow_->restoreNewsAct_);
 
   findText_ = new FindTextContent(this);
-  findText_->setFixedWidth(200);
+  findText_->setMinimumWidth(200);
+  findText_->setMaximumWidth(400);
 
   QHBoxLayout *newsPanelLayout = new QHBoxLayout();
   newsPanelLayout->setContentsMargins(2, 2, 2, 2);
   newsPanelLayout->setSpacing(2);
   newsPanelLayout->addWidget(newsToolBar_);
-  newsPanelLayout->addStretch(1);
-  newsPanelLayout->addWidget(findText_);
+  // Give the search field spare space before stretching the toolbar.
+  newsPanelLayout->addWidget(findText_, 1);
 
   newsPanelWidget_ = new QWidget(this);
   newsPanelWidget_->setObjectName("newsPanelWidget_");
