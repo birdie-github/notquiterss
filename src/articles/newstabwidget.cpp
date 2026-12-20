@@ -1822,7 +1822,9 @@ void NewsTabWidget::appendSearchFilter(QString &filterStr)
         .arg(findText));
   } else if (objectName == QLatin1String("findLinkAct")) {
     filterStr.append(
-        QStringLiteral(" AND UPPER(link_href) LIKE '%%1%' ESCAPE '!'").arg(findText));
+        QStringLiteral(" AND (UPPER(link_href) LIKE '%%1%' ESCAPE '!' "
+                       "OR UPPER(link_alternate) LIKE '%%1%' ESCAPE '!')")
+        .arg(findText));
   } else {
     filterStr.append(
         QStringLiteral(" AND (UPPER(title) LIKE '%%1%' ESCAPE '!' OR UPPER(author_name) LIKE '%%1%' ESCAPE '!' "
@@ -2096,19 +2098,22 @@ void NewsTabWidget::showLabelsMenu()
 
 void NewsTabWidget::reduceNewsList()
 {
-  if (type_ >= TabTypeDownloads) return;
-
-  QList <int> sizes = newsTabWidgetSplitter_->sizes();
-  sizes.insert(0, sizes.takeAt(0) - RESIZESTEP);
-  newsTabWidgetSplitter_->setSizes(sizes);
+  resizeNewsList(-RESIZESTEP);
 }
 
 void NewsTabWidget::increaseNewsList()
 {
+  resizeNewsList(RESIZESTEP);
+}
+
+void NewsTabWidget::resizeNewsList(int delta)
+{
   if (type_ >= TabTypeDownloads) return;
 
-  QList <int> sizes = newsTabWidgetSplitter_->sizes();
-  sizes.insert(0, sizes.takeAt(0) + RESIZESTEP);
+  const int index = newsTabWidgetSplitter_->indexOf(newsWidget_);
+  if (index < 0) return;
+  auto sizes = newsTabWidgetSplitter_->sizes();
+  sizes[index] = qMax(0, sizes.at(index) + delta);
   newsTabWidgetSplitter_->setSizes(sizes);
 }
 

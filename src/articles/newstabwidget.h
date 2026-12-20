@@ -172,6 +172,7 @@ private slots:
   void slotNewslLabelClicked(QModelIndex index);
 
 private:
+  void resizeNewsList(int delta);
   void saveImageAs(const QUrl &url, const QByteArray &data);
   void reloadDisplayedArticle();
   struct CachedArticle {
