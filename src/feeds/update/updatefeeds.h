@@ -127,8 +127,8 @@ signals:
   void signalRequestUrl(int feedId, QString urlString,
                         QDateTime date, QString userInfo, QString identity);
   void xmlReadyParse(QByteArray data, int feedId,
-                     QDateTime dtReply, QString codecName);
-  void setStatusFeed(int feedId, QString status, QString updated);
+                     QDateTime dtReply, QString codecName, QString identity);
+  void setStatusFeed(int feedId, QString identity, QString status, QString updated);
   void feedUpdated(int feedId, bool changed, int newCount, bool finish);
   void signalUpdateModel(bool checkFilter = true);
   void signalUpdateNews(int refresh = NewsTabWidget::RefreshInsert);

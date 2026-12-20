@@ -8,6 +8,7 @@
 namespace FeedDate {
 // Publisher dates are stored as UTC seconds, deliberately without a suffix.
 QString normalize(const QString &input);
+QString stored(const QDateTime &date);
 // Stored UTC timestamps lack a suffix. Preserve explicit offsets when present.
 QDateTime storedDate(QString value);
 // An undated item cannot be classified as older than a local calendar date.

@@ -6,11 +6,10 @@
 #include <QRegularExpression>
 #include <QTimeZone>
 
-namespace {
-QString stored(const QDateTime &date)
+QString FeedDate::stored(const QDateTime &date)
 {
-  return date.isValid() ? date.toUTC().toString(QStringLiteral("yyyy-MM-ddTHH:mm:ss")) : QString();
-}
+  return date.isValid()
+      ? QLocale::c().toString(date.toUTC(), QStringLiteral("yyyy-MM-ddTHH:mm:ss")) : QString();
 }
 
 QDateTime FeedDate::storedDate(QString value)

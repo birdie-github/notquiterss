@@ -49,10 +49,7 @@
 #include <QJsonObject>
 
 namespace {
-QString updateIdentity(int id, const QString &url, const QString &created)
-{
-  return QString::number(id) + QLatin1Char('\n') + url + QLatin1Char('\n') + created;
-}
+using FeedHealth::updateIdentity;
 
 QDateTime storedUpdateAttempt(const QString &stored, const QString &identity)
 {
@@ -217,15 +214,22 @@ UpdateFeeds::UpdateFeeds(QObject *parent, bool addFeed)
     }, Qt::BlockingQueuedConnection);
 
     connect(updateObject_, &UpdateObject::xmlReadyParse,
-            parseObject_, &ParseObject::parseXml, Qt::QueuedConnection);
+            parseObject_, &ParseObject::parseTrackedXml, Qt::QueuedConnection);
     connect(parseObject_, &ParseObject::signalFinishUpdate,
             updateObject_, &UpdateObject::finishUpdate);
     connect(updateObject_, &UpdateObject::feedUpdated, feedWindow, &MainWindow::slotUpdateFeed);
     connect(updateObject_, &UpdateObject::setStatusFeed, feedWindow,
-            [feedWindow](int id, const QString &status, const QString &updated) {
+            [feedWindow](int id, const QString &identity, const QString &status, const QString &updated) {
       auto *model = feedWindow->feedsModel_;
       const QModelIndex index = model->indexById(id);
-      if (index.isValid() && !updated.isEmpty())
+      if (!index.isValid()) return;
+      const QString current = updateIdentity(id, model->dataField(index, "xmlUrl").toString(),
+                                             model->dataField(index, "created").toString());
+      if (current != identity || status.isEmpty()) {
+        model->setUpdating(id, false);
+        return;
+      }
+      if (!updated.isEmpty())
         model->setData(model->indexSibling(index, "updated"), updated);
       feedWindow->setStatusFeed(id, status);
     });
@@ -527,11 +531,12 @@ bool UpdateObject::flushPolls(QSqlDatabase &db, QString &error)
 {
   if (pendingPolls_.isEmpty()) return true;
   const bool saved = DbTransaction::run(db, "Save feed check times", [&](QSqlQuery &q) {
+    QSet<int> parents;
     for (auto it = pendingPolls_.cbegin(); it != pendingPolls_.cend(); ++it) {
       const int id = it.key();
       const PendingPoll &poll = it.value();
       // A feed may have been removed, replaced or edited since its last poll.
-      if (!q.prepare("SELECT xmlUrl, created, (SELECT id FROM feeds_ex "
+      if (!q.prepare("SELECT xmlUrl, created, parentId, (SELECT id FROM feeds_ex "
                      "WHERE feedId=feeds.id AND name='lastUpdateAttempt' LIMIT 1) "
                      "FROM feeds WHERE id=?")) return false;
       q.addBindValue(id);
@@ -541,9 +546,11 @@ bool UpdateObject::flushPolls(QSqlDatabase &db, QString &error)
         continue;
       }
       const QString identity = updateIdentity(id, q.value(0).toString(), q.value(1).toString());
-      const QVariant attemptId = q.value(2);
+      const int parent = q.value(2).toInt();
+      const QVariant attemptId = q.value(3);
       q.finish();
       if (identity != poll.identity) continue;
+      if (parent > 0 && poll.success.isValid()) parents.insert(parent);
 
       if (poll.attempt.isValid()) {
         const QJsonObject state{{"identity", identity}, {"time", poll.attempt.toString(Qt::ISODate)}};
@@ -560,14 +567,14 @@ bool UpdateObject::flushPolls(QSqlDatabase &db, QString &error)
         if (!q.prepare("UPDATE feeds SET updated=COALESCE(?,updated), "
                        "status=COALESCE(?,status) WHERE id=?")) return false;
         q.addBindValue(poll.success.isValid()
-            ? QVariant(poll.success.toString(QStringLiteral("yyyy-MM-ddTHH:mm:ss"))) : QVariant());
+            ? QVariant(FeedDate::stored(poll.success)) : QVariant());
         q.addBindValue(poll.status.isEmpty() ? QVariant() : QVariant(poll.status));
         q.addBindValue(id);
         if (!q.exec()) return false;
         q.finish();
       }
     }
-    return true;
+    return FeedCounters::rollupParents(db, parents.values(), true, false, nullptr, nullptr, &error);
   }, &error);
   if (saved) pendingPolls_.clear();
   return saved;
@@ -835,9 +842,13 @@ void UpdateObject::getUrlDone(int result, int feedId, QString feedUrlStr,
     updateFeedsCount_--;
   }
 
+  if (!data.isEmpty() && !queuedUpdateIdentities_.contains(feedId)) {
+    finishUpdate(feedId, false, 0, "cancelled");
+    return;
+  }
   if (!data.isEmpty()) {
     emit feedProgressStage(feedId, tr("Processing…"));
-    emit xmlReadyParse(data, feedId, dtReply, codecName);
+    emit xmlReadyParse(data, feedId, dtReply, codecName, queuedUpdateIdentities_.value(feedId));
   } else {
     QString status = "0";
     if (result == -7) {
@@ -871,6 +882,7 @@ void UpdateObject::finishUpdate(int feedId, bool changed, int newCount, QString 
 
   const bool manual = manualFeeds_.remove(feedId) != 0;
   QSqlQuery q(db_);
+  QString finalStatus, updated;
   const bool prepared = q.prepare("SELECT status, xmlUrl, created FROM feeds WHERE id=?");
   if (prepared) q.addBindValue(feedId);
   if (!prepared || !q.exec() || !q.next()) {
@@ -901,8 +913,11 @@ void UpdateObject::finishUpdate(int feedId, bool changed, int newCount, QString 
           qWarning() << "Could not save feed health for" << feedId << q.lastError();
       }
     }
-    emit setStatusFeed(feedId, status, poll.success.toString(QStringLiteral("yyyy-MM-ddTHH:mm:ss")));
+    finalStatus = status;
+    updated = FeedDate::stored(poll.success);
   }
+  if (!shutdownPrepared_)
+    emit setStatusFeed(feedId, queuedIdentity, finalStatus, updated);
 
   emit feedProgressFinished(feedId);
   emit feedUpdated(feedId, changed, newCount, finish);
@@ -1447,10 +1462,17 @@ void UpdateObject::retryQuitApp(const QString &fileName)
     shutdownCleanup_ = ShutdownCleanup::Finished;
     qWarning().noquote() << shutdownCleanupWarning_;
   }
+  // Routine scheduler metadata must never prevent a recovery export.
   QString pollError;
-  if (!flushPolls(db_, pollError)) {
-    reportFailure(pollError);
-    return;
+  if (fileName.isEmpty() && !flushPolls(db_, pollError)) {
+    qWarning().noquote() << "Could not save feed check times:" << pollError;
+    // Do not snapshot a partially committed transaction if rollback failed.
+    QString rollbackError;
+    if (!rollbackCleanUp(rollbackError)) {
+      shutdownCleanup_ = ShutdownCleanup::TransactionOpen;
+      reportFailure(rollbackError);
+      return;
+    }
   }
   const qint64 cleanupMs = timer.restart();
   qint64 memdbMs = 0;

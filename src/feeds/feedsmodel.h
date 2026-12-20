@@ -43,7 +43,8 @@ struct UserData
   int rowInParent;
   QSqlRecord record;
   mutable bool statusDecoded = false;
-  mutable bool updating = false;
+  bool updating = false;
+  bool liveUpdate = false;
   mutable bool warning = false;
   mutable bool iconDecoded = false;
   mutable QImage customIconImage;
@@ -57,6 +58,7 @@ public:
   explicit FeedsModel(QObject *parent = 0);
   ~FeedsModel();
 
+  void setUpdating(int feedId, bool updating);
   void setView(QTreeView *view);
 
   QVariant dataField(const QModelIndex &index, const QString &fieldName) const;
@@ -101,6 +103,7 @@ public slots:
   void refresh();
 
 private:
+  void propagateUpdated(UserData *feed, bool notify);
   void ensureStatusDecoded(const UserData *userData) const;
   void ensureIconDecoded(const UserData *userData) const;
   mutable bool disabledCountsDirty_ = true;

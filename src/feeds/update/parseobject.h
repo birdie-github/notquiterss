@@ -87,11 +87,13 @@ public slots:
   void setArticleSettings(bool markIdenticalNewsRead, bool avoidOldNews, QDate avoidedOldNewsDate);
   void parseXml(QByteArray data, int feedId,
                 QDateTime dtReply, QString codecName);
+  void parseTrackedXml(QByteArray data, int feedId, QDateTime dtReply,
+                       QString codecName, QString identity);
   void runUserFilter(int feedId, int filterId = -1);
 
 signals:
   void signalReadyParse(const QByteArray &xml, const int &feedId,
-                        const QDateTime &dtReply, const QString &codecName);
+                        const QDateTime &dtReply, const QString &codecName, const QString &identity);
   void signalFinishUpdate(int feedId, bool changed, int newCount, QString status);
   void signalUserFilterApplied(int feedId);
   void feedCountsUpdate(FeedCountStruct counts);
@@ -101,7 +103,7 @@ signals:
 private slots:
   void getQueuedXml();
   void slotParse(const QByteArray &xmlData, const int &feedId,
-                 const QDateTime &dtReply, const QString &codecName);
+                 const QDateTime &dtReply, const QString &codecName, const QString &identity);
 
 private:
   struct FilterEffects {
@@ -113,7 +115,8 @@ private:
     QList<FeedCountStruct> counts;
     QList<FilterEffects> filters;
   };
-  bool storeFeed(const QDomDocument &doc, int feedId, int &newCount, UpdateEffects &effects);
+  bool storeFeed(const QDomDocument &doc, int feedId, int &newCount, UpdateEffects &effects,
+                 const QString &identity);
   void applyUserFilter(int feedId, int filterId, UpdateEffects &effects,
                        qint64 firstNewsId = -1, qint64 lastNewsId = -1);
   bool checkQuery(bool success, const QSqlQuery &query);
@@ -139,10 +142,14 @@ private:
   QSqlError sqlError_;
   QTimer *parseTimer_;
   QMutex mutex_;
-  QQueue<int> idsQueue_;
-  QQueue<QByteArray> xmlsQueue_;
-  QQueue<QDateTime> dtReadyQueue_;
-  QQueue<QString> codecNameQueue_;
+  struct PendingXml {
+    int feedId;
+    QByteArray data;
+    QDateTime replyDate;
+    QString codec;
+    QString identity;
+  };
+  QQueue<PendingXml> xmlQueue_;
 
   int parseFeedId_;
   bool duplicateNewsMode_;

@@ -4,6 +4,10 @@
 #include <QString>
 #include <QDateTime>
 namespace FeedHealth {
+inline QString updateIdentity(int id, const QString &url, const QString &created)
+{
+  return QString::number(id) + QLatin1Char('\n') + url + QLatin1Char('\n') + created;
+}
 constexpr int WarningRole = Qt::UserRole + 77;
 constexpr int DisabledRole = Qt::UserRole + 78;
 struct State {

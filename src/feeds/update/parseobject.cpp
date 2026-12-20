@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "feeddate.h"
+#include "feeds/feedhealth.h"
 #include "database/transaction.h"
 #include "feedxml.h"
 #include "network/networkpolicy.h"
@@ -228,11 +229,14 @@ void ParseObject::disconnectObjects()
 void ParseObject::parseXml(QByteArray data, int feedId,
                            QDateTime dtReply, QString codecName)
 {
-  idsQueue_.enqueue(feedId);
-  xmlsQueue_.enqueue(data);
-  dtReadyQueue_.enqueue(dtReply);
-  codecNameQueue_.enqueue(codecName);
-  qDebug() << "xmlsQueue_ <<" << feedId << "count=" << xmlsQueue_.count();
+  // Wizard previews have no scheduled request identity.
+  parseTrackedXml(data, feedId, dtReply, codecName, {});
+}
+
+void ParseObject::parseTrackedXml(QByteArray data, int feedId, QDateTime dtReply,
+                                  QString codecName, QString identity)
+{
+  xmlQueue_.enqueue(PendingXml{feedId, data, dtReply, codecName, identity});
 
   if (!parseTimer_->isActive())
     parseTimer_->start();
@@ -245,26 +249,21 @@ void ParseObject::getQueuedXml()
   if (!mutex_.tryLock())
     return;
 
-  if (idsQueue_.count()) {
-    int feedId = idsQueue_.dequeue();
-    QByteArray currentXml_ = xmlsQueue_.dequeue();
-    QDateTime currentDtReady_ = dtReadyQueue_.dequeue();
-    QString currentCodecName_ = codecNameQueue_.dequeue();
-    qDebug() << "xmlsQueue_ >>" << feedId << "count=" << xmlsQueue_.count();
-
-    emit signalReadyParse(currentXml_, feedId, currentDtReady_, currentCodecName_);
+  if (!xmlQueue_.isEmpty()) {
+    const PendingXml item = xmlQueue_.dequeue();
+    emit signalReadyParse(item.data, item.feedId, item.replyDate, item.codec, item.identity);
   }
 
   mutex_.unlock();
 
-  if (idsQueue_.count())
+  if (!xmlQueue_.isEmpty())
     parseTimer_->start();
 }
 
 /** @brief Parse xml-data
  *----------------------------------------------------------------------------*/
 void ParseObject::slotParse(const QByteArray &xmlData, const int &feedId,
-                            const QDateTime &dtReply, const QString &codecName)
+                            const QDateTime &dtReply, const QString &codecName, const QString &identity)
 {
   if (mainApp->isSaveDataLastFeed()) {
     QFile file(mainApp->dataDir()  + ("/" + ProjectMetadata::lastFeed()));
@@ -322,7 +321,7 @@ void ParseObject::slotParse(const QByteArray &xmlData, const int &feedId,
   int newCount = 0;
   QString error;
   const bool success = DbTransaction::run(db_, "Store feed", [&](QSqlQuery &) {
-    if (storeFeed(doc, feedId, newCount, effects)) return true;
+    if (storeFeed(doc, feedId, newCount, effects, identity)) return true;
     error = sqlError_.text();
     return false;
   }, &error);
@@ -345,7 +344,7 @@ void ParseObject::slotParse(const QByteArray &xmlData, const int &feedId,
 }
 
 bool ParseObject::storeFeed(const QDomDocument &doc, int feedId, int &newCount,
-                            UpdateEffects &effects)
+                            UpdateEffects &effects, const QString &identity)
 {
   // extract feed id, duplicate news mode and date to avoid from feed table
   parseFeedId_ = feedId;
@@ -360,11 +359,15 @@ bool ParseObject::storeFeed(const QDomDocument &doc, int feedId, int &newCount,
   QSqlQuery q(db_);
   q.setForwardOnly(true);
   retentionCutoff_ = QDateTime();
-  if (!checkQuery(q.exec(QString("SELECT duplicateNewsMode, xmlUrl, addSingleNewsAnyDateOn, avoidedOldSingleNewsDateOn, avoidedOldSingleNewsDate, updated"
+  if (!checkQuery(q.exec(QString("SELECT duplicateNewsMode, xmlUrl, addSingleNewsAnyDateOn, avoidedOldSingleNewsDateOn, avoidedOldSingleNewsDate, updated, created"
                  " FROM feeds WHERE id=='%1'").arg(parseFeedId_)), q)) return false;
   if (q.first()) {
     duplicateNewsMode_ = q.value(0).toBool();
     feedUrl = q.value(1).toString();
+    // Validate inside the write transaction, after any wait in the parser queue.
+    if (!identity.isEmpty() &&
+        FeedHealth::updateIdentity(feedId, feedUrl, q.value(6).toString()) != identity)
+      return true;
     addSingleNewsAnyDate_ = q.value(2).toBool();
     avoidedOldSingleNews_ = q.value(3).toBool();
     avoidedOldSingleNewsDate_ = q.value(4).toDate();
@@ -410,18 +413,19 @@ bool ParseObject::storeFeed(const QDomDocument &doc, int feedId, int &newCount,
     parseRss(feedUrl, doc);
   if (sqlError_.isValid()) return false;
 
-  const QString updated = QLocale::c().toString(QDateTime::currentDateTimeUtc(),
-                                               "yyyy-MM-ddTHH:mm:ss");
+  const QString updated = FeedDate::stored(QDateTime::currentDateTimeUtc());
   const QString lastBuildDate = lastBuildDate_.toString(Qt::ISODate);
-  // The first successful parse establishes the retention cutoff for future
-  // refreshes. Later checks defer the poll time but keep HTTP validators live.
+  // Parent aggregation reads the leaf in this transaction. Routine polls
+  // still defer their timestamp unless this is the initial parse.
   if (!checkQuery(q.prepare("UPDATE feeds SET lastBuildDate=?, "
-                            "updated=CASE WHEN COALESCE(updated,'')='' THEN ? ELSE updated END "
-                            "WHERE id=? AND (lastBuildDate IS NOT ? OR COALESCE(updated,'')='')"), q))
+                            "updated=CASE WHEN ? OR COALESCE(updated,'')='' THEN ? ELSE updated END "
+                            "WHERE id=? AND (? OR lastBuildDate IS NOT ? OR COALESCE(updated,'')='')"), q))
     return false;
   q.addBindValue(lastBuildDate);
+  q.addBindValue(int(feedChanged_));
   q.addBindValue(updated);
   q.addBindValue(feedId);
+  q.addBindValue(int(feedChanged_));
   q.addBindValue(lastBuildDate);
   if (!checkQuery(q.exec(), q)) return false;
   q.finish();

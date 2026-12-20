@@ -328,7 +328,7 @@ void MainWindow::slotFeedCountsUpdate(FeedCountStruct counts)
     feedsModel_->setData(indexNew, counts.newCount);
     feedsModel_->setData(indexUndelete, counts.undeleteCount);
 
-    if (!counts.updated.isEmpty()) {
+    if (!counts.updated.isEmpty() && !feedsModel_->isFolder(index)) {
       QModelIndex indexUpdated  = feedsModel_->indexSibling(index, "updated");
       feedsModel_->setData(indexUpdated, counts.updated);
     }
@@ -1673,9 +1673,12 @@ void MainWindow::setStatusFeed(int feedId, QString status)
   QModelIndex index = feedsModel_->indexById(feedId);
   if (index.isValid()) {
     QModelIndex indexStatus = feedsModel_->indexSibling(index, "status");
-    if (status.startsWith("1 ") && !FeedHealth::read(indexStatus.data(Qt::EditRole).toString()).error.isEmpty())
+    const bool updating = status.startsWith("1 ");
+    if (updating && !FeedHealth::read(indexStatus.data(Qt::EditRole).toString()).error.isEmpty())
       return;
-    feedsModel_->setData(indexStatus, status);
+    feedsModel_->setUpdating(feedId, updating);
+    if (!updating)
+      feedsModel_->setData(indexStatus, status);
     feedsView_->viewport()->update();
   }
 }

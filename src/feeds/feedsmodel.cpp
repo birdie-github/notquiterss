@@ -60,6 +60,16 @@ void FeedsModel::clear()
 void FeedsModel::refresh()
 {
   beginResetModel();
+  // Routine successful checks may still be pending in the update worker.
+  const auto identity = [](const UserData *feed) {
+    return FeedHealth::updateIdentity(feed->id, feed->record.value("xmlUrl").toString(),
+                                      feed->record.value("created").toString());
+  };
+  QHash<QString, QString> live;
+  for (const UserData *feed : userDataList_) {
+    if (feed->liveUpdate)
+      live.insert(identity(feed), feed->record.value("updated").toString());
+  }
   clear();
 
   queryModel_.setQuery("SELECT * FROM feeds ORDER BY parentId, rowToParent");
@@ -89,8 +99,22 @@ void FeedsModel::refresh()
     int parid = rowRecord.value(indexParid_).toInt();
     QVector<UserData*> &siblings = childrenByParent_[parid];
     UserData *userData = new UserData(id, parid, siblings.size(), rowRecord);
+    if (rowRecord.value("xmlUrl").toString().isEmpty()) {
+      userData->record.setValue("updated", QString());
+    } else if (!live.isEmpty()) {
+      const auto it = live.constFind(identity(userData));
+      if (it != live.constEnd() && it.value() >= rowRecord.value("updated").toString()) {
+        userData->record.setValue("updated", it.value());
+        userData->liveUpdate = true;
+      }
+    }
     siblings.append(userData);
     userDataList_[id] = userData;
+  }
+  // Rebuild folder dates from the current tree, including moved feeds.
+  for (UserData *feed : userDataList_) {
+    if (!feed->record.value("xmlUrl").toString().isEmpty())
+      propagateUpdated(feed, false);
   }
   endResetModel();
 }
@@ -312,7 +336,15 @@ bool FeedsModel::setData(const QModelIndex &index, const QVariant &value, int)
     userData->customIconImage = QImage();
     userData->customIconPixmap = QPixmap();
   }
+  if (name == "xmlUrl" && record->value(field).toString() != value.toString()) {
+    userData->updating = false;
+    userData->liveUpdate = false;
+  }
   record->setValue(field, value);
+  if (name == "updated" && !record->value("xmlUrl").toString().isEmpty()) {
+    userData->liveUpdate = true;
+    propagateUpdated(userData, true);
+  }
   if (field == indexStatus_) userData->statusDecoded = false;
   if (affectsDisabled) {
     const int lastCol = qMax(0, columnsList_.count() - 1);
@@ -382,6 +414,31 @@ int FeedsModel::indexColumnOf(const QString &name) const
   return indexColumnOf(queryModel_.record().indexOf(name));
 }
 
+void FeedsModel::propagateUpdated(UserData *feed, bool notify)
+{
+  const QString stamp = feed->record.value("updated").toString();
+  for (UserData *folder = userDataById(feed->parid); folder;
+       folder = userDataById(folder->parid)) {
+    if (folder->record.value("updated").toString() >= stamp)
+      break;
+    folder->record.setValue("updated", stamp);
+    if (notify) {
+      const QModelIndex cell = indexSibling(indexById(folder->id), "updated");
+      emit dataChanged(cell, cell);
+    }
+  }
+}
+
+void FeedsModel::setUpdating(int feedId, bool updating)
+{
+  UserData *feed = userDataById(feedId);
+  if (!feed || feed->updating == updating)
+    return;
+  feed->updating = updating;
+  const QModelIndex item = indexById(feedId);
+  emit dataChanged(item, item);
+}
+
 void FeedsModel::setView(QTreeView *view)
 {
   view_ = view;
@@ -396,7 +453,6 @@ void FeedsModel::ensureStatusDecoded(const UserData *userData) const
 {
   if (userData->statusDecoded) return;
   const QString status = userData->record.value(indexStatus_).toString();
-  userData->updating = status.section(QLatin1Char(' '), 0, 0).toInt() == 1;
   userData->warning = FeedHealth::read(status).warning;
   userData->statusDecoded = true;
 }
