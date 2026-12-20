@@ -50,6 +50,11 @@
  *---------------------------------------------------------------------------*/
 void MainWindow::addFeed()
 {
+  addFeedFromUrl(QString());
+}
+
+void MainWindow::addFeedFromUrl(const QString &url)
+{
   if (mainApp->isClosing()) return;
   int curFolderId = 0;
   QPersistentModelIndex curIndex = feedsView_->selectIndex();
@@ -63,7 +68,9 @@ void MainWindow::addFeed()
   int position = 0;
   do {
     AddFeedWizard wizard(this, curFolderId);
-    if (!urls.isEmpty()) {
+    if (urls.isEmpty()) {
+      if (!url.isEmpty()) wizard.setUrlFeed(url);
+    } else {
       wizard.configureFeed(urls.at(position), position + 1, urls.size());
       ++position;
     }

@@ -273,6 +273,7 @@ public:
 public slots:
   void restoreFeedsOnStartUp();
   void addFeed();
+  void addFeedFromUrl(const QString &url);
   void addFolder();
   void deleteItemFeedsTree();
   void slotImportFeeds();

@@ -235,7 +235,8 @@ MainApplication::MainApplication(int &argc, char **argv)
 
   DatabaseBackup::instance()->start();
   connect(this, &MainApplication::messageReceived, this, &MainApplication::receiveMessage);
-  receiveMessage(message);
+  if (!message.isEmpty())
+    QTimer::singleShot(0, this, [this, message] { receiveMessage(message); });
 }
 
 MainApplication::~MainApplication()
@@ -261,9 +262,8 @@ void MainApplication::receiveMessage(const QString &message)
       }
       if (param == "--exit") { mainWindow_->quitApp(); return; }
       if (param.startsWith("feed:", Qt::CaseInsensitive)) {
-        QClipboard *clipboard = QApplication::clipboard();
-        clipboard->setText(param); // The Add Feed wizard normalizes and confirms the URL.
-        mainWindow_->addFeed();
+        mainWindow_->addFeedFromUrl(param);
+        if (isClosing_) return;
       }
     }
   }
