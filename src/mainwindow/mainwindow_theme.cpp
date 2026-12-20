@@ -53,9 +53,9 @@ void MainWindow::rebuildStyleMenu()
   const auto oldActions = styleGroup_->actions();
   for (QAction *action : oldActions) delete action;
 
-  auto addStyleAction = [this](const ApplicationStyle &style) {
-    QAction *action = new QAction(
-          QCoreApplication::translate("MainWindow", style.name.toUtf8().constData()), styleGroup_);
+  const QString language = mainApp->language();
+  auto addStyleAction = [this, &language](const ApplicationStyle &style) {
+    QAction *action = new QAction(style.displayName(language).replace("&", "&&"), styleGroup_);
     action->setObjectName(style.id);
     action->setData(style.id);
     action->setCheckable(true);
@@ -70,8 +70,8 @@ void MainWindow::rebuildStyleMenu()
     else otherStyles.append(style);
   }
   std::sort(otherStyles.begin(), otherStyles.end(),
-            [](const ApplicationStyle &a, const ApplicationStyle &b) {
-              return QString::localeAwareCompare(a.name, b.name) < 0;
+            [&language](const ApplicationStyle &a, const ApplicationStyle &b) {
+              return QString::localeAwareCompare(a.displayName(language), b.displayName(language)) < 0;
             });
 
   if (!otherStyles.isEmpty() && !styleMenu_->actions().isEmpty())

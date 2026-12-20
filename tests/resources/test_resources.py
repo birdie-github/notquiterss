@@ -66,6 +66,10 @@ class ResourceTests(unittest.TestCase):
         self.assertFalse((output / 'styles/news.css').exists())
         self.assertFalse((output / 'styles/fixed-indicators.css').exists())
         self.assertTrue((output / 'styles/light.qss').is_file())
+        self.assertIn('Name[ru]=Глубокая чёрная (OLED)',
+                      (output / 'styles/oled.qss').read_text(encoding='utf-8'))
+        self.assertIn('Name[zh_CN]=深色',
+                      (output / 'styles/dark.qss').read_text(encoding='utf-8'))
         self.assertFalse((output / 'icons').exists())
         self.assertTrue((root / 'icons/application.ico').is_file())
         self.assertEqual([p.relative_to(output) for p in output.rglob('*.md')],

@@ -105,7 +105,13 @@ bool readStyle(const QFileInfo &info, ApplicationStyle &style)
       bool valid = equals > 0 && !keys.contains(key) && !value.isEmpty();
       keys.insert(key);
       if (key == "Name") style.name = value;
-      else if (key == "Id") style.id = value;
+      else if (key.startsWith("Name[")) {
+        static const QRegularExpression localizedKey(
+            QStringLiteral(R"(^Name\[([a-z]{2,3}(?:_[A-Za-z0-9]{2,8})*)\]$)"));
+        const auto locale = localizedKey.match(key);
+        valid = valid && locale.hasMatch();
+        if (valid) style.localizedNames.insert(locale.captured(1), value);
+      } else if (key == "Id") style.id = value;
       else if (key == "Mode") {
         valid = valid && (value == "system" || value == "fixed");
         style.mode = value == "fixed" ? ApplicationStyle::Fixed : ApplicationStyle::System;
@@ -134,6 +140,19 @@ bool readStyle(const QFileInfo &info, ApplicationStyle &style)
   }
   return true;
 }
+}
+
+QString ApplicationStyle::displayName(QString language) const
+{
+  language.replace(QLatin1Char('-'), QLatin1Char('_'));
+  while (!language.isEmpty()) {
+    const auto it = localizedNames.constFind(language);
+    if (it != localizedNames.constEnd()) return it.value();
+    const int separator = language.lastIndexOf(QLatin1Char('_'));
+    if (separator < 0) break;
+    language.truncate(separator);
+  }
+  return name;
 }
 
 QList<ApplicationStyle> ApplicationStyles::discover(const QString &directory)
@@ -203,15 +222,14 @@ QString ApplicationStyles::automaticId()
 ApplicationStyle ApplicationStyles::automaticDefault()
 {
   ApplicationStyle style;
+  if (!readStyle(QFileInfo(QStringLiteral(":/style/system")), style)) {
+    style = ApplicationStyle{};
+    style.name = QStringLiteral("System");
+  }
   style.id = automaticId();
-  style.name = QStringLiteral("System");
-  style.fileName = QStringLiteral(":/style/system");
   style.mode = ApplicationStyle::System;
   style.isDefault = true;
   style.builtIn = true;
-  QFile file(style.fileName);
-  if (file.open(QIODevice::ReadOnly)) style.sheet = QString::fromUtf8(file.readAll());
-  else qWarning() << "Application style: cannot read built-in System fallback" << file.errorString();
   return style;
 }
 

@@ -15,6 +15,8 @@ struct ApplicationStyle {
 
   QString id;
   QString name;
+  QHash<QString, QString> localizedNames;
+  QString displayName(QString language) const;
   QString fileName;
   QString sheet;
   Mode mode = System;

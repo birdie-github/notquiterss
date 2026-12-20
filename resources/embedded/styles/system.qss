@@ -1,5 +1,7 @@
 /* ApplicationStyle
 Name=System
+Name[ru]=Системная
+Name[zh_CN]=系统
 Id=system
 Mode=system
 Default=true

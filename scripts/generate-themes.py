@@ -46,6 +46,12 @@ def generate_theme(ini_path: Path, base_css: str, controls_css: str) -> tuple[st
         f'Id={theme_id}',
         f'Mode={mode}',
     ]
+    for key, value in meta.items():
+        if key.startswith('Name['):
+            if (not re.fullmatch(r'Name\[[a-z]{2,3}(?:_[A-Za-z0-9]{2,8})*\]', key)
+                    or not value.strip() or '\n' in value or '*/' in value):
+                raise ValueError(f'{ini_path.name}: invalid localized name {key}')
+            header_lines.append(f'{key}={value.strip()}')
     if 'Default' in meta:
         header_lines.append(f"Default={meta['Default'].strip()}")
     for role, color in parser['Palette'].items():

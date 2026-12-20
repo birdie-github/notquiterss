@@ -13,6 +13,24 @@ class ApplicationStyleTest : public QObject
     QCOMPARE(file.write(bytes), qint64(bytes.size()));
   }
 private slots:
+  void localizedNames()
+  {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    write(dir.filePath("custom.qss"),
+          "/* ApplicationStyle\nId=stable\nName[fr]=Base\nName[fr_CA]=Regional\n*/\nQWidget {}");
+    const auto styles = ApplicationStyles::discover(dir.path());
+    QCOMPARE(styles.size(), 1);
+    const auto &style = styles.first();
+    QCOMPARE(style.displayName("fr_CA"), QString("Regional"));
+    QCOMPARE(style.displayName("fr-CA"), QString("Regional"));
+    QCOMPARE(style.displayName("fr_FR"), QString("Base"));
+    QCOMPARE(style.displayName("en"), QString("custom"));
+    QCOMPARE(style.id, QString("stable"));
+    write(dir.filePath("invalid.qss"), "/* ApplicationStyle\nName[]=Empty\n*/\nQWidget {}");
+    write(dir.filePath("duplicate.qss"), "/* ApplicationStyle\nName[ru]=A\nName[ru]=B\n*/\nQWidget {}");
+    QCOMPARE(ApplicationStyles::discover(dir.path()).size(), 1);
+  }
   void discoveryAndRefresh()
   {
     QTemporaryDir dir;
@@ -63,6 +81,10 @@ private slots:
       QVERIFY(style.builtIn);
       QVERIFY(!style.sheet.isEmpty());
     }
+    QCOMPARE(styles.at(0).displayName("ru_RU"), QStringLiteral("Системная"));
+    QCOMPARE(styles.at(1).displayName("zh_CN"), QStringLiteral("浅色"));
+    QCOMPARE(styles.at(2).displayName("ru"), QStringLiteral("Тёмная"));
+    QCOMPARE(styles.at(2).displayName("en"), QStringLiteral("Dark"));
     const QString embeddedDark = styles.at(2).sheet;
     write(dir.filePath("renamed.qss"),
           "/* ApplicationStyle\nName=Edited Dark\nId=dark\nMode=system\n*/\nQWidget { color: red; }");

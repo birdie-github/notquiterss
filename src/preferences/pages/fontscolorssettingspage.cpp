@@ -90,10 +90,10 @@ FontsColorsSettingsPage::FontsColorsSettingsPage(QWidget *parent,
   const QString themeTitle = OptionsDialog::tr("Application theme:");
   theme_ = new QComboBox(general);
   for (const auto &style : mainApp->applicationStyles())
-    theme_->addItem(QCoreApplication::translate("MainWindow", style.name.toUtf8().constData()), style.id);
+    theme_->addItem(style.displayName(mainApp->language()), style.id);
   const auto &active = mainApp->applicationStyle();
   if (theme_->findData(active.id) < 0)
-    theme_->addItem(active.name, active.id);
+    theme_->addItem(active.displayName(mainApp->language()), active.id);
   form->addRow(themeTitle, theme_);
 
   const QString iconTitle = OptionsDialog::tr("Icon style:");

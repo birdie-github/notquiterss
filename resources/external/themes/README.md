@@ -43,6 +43,8 @@ on the current platform palette.
 ```css
 /* ApplicationStyle
 Name=My theme
+Name[ru]=Моя тема
+Name[zh_CN]=我的主题
 Id=my-theme
 Mode=fixed
 Palette.Window=#202020
@@ -61,6 +63,15 @@ Palette.ToolTipText=#ffffff
 Default=false
 */
 ```
+
+Optional UTF-8 `Name[locale]` entries follow the application language. For
+`ru_RU`, the reader tries `Name[ru_RU]`, then `Name[ru]`, then `Name`, then
+the filename stem. Use underscores in metadata keys. Only the displayed
+name changes. The saved theme ID stays the same.
+
+For bundled themes, put these entries in the source INI's `[Metadata]`
+section. The generator copies them to the QSS header. System uses its
+embedded QSS header directly.
 
 Keys and values are case-sensitive. Each key may appear once. Unknown keys,
 empty values, invalid colors, and invalid `Mode`/`Default` values reject the
