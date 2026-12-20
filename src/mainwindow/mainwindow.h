@@ -345,7 +345,7 @@ signals:
   void signalRecountFeedCounts(int feedId, bool update = true);
   void prepareNewsFilter(int feedId, bool folder, quint64 request);
   void signalSetFeedRead(int readType, int feedId, int idException, QList<int> idNewsList,
-                         bool markAllRead = false, bool markCurrentNewsRead = false);
+                         bool markAllRead = false, int articleToMarkRead = 0);
   void signalPlaySoundNewNews();
   void signalUpdateStatus(int feedId, bool changed);
   void signalMarkAllFeedsRead();
@@ -567,7 +567,10 @@ private:
   void navigateUnread(bool next);
   void openFeed(QModelIndex index, std::optional<int> unreadAction);
   void showFeed(QModelIndex index, bool createTab, int openingAction);
-  int selectArticleOnOpen(NewsTabWidget *tab, int currentNewsId, int openingAction);
+  // Reading positions belong to this session and survive model reloads.
+  QHash<int, int> lastFeedArticle_;
+  QHash<int, int> lastLabelArticle_;
+  void selectArticleOnOpen(NewsTabWidget *tab, int openingAction);
   void creatFeedTab(int feedId, int feedParId);
   void initUpdateFeeds();
   int globalFeedIntervalSeconds() const;

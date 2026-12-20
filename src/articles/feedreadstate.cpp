@@ -329,7 +329,7 @@ QList<int> FeedReadState::getIdFeedsInList(const QSqlDatabase &db, int idFolder,
 }
 
 void FeedReadState::slotSetFeedRead(int readType, int feedId, int idException, QList<int> idNewsList,
-                                    bool markAllRead, bool markCurrentNewsRead)
+                                    bool markAllRead, int articleToMarkRead)
 {
   if (readType != FeedReadSwitchingTab) {
     QString error;
@@ -341,8 +341,10 @@ void FeedReadState::slotSetFeedRead(int readType, int feedId, int idException, Q
       if (!q.exec(QStringLiteral("UPDATE news SET read=2 WHERE (%1) AND %2").arg(scope, condition)) ||
           !q.exec(QStringLiteral("UPDATE news SET new=0 WHERE (%1) AND new=1").arg(scope)))
         return false;
-      return !markCurrentNewsRead || q.exec(QStringLiteral(
-          "UPDATE news SET read=2 WHERE id IN (SELECT currentNews FROM feeds WHERE id=%1)").arg(feedId));
+      if (articleToMarkRead <= 0) return true;
+      if (!q.prepare(QStringLiteral("UPDATE news SET read=2 WHERE id=?"))) return false;
+      q.addBindValue(articleToMarkRead);
+      return q.exec();
     }, &error)) return;
 
     slotRecountFeedCounts(feedId);

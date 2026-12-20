@@ -142,13 +142,8 @@ void MainWindow::slotOpenNew(int feedId, int newsId)
   openingFeedAction_ = 0;
   openArticleOnFeedSelection_ = true;
 
-  QSqlQuery q;
-  q.exec(QString("UPDATE feeds SET currentNews='%1' WHERE id=='%2'").arg(newsId).arg(feedId));
-
   QModelIndex feedIndex = feedsModel_->indexById(feedId);
   feedsView_->setCurrentIndex(feedsProxyModel_->mapFromSource(feedIndex));
-  feedsModel_->setData(feedsModel_->indexSibling(feedIndex, "currentNews"),
-                           newsId);
 
   if (stackedWidget_->count() && currentNewsTab->type_ < NewsTabWidget::TabTypeDownloads) {
     currentNewsTab->newsHeader_->captureColumnLayout(currentNewsTab);
@@ -188,6 +183,7 @@ void MainWindow::slotOpenNew(int feedId, int newsId)
   } else {
     tabBar_->setCurrentIndex(indexTab);
   }
+  lastFeedArticle_.insert(feedId, newsId);
   slotFeedSelected(feedIndex);
   feedsView_->repaint();
   feedIdOld_ = feedId;

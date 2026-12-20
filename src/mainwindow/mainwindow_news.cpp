@@ -231,9 +231,10 @@ void MainWindow::setFeedRead(int type, int feedId, FeedReedType feedReadType,
         ((feedReadType == FeedReadSwitchingFeed) && markReadSwitchingFeed_) ||
         ((feedReadType == FeedReadClosingTab) && markReadClosingTab_) ||
         ((feedReadType == FeedReadPlaceToTray) && markReadMinimize_);
-    const bool markCurrentNewsRead = markNewsReadOn_ && markPrevNewsRead_;
+    const int articleToMarkRead = markNewsReadOn_ && markPrevNewsRead_
+        ? lastFeedArticle_.value(feedId) : 0;
     emit signalSetFeedRead(feedReadType, feedId, idException, idNewsList,
-                           markAllRead, markCurrentNewsRead);
+                           markAllRead, articleToMarkRead);
   } else if (widgetTab) {
     int cnt = widgetTab->newsModel_->rowCount();
     if (cnt == 0) return;
@@ -530,17 +531,24 @@ QString MainWindow::buildFeedNewsFilter(int feedId, const QAction *filterAction)
   return filter;
 }
 
-int MainWindow::selectArticleOnOpen(NewsTabWidget *tab, int currentNewsId, int openingAction)
+void MainWindow::selectArticleOnOpen(NewsTabWidget *tab, int openingAction)
 {
-  if (!tab) return -1;
+  if (!tab) return;
   NewsModel *model = tab->newsModel_;
   NewsView *view = tab->newsView_;
 
   int newsRow = -1;
   if (openingAction == 0) {
-    const QModelIndex index = model->index(0, model->fieldIndex(QStringLiteral("id")));
-    const QModelIndexList indexList = model->match(index, Qt::EditRole, currentNewsId);
-    if (!indexList.isEmpty()) newsRow = indexList.first().row();
+    int currentNewsId = 0;
+    if (tab->type_ == NewsTabWidget::TabTypeFeed)
+      currentNewsId = lastFeedArticle_.value(tab->feedId_);
+    else if (tab->type_ == NewsTabWidget::TabTypeLabel)
+      currentNewsId = lastLabelArticle_.value(tab->labelId_);
+    if (currentNewsId > 0) {
+      const QModelIndex index = model->index(0, model->fieldIndex(QStringLiteral("id")));
+      const QModelIndexList indexList = model->match(index, Qt::EditRole, currentNewsId);
+      if (!indexList.isEmpty()) newsRow = indexList.first().row();
+    }
   } else if (openingAction == 1) {
     newsRow = 0;
   } else if (openingAction == 3 || openingAction == OpenFirstUnread || openingAction == OpenLastUnread) {
@@ -566,17 +574,20 @@ int MainWindow::selectArticleOnOpen(NewsTabWidget *tab, int currentNewsId, int o
   } else {
     tab->slotNewsViewSelected(model->index(-1, titleCol));
   }
-  return newsRow;
+  if (tab->type_ == NewsTabWidget::TabTypeFeed && !unreadNavigation &&
+      (openingAction == 2 || !openArticleOnFeedSelection_)) {
+    const int id = model->index(newsRow, model->fieldIndex("id")).data(Qt::EditRole).toInt();
+    if (id > 0) lastFeedArticle_.insert(tab->feedId_, id);
+    else lastFeedArticle_.remove(tab->feedId_);
+  }
 }
 
 void MainWindow::creatFeedTab(int feedId, int feedParId)
 {
   QSqlQuery q;
-  q.exec(QString("SELECT text, image, currentNews, xmlUrl FROM feeds WHERE id=='%1'").
-         arg(feedId));
+  q.exec(QString("SELECT text, image, xmlUrl FROM feeds WHERE id=='%1'").arg(feedId));
 
   if (q.next()) {
-    const int newsIdCur = q.value(2).toInt();
     NewsTabWidget *widget = new NewsTabWidget(this, NewsTabWidget::TabTypeFeed, feedId, feedParId);
     addTab(widget);
     widget->setSettings();
@@ -584,7 +595,7 @@ void MainWindow::creatFeedTab(int feedId, int feedParId)
     widget->setBrowserPosition();
 
     bool isFeed = true;
-    if (q.value(3).toString().isEmpty())
+    if (q.value(2).toString().isEmpty())
       isFeed = false;
 
     // Set icon and title for tab
@@ -612,16 +623,7 @@ void MainWindow::creatFeedTab(int feedId, int feedParId)
 
     widget->loadNewspaper();
 
-    // focus feed has displayed before
-    const int newsRow = selectArticleOnOpen(widget, newsIdCur, openingFeedAction_);
-
-    if ((openingFeedAction_ >= 2) || !openArticleOnFeedSelection_) {
-      const int newsId = widget->newsModel_->index(newsRow, widget->newsModel_->fieldIndex("id")).data(Qt::EditRole).toInt();
-      QSqlQuery q;
-      QString qStr = QString("UPDATE feeds SET currentNews='%1' WHERE id=='%2'").
-          arg(newsId).arg(feedId);
-      q.exec(qStr);
-    }
+    selectArticleOnOpen(widget, openingFeedAction_);
   }
 }
 

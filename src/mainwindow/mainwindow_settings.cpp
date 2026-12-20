@@ -770,26 +770,25 @@ void MainWindow::showOptionDlg(int index)
     QList<QTreeWidgetItem *> children;
     const auto defaults = nameLabels();
     const auto translated = trNameLabels();
-    const bool loaded = q.exec("SELECT id, name, image, currentNews, num, color_bg, color_text FROM labels ORDER BY num");
+    const bool loaded = q.exec("SELECT id, name, image, num, color_bg, color_text FROM labels ORDER BY num");
     while (loaded && q.next()) {
       int idLabel = q.value(0).toInt();
       QString nameLabel = q.value(1).toString();
       if (idLabel > 0 && idLabel <= defaults.size() && defaults.at(idLabel - 1) == nameLabel)
         nameLabel = translated.at(idLabel - 1);
       const QByteArray byteArray = Common::labelIconPng(q.value(2).toByteArray());
-      QString currentNews = q.value(3).toString();
       QPixmap imageLabel;
       if (!byteArray.isNull())
         imageLabel.loadFromData(byteArray);
       QStringList dataItem;
       dataItem << nameLabel << QString::number(NewsTabWidget::TabTypeLabel)
-               << QString::number(idLabel) << currentNews;
+               << QString::number(idLabel);
       QTreeWidgetItem *childItem = new QTreeWidgetItem(dataItem);
       childItem->setIcon(0, QIcon(imageLabel));
       childItem->setData(0, CategoriesTreeWidget::ImageRole, byteArray);
-      childItem->setData(0, CategoriesTreeWidget::NumRole, q.value(4));
-      childItem->setData(0, CategoriesTreeWidget::colorBgRole, q.value(5));
-      childItem->setData(0, CategoriesTreeWidget::colorTextRole, q.value(6));
+      childItem->setData(0, CategoriesTreeWidget::NumRole, q.value(3));
+      childItem->setData(0, CategoriesTreeWidget::colorBgRole, q.value(4));
+      childItem->setData(0, CategoriesTreeWidget::colorTextRole, q.value(5));
       children.append(childItem);
     }
 

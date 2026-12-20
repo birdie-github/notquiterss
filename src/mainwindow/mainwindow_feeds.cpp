@@ -626,7 +626,7 @@ void MainWindow::openFeed(QModelIndex index, std::optional<int> unreadAction)
   } else {
     tabBar_->setCurrentIndex(indexTab);
     if (unreadAction && currentNewsTab && currentNewsTab->feedId_ == feedIdCur)
-      selectArticleOnOpen(currentNewsTab, 0, *unreadAction);
+      selectArticleOnOpen(currentNewsTab, *unreadAction);
   }
   feedIdOld_ = feedIdCur;
 }
@@ -688,18 +688,7 @@ void MainWindow::showFeed(QModelIndex index, bool createTab, int openingAction)
 
   setNewsFilter(newsFilterGroup_->checkedAction(), false);
 
-  // Search feed news that displayed before
-  const int newsIdCur = feedsModel_->dataField(feedsModel_->indexById(feedId), "currentNews").toInt();
-  const int newsRow = selectArticleOnOpen(currentNewsTab, newsIdCur, openingAction);
-
-  if (openingAction == 2 || (!openArticleOnFeedSelection_ &&
-                             openingAction != OpenFirstUnread && openingAction != OpenLastUnread)) {
-    const int newsId = newsModel_->index(newsRow, newsModel_->fieldIndex("id")).data(Qt::EditRole).toInt();
-    QString qStr = QString("UPDATE feeds SET currentNews='%1' WHERE id=='%2'").arg(newsId).arg(feedId);
-    mainApp->sqlQueryExec(qStr);
-    QModelIndex feedIndex = feedsModel_->indexById(feedId);
-    feedsModel_->setData(feedsModel_->indexSibling(feedIndex, "currentNews"), newsId);
-  }
+  selectArticleOnOpen(currentNewsTab, openingAction);
 }
 
 // ----------------------------------------------------------------------------
@@ -1531,8 +1520,7 @@ void MainWindow::slotCategoriesClicked(QTreeWidgetItem *item, int, bool createTa
 
     currentNewsTab->loadNewspaper();
 
-    // Search and display previous displayed news of the category
-    selectArticleOnOpen(currentNewsTab, item->text(3).toInt(), openingFeedAction_);
+    selectArticleOnOpen(currentNewsTab, openingFeedAction_);
 
     if (createTab)
       emit signalSetCurrentTab(indexTab);

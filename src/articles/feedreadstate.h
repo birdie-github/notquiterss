@@ -47,7 +47,7 @@ public slots:
   void slotRecountCategoryCounts();
   void slotRecountFeedCounts(int feedId, bool updateViewport = true);
   void slotSetFeedRead(int readType, int feedId, int idException, QList<int> idNewsList,
-                       bool markAllRead = false, bool markCurrentNewsRead = false);
+                       bool markAllRead = false, int articleToMarkRead = 0);
   void slotRefreshInfoTray();
 
 signals:
