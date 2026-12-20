@@ -40,6 +40,42 @@
 #include <utility>
 
 namespace {
+// Keep these standard widget strings in the application catalogs for lupdate.
+[[maybe_unused]] constexpr const char *qtWidgetStrings[] = {
+  QT_TRANSLATE_NOOP("QDialogButtonBox", "Close"),
+  QT_TRANSLATE_NOOP("QDialogButtonBox", "Cancel"),
+  QT_TRANSLATE_NOOP("QDialogButtonBox", "&Yes"),
+  QT_TRANSLATE_NOOP("QDialogButtonBox", "&No"),
+
+  QT_TRANSLATE_NOOP("QLineEdit", "&Undo"),
+  QT_TRANSLATE_NOOP("QLineEdit", "&Redo"),
+  QT_TRANSLATE_NOOP("QLineEdit", "Cu&t"),
+  QT_TRANSLATE_NOOP("QLineEdit", "&Copy"),
+  QT_TRANSLATE_NOOP("QLineEdit", "&Paste"),
+  QT_TRANSLATE_NOOP("QLineEdit", "Delete"),
+  QT_TRANSLATE_NOOP("QLineEdit", "Select All"),
+
+  QT_TRANSLATE_NOOP("QTextControl", "&Undo"),
+  QT_TRANSLATE_NOOP("QTextControl", "&Redo"),
+  QT_TRANSLATE_NOOP("QTextControl", "Cu&t"),
+  QT_TRANSLATE_NOOP("QTextControl", "&Copy"),
+  QT_TRANSLATE_NOOP("QTextControl", "&Paste"),
+  QT_TRANSLATE_NOOP("QTextControl", "Delete"),
+  QT_TRANSLATE_NOOP("QTextControl", "Select All"),
+  QT_TRANSLATE_NOOP("QTextControl", "Copy &Link Location"),
+
+  QT_TRANSLATE_NOOP("QAbstractSpinBox", "&Step up"),
+  QT_TRANSLATE_NOOP("QAbstractSpinBox", "Step &down"),
+  QT_TRANSLATE_NOOP("QAbstractSpinBox", "&Select All"),
+
+  QT_TRANSLATE_NOOP("QMultiInputContext", "Select IM"),
+
+  QT_TRANSLATE_NOOP("QWizard", "Cancel"),
+  QT_TRANSLATE_NOOP("QWizard", "< &Back"),
+  QT_TRANSLATE_NOOP("QWizard", "&Finish"),
+  QT_TRANSLATE_NOOP("QWizard", "&Next >"),
+};
+
 QSize virtualDesktopSize()
 {
   QScreen *screen = QGuiApplication::primaryScreen();
@@ -1150,39 +1186,6 @@ void MainWindow::retranslateStrings()
 
   newsSortOrderGroup_->actions().at(0)->setText(tr("Ascending"));
   newsSortOrderGroup_->actions().at(1)->setText(tr("Descending"));
-
-  QApplication::translate("QDialogButtonBox", "Close");
-  QApplication::translate("QDialogButtonBox", "Cancel");
-  QApplication::translate("QDialogButtonBox", "&Yes");
-  QApplication::translate("QDialogButtonBox", "&No");
-
-  QApplication::translate("QLineEdit", "&Undo");
-  QApplication::translate("QLineEdit", "&Redo");
-  QApplication::translate("QLineEdit", "Cu&t");
-  QApplication::translate("QLineEdit", "&Copy");
-  QApplication::translate("QLineEdit", "&Paste");
-  QApplication::translate("QLineEdit", "Delete");
-  QApplication::translate("QLineEdit", "Select All");
-
-  QApplication::translate("QTextControl", "&Undo");
-  QApplication::translate("QTextControl", "&Redo");
-  QApplication::translate("QTextControl", "Cu&t");
-  QApplication::translate("QTextControl", "&Copy");
-  QApplication::translate("QTextControl", "&Paste");
-  QApplication::translate("QTextControl", "Delete");
-  QApplication::translate("QTextControl", "Select All");
-  QApplication::translate("QTextControl", "Copy &Link Location");
-
-  QApplication::translate("QAbstractSpinBox", "&Step up");
-  QApplication::translate("QAbstractSpinBox", "Step &down");
-  QApplication::translate("QAbstractSpinBox", "&Select All");
-
-  QApplication::translate("QMultiInputContext", "Select IM");
-
-  QApplication::translate("QWizard", "Cancel");
-  QApplication::translate("QWizard", "< &Back");
-  QApplication::translate("QWizard", "&Finish");
-  QApplication::translate("QWizard", "&Next >");
 
   QSqlQuery q;
   q.exec("SELECT id, name FROM labels WHERE id BETWEEN 1 AND 6");
