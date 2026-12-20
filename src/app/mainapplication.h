@@ -48,7 +48,6 @@ public:
   static MainApplication *getInstance();
 
   bool isPortable() const;
-  bool isPortableAppsCom() const;
   void setClosing();
   bool finishModalOperations();
   bool isClosing() const;
@@ -114,7 +113,6 @@ private:
 
   void setProxy();
 
-  bool isPortableAppsCom_;
   bool isClosing_;
   int startupExitCode_ = 0;
 

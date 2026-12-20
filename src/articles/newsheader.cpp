@@ -206,8 +206,6 @@ bool NewsHeader::eventFilter(QObject *obj, QEvent *event)
   nPos.setX(nPos.x() + 5);
   idxCol_ = visualIndex(logicalIndexAt(nPos));
   posX_ = event->pos().x();
-  nPos = event->pos();
-  nPos.setX(nPos.x() - 5);
   QHeaderView::mousePressEvent(event);
 }
 

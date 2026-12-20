@@ -195,7 +195,6 @@ UpdateFeeds::UpdateFeeds(QObject *parent, bool addFeed)
             updateObject_, &UpdateObject::slotGetAllFeedsStartup);
     connect(feedWindow, &MainWindow::signalGetAllFeeds, updateObject_, &UpdateObject::slotGetAllFeeds);
     connect(feedWindow, &MainWindow::signalGetFeed, updateObject_, &UpdateObject::slotGetFeed);
-    connect(feedWindow, &MainWindow::signalGetFeedsFolder, updateObject_, &UpdateObject::slotGetFeedsFolder);
     connect(feedWindow, &MainWindow::signalImportFeeds, updateObject_, &UpdateObject::slotImportFeeds);
     connect(updateObject_, &UpdateObject::importFinished,
             window, &MainWindow::slotImportFinished);
@@ -520,21 +519,6 @@ void UpdateObject::recordUpdateAttempt(int feedId, QString identity, QDateTime s
 void UpdateObject::slotGetFeed(int feedId, QString feedUrl, QDateTime date, int auth, bool force)
 {
   addFeedInQueue(feedId, feedUrl, date, auth, true, force);
-
-  emit showProgressBar(updateFeedsCount_);
-}
-
-/** @brief Process update feed in folder action
- *---------------------------------------------------------------------------*/
-void UpdateObject::slotGetFeedsFolder(QString query)
-{
-  auto databaseAccess = Database::backgroundAccess();
-  QSqlQuery q(db_);
-  q.exec(query);
-  while (q.next()) {
-    addFeedInQueue(q.value(0).toInt(), q.value(1).toString(),
-                   FeedDate::storedDate(q.value(2).toString()), q.value(3).toInt(), true);
-  }
 
   emit showProgressBar(updateFeedsCount_);
 }

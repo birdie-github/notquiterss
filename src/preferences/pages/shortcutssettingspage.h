@@ -36,7 +36,7 @@ public:
   LineEdit *filterEdit() const { return filterShortcut_; }
   void load();
   bool isLoaded() const { return loadShortcutsOk_; }
-  void save(QList<QAction *> actions, QActionGroup *labelGroup, QObject *actionParent);
+  void save(const QList<QAction *> &actions, QActionGroup *labelGroup, QObject *actionParent);
 
   void selectAction(const QString &objectName, const QString &fallbackTitle);
   void addLabelAction(const QString &id, const QString &name, const QIcon &icon);

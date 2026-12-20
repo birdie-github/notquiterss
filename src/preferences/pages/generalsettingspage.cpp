@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "generalsettingspage.h"
 
-#include "app/mainapplication.h"
 #include "common/logfile.h"
 #include "preferences/optionsdialog.h"
 #include "preferences/optionspagebuilder.h"
@@ -15,14 +14,6 @@
 #include <QSettings>
 #include <QSpinBox>
 #include <QVBoxLayout>
-
-#ifdef Q_OS_WIN
-static QString autoRunKey()
-{
-  const QString name = QCoreApplication::applicationName();
-  return mainApp->isPortableAppsCom() ? name + QStringLiteral("Portable") : name;
-}
-#endif
 
 GeneralSettingsPage::GeneralSettingsPage(QWidget *parent,
                                          QVector<OptionSearchEntry> *searchEntries,
@@ -59,7 +50,8 @@ GeneralSettingsPage::GeneralSettingsPage(QWidget *parent,
   autoRunSettings_ = new QSettings(
       QStringLiteral("HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run"),
       QSettings::NativeFormat, this);
-  autoRunEnabled_->setChecked(!autoRunSettings_->value(autoRunKey()).toString().trimmed().isEmpty());
+  const QString key = QCoreApplication::applicationName();
+  autoRunEnabled_->setChecked(!autoRunSettings_->value(key).toString().trimmed().isEmpty());
 #endif
 
   b.check(updateCheckEnabled_, OptionsDialog::tr("Automatically check for updates"), QString(),
@@ -93,15 +85,13 @@ GeneralSettingsPage::GeneralSettingsPage(QWidget *parent,
 void GeneralSettingsPage::save()
 {
 #if defined(Q_OS_WIN)
-  const QString key = autoRunKey();
+  const QString key = QCoreApplication::applicationName();
   if (!autoRunEnabled_->isChecked()) {
     autoRunSettings_->remove(key);
     return;
   }
 
-  const QString executable = mainApp->isPortableAppsCom()
-      ? QCoreApplication::applicationDirPath() + QStringLiteral("/../../") + key + QStringLiteral(".exe")
-      : QCoreApplication::applicationFilePath();
+  const QString executable = QCoreApplication::applicationFilePath();
   // Run values are command lines, including when there are no arguments.
   const QString path = QDir::toNativeSeparators(QDir::cleanPath(executable));
   autoRunSettings_->setValue(key, QStringLiteral("\"%1\"").arg(path));

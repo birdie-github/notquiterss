@@ -331,13 +331,10 @@ signals:
   void signalPlaceToTray();
   void signalGetScheduledFeeds(bool globalEnabled, int globalIntervalSeconds);
   void signalGetFeed(int feedId, QString feedUrl, QDateTime date, int auth, bool force);
-  void signalGetFeedsFolder(QString query);
   void signalGetAllFeeds();
   void signalGetAllFeedsStartup();
   void signalStopUpdate();
   void signalImportFeeds(const QString &xmlData, bool upgradeHttp);
-  void signalRequestUrl(int feedId, QString urlString,
-                        QDateTime date, QString userInfo);
   void faviconRequestUrl(QString urlString, QString feedUrl);
   void signalIconFeedReady(QString feedUrl, QByteArray faviconData);
   void signalSetCurrentTab(int index, bool updateTab = false);
@@ -743,7 +740,6 @@ private:
   bool updateFeedsEnable_;
   int  updateFeedsInterval_;
   int  updateFeedsIntervalType_;
-  QList<int> feedIdList_;
 
   bool minimizingTray_;
   bool closingTray_;

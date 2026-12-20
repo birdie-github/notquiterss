@@ -85,7 +85,6 @@ public slots:
   void readFeedSchedule(int feedId, bool globalEnabled, int globalIntervalSeconds);
   void recordUpdateAttempt(int feedId, QString identity, QDateTime startedAt);
   void slotGetFeed(int feedId, QString feedUrl, QDateTime date, int auth, bool force);
-  void slotGetFeedsFolder(QString query);
   void slotGetAllFeeds();
   void slotGetAllFeedsStartup();
   void slotImportFeeds(const QString &xmlData, bool upgradeHttp);

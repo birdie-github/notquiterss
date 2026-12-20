@@ -93,7 +93,6 @@ private:
 
 MainApplication::MainApplication(int &argc, char **argv)
   : QtSingleApplication(argc, argv)
-  , isPortableAppsCom_(false)
   , isClosing_(false)
   , dbFileExists_(false)
   , translator_(0)
@@ -529,11 +528,6 @@ void MainApplication::commitData(QSessionManager &manager)
 bool MainApplication::isPortable() const
 {
   return globals.isPortable_;
-}
-
-bool MainApplication::isPortableAppsCom() const
-{
-  return isPortableAppsCom_;
 }
 
 void MainApplication::setClosing()

@@ -212,7 +212,6 @@ private:
   FeedsProxyModel *feedsProxyModel_;
   FeedsView *feedsView_;
 
-  QFrame *lineWebWidget;
   QWidget *webWidget_;
   QProgressBar *imageLoadProgress_;
 

@@ -230,7 +230,7 @@ void ShortcutsSettingsPage::load()
   }
 }
 
-void ShortcutsSettingsPage::save(QList<QAction *> actions, QActionGroup *labelGroup,
+void ShortcutsSettingsPage::save(const QList<QAction *> &actions, QActionGroup *labelGroup,
                                  QObject *actionParent)
 {
   if (!loadShortcutsOk_) return;
@@ -245,7 +245,6 @@ void ShortcutsSettingsPage::save(QList<QAction *> actions, QActionGroup *labelGr
       action->setCheckable(true);
       action->setData(shortcutModel_->item(i, 4)->text());
       labelGroup->addAction(action);
-      actions.append(action);
     } else {
       actions.at(i)->setShortcut(QKeySequence(shortcutModel_->item(i, 2)->text()));
     }
