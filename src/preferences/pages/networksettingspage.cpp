@@ -79,8 +79,10 @@ NetworkSettingsPage::NetworkSettingsPage(QWidget *parent,
     if (index != 1 || confirmedThisSession) return;
 
     QMessageBox warning(QMessageBox::Warning, OptionsDialog::tr("Require TLS 1.3?"),
-                        OptionsDialog::tr("Some feeds may stop updating if their servers do not support TLS 1.3. "
-                                          "Images and downloads from those servers will also stop working."),
+                        OptionsDialog::tr("Some websites still support only TLS 1.2. Requiring TLS 1.3 "
+                                          "will prevent feeds, images and downloads from those sites "
+                                          "from loading.\n\nThe default minimum of TLS 1.2 already allows "
+                                          "TLS 1.3 and newer versions when available."),
                         QMessageBox::NoButton, this);
     auto *confirm = warning.addButton(OptionsDialog::tr("Confirm"), QMessageBox::AcceptRole);
     warning.addButton(QMessageBox::Cancel);

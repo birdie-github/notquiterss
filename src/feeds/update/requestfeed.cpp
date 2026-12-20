@@ -29,6 +29,7 @@
 #include <QDebug>
 #include <QtSql>
 #include <QRegularExpression>
+#include <QSslConfiguration>
 #include <QThread>
 
 #define REPLY_MAX_COUNT 10
@@ -303,8 +304,18 @@ void RequestFeed::finished(QNetworkReply *reply)
           ? tr("HTTP %1: %2").arg(httpStatus).arg(reply->errorString())
           : tr("Network error: %1").arg(reply->errorString());
       const QString certificateErrors = reply->property("tlsCertificateErrors").toString();
-      if (!certificateErrors.isEmpty())
+      if (!certificateErrors.isEmpty()) {
         diagnostic = tr("TLS certificate error: %1").arg(certificateErrors);
+      } else if (reply->error() == QNetworkReply::SslHandshakeFailedError &&
+                 reply->errorString().trimmed().endsWith(
+                     QLatin1String(":tlsv1 alert protocol version"), Qt::CaseInsensitive)) {
+        // QNetworkReply has no distinct protocol-version error. Match only
+        // OpenSSL's explicit alert and use the active policy, not pending settings.
+        diagnostic = QSslConfiguration::defaultConfiguration().protocol() == QSsl::TlsV1_3OrLater
+            ? tr("The server rejected TLS 1.3. To allow TLS 1.2, change the minimum TLS "
+                 "version in Options → Network and restart NotQuiteRSS.")
+            : tr("The server rejected the offered TLS versions. NotQuiteRSS requires TLS 1.2 or newer.");
+      }
       if (reply->error() == QNetworkReply::ProtocolUnknownError) {
         emit getUrlDone(-1, feedId, feedUrl, diagnostic);
       } else if (!headOk) {

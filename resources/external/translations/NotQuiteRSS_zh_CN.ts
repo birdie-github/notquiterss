@@ -4647,16 +4647,20 @@ just cleared a huge backlog and want a smaller file on disk.</source>
         <translation>要求使用 TLS 1.3？</translation>
     </message>
     <message>
-        <source>Some feeds may stop updating if their servers do not support TLS 1.3. Images and downloads from those servers will also stop working.</source>
-        <translation>如果服务器不支持 TLS 1.3，部分订阅源可能会停止更新。来自这些服务器的图片也将无法加载，文件将无法下载。</translation>
-    </message>
-    <message>
         <source>Confirm</source>
         <translation>确认</translation>
     </message>
     <message>
         <source>The default (1.2) allows TLS 1.3 when available. Choose 1.3 to reject HTTPS connections to servers that only support older versions. This can prevent feeds, images and downloads from loading. Plain HTTP is unaffected. Restart to apply.</source>
         <translation>默认设置（1.2）也允许使用 TLS 1.3。选择 1.3 后，将拒绝与仅支持较早版本的服务器建立 HTTPS 连接。这可能导致订阅源和图片无法加载，文件无法下载。普通 HTTP 连接不受影响。重启应用后生效。</translation>
+    </message>
+    <message>
+        <source>Some websites still support only TLS 1.2. Requiring TLS 1.3 will prevent feeds, images and downloads from those sites from loading.
+
+The default minimum of TLS 1.2 already allows TLS 1.3 and newer versions when available.</source>
+        <translation>部分网站仍仅支持 TLS 1.2。如果要求使用 TLS 1.3，将无法从这些网站更新订阅源、加载图片或下载文件。
+
+默认最低版本为 TLS 1.2，已允许在可用时使用 TLS 1.3 及更高版本。</translation>
     </message>
 </context>
 <context>
@@ -4965,6 +4969,14 @@ You can try completing verification in your browser, then exporting cookies in N
     <message>
         <source>Request timed out</source>
         <translation>请求超时</translation>
+    </message>
+    <message>
+        <source>The server rejected TLS 1.3. To allow TLS 1.2, change the minimum TLS version in Options → Network and restart NotQuiteRSS.</source>
+        <translation>服务器拒绝了 TLS 1.3 连接。要允许使用 TLS 1.2，请在“选项 → 网络”中更改最低 TLS 版本并重启 NotQuiteRSS。</translation>
+    </message>
+    <message>
+        <source>The server rejected the offered TLS versions. NotQuiteRSS requires TLS 1.2 or newer.</source>
+        <translation>服务器拒绝了客户端提供的 TLS 版本。NotQuiteRSS 要求使用 TLS 1.2 或更高版本。</translation>
     </message>
 </context>
 <context>

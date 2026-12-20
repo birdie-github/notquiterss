@@ -6,6 +6,11 @@ line/column; unsupported document roots and empty HTTP bodies are failures.
 Valid RSS/Atom documents with no articles remain successful. Content-Type alone
 is not used to reject a feed.
 
+An explicit OpenSSL protocol version alert during a TLS handshake gets a
+separate explanation. If the active minimum is TLS 1.3, the message explains
+how to allow TLS 1.2 again. The reader never lowers the minimum automatically.
+Certificate failures and generic handshake errors retain their own diagnostics.
+
 The tooltip is available after the first failure and includes consecutive failed
 cycles, the latest failure time and the last successful retrieval. Its text is
 escaped before rich-text display. No error dialog is shown.

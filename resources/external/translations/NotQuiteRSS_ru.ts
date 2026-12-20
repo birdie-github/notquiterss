@@ -4659,16 +4659,20 @@ just cleared a huge backlog and want a smaller file on disk.</source>
         <translation>Требовать TLS 1.3?</translation>
     </message>
     <message>
-        <source>Some feeds may stop updating if their servers do not support TLS 1.3. Images and downloads from those servers will also stop working.</source>
-        <translation>Некоторые ленты могут перестать обновляться, если их серверы не поддерживают TLS 1.3. Изображения и файлы с этих серверов также перестанут загружаться.</translation>
-    </message>
-    <message>
         <source>Confirm</source>
         <translation>Подтвердить</translation>
     </message>
     <message>
         <source>The default (1.2) allows TLS 1.3 when available. Choose 1.3 to reject HTTPS connections to servers that only support older versions. This can prevent feeds, images and downloads from loading. Plain HTTP is unaffected. Restart to apply.</source>
         <translation>По умолчанию (1.2) разрешено использовать и TLS 1.3, если эта версия доступна. Если выбрать 1.3, подключение по HTTPS к серверам, поддерживающим только более ранние версии, станет невозможным. Ленты, изображения и файлы с этих серверов могут перестать загружаться. На обычный HTTP настройка не влияет. Чтобы применить изменения, перезапустите приложение.</translation>
+    </message>
+    <message>
+        <source>Some websites still support only TLS 1.2. Requiring TLS 1.3 will prevent feeds, images and downloads from those sites from loading.
+
+The default minimum of TLS 1.2 already allows TLS 1.3 and newer versions when available.</source>
+        <translation>Некоторые сайты по-прежнему поддерживают только TLS 1.2. Если выбрать TLS 1.3 в качестве минимальной версии, ленты, изображения и файлы с этих сайтов перестанут загружаться.
+
+При минимальной версии TLS 1.2, заданной по умолчанию, можно использовать и TLS 1.3, и более новые версии, если они доступны.</translation>
     </message>
 </context>
 <context>
@@ -4977,6 +4981,14 @@ You can try completing verification in your browser, then exporting cookies in N
     <message>
         <source>Request timed out</source>
         <translation>Истекло время ожидания запроса</translation>
+    </message>
+    <message>
+        <source>The server rejected TLS 1.3. To allow TLS 1.2, change the minimum TLS version in Options → Network and restart NotQuiteRSS.</source>
+        <translation>Сервер отклонил подключение по TLS 1.3. Чтобы разрешить TLS 1.2, измените минимальную версию TLS в разделе «Настройки → Сеть» и перезапустите NotQuiteRSS.</translation>
+    </message>
+    <message>
+        <source>The server rejected the offered TLS versions. NotQuiteRSS requires TLS 1.2 or newer.</source>
+        <translation>Сервер отклонил предложенные версии TLS. Для NotQuiteRSS требуется TLS 1.2 или новее.</translation>
     </message>
 </context>
 <context>
