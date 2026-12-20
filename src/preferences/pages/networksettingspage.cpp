@@ -65,13 +65,13 @@ NetworkSettingsPage::NetworkSettingsPage(QWidget *parent,
   });
   b.spacing(20);
 
-  b.comboRow(minimumTls_, OptionsDialog::tr("Minimum TLS version (requires restart):"),
-             {QStringLiteral("1.2"), QStringLiteral("1.3")},
-             QStringLiteral("https ssl security protocol 1.2 1.3"));
-  minimumTls_->setToolTip(OptionsDialog::tr(
+  const QString tlsTip = OptionsDialog::tr(
       "The default (1.2) allows TLS 1.3 when available. Choose 1.3 to reject HTTPS "
       "connections to servers that only support older versions. This can prevent feeds, "
-      "images and downloads from loading. Plain HTTP is unaffected. Restart to apply."));
+      "images and downloads from loading. Plain HTTP is unaffected. Restart to apply.");
+  b.comboRow(minimumTls_, OptionsDialog::tr("Minimum TLS version (requires restart):"),
+             {QStringLiteral("1.2"), QStringLiteral("1.3")},
+             QStringLiteral("https ssl security protocol 1.2 1.3"), tlsTip);
   minimumTls_->setCurrentIndex(AppSettings::requireTls13.get() ? 1 : 0);
   connect(minimumTls_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int index) {
     // Options pages are recreated each time the dialog opens.

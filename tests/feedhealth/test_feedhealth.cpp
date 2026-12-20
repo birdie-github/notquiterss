@@ -1,6 +1,7 @@
 #include <QtTest>
 #include <QtSql>
 #include "feeds/feedhealth.h"
+#include "common/tooltip.h"
 class FeedHealthTest : public QObject
 {
   Q_OBJECT
@@ -33,6 +34,15 @@ private slots:
     QVERIFY(FeedHealth::read("-1 Server unavailable").warning);
     QVERIFY(FeedHealth::read("Unsupported or invalid feed").warning);
     QVERIFY(FeedHealth::read("1 Update").error.isEmpty());
+  }
+  void wrappedTooltip()
+  {
+    const QString token(80, QLatin1Char('x'));
+    QCOMPARE(ToolTip::wrap(token + " tail"), token + "\ntail");
+    QCOMPARE(ToolTip::wrapAsHtml(token + " a&b\n\n  <tag>"),
+             QStringLiteral("<qt>") + token + "<br>a&amp;b<br><br>  &lt;tag&gt;</qt>");
+    QCOMPARE(ToolTip::wrapAsHtml(QStringLiteral("\"a&b\"")),
+             QStringLiteral("<qt>&quot;a&amp;b&quot;</qt>"));
   }
   void safeTooltipAndSqlRoundTrip()
   {

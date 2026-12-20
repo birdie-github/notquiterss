@@ -71,8 +71,9 @@ public:
     auto *widget = qobject_cast<QWidget *>(object);
     if (!widget) return false;
     const QString text = widget->toolTip();
+    if (text.size() <= ToolTip::limit || Qt::mightBeRichText(text)) return false;
     const QString wrapped = ToolTip::wrap(text);
-    if (wrapped == text || Qt::mightBeRichText(text)) return false;
+    if (wrapped == text) return false;
     const auto *help = static_cast<QHelpEvent *>(event);
     QToolTip::showText(help->globalPos(), wrapped, widget, QRect(), widget->toolTipDuration());
     event->accept();

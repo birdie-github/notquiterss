@@ -6,11 +6,12 @@
 #include <QTextBoundaryFinder>
 
 namespace ToolTip {
+constexpr int limit = 80;
+
 // Wrap translated plain text at Unicode line breaks. Preserve explicit lines
 // and split long URLs only between complete graphemes.
 inline QString wrap(const QString &text)
 {
-  constexpr int limit = 80;
   if (text.size() <= limit) return text;
 
   QStringList result;
@@ -43,10 +44,23 @@ inline QString wrap(const QString &text)
       }
       result.append(line.mid(start, cut - start));
       start = cut;
+      // A full-width word can leave its separator on the next line.
+      while (start < line.size() && line.at(start) == QLatin1Char(' ')) {
+        chars.setPosition(start + 1);
+        if (!chars.isAtBoundary()) break;
+        ++start;
+      }
     }
     if (start < line.size()) result.append(line.mid(start));
   }
   return result.join(QLatin1Char('\n'));
+}
+
+inline QString wrapAsHtml(const QString &text)
+{
+  return QStringLiteral("<qt>") +
+      wrap(text).toHtmlEscaped().replace(QLatin1Char('\n'), QStringLiteral("<br>")) +
+      QStringLiteral("</qt>");
 }
 } // namespace ToolTip
 #endif

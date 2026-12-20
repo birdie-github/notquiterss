@@ -165,7 +165,7 @@ public:
                     const QString &keywords = {});
   QComboBox *comboRow(QComboBox *&out, const QString &labelText,
                       const QStringList &items,
-                      const QString &keywords = {});
+                      const QString &keywords = {}, const QString &tooltip = {});
   QPushButton *pathRow(LineEdit *&out, const QString &labelText,
                        const QString &buttonText,
                        const QString &keywords = {});

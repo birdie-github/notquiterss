@@ -308,7 +308,7 @@ void FeedDiscovery::addResult(const QUrl &url, QString title, const QString &det
   item->setCheckState(0, Qt::Unchecked);
   item->setDisabled(subscribed);
   if (!detail.isEmpty()) {
-    const QString tip = ToolTip::wrap(detail).toHtmlEscaped();
+    const QString tip = ToolTip::wrapAsHtml(detail);
     item->setToolTip(0, tip);
     item->setToolTip(1, tip);
   }

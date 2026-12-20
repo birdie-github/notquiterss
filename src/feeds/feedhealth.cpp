@@ -62,6 +62,6 @@ QString tooltip(const QString &title, const QString &status, const QDateTime &fa
     "\n" + QCoreApplication::translate("FeedHealth", "Last failure: %1").arg(date(state.failedAt)) +
     "\n" + QCoreApplication::translate("FeedHealth", "Last successful retrieval: %1")
       .arg(date(state.succeededAt.isValid() ? state.succeededAt : fallbackSuccess));
-  return "<qt>" + ToolTip::wrap(text).toHtmlEscaped().replace("\n", "<br>") + "</qt>";
+  return ToolTip::wrapAsHtml(text);
 }
 }

@@ -304,13 +304,17 @@ QSpinBox *OptionsPageBuilder::spinRow(QSpinBox *&out, const QString &prefix,
 
 QComboBox *OptionsPageBuilder::comboRow(QComboBox *&out, const QString &labelText,
                                         const QStringList &items,
-                                        const QString &keywords)
+                                        const QString &keywords, const QString &tooltip)
 {
   row([&](OptionsRowBuilder &r) {
-    r.label(labelText);
+    auto *label = r.label(labelText);
     r.combo(out, items);
+    if (!tooltip.isEmpty()) {
+      label->setToolTip(tooltip);
+      out->setToolTip(tooltip);
+    }
   }, QMargins(0, 0, 0, 0));
-  registerSearch(out, labelText, QString(), keywords);
+  registerSearch(out, labelText, tooltip, keywords);
   return out;
 }
 
