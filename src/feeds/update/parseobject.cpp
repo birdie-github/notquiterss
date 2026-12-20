@@ -460,7 +460,6 @@ void ParseObject::parseAtom(const QString &feedUrl, const QDomDocument &doc)
   };
   feedItem.title = toPlainText(FeedXml::atomText(rootElem.namedItem("title").toElement()));
   feedItem.description = rootElem.namedItem("subtitle").toElement().text();
-  feedItem.updated = parseDate(rootElem.namedItem("updated").toElement().text(), feedUrl);
   parseAtomAuthor(rootElem, feedItem.author, feedItem.authorUri, feedItem.authorEmail);
   feedItem.language = rootElem.namedItem("language").toElement().text();
   for (QDomElement link = rootElem.firstChildElement("link"); !link.isNull();
@@ -555,10 +554,6 @@ void ParseObject::parseRss(const QString &feedUrl, const QDomDocument &doc)
   if (feedItem.link.isEmpty() && NetworkPolicy::isHttpUrl(base))
     feedItem.link = base.adjusted(QUrl::RemovePath | QUrl::RemoveQuery | QUrl::RemoveFragment).toString();
 
-  feedItem.updated = channel.namedItem("pubDate").toElement().text();
-  if (feedItem.updated.isEmpty())
-    feedItem.updated = channel.namedItem("pubdate").toElement().text();
-  feedItem.updated = parseDate(feedItem.updated, feedUrl);
   feedItem.author = toPlainText(channel.namedItem("author").toElement().text());
   feedItem.language = channel.namedItem("language").toElement().text();
   if (feedItem.language.isEmpty())
@@ -636,11 +631,11 @@ bool ParseObject::updateFeedMetadata(const FeedItemStruct &feedItem, bool includ
       ? QStringLiteral("UPDATE feeds "
                        "SET title=?, description=?, htmlUrl=?, "
                        "author_name=?, author_email=?, "
-                       "author_uri=?, pubdate=?, language=? "
+                       "author_uri=?, language=? "
                        "WHERE id==?")
       : QStringLiteral("UPDATE feeds "
                        "SET title=?, description=?, htmlUrl=?, "
-                       "author_name=?, pubdate=?, language=? "
+                       "author_name=?, language=? "
                        "WHERE id==?");
   if (!checkQuery(q.prepare(sql), q))
     return false;
@@ -652,7 +647,6 @@ bool ParseObject::updateFeedMetadata(const FeedItemStruct &feedItem, bool includ
     q.addBindValue(feedItem.authorEmail);
     q.addBindValue(feedItem.authorUri);
   }
-  q.addBindValue(feedItem.updated);
   q.addBindValue(feedItem.language);
   q.addBindValue(parseFeedId_);
   return checkQuery(q.exec(), q);
