@@ -800,7 +800,8 @@ CookieJar *MainApplication::cookieJar()
   if (!cookieJar_) {
     Q_ASSERT(QThread::currentThread() == thread());
     Settings settings;
-    settings.remove("Settings/saveCookies");
+    if (settings.contains("Settings/saveCookies"))
+      settings.remove("Settings/saveCookies");
     cookieJar_ = new CookieJar(dataDir() + "/" + ProjectMetadata::cookies(), this);
   }
   return cookieJar_;

@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "newsheader.h"
+#include <QScopedValueRollback>
 #include "widgets/appicon.h"
 
 #include "app/mainapplication.h"
@@ -53,6 +54,10 @@ NewsHeader::NewsHeader(NewsModel *model, QWidget *parent)
   setLayout(buttonLayout);
 
   connect(this, &QHeaderView::sectionMoved, this, &NewsHeader::slotSectionMoved);
+
+  connect(this, &QHeaderView::sectionResized, this, [this] {
+    if (handlingDrag_) layoutEdited_ = true;
+  });
 
   this->installEventFilter(this);
 }
@@ -211,6 +216,7 @@ bool NewsHeader::eventFilter(QObject *obj, QEvent *event)
 
 /*virtual*/ void NewsHeader::mouseMoveEvent(QMouseEvent *event)
 {
+  QScopedValueRollback<bool> drag(handlingDrag_, event->buttons().testFlag(Qt::LeftButton));
   bool sizeMin = false;
   if (idxCol_ >= 0 && idxCol_ < count() &&
       (event->buttons() & Qt::LeftButton) && cursor().shape() == Qt::SplitHCursor) {
@@ -361,6 +367,7 @@ void NewsHeader::slotColumnVisible(QAction *action)
     return;
   }
 
+  layoutEdited_ = true;
   int idx = action->data().toInt();
   setSectionHidden(idx, !isSectionHidden(idx));
   if (!isSectionHidden(idx)) {
@@ -374,6 +381,7 @@ void NewsHeader::slotSectionMoved(int lIdx, int oldVIdx, int newVIdx)
   Q_UNUSED(oldVIdx)
 
   if (!move_) return;
+  layoutEdited_ = true;
 
   if (isIconColumn(lIdx)) {
     for (int i = count()-1; i >= 0; i--) {
@@ -424,11 +432,13 @@ void NewsHeader::setColumns(const QModelIndex &indexFeed)
   const QByteArray state = layout.headerState;
   if (layout.columns.isEmpty()) {
     layout.headerState = saveState();
+    layout.savedHeaderState = layout.headerState;
     layout.columns = columnsList();
     layout.sortBy = model_->fieldIndex("published");
     layout.sortOrder = Qt::DescendingOrder;
   } else if (state != saveState()) {
-    restoreState(state);
+    if (!restoreState(state))
+      layout.savedHeaderState = saveState();
   }
 
   int sortBy = 0;
@@ -496,6 +506,10 @@ void NewsHeader::captureColumnLayout(NewsTabWidget *newsTabWidget)
 
   auto &layout = mainWindow->articleLayout_;
   layout.headerState = saveState();
+  if (layoutEdited_ || layout.savedHeaderState.isEmpty()) {
+    layout.savedHeaderState = layout.headerState;
+    layoutEdited_ = false;
+  }
   if (mainWindow->feedsModel_->dataField(indexOld, "columns").toString().isEmpty()) {
     layout.columns = columnsList();
     layout.sortBy = sortIndicatorSection();

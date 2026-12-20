@@ -443,7 +443,8 @@ void MainWindow::loadSettings()
 void MainWindow::loadArticleLayout()
 {
   Settings header("NewsHeader");
-  articleLayout_.headerState = header.value("state").toByteArray();
+  articleLayout_.savedHeaderState = header.value("state").toByteArray();
+  articleLayout_.headerState = articleLayout_.savedHeaderState;
   articleLayout_.columns = header.value("columns").toString();
   if (header.contains("sortBy"))
     articleLayout_.sortBy = header.value("sortBy").toInt();
@@ -465,8 +466,8 @@ void MainWindow::captureArticleLayout()
 void MainWindow::saveArticleLayout() const
 {
   Settings header("NewsHeader");
-  if (!articleLayout_.headerState.isEmpty()) {
-    header.setValue("state", articleLayout_.headerState);
+  if (!articleLayout_.savedHeaderState.isEmpty()) {
+    header.setValue("state", articleLayout_.savedHeaderState);
     header.setValue("columns", articleLayout_.columns);
     if (articleLayout_.sortBy)
       header.setValue("sortBy", *articleLayout_.sortBy);

@@ -503,7 +503,8 @@ private:
   friend class NewsTabWidget;
 
   struct ArticleLayout {
-    QByteArray headerState;
+    QByteArray headerState; // Live layout, including automatic width adjustments.
+    QByteArray savedHeaderState; // Only explicit column edits belong in the INI.
     QString columns;
     std::optional<int> sortBy;
     int sortOrder = Qt::DescendingOrder;
