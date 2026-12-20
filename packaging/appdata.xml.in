@@ -5,13 +5,16 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0+</project_license>
   <name>@META_displayName@</name>
-  <summary>Free news reader</summary>
+  <summary>Follow websites with an RSS and Atom feed reader</summary>
   <description>
     <p>
-      @META_displayName@ is an easy to use application designed to help you keep track of the latest news on your RSS feeds. It is quite fast and comfortable to user.
+      @META_displayName@ brings the latest articles from your favorite websites
+      together in one place. Read articles in the application or open them
+      in your preferred web browser.
     </p>
     <p>
-      The program allows you to add as many RSS feed links as you want. You can update the feeds manually.
+      Organize subscriptions into folders, search and filter articles, assign
+      labels, and receive notifications when new articles arrive.
     </p>
   </description>
   <launchable type="desktop-id">@META_name@.desktop</launchable>
@@ -19,4 +22,7 @@
   <url type="bugtracker">@META_issuesUrl@</url>
   <url type="vcs-browser">@META_sourceUrl@</url>
   <update_contact>@META_email@</update_contact>
+  <releases>
+    <release version="@META_version@" date="@META_releaseDate@"/>
+  </releases>
 </component>
