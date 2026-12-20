@@ -605,8 +605,10 @@ void MainWindow::openFeed(QModelIndex index, std::optional<int> unreadAction)
       updateCurrentTab_ = false;
       tabBar_->setCurrentIndex(TAB_WIDGET_PERMANENT);
       updateCurrentTab_ = true;
-      QModelIndex currentIndex = feedsProxyModel_->mapFromSource(feedIdCur);
-      feedsView_->setCurrentIndex(currentIndex);
+      const QModelIndex currentIndex = feedsProxyModel_->mapFromSource(feedIdCur)
+          .siblingAtColumn(feedsView_->columnIndex("text"));
+      feedsView_->selectionModel()->setCurrentIndex(
+          currentIndex, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
 
       currentNewsTab = static_cast<NewsTabWidget *>(stackedWidget_->widget(TAB_WIDGET_PERMANENT));
       newsModel_ = currentNewsTab->newsModel_;
