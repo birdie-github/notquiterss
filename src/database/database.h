@@ -23,9 +23,9 @@
 #include <QtSql>
 #include <mutex>
 
-class Database : public QObject
+class Database
 {
-  Q_OBJECT
+  Q_DECLARE_TR_FUNCTIONS(Database)
 public:
   // Coordinate background SQL with UI operations that can be retried. The UI
   // must never wait here: keep its cached view and retry after returning to Qt.
