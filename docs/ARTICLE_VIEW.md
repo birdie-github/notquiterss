@@ -6,7 +6,7 @@ plugins, browser storage or browser tabs. Feed/category tabs remain reader views
 Existing database content and legacy database columns are retained.
 
 The viewer supports Qt 6.2 or later and Qt 5.15.x. It uses libxml2 to parse
-article HTML and Qt Widgets to display it. See [INSTALL](../INSTALL) for the
+article HTML and Qt Widgets to display it. See [INSTALL.md](../INSTALL.md) for the
 full dependency list and instructions for selecting a Qt version.
 
 ## Article content and presentation

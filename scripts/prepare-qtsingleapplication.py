@@ -104,8 +104,8 @@ QT *= widgets network
 QTSA_PREFIX = $$clean_path($$PWD/..)
 QTSA_ARCHIVE = $$QTSA_PREFIX/lib/libQtSingleApplication.a
 CONFIG(debug, debug|release): QTSA_ARCHIVE = $$QTSA_PREFIX/lib/libQtSingleApplication_debug.a
-!exists($$QTSA_PREFIX/include/qtsingleapplication.h): error("QtSingleApplication headers are missing; rerun the preparation helper. See INSTALL.")
-!exists($$QTSA_ARCHIVE): error("QtSingleApplication archive is missing for this configuration; rerun the preparation helper with --config release or --config debug. See INSTALL.")
+!exists($$QTSA_PREFIX/include/qtsingleapplication.h): error("QtSingleApplication headers are missing; rerun the preparation helper. See INSTALL.md.")
+!exists($$QTSA_ARCHIVE): error("QtSingleApplication archive is missing for this configuration; rerun the preparation helper with --config release or --config debug. See INSTALL.md.")
 INCLUDEPATH += $$quote($$QTSA_PREFIX/include)
 LIBS += $$quote($$QTSA_ARCHIVE)
 PRE_TARGETDEPS += $$quote($$QTSA_ARCHIVE)

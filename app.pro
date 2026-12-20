@@ -69,7 +69,7 @@ equals(QT_MAJOR_VERSION, 6): QT += core5compat
 }
 CONFIG += c++17 link_pkgconfig
 !packagesExist(libxml-2.0) {
-  error("libxml2 development files and pkg-config are required. Set PKG_CONFIG_PATH to the directory containing libxml-2.0.pc. See INSTALL for Linux, MSYS2 and Homebrew setup.")
+  error("libxml2 development files and pkg-config are required. Set PKG_CONFIG_PATH to the directory containing libxml-2.0.pc. See INSTALL.md for Linux, MSYS2 and Homebrew setup.")
 }
 PKGCONFIG += libxml-2.0
 HEADERS += src/preferences/applicationstyle.h
@@ -294,7 +294,7 @@ RCC_DIR = $${BUILD_DIR}/rcc
 
 # Require QtSingleApplication built for the selected Qt and its qmake feature.
 !load(qtsingleapplication, true) {
-  error("QtSingleApplication built with the selected Qt is required, including qtsingleapplication.prf. See INSTALL for the preparation helper and QMAKEFEATURES setup.")
+  error("QtSingleApplication built with the selected Qt is required, including qtsingleapplication.prf. See INSTALL.md for the preparation helper and QMAKEFEATURES setup.")
 }
 include(3rdparty/sqlite.pri)
 include(3rdparty/miniaudio.pri)
@@ -395,7 +395,7 @@ OTHER_FILES += \
     COPYING \
     AUTHORS \
     CHANGELOG.md \
-    INSTALL \
+    INSTALL.md \
     $$PWD/$${PROJECT_RESOURCE_ROOT}/$${PROJECT_SHARING_ICONS}/$${PROJECT_SHARING_CONFIG}
 
 HEADERS += src/network/feedurl.h src/feeds/opml/opmlinput.h

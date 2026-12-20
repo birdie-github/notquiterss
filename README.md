@@ -139,7 +139,7 @@ See [how articles are displayed](docs/ARTICLE_VIEW.md) for details.
 ## Download and installation
 
 Choose a build from [GitHub Releases](https://github.com/birdie-github/notquiterss/releases).
-See [INSTALL](INSTALL) for dependencies and instructions for building from source.
+See [INSTALL.md](INSTALL.md) for dependencies and instructions for building from source.
 
 ### Windows and CPU requirements
 
@@ -205,7 +205,7 @@ rich text, which supports a subset of browser CSS. See the
 
 ## Documentation
 
-- [Release history](CHANGELOG.md) and [build instructions](INSTALL)
+- [Release history](CHANGELOG.md) and [build instructions](INSTALL.md)
 - [Backups and recovery](docs/BACKUPS.md), [feed settings](docs/FEED_SETTINGS.md) and [feed errors](docs/FEED_ERRORS.md)
 - [Article display](docs/ARTICLE_VIEW.md) and [themes](resources/external/themes/README.md)
 - [Website cookies](docs/COOKIES.md) and [network policy](docs/NETWORK_POLICY.md)
@@ -228,7 +228,7 @@ Launching system commands would introduce platform-dependent format support and 
 managing hung processes, overlapping playback, and shutdown cleanup. For a simple RSS
 reader, keeping a consistent built-in audio backend is the more practical choice.
 
-See [INSTALL](INSTALL) for the pinned miniaudio header preparation step.
+See [INSTALL.md](INSTALL.md) for the pinned miniaudio header preparation step.
 
 </details>
 
