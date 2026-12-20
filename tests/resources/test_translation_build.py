@@ -50,6 +50,8 @@ def check(qmake, make):
             'include(resources/resources.pri)',
         ]) + '\n', encoding='utf-8')
         subprocess.run([qmake, str(project)], cwd=build, check=True)
+        if not (build / 'release/themes/themes.qrc').is_file():
+            raise AssertionError('Missing theme resources after qmake staging')
         # Request the stamp directly: building all compilers first can hide a
         # broken edge between an absolute dependency and a relative QM target.
         stamp = (build / 'release/resources.stamp').as_posix()

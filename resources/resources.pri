@@ -8,8 +8,6 @@ THEME_GENERATOR_SCRIPT = $$PROJECT_SOURCE_DIR/scripts/generate-themes.py
 THEME_TEMPLATE_DIR = $$PWD/embedded/themes
 THEME_BUILD_DIR = $$BUILD_DIR/themes
 
-!system($$shell_quote($$PYTHON) $$shell_quote($$THEME_GENERATOR_SCRIPT) --source $$shell_quote($$PROJECT_SOURCE_DIR) --output $$shell_quote($$THEME_BUILD_DIR)): error("Theme generation failed")
-RESOURCES += $$THEME_BUILD_DIR/themes.qrc
 QMAKE_INTERNAL_INCLUDED_FILES += $$THEME_GENERATOR_SCRIPT $$files($$THEME_TEMPLATE_DIR/*)
 
 TRANSLATIONS += $$files($$RESOURCE_SOURCE_DIR/$${PROJECT_LANG_DIR}/$${PROJECT_TRANSLATION_PREFIX}*.ts)
@@ -33,9 +31,10 @@ LANG_QM_FILES =
 }
 
 RESOURCE_COMMAND = $$shell_quote($$PYTHON) $$shell_quote($$RESOURCE_SCRIPT) --source $$shell_quote($$PROJECT_SOURCE_DIR) --build-dir $$shell_quote($$BUILD_DIR)
-# Seed static directories at qmake time so install/bundle discovery sees them.
+# Staging also generates themes.qrc before qmake processes RESOURCES.
 # The build target below strictly requires every generated translation.
 !system($$RESOURCE_COMMAND --allow-missing): error("Resource staging failed")
+RESOURCES += $$THEME_BUILD_DIR/themes.qrc
 runtime_stage.target = $$RESOURCE_STAMP
 runtime_stage.depends = $$files($$RESOURCE_SOURCE_DIR/*, true) $$files($$THEME_TEMPLATE_DIR/*) $$LANG_QM_FILES $$RESOURCE_SCRIPT $$THEME_GENERATOR_SCRIPT $$PROJECT_SOURCE_DIR/project.json
 runtime_stage.commands = $$RESOURCE_COMMAND --stamp $$shell_quote($$RESOURCE_STAMP)
