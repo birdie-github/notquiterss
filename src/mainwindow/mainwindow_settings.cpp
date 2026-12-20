@@ -529,13 +529,14 @@ void MainWindow::saveSettings()
   settings.setValue("autocollapseFolder", feedsView_->autocollapseFolder_);
   settings.setValue("showMenuBar", showMenuBarAct_->isChecked());
 
-  Settings().remove("Color");
-  if (!customColorRows_.isEmpty()) {
-    Settings colorSettings("Color");
-    for (int row : customColorRows_)
-      colorSettings.setValue(QString::fromLatin1(colorSettingKey(row)), colorValueForOption(row));
+  Settings colorSettings("Color");
+  for (int row = 0; row < kColorOptionCount; ++row) {
+    const QString key = QString::fromLatin1(colorSettingKey(row));
+    if (customColorRows_.contains(row))
+      colorSettings.setValue(key, colorValueForOption(row));
+    else if (colorSettings.contains(key))
+      colorSettings.remove(key);
   }
-
 
   Settings stateSettings;
   const QByteArray geometry = isHidden() && !trayGeometry_.isEmpty()

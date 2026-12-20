@@ -31,7 +31,7 @@ public:
   static bool syncSettings();
   QString fileName();
 
-  void setValue(const QString &key, const QVariant &defaultValue = QVariant());
+  void setValue(const QString &key, const QVariant &value = QVariant());
   QVariant value(const QString &key, const QVariant &defaultValue = QVariant());
   bool contains(const QString &key);
   void remove(const QString &key);

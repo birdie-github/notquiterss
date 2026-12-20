@@ -75,9 +75,41 @@ QString Settings::fullKey(const QString &key) const
   return prefix_.isEmpty() ? key : prefix_ + '/' + key;
 }
 
-void Settings::setValue(const QString &key, const QVariant &defaultValue)
+void Settings::setValue(const QString &key, const QVariant &value)
 {
-  storage()->setValue(fullKey(key), defaultValue);
+  QSettings *settings = storage();
+  const QString name = fullKey(key);
+
+  // Only an explicit value in this INI can make a write redundant.
+  // Each thread owns its QSettings instance. Keep normal reads inheriting defaults.
+  const bool fallbacks = settings->fallbacksEnabled();
+  settings->setFallbacksEnabled(false);
+  const QVariant old = settings->value(name);
+  settings->setFallbacksEnabled(fallbacks);
+
+  // INI reloads integers and booleans as strings. Compare their exact
+  // serialized spelling so that e.g. "01" and "1" remain distinct.
+  const int type = value.userType();
+  switch (type) {
+  case QMetaType::Bool:
+  case QMetaType::Int:
+  case QMetaType::UInt:
+  case QMetaType::LongLong:
+  case QMetaType::ULongLong:
+    if (old.userType() == QMetaType::QString && old.toString() == value.toString())
+      return;
+    [[fallthrough]];
+  case QMetaType::QString:
+  case QMetaType::QByteArray:
+  case QMetaType::QDate:
+  case QMetaType::QTime:
+    if (old.userType() == type && old == value)
+      return;
+    break;
+  default:
+    break;
+  }
+  settings->setValue(name, value);
 }
 
 QVariant Settings::value(const QString &key, const QVariant &defaultValue)

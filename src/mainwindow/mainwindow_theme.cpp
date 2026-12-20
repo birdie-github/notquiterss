@@ -339,7 +339,11 @@ void MainWindow::refreshApplicationAppearance()
 void MainWindow::applyThemeColors(bool clearOverrides)
 {
   if (clearOverrides) {
-    Settings().remove("Color");
+    Settings colors("Color");
+    for (int row = 0; row < kColorOptionCount; ++row) {
+      const QString key = QString::fromLatin1(colorSettingKey(row));
+      if (colors.contains(key)) colors.remove(key);
+    }
     customColorRows_.clear();
   }
   setThemeColorDefaults();
