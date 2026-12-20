@@ -5,9 +5,9 @@ QtWebKit or QtWebEngine. The viewer has no JavaScript engine, website navigation
 plugins, browser storage or browser tabs. Feed/category tabs remain reader views.
 Existing database content and legacy database columns are retained.
 
-Build dependencies: Qt 5.15.x, QtSingleApplication for Qt 5, SQLite, and libxml2 development headers (discovered
-through pkg-config). Rerun qmake after applying the renderer migration because
-source paths and linked Qt modules have changed. See [INSTALL](../INSTALL) for platform details.
+The viewer supports Qt 6.2 or later and Qt 5.15.x. It uses libxml2 to parse
+article HTML and Qt Widgets to display it. See [INSTALL](../INSTALL) for the
+full dependency list and instructions for selecting a Qt version.
 
 ## Article content and presentation
 
@@ -48,9 +48,9 @@ checked as raster images (PNG/JPEG/GIF/WebP/BMP, up to 64 megapixels), then deco
 by Qt and supplied as document resources. Requests time out after 30 seconds.
 The document loader never falls back to arbitrary local files or website loads.
 
-Full image support requires Qt image-format plugins, including WebP (Fedora:
-qt5-qtimageformats), a runtime dependency. Requests advertise only permitted
-formats with installed decoders. This allows servers to return JPEG instead of
+For WebP support, install the image-format plugin for the Qt version used
+to build the reader. Requests advertise only permitted formats with installed
+decoders. This allows servers to return JPEG instead of
 WebP when WebP support is absent; WebP-only images still require the plugin.
 QMovie displays animation when supported by the installed decoder. Images and
 animation data are held in memory for the current document and released when
@@ -77,9 +77,6 @@ report TLS configuration, resource permission, HTTP results and decoding failure
 
 ## Manual checks after building
 
-No application build was run while preparing this patch. Source checks and an
-isolated Qt rich-text fixture do not substitute for testing the actual application.
-
 - Check single-article and newspaper layouts, including title/date/author colors,
   large images, relative links, local anchors, lists, tables and right-to-left text.
 - Exercise read/star/label/delete, filtered categories, sorting and newly arrived
@@ -88,9 +85,10 @@ isolated Qt rich-text fixture do not substitute for testing the actual applicati
   articles while downloads are pending and check that old results do not appear.
 - Check JPEG, PNG, WebP and animated GIF with the installed Qt image handlers.
 - Exercise article search, selection/copy, image copy, zoom, print/preview,
-  HTML/text export and feed/category tabs.
+  HTML/text export and feed/category tabs. Use Save Image As on an animated
+  GIF and check that the saved file still plays all frames.
 - Confirm ordinary, middle-clicked and context-menu links open externally, while
-  in-article anchors stay local. Test an enclosure's explicit Save Link action.
+  in-article anchors stay local. Try Save Link As on a downloadable link.
 - Try HTML with script, iframe, meta refresh, object, file URLs, CSS URLs and forged
   app action links: it must neither navigate nor execute application actions.
 - Confirm the database's original content remains intact after viewing articles.
