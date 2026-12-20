@@ -2928,10 +2928,6 @@ Details:
         <translation>打开订阅源主页</translation>
     </message>
     <message>
-        <source>Sort by Name</source>
-        <translation>按名称排序</translation>
-    </message>
-    <message>
         <source>Collapse All Folders</source>
         <translation>折叠所有文件夹</translation>
     </message>

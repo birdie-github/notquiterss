@@ -415,7 +415,6 @@ const MainWindow::UiBindings::ActionSpec MainWindow::UiBindings::kActions[] = {
   { &MainWindow::stopUpdateAct_,              "stopUpdateAct",            ":/icons/close",                      AddToWindow,                       QT_TR_NOOP("Stop Updating Feeds"),                                 QT_TR_NOOP("Stop Updating Feeds") },
   { &MainWindow::markAllFeedsRead_,           "markAllFeedRead",          ":/icons/mark-read-all",              AddToWindow,                       QT_TR_NOOP("Mark All Feeds Read"),                                 nullptr },
   { &MainWindow::indentationFeedsTreeAct_,    nullptr,                    nullptr,                              Checkable,                         QT_TR_NOOP("Enable Indentation"),                                  nullptr },
-  { &MainWindow::sortedByTitleFeedsTreeAct_,  nullptr,                    nullptr,                              NoFlags,                           QT_TR_NOOP("Sort by Name"),                                        nullptr },
   { &MainWindow::collapseAllFoldersAct_,      "collapseAllFolderAct",     ":/icons/folder-collapse-all",        AddToWindow,                       QT_TR_NOOP("Collapse All Folders"),                                nullptr },
   { &MainWindow::expandAllFoldersAct_,        "expandAllFolderAct",       ":/icons/folder-expand-all",          AddToWindow,                       QT_TR_NOOP("Expand All Folders"),                                  nullptr },
   { &MainWindow::markNewsRead_,               "markNewsRead",             ":/icons/mark-read",                  AddToWindow,                       QT_TR_NOOP("Mark Article Read/Unread"),                            QT_TR_NOOP("Mark Current Article Read/Unread") },
@@ -741,7 +740,6 @@ void MainWindow::createActions()
     { &MainWindow::stopUpdateAct_,            &MainWindow::slotStopUpdate },
     { &MainWindow::markAllFeedsRead_,         &MainWindow::signalMarkAllFeedsRead },
     { &MainWindow::indentationFeedsTreeAct_,  &MainWindow::slotIndentationFeedsTree },
-    { &MainWindow::sortedByTitleFeedsTreeAct_,&MainWindow::sortedByTitleFeedsTree },
     { &MainWindow::showCleanUpWizardAct_,     &MainWindow::cleanUp },
     { &MainWindow::bulkFeedSettingsAct_,      &MainWindow::showBulkFeedSettings },
     { &MainWindow::setFilterNewsAct_,         &MainWindow::showFilterRulesDlg },
@@ -936,7 +934,6 @@ void MainWindow::createMenu()
   feedMenu_->addSeparator();
   feedMenu_->addAction(feedsFilter_);
   feedMenu_->addMenu(feedsColumnsMenu_);
-  feedMenu_->addAction(sortedByTitleFeedsTreeAct_);
   feedMenu_->addAction(indentationFeedsTreeAct_);
   feedMenu_->addSeparator();
   feedMenu_->addAction(deleteFeedAct_);

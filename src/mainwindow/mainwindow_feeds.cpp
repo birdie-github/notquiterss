@@ -1622,47 +1622,6 @@ void MainWindow::slotOpenHomeFeed()
   if (ArticleContent::isExternalLink(homePage)) mainApp->openExternalUrl(homePage);
 }
 
-/** @brief Sort feed and folders by title
- *---------------------------------------------------------------------------*/
-void MainWindow::sortedByTitleFeedsTree()
-{
-  QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
-
-  QList<int> parentIdsPotential;
-  parentIdsPotential << 0;
-  while (!parentIdsPotential.empty()) {
-    int parentId = parentIdsPotential.takeFirst();
-
-    // Search children of parent <parentId>
-    QSqlQuery q;
-    q.prepare(QString("SELECT id, xmlUrl FROM feeds WHERE parentId=? ORDER BY text COLLATE LOCALE"));
-    q.addBindValue(parentId);
-    q.exec();
-
-    // assing each child his <rowToParent>
-    // ... store it in prospactive parent list
-    int rowToParent = 0;
-    while (q.next()) {
-      int parentIdNew = q.value(0).toInt();
-      QString xmlUrl = q.value(1).toString();
-
-      QSqlQuery q2;
-      q2.prepare("UPDATE feeds SET rowToParent=? WHERE id=?");
-      q2.addBindValue(rowToParent);
-      q2.addBindValue(parentIdNew);
-      q2.exec();
-
-      if (xmlUrl.isEmpty())
-        parentIdsPotential << parentIdNew;
-      ++rowToParent;
-    }
-  }
-
-  feedsModelReload();
-  QApplication::restoreOverrideCursor();
-  DatabaseBackup::subscriptionsChanged("sort feed tree by name");
-}
-
 // ----------------------------------------------------------------------------
 void MainWindow::slotPrevFolder()
 {

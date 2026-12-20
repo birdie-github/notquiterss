@@ -2928,10 +2928,6 @@ Details:
         <translation>Открыть Домашнюю Страницу Ленты</translation>
     </message>
     <message>
-        <source>Sort by Name</source>
-        <translation>Отсортировать по имени</translation>
-    </message>
-    <message>
         <source>Collapse All Folders</source>
         <translation>Свернуть все папки</translation>
     </message>

@@ -481,7 +481,6 @@ private slots:
   void showMenuShareNews();
 
   void slotOpenHomeFeed();
-  void sortedByTitleFeedsTree();
 
   void showNewsMenu();
   void showNewsSortByMenu();
@@ -632,7 +631,6 @@ private:
   QAction *stopUpdateAct_;
   QAction *markAllFeedsRead_;
   QAction *indentationFeedsTreeAct_;
-  QAction *sortedByTitleFeedsTreeAct_;
   QAction *collapseAllFoldersAct_;
   QAction *expandAllFoldersAct_;
   QAction *exitAct_;
