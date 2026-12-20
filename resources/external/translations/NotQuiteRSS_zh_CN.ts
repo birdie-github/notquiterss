@@ -95,6 +95,74 @@
         <source>Supporters</source>
         <translation>支持者</translation>
     </message>
+    <message>
+        <source>Database</source>
+        <translation>数据库</translation>
+    </message>
+    <message>
+        <source>Calculating…</source>
+        <translation>正在计算…</translation>
+    </message>
+    <message>
+        <source>Top 5 feeds by estimated article storage</source>
+        <translation>文章预计占用空间最大的 5 个订阅源</translation>
+    </message>
+    <message>
+        <source>Size includes stored article text and binary data, including deleted articles. Share is relative to all article data. SQLite indexes and overhead are excluded.</source>
+        <translation>大小包括已存储的文章文本和二进制数据，也包括已删除的文章。占比按全部文章数据的总大小计算，不含 SQLite 索引和额外开销。</translation>
+    </message>
+    <message>
+        <source>Feed</source>
+        <translation>订阅源</translation>
+    </message>
+    <message>
+        <source>Articles</source>
+        <translation>文章</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>大小</translation>
+    </message>
+    <message>
+        <source>Share</source>
+        <translation>占比</translation>
+    </message>
+    <message>
+        <source>File size: %1</source>
+        <translation>文件大小：%1</translation>
+    </message>
+    <message>
+        <source>Not saved yet</source>
+        <translation>尚未保存</translation>
+    </message>
+    <message>
+        <source>Database statistics unavailable.</source>
+        <translation>无法获取数据库统计信息。</translation>
+    </message>
+    <message>
+        <source>    In memory: %1</source>
+        <translation>    内存占用：%1</translation>
+    </message>
+    <message>
+        <source>Reusable space: %1    Articles: %2    Subscriptions: %3</source>
+        <translation>可复用空间：%1    文章数：%2    订阅数：%3</translation>
+    </message>
+    <message>
+        <source>Unknown feed</source>
+        <translation>未知订阅源</translation>
+    </message>
+    <message>
+        <source>Unnamed feed</source>
+        <translation>未命名订阅源</translation>
+    </message>
+    <message>
+        <source>%1%</source>
+        <translation>%1%</translation>
+    </message>
+    <message>
+        <source>No articles stored.</source>
+        <translation>没有已存储的文章。</translation>
+    </message>
 </context>
 <context>
     <name>AddFeedWizard</name>
@@ -194,6 +262,10 @@
     <message>
         <source>Error</source>
         <translation>错误</translation>
+    </message>
+    <message>
+        <source>Could not save feed credentials.</source>
+        <translation>无法保存订阅源凭据。</translation>
     </message>
 </context>
 <context>
@@ -533,6 +605,10 @@ Deleted articles may be downloaded again.</source>
         <source>The cookie store exceeds its size limit.</source>
         <translation>Cookie 存储超出大小限制。</translation>
     </message>
+    <message>
+        <source>A cookie cannot be stored in cookies.txt without changes.</source>
+        <translation>无法将 Cookie 原样保存到 cookies.txt 中。</translation>
+    </message>
 </context>
 <context>
     <name>CookiesDialog</name>
@@ -754,20 +830,16 @@ Expired cookies skipped: %1.</source>
         <source>%1 (copy: %2, finish: %3, close: %4)</source>
         <translation>%1（复制：%2，完成：%3，关闭：%4）</translation>
     </message>
+    <message>
+        <source>Database schema version %1 is newer than the supported version %2. Please use a newer version of NotQuiteRSS.</source>
+        <translation>数据库架构版本 %1 高于支持的版本 %2。请使用更新版本的 NotQuiteRSS。</translation>
+    </message>
 </context>
 <context>
     <name>DatabaseBackup</name>
     <message>
         <source>SQLite snapshot failed (code %1): %2</source>
         <translation>SQLite 快照失败（代码 %1）：%2</translation>
-    </message>
-    <message>
-        <source>Cannot fingerprint the application settings.</source>
-        <translation>无法生成应用程序设置的指纹。</translation>
-    </message>
-    <message>
-        <source>Cannot read the application settings snapshot.</source>
-        <translation>无法读取应用程序设置快照。</translation>
     </message>
     <message>
         <source>Could not create a backup in %1:
@@ -1121,6 +1193,13 @@ Expired cookies skipped: %1.</source>
     <message>
         <source>Last successful retrieval: %1</source>
         <translation>上次成功获取：%1</translation>
+    </message>
+</context>
+<context>
+    <name>FeedMove</name>
+    <message>
+        <source>The selected items cannot be moved there.</source>
+        <translation>无法将所选项目移动到此处。</translation>
     </message>
 </context>
 <context>
@@ -1967,6 +2046,30 @@ If you saved it outside the normal database location, restore this copy to %2 be
     <message>
         <source>Donate</source>
         <translation>捐赠</translation>
+    </message>
+    <message>
+        <source>Could not save the in-memory database.</source>
+        <translation>无法保存内存中的数据库。</translation>
+    </message>
+    <message>
+        <source>The in-memory database is busy and could not be saved.</source>
+        <translation>内存中的数据库正忙，无法保存。</translation>
+    </message>
+    <message>
+        <source>The database is busy and feed check times could not be saved.</source>
+        <translation>数据库正忙，无法保存订阅源的检查时间。</translation>
+    </message>
+    <message>
+        <source>Could not save application settings.</source>
+        <translation>无法保存应用程序设置。</translation>
+    </message>
+    <message>
+        <source>Session save failed</source>
+        <translation>会话保存失败</translation>
+    </message>
+    <message>
+        <source>Recent changes may be lost. Cancel logout?</source>
+        <translation>最近的更改可能会丢失。是否取消注销？</translation>
     </message>
 </context>
 <context>
@@ -3059,6 +3162,14 @@ Do you want to replace it?</source>
         <source>Fun</source>
         <translation>趣味</translation>
     </message>
+    <message>
+        <source>The database is busy. Please try moving the selected items again shortly.</source>
+        <translation>数据库正忙。请稍后重试移动所选项目。</translation>
+    </message>
+    <message>
+        <source>Move failed</source>
+        <translation>移动失败</translation>
+    </message>
 </context>
 <context>
     <name>NetworkPolicy::RejectedReply</name>
@@ -3515,10 +3626,6 @@ Do you want to replace it?</source>
         <translation>自定义 User-Agent</translation>
     </message>
     <message>
-        <source>Enter a custom User-Agent or disable the custom User-Agent option.</source>
-        <translation>请输入自定义 User-Agent，或禁用自定义 User-Agent 选项。</translation>
-    </message>
-    <message>
         <source>External Browser</source>
         <translation>外部浏览器</translation>
     </message>
@@ -3961,10 +4068,6 @@ Do you want to replace it?</source>
     <message>
         <source>labeled news</source>
         <translation>消息标签</translation>
-    </message>
-    <message>
-        <source>Change behavior of the &apos;Next Unread Article&apos; action</source>
-        <translation>更改“下一篇未读文章”操作的行为</translation>
     </message>
     <message>
         <source>Prevent accidental deletion of:</source>
@@ -4530,6 +4633,10 @@ just cleared a huge backlog and want a smaller file on disk.</source>
     <message>
         <source>Enter a proxy port from 1 to 65535.</source>
         <translation>请输入 1 到 65535 之间的代理端口号。</translation>
+    </message>
+    <message>
+        <source>Enter a nonempty User-Agent without control characters or disable the custom User-Agent option.</source>
+        <translation>请输入非空且不含控制字符的 User-Agent，或禁用自定义 User-Agent 选项。</translation>
     </message>
 </context>
 <context>

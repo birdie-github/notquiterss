@@ -95,6 +95,74 @@
         <source>Supporters</source>
         <translation>Поддержка проекта</translation>
     </message>
+    <message>
+        <source>Database</source>
+        <translation>База данных</translation>
+    </message>
+    <message>
+        <source>Calculating…</source>
+        <translation>Вычисление…</translation>
+    </message>
+    <message>
+        <source>Top 5 feeds by estimated article storage</source>
+        <translation>5 лент с наибольшим объёмом статей (оценка)</translation>
+    </message>
+    <message>
+        <source>Size includes stored article text and binary data, including deleted articles. Share is relative to all article data. SQLite indexes and overhead are excluded.</source>
+        <translation>Учитываются текст и двоичные данные всех сохранённых статей, в том числе удалённых. Доля рассчитывается от общего объёма данных статей. Индексы и служебные данные SQLite не учитываются.</translation>
+    </message>
+    <message>
+        <source>Feed</source>
+        <translation>Лента</translation>
+    </message>
+    <message>
+        <source>Articles</source>
+        <translation>Статьи</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Размер</translation>
+    </message>
+    <message>
+        <source>Share</source>
+        <translation>Доля</translation>
+    </message>
+    <message>
+        <source>File size: %1</source>
+        <translation>Размер файла: %1</translation>
+    </message>
+    <message>
+        <source>Not saved yet</source>
+        <translation>Ещё не сохранено</translation>
+    </message>
+    <message>
+        <source>Database statistics unavailable.</source>
+        <translation>Статистика базы данных недоступна.</translation>
+    </message>
+    <message>
+        <source>    In memory: %1</source>
+        <translation>    В памяти: %1</translation>
+    </message>
+    <message>
+        <source>Reusable space: %1    Articles: %2    Subscriptions: %3</source>
+        <translation>Можно использовать повторно: %1    Статей: %2    Подписок: %3</translation>
+    </message>
+    <message>
+        <source>Unknown feed</source>
+        <translation>Неизвестная лента</translation>
+    </message>
+    <message>
+        <source>Unnamed feed</source>
+        <translation>Лента без названия</translation>
+    </message>
+    <message>
+        <source>%1%</source>
+        <translation>%1%</translation>
+    </message>
+    <message>
+        <source>No articles stored.</source>
+        <translation>Нет сохранённых статей.</translation>
+    </message>
 </context>
 <context>
     <name>AddFeedWizard</name>
@@ -194,6 +262,10 @@
     <message>
         <source>Error</source>
         <translation>Ошибка</translation>
+    </message>
+    <message>
+        <source>Could not save feed credentials.</source>
+        <translation>Не удалось сохранить учётные данные ленты.</translation>
     </message>
 </context>
 <context>
@@ -533,6 +605,10 @@ Deleted articles may be downloaded again.</source>
         <source>The cookie store exceeds its size limit.</source>
         <translation>Размер хранилища файлов cookie превышает допустимый предел.</translation>
     </message>
+    <message>
+        <source>A cookie cannot be stored in cookies.txt without changes.</source>
+        <translation>Не удаётся сохранить файл cookie в cookies.txt без изменений.</translation>
+    </message>
 </context>
 <context>
     <name>CookiesDialog</name>
@@ -754,20 +830,16 @@ Expired cookies skipped: %1.</source>
         <source>%1 (copy: %2, finish: %3, close: %4)</source>
         <translation>%1 (копировать: %2, завершить: %3, закрыть: %4)</translation>
     </message>
+    <message>
+        <source>Database schema version %1 is newer than the supported version %2. Please use a newer version of NotQuiteRSS.</source>
+        <translation>Версия схемы базы данных %1 новее поддерживаемой версии %2. Используйте более новую версию NotQuiteRSS.</translation>
+    </message>
 </context>
 <context>
     <name>DatabaseBackup</name>
     <message>
         <source>SQLite snapshot failed (code %1): %2</source>
         <translation>Ошибка создания снимка SQLite (код %1): %2</translation>
-    </message>
-    <message>
-        <source>Cannot fingerprint the application settings.</source>
-        <translation>Не удалось создать слепок настроек приложения.</translation>
-    </message>
-    <message>
-        <source>Cannot read the application settings snapshot.</source>
-        <translation>Не удалось прочитать снимок настроек приложения.</translation>
     </message>
     <message>
         <source>Could not create a backup in %1:
@@ -1121,6 +1193,13 @@ Expired cookies skipped: %1.</source>
     <message>
         <source>Last successful retrieval: %1</source>
         <translation>Последний успешный ответ: %1</translation>
+    </message>
+</context>
+<context>
+    <name>FeedMove</name>
+    <message>
+        <source>The selected items cannot be moved there.</source>
+        <translation>Сюда нельзя переместить выбранные элементы.</translation>
     </message>
 </context>
 <context>
@@ -1967,6 +2046,30 @@ If you saved it outside the normal database location, restore this copy to %2 be
     <message>
         <source>Donate</source>
         <translation>Донаты</translation>
+    </message>
+    <message>
+        <source>Could not save the in-memory database.</source>
+        <translation>Не удалось сохранить базу данных из оперативной памяти.</translation>
+    </message>
+    <message>
+        <source>The in-memory database is busy and could not be saved.</source>
+        <translation>База данных в оперативной памяти занята. Не удалось её сохранить.</translation>
+    </message>
+    <message>
+        <source>The database is busy and feed check times could not be saved.</source>
+        <translation>База данных занята. Не удалось сохранить время проверки лент.</translation>
+    </message>
+    <message>
+        <source>Could not save application settings.</source>
+        <translation>Не удалось сохранить настройки приложения.</translation>
+    </message>
+    <message>
+        <source>Session save failed</source>
+        <translation>Не удалось сохранить сеанс</translation>
+    </message>
+    <message>
+        <source>Recent changes may be lost. Cancel logout?</source>
+        <translation>Последние изменения могут быть потеряны. Отменить выход из системы?</translation>
     </message>
 </context>
 <context>
@@ -3059,6 +3162,14 @@ Do you want to replace it?</source>
         <source>Fun</source>
         <translation>Забавное</translation>
     </message>
+    <message>
+        <source>The database is busy. Please try moving the selected items again shortly.</source>
+        <translation>База данных занята. Повторите попытку перемещения выбранных элементов чуть позже.</translation>
+    </message>
+    <message>
+        <source>Move failed</source>
+        <translation>Не удалось переместить элементы</translation>
+    </message>
 </context>
 <context>
     <name>NetworkPolicy::RejectedReply</name>
@@ -3515,10 +3626,6 @@ Do you want to replace it?</source>
         <translation>Пользовательский User-Agent</translation>
     </message>
     <message>
-        <source>Enter a custom User-Agent or disable the custom User-Agent option.</source>
-        <translation>Введите собственный User-Agent или отключите опцию «Использовать собственный User-Agent».</translation>
-    </message>
-    <message>
         <source>External Browser</source>
         <translation>Внешний браузер</translation>
     </message>
@@ -3961,10 +4068,6 @@ Do you want to replace it?</source>
     <message>
         <source>labeled news</source>
         <translation>статей с метками</translation>
-    </message>
-    <message>
-        <source>Change behavior of the &apos;Next Unread Article&apos; action</source>
-        <translation>Изменить поведение команды «Следующая непрочитанная статья»</translation>
     </message>
     <message>
         <source>Prevent accidental deletion of:</source>
@@ -4542,6 +4645,10 @@ just cleared a huge backlog and want a smaller file on disk.</source>
     <message>
         <source>Enter a proxy port from 1 to 65535.</source>
         <translation>Введите порт прокси-сервера от 1 до 65535.</translation>
+    </message>
+    <message>
+        <source>Enter a nonempty User-Agent without control characters or disable the custom User-Agent option.</source>
+        <translation>Укажите непустую строку User-Agent без управляющих символов или отключите использование собственного User-Agent.</translation>
     </message>
 </context>
 <context>
