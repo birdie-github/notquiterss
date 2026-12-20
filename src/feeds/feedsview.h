@@ -29,7 +29,7 @@ class FeedsView : public QTreeView
   Q_OBJECT
 public:
   explicit FeedsView(QWidget * parent = 0);
-  int selectId_;
+  int selectId_ = 0;
   bool selectIdEn_;
   bool autocollapseFolder_;
 
@@ -96,6 +96,7 @@ private slots:
   void dragAutoScroll();
 
 private:
+  void navigateVisibleRows(CursorAction action);
   FeedsModel *sourceModel_;
   QPoint dragPos_;
   QPoint dragStartPos_;

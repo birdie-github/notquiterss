@@ -118,41 +118,29 @@ void FeedsView::navigateHome()
 }
 
 
-void FeedsView::navigateEnd()
+void FeedsView::navigateVisibleRows(CursorAction action)
 {
-  QModelIndex index = model()->index(model()->rowCount()-1, columnIndex("text"));
+  const QModelIndex target = QTreeView::moveCursor(action, Qt::NoModifier);
+  if (!target.isValid()) return;
+
+  const QModelIndex index = target.siblingAtColumn(columnIndex("text"));
   setCurrentIndex(index);
   emit navigationActivated(index);
 }
 
+void FeedsView::navigateEnd()
+{
+  navigateVisibleRows(MoveEnd);
+}
 
 void FeedsView::navigatePageUp()
 {
-  int row = 0;
-  QModelIndex index = currentIndex();
-  if (index.isValid())
-    row = index.row() - verticalScrollBar()->pageStep();
-  if (row < 0)
-    row = 0;
-  index = model()->index(row, columnIndex("text"));
-
-  setCurrentIndex(index);
-  emit navigationActivated(index);
+  navigateVisibleRows(MovePageUp);
 }
-
 
 void FeedsView::navigatePageDown()
 {
-  int row = 0;
-  QModelIndex index = currentIndex();
-  if (index.isValid())
-    row = index.row() + verticalScrollBar()->pageStep();
-  if (row >= model()->rowCount())
-    row = model()->rowCount()-1;
-  index = model()->index(row, columnIndex("text"));
-
-  setCurrentIndex(index);
-  emit navigationActivated(index);
+  navigateVisibleRows(MovePageDown);
 }
 
 // ----------------------------------------------------------------------------
