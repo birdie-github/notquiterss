@@ -420,7 +420,7 @@ private slots:
 
   void showNotification(bool bShowRecentNews=false);
   void dismissNotification();
-  void queueNotification(int feedId, int newCount, bool finish);
+  void queueNotification(int feedId, int newCount);
   void slotOpenNew(int feedId, int newsId);
   void slotMarkReadNewsInNotification(int feedId, int newsId, int read);
   void slotMarkAllReadNewsInNotification();
@@ -796,7 +796,8 @@ private:
   bool updateCurrentTab_;
 
   NotificationWidget *notificationWidget;
-  QTimer notificationTimer_;
+  bool feedUpdateActive_ = false;
+  bool soundOnlyPending_ = false;
 
   FindFeed *findFeeds_;
   QWidget *findFeedsWidget_;

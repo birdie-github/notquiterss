@@ -39,33 +39,36 @@ void MainWindow::NewNewsData::add(int feedId, int count)
   }
 }
 
-void MainWindow::queueNotification(int feedId, int newCount, bool finish)
+void MainWindow::queueNotification(int feedId, int newCount)
 {
-  constexpr int batchDelayMs = 750;
   if (newCount > 0) {
     const bool selected = !onlySelectedFeeds_ || idFeedsNotifyList_.contains(feedId);
     if (selected) recentNews.add(feedId, newCount);
 
-    // An empty batch with an active timer represents sound-only mode.
-    if (showNotifyOn_ && selected && !(showNotifyInactiveApp_ && isActiveWindow())) {
-      if (newNews.idFeedList_.isEmpty()) notificationTimer_.start(batchDelayMs);
+    if (!showNotifyOn_ && soundNewNews_)
+      soundOnlyPending_ = true;
+    else if (showNotifyOn_ && selected && !(showNotifyInactiveApp_ && isActiveWindow()))
       newNews.add(feedId, newCount);
-    } else if (!showNotifyOn_ && soundNewNews_ && !notificationTimer_.isActive()) {
-      notificationTimer_.start(batchDelayMs);
-    }
   }
 
-  // Flush early even when the last feed failed or was unchanged.
-  if (finish && notificationTimer_.isActive()) notificationTimer_.start(0);
+  // The last feed may be unchanged or time out. Standalone wizard additions
+  // have no worker cycle and can notify immediately.
+  if (!feedUpdateActive_ && (soundOnlyPending_ || !newNews.idFeedList_.isEmpty()))
+    QTimer::singleShot(0, this, [this] { showNotification(); });
 }
 
 void MainWindow::showNotification(bool bShowRecentNews)
 {
   if (mainApp->isClosing()) return;
-  if (!bShowRecentNews && !showNotifyOn_) {
-    newNews = {};
-    if (soundNewNews_) slotPlaySound(soundNotifyPath_);
-    return;
+  if (!bShowRecentNews) {
+    // A new refresh may have started before queued delivery or popup dismissal.
+    if (feedUpdateActive_) return;
+    const bool soundOnly = std::exchange(soundOnlyPending_, false);
+    if (!showNotifyOn_) {
+      newNews = {};
+      if (soundOnly && soundNewNews_) slotPlaySound(soundNotifyPath_);
+      return;
+    }
   }
 
   // Keep the entire batch (including its sound) until the visible popup closes.
@@ -117,8 +120,8 @@ void MainWindow::dismissNotification()
   if (!notificationWidget) return;
   notificationWidget->deleteLater();
   notificationWidget = nullptr;
-  if (!newNews.idFeedList_.isEmpty() && !notificationTimer_.isActive())
-    notificationTimer_.start(0);
+  if (!newNews.idFeedList_.isEmpty())
+    QTimer::singleShot(0, this, [this] { showNotification(); });
 }
 
 void MainWindow::slotAddColorList(int id, const QString &color)

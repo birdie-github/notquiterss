@@ -471,8 +471,11 @@ void MainWindow::slotRecountCategoryCounts(CategoryCounts counts)
  *---------------------------------------------------------------------------*/
 void MainWindow::slotUpdateFeed(int feedId, bool changed, int newCount, bool finish)
 {
-  if (finish) isStartImportFeed_ = false;
-  queueNotification(feedId, changed ? newCount : 0, finish);
+  if (finish) {
+    isStartImportFeed_ = false;
+    feedUpdateActive_ = false;
+  }
+  queueNotification(feedId, changed ? newCount : 0);
 
   if (!changed) {
     emit signalNextUpdate(finish);
@@ -791,6 +794,7 @@ void MainWindow::showProgressBar(int maximum)
 }
 void MainWindow::queueFeedProgress(int feedId, QString name)
 {
+  feedUpdateActive_ = true;
   if (!mainApp->isClosing()) statusBarController_->queueFeed(feedId, name);
 }
 void MainWindow::setFeedProgressStage(int feedId, QString stage)

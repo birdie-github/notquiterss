@@ -256,9 +256,6 @@ MainWindow::MainWindow(QWidget *parent)
 
   QTimer::singleShot(5000, this, &MainWindow::slotUpdateAppCheck);
 
-  notificationTimer_.setSingleShot(true);
-  connect(&notificationTimer_, &QTimer::timeout, this, [this] { showNotification(); });
-
   connect(mainApp->downloadManager(), &DownloadManager::signalShowDownloads,
           this, &MainWindow::showDownloadManager);
   connect(mainApp->downloadManager(), &DownloadManager::signalUpdateInfo,
