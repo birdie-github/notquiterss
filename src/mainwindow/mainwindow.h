@@ -285,7 +285,6 @@ public slots:
   void slotGetFeed();
   void slotGetAllFeeds();
   void slotStopUpdate();
-  void startFeedUpdateCycle();
   void showProgressBar(int addToMaximum);
   void queueFeedProgress(int feedId, QString name);
   void setFeedProgressStage(int feedId, QString stage);
@@ -338,7 +337,6 @@ signals:
   void faviconRequestUrl(QString urlString, QString feedUrl);
   void signalIconFeedReady(QString feedUrl, QByteArray faviconData);
   void signalSetCurrentTab(int index, bool updateTab = false);
-  void signalShowNotification(bool bShowRecentNews=false);
   void signalRefreshInfoTray();
   void signalNextUpdate(bool finish);
   void signalRecountCategoryCounts();
@@ -346,7 +344,6 @@ signals:
   void prepareNewsFilter(int feedId, bool folder, quint64 request);
   void signalSetFeedRead(int readType, int feedId, int idException, QList<int> idNewsList,
                          bool markAllRead = false, int articleToMarkRead = 0);
-  void signalPlaySoundNewNews();
   void signalUpdateStatus(int feedId, bool changed);
   void signalMarkAllFeedsRead();
   void signalMarkFeedRead(int id, bool isFolder, bool openFeed);
@@ -362,7 +359,6 @@ private slots:
   void setFeedRead(int type, int feedId, FeedReedType feedReadType,
                    NewsTabWidget *widgetTab = 0, int idException = -1);
   void markFeedRead();
-  void slotPlaySoundNewNews();
 
   void slotShowAboutDlg();
 
@@ -423,8 +419,8 @@ private slots:
   void setCurrentTab(int index, bool updateCurrentTab = false);
 
   void showNotification(bool bShowRecentNews=false);
-  void deleteNotification();
-  void clearNotification(bool bClearRecentNews=false);
+  void dismissNotification();
+  void queueNotification(int feedId, int newCount, bool finish);
   void slotOpenNew(int feedId, int newsId);
   void slotMarkReadNewsInNotification(int feedId, int newsId, int read);
   void slotMarkAllReadNewsInNotification();
@@ -759,7 +755,6 @@ private:
 
   bool soundNewNews_;
   QString soundNotifyPath_;
-  bool playSoundNewNews_ = false;
   bool showNotifyOn_;
   bool fullscreenModeNotify_;
   bool showNotifyInactiveApp_;
@@ -782,6 +777,7 @@ private:
 
   struct NewNewsData
   {
+    void add(int feedId, int count);
     QList<int> idFeedList_;
     QList<int> cntNewsList_;
   };
@@ -800,7 +796,7 @@ private:
   bool updateCurrentTab_;
 
   NotificationWidget *notificationWidget;
-  bool pendingNotification_ = false;
+  QTimer notificationTimer_;
 
   FindFeed *findFeeds_;
   QWidget *findFeedsWidget_;

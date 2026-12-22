@@ -46,10 +46,17 @@ public:
     releaseEngine();
   }
 
-  void enqueue(const QString &path)
+  void enqueue(const QString &path, SoundPlayer::Mode mode)
   {
     if (QThread::currentThread()->isInterruptionRequested()) return;
-    pending_.enqueue(path);
+    if (mode == SoundPlayer::Mode::Interrupt) {
+      // A popup must not wait behind a long clip. Keep queued filter actions.
+      pollTimer_->stop();
+      releaseSound();
+      pending_.prepend(path);
+    } else {
+      pending_.enqueue(path);
+    }
     idleTimer_->stop();
     if (!sound_) startNext();
   }
@@ -192,11 +199,11 @@ SoundPlayer::~SoundPlayer()
   }
 }
 
-void SoundPlayer::play(const QString &soundPath)
+void SoundPlayer::play(const QString &soundPath, Mode mode)
 {
   if (!workerThread_.isRunning()) workerThread_.start();
-  QMetaObject::invokeMethod(worker_, [worker = worker_, soundPath]() {
-    worker->enqueue(soundPath);
+  QMetaObject::invokeMethod(worker_, [worker = worker_, soundPath, mode]() {
+    worker->enqueue(soundPath, mode);
   }, Qt::QueuedConnection);
 }
 

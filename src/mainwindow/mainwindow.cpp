@@ -256,10 +256,8 @@ MainWindow::MainWindow(QWidget *parent)
 
   QTimer::singleShot(5000, this, &MainWindow::slotUpdateAppCheck);
 
-  connect(this, &MainWindow::signalShowNotification,
-          this, &MainWindow::showNotification, Qt::QueuedConnection);
-  connect(this, &MainWindow::signalPlaySoundNewNews,
-          this, &MainWindow::slotPlaySoundNewNews, Qt::QueuedConnection);
+  notificationTimer_.setSingleShot(true);
+  connect(&notificationTimer_, &QTimer::timeout, this, [this] { showNotification(); });
 
   connect(mainApp->downloadManager(), &DownloadManager::signalShowDownloads,
           this, &MainWindow::showDownloadManager);
@@ -470,7 +468,11 @@ void MainWindow::slotPlaceToTray()
     setFeedRead(currentNewsTab->type_, currentNewsTab->feedId_, FeedReadPlaceToTray, currentNewsTab);
   if (clearStatusNew_)
     QTimer::singleShot(0, this, &MainWindow::signalMarkAllFeedsOld);
-  clearNotification(true);
+  recentNews = {};
+  if (newNews.idFeedList_.isEmpty()) {
+    idColorList_.clear();
+    colorList_.clear();
+  }
 
   isMinimizeToTray_ = false;
 }
@@ -529,9 +531,7 @@ void MainWindow::slotActivationTray(QSystemTrayIcon::ActivationReason reason)
       }
       else
       {
-        delete notificationWidget;
-        notificationWidget = nullptr;
-        clearNotification();
+        dismissNotification();
       }
     }
 
@@ -544,7 +544,7 @@ void MainWindow::slotActivationTray(QSystemTrayIcon::ActivationReason reason)
 }
 void MainWindow::slotTrayOpenNotifyTimer()
 {
-  emit signalShowNotification(true);
+  showNotification(true);
 }
 
 /** @brief Show window on event
@@ -690,14 +690,6 @@ void MainWindow::slotRefreshInfoTray(GlobalFeedStats stats)
 void MainWindow::slotPlaySound(const QString &path)
 {
   soundPlayer_->play(mainApp->absolutePath(path));
-}
-
-void MainWindow::slotPlaySoundNewNews()
-{
-  if (!playSoundNewNews_ && soundNewNews_) {
-    slotPlaySound(soundNotifyPath_);
-    playSoundNewNews_ = true;
-  }
 }
 
 // ----------------------------------------------------------------------------

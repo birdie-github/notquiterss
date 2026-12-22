@@ -113,7 +113,6 @@ public slots:
 
 signals:
   void newsFilterReady(int feedId, quint64 request);
-  void updateCycleStarted();
   void showProgressBar(int value);
   void scheduledFeedsChecked();
   void feedScheduleRead(int feedId, bool available, QDateTime lastSuccess,

@@ -20,6 +20,7 @@
 #include "app/mainapplication.h"
 #include "articles/cleanup/newsretention.h"
 #include "preferences/settings.h"
+#include "platform/soundplayer.h"
 #include <QDebug>
 #include <utility>
 
@@ -27,67 +28,79 @@
 #include <windows.h>
 #endif
 
-/** @brief Show notification on inbox news
- *---------------------------------------------------------------------------*/
-void MainWindow::showNotification(bool bShowRecentNews/*=false*/)
+void MainWindow::NewNewsData::add(int feedId, int count)
 {
-  bool showNotify = true;
+  const int index = idFeedList_.indexOf(feedId);
+  if (index < 0) {
+    idFeedList_.append(feedId);
+    cntNewsList_.append(count);
+  } else {
+    cntNewsList_[index] += count;
+  }
+}
 
-  if (showNotifyInactiveApp_)
-  {
-    showNotify = !isActiveWindow();
+void MainWindow::queueNotification(int feedId, int newCount, bool finish)
+{
+  constexpr int batchDelayMs = 750;
+  if (newCount > 0) {
+    const bool selected = !onlySelectedFeeds_ || idFeedsNotifyList_.contains(feedId);
+    if (selected) recentNews.add(feedId, newCount);
+
+    // An empty batch with an active timer represents sound-only mode.
+    if (showNotifyOn_ && selected && !(showNotifyInactiveApp_ && isActiveWindow())) {
+      if (newNews.idFeedList_.isEmpty()) notificationTimer_.start(batchDelayMs);
+      newNews.add(feedId, newCount);
+    } else if (!showNotifyOn_ && soundNewNews_ && !notificationTimer_.isActive()) {
+      notificationTimer_.start(batchDelayMs);
+    }
   }
 
-  NewNewsData& curNews = (bShowRecentNews ? recentNews : newNews);
+  // Flush early even when the last feed failed or was unchanged.
+  if (finish && notificationTimer_.isActive()) notificationTimer_.start(0);
+}
 
-  if (curNews.idFeedList_.isEmpty() || !showNotify || !showNotifyOn_)
-  {
-    clearNotification();
+void MainWindow::showNotification(bool bShowRecentNews)
+{
+  if (mainApp->isClosing()) return;
+  if (!bShowRecentNews && !showNotifyOn_) {
+    newNews = {};
+    if (soundNewNews_) slotPlaySound(soundNotifyPath_);
     return;
   }
 
-  if (fullscreenModeNotify_) {
-#if defined(Q_OS_WIN)
-    HWND hWnd = GetForegroundWindow();
-    RECT appBounds;
-    RECT rc;
-    GetWindowRect(GetDesktopWindow(), &rc);
+  // Keep the entire batch (including its sound) until the visible popup closes.
+  if (notificationWidget) return;
+  const NewNewsData curNews = bShowRecentNews ? recentNews : std::exchange(newNews, NewNewsData{});
+  if (curNews.idFeedList_.isEmpty()) return;
+  if (!showNotifyOn_ || (showNotifyInactiveApp_ && isActiveWindow())) return;
 
-    if ((hWnd != GetDesktopWindow())
-       && (hWnd != GetShellWindow())
-       ) {
-      GetWindowRect(hWnd, &appBounds);
-      if ((rc.top == appBounds.top) && (rc.bottom == appBounds.bottom) &&
-          (rc.left == appBounds.left) && (rc.right == appBounds.right)) {
-        return;
-      }
-    }
-#endif
+#if defined(Q_OS_WIN)
+  if (fullscreenModeNotify_) {
+    const HWND foreground = GetForegroundWindow();
+    const HWND desktop = GetDesktopWindow();
+    RECT bounds, screen;
+    if (foreground && foreground != desktop && foreground != GetShellWindow() &&
+        GetWindowRect(desktop, &screen) && GetWindowRect(foreground, &bounds) &&
+        EqualRect(&screen, &bounds))
+      return;
   }
+#endif
 
   timerTrayOpenNotify.stop();
-
-  if (!bShowRecentNews && notificationWidget != nullptr)
-  {
-    pendingNotification_ = true;
-    return;
-  }
-
-  if (notificationWidget != nullptr)
-  {
-    delete notificationWidget;
-  }
 
   notificationWidget = new NotificationWidget(curNews.idFeedList_, curNews.cntNewsList_,
                                               idColorList_, colorList_, this);
 
-  if (!bShowRecentNews)
-  {
-    clearNotification();
+  if (notificationWidget->idNewsList().isEmpty()) {
+    delete notificationWidget;
+    notificationWidget = nullptr;
+    return;
   }
 
   connect(notificationWidget, &NotificationWidget::signalShow, this, [this] { showWindows(); });
-  connect(notificationWidget, &NotificationWidget::signalClose, this, &MainWindow::deleteNotification);
+  connect(notificationWidget, &NotificationWidget::signalClose, this, [this, popup = notificationWidget] {
+    if (popup == notificationWidget) dismissNotification();
+  });
   connect(notificationWidget, &NotificationWidget::signalOpenNews, this, &MainWindow::slotOpenNew);
   connect(notificationWidget, &NotificationWidget::signalMarkRead,
           this, &MainWindow::slotMarkReadNewsInNotification);
@@ -95,35 +108,17 @@ void MainWindow::showNotification(bool bShowRecentNews/*=false*/)
           this, &MainWindow::slotMarkAllReadNewsInNotification);
 
   notificationWidget->show();
+  if (!bShowRecentNews && soundNewNews_)
+    soundPlayer_->play(mainApp->absolutePath(soundNotifyPath_), SoundPlayer::Mode::Interrupt);
 }
 
-/** @brief Delete notification widget
- *---------------------------------------------------------------------------*/
-void MainWindow::deleteNotification()
+void MainWindow::dismissNotification()
 {
-  if (!notificationWidget || sender() != notificationWidget) return;
+  if (!notificationWidget) return;
   notificationWidget->deleteLater();
   notificationWidget = nullptr;
-  if (pendingNotification_ && !mainApp->isClosing()) {
-    pendingNotification_ = false;
-    emit signalShowNotification();
-  }
-}
-
-void MainWindow::clearNotification(bool bClearRecentNews/*=false*/)
-{
-  pendingNotification_ = false;
-  newNews.idFeedList_.clear();
-  newNews.cntNewsList_.clear();
-
-  if (bClearRecentNews)
-  {
-    recentNews.idFeedList_.clear();
-    recentNews.cntNewsList_.clear();
-
-    idColorList_.clear();
-    colorList_.clear();
-  }
+  if (!newNews.idFeedList_.isEmpty() && !notificationTimer_.isActive())
+    notificationTimer_.start(0);
 }
 
 void MainWindow::slotAddColorList(int id, const QString &color)

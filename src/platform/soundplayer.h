@@ -12,7 +12,8 @@ class SoundPlayer : public QObject
 public:
   explicit SoundPlayer(QObject *parent = nullptr);
   ~SoundPlayer() override;
-  void play(const QString &soundPath);
+  enum class Mode { Queue, Interrupt };
+  void play(const QString &soundPath, Mode mode = Mode::Queue);
 
 signals:
   void playbackFailed(const QString &soundPath, const QString &errorText);

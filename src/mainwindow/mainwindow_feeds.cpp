@@ -471,10 +471,8 @@ void MainWindow::slotRecountCategoryCounts(CategoryCounts counts)
  *---------------------------------------------------------------------------*/
 void MainWindow::slotUpdateFeed(int feedId, bool changed, int newCount, bool finish)
 {
-  if (finish) {
-    emit signalShowNotification();
-    isStartImportFeed_ = false;
-  }
+  if (finish) isStartImportFeed_ = false;
+  queueNotification(feedId, changed ? newCount : 0, finish);
 
   if (!changed) {
     emit signalNextUpdate(finish);
@@ -495,63 +493,12 @@ void MainWindow::slotUpdateFeed(int feedId, bool changed, int newCount, bool fin
     }
   }
 
-  // Action after new news has arrived: tray, sound
+  // Refresh the tray independently of notification batching.
   if (!isActiveWindow() && (newCount > 0) &&
       (behaviorIconTray_ == CHANGE_ICON_TRAY)) {
     trayIconController_->showNewNewsIcon();
   }
   emit signalRefreshInfoTray();
-  if (newCount > 0)
-    emit signalPlaySoundNewNews();
-
-  // Manage notifications
-  bool showNotify = true;
-
-  if (showNotifyInactiveApp_)
-  {
-    showNotify = !isActiveWindow();
-  }
-
-  if (!showNotify)
-  {
-    clearNotification();
-  }
-
-  if (newCount > 0)
-  {
-    bool bAddRecentNews = !onlySelectedFeeds_ || idFeedsNotifyList_.contains(feedId);
-    bool bAddNewNews = bAddRecentNews && showNotify;
-
-    if (bAddNewNews)
-    {
-      int newFeedIdIndex = newNews.idFeedList_.indexOf(feedId);
-
-      if (-1 < newFeedIdIndex)
-      {
-        newNews.cntNewsList_[newFeedIdIndex] += newCount;
-      }
-      else
-      {
-        newNews.idFeedList_.append(feedId);
-        newNews.cntNewsList_.append(newCount);
-      }
-    }
-
-    if (bAddRecentNews)
-    {
-      int recentFeedIdIndex = recentNews.idFeedList_.indexOf(feedId);
-
-      if (-1 < recentFeedIdIndex)
-      {
-        recentNews.cntNewsList_[recentFeedIdIndex] += newCount;
-      }
-      else
-      {
-        recentNews.idFeedList_.append(feedId);
-        recentNews.cntNewsList_.append(newCount);
-      }
-    }
-  }
 
   recountCategoryCounts();
 
@@ -831,11 +778,6 @@ void MainWindow::slotStopUpdate()
 {
   statusBarController_->hideProgress();
   emit signalStopUpdate();
-}
-
-void MainWindow::startFeedUpdateCycle()
-{
-  playSoundNewNews_ = false;
 }
 
 /** @brief Show update progress bar after feed update has started

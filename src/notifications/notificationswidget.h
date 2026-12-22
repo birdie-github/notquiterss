@@ -48,6 +48,7 @@ signals:
   void signalMarkAllRead();
 
 protected:
+  void closeEvent(QCloseEvent *event) override;
   void showEvent(QShowEvent*) override;
   bool eventFilter(QObject *obj, QEvent *event) override;
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)

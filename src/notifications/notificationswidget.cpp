@@ -497,6 +497,13 @@ void NotificationWidget::previousPage()
                             arg(stackedWidget_->count())));
 }
 
+void NotificationWidget::closeEvent(QCloseEvent *event)
+{
+  QWidget::closeEvent(event);
+  // A window-manager close must also release any waiting batch.
+  requestClose();
+}
+
 void NotificationWidget::requestClose()
 {
   if (closing_) return;
