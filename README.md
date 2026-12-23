@@ -184,6 +184,10 @@ settings can change these locations.
 QuiteRSS cookies use a different format and cannot be migrated directly.
 See [Website cookies](docs/COOKIES.md) if a feed requires authentication.
 
+### Database migration from other QuiteRSS forks is not supported
+
+Please export your feeds (File -> Export Feeds) and import them instead.
+
 ### Using QuiteRSS styles
 
 **Application themes (`.qss`).** You can try a QuiteRSS theme such as
