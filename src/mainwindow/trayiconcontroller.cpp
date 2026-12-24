@@ -5,6 +5,7 @@
 #include <QColor>
 #include <QConicalGradient>
 #include <QFont>
+#include <QFontMetricsF>
 #include <QGuiApplication>
 #include <QIcon>
 #include <QLinearGradient>
@@ -14,6 +15,7 @@
 #include <QPen>
 #include <QPixmap>
 #include <QPointF>
+#include <QRadialGradient>
 #include <QRectF>
 #include <QSystemTrayIcon>
 #include <QTimer>
@@ -67,7 +69,103 @@ QPainterPath buildClockwiseRoundedRectPath(const QRectF &rect, qreal radius)
   return path;
 }
 
-void paintFetchSnake(QPainter &painter, int size, bool countShape,
+QPixmap renderCountIconPixmap(int size, int count)
+{
+  QPixmap pixmap(size, size);
+  pixmap.fill(Qt::transparent);
+
+  QPainter painter(&pixmap);
+  painter.setRenderHint(QPainter::Antialiasing, true);
+  painter.setRenderHint(QPainter::TextAntialiasing, true);
+  painter.setPen(Qt::NoPen);
+
+  // Match the geometry and diagonal lighting palette of notquiterss-lighting-pro.svg
+  // (1100x1100 viewBox) so the count badge belongs to the same icon family.
+  const qreal k = qreal(size) / qreal(1100.0);
+  const QRectF rimRect(qreal(21.0) * k, qreal(27.0) * k,
+                       qreal(1057.0) * k, qreal(1041.0) * k);
+  const qreal rimRadius = qreal(238.0) * k;
+
+  QLinearGradient rimGradient(qreal(85.0) * k, qreal(35.0) * k,
+                              qreal(1030.0) * k, qreal(1065.0) * k);
+  rimGradient.setColorAt(0.00, QColor(0x9c, 0xff, 0x4d));
+  rimGradient.setColorAt(0.18, QColor(0x54, 0xeb, 0x36));
+  rimGradient.setColorAt(0.55, QColor(0x05, 0xbc, 0x3b));
+  rimGradient.setColorAt(0.82, QColor(0x00, 0x9b, 0x43));
+  rimGradient.setColorAt(1.00, QColor(0x00, 0x7a, 0x40));
+  painter.setBrush(rimGradient);
+  painter.drawRoundedRect(rimRect, rimRadius, rimRadius);
+
+  const QRectF bodyRect(qreal(43.0) * k, qreal(50.0) * k,
+                        qreal(1013.0) * k, qreal(990.0) * k);
+  const qreal bodyRadius = qreal(208.0) * k;
+
+  QLinearGradient bgGradient(qreal(80.0) * k, qreal(65.0) * k,
+                             qreal(1015.0) * k, qreal(1020.0) * k);
+  bgGradient.setColorAt(0.00, QColor(0x79, 0xf4, 0x3f));
+  bgGradient.setColorAt(0.24, QColor(0x35, 0xdf, 0x42));
+  bgGradient.setColorAt(0.53, QColor(0x08, 0xc9, 0x43));
+  bgGradient.setColorAt(0.80, QColor(0x00, 0xa1, 0x4d));
+  bgGradient.setColorAt(1.00, QColor(0x00, 0x82, 0x4f));
+  painter.setBrush(bgGradient);
+  painter.drawRoundedRect(bodyRect, bodyRadius, bodyRadius);
+
+  // Subtle top-left specular glow toned down so white digits retain contrast.
+  QRadialGradient glowGradient(qreal(260.0) * k, qreal(180.0) * k, qreal(700.0) * k);
+  glowGradient.setColorAt(0.00, QColor(0xe4, 0xff, 0xc4, 107));
+  glowGradient.setColorAt(0.28, QColor(0xb8, 0xff, 0x91, 56));
+  glowGradient.setColorAt(0.65, QColor(0x1a, 0xbe, 0x63, 10));
+  glowGradient.setColorAt(1.00, QColor(0x00, 0x8c, 0x55, 0));
+  painter.setBrush(glowGradient);
+  painter.drawRoundedRect(bodyRect, bodyRadius, bodyRadius);
+
+  const QString countText = (count < 1000) ? QString::number(count) : QStringLiteral("#");
+
+  QFont font = QGuiApplication::font();
+  font.setBold(true);
+  font.setItalic(false);
+  font.setStyleStrategy(QFont::PreferAntialias);
+
+  const qreal initialScale = (countText.size() == 1)
+      ? qreal(0.70)
+      : (countText.size() == 2 ? qreal(0.62) : qreal(0.46));
+  int pixelSize = qMax(6, qRound(qreal(size) * initialScale));
+  const qreal maxTextWidth = bodyRect.width() * qreal(0.84);
+  const qreal maxTextHeight = bodyRect.height() * qreal(0.76);
+
+  font.setPixelSize(pixelSize);
+  QFontMetricsF fm(font);
+  QRectF ink = fm.tightBoundingRect(countText);
+  while (pixelSize > 6 &&
+         (qMax(fm.horizontalAdvance(countText), ink.width()) > maxTextWidth ||
+          ink.height() > maxTextHeight)) {
+    --pixelSize;
+    font.setPixelSize(pixelSize);
+    fm = QFontMetricsF(font);
+    ink = fm.tightBoundingRect(countText);
+  }
+
+  painter.setFont(font);
+  const qreal shadowOffsetY = qMax(qreal(0.5), qreal(size) * qreal(3.0 / 128.0));
+  const QColor shadowColor(0x00, 0x4b, 0x2c, 120);
+
+  if (!ink.isEmpty()) {
+    const QPointF origin = bodyRect.center() - ink.center();
+    painter.setPen(shadowColor);
+    painter.drawText(origin + QPointF(qreal(0.0), shadowOffsetY), countText);
+    painter.setPen(Qt::white);
+    painter.drawText(origin, countText);
+  } else {
+    painter.setPen(shadowColor);
+    painter.drawText(bodyRect.translated(qreal(0.0), shadowOffsetY), Qt::AlignCenter, countText);
+    painter.setPen(Qt::white);
+    painter.drawText(bodyRect, Qt::AlignCenter, countText);
+  }
+
+  return pixmap;
+}
+
+void paintFetchSnake(QPainter &painter, int size,
                      int frameIndex, int frameCount,
                      const TrayIconController::FetchIndicatorOptions &options)
 {
@@ -75,14 +173,14 @@ void paintFetchSnake(QPainter &painter, int size, bool countShape,
   const qreal scaledWidth = options.strokeWidthPx * (qreal(size) / kReferenceTraySize);
   const qreal strokeWidth = qBound(qreal(1.0), scaledWidth, qreal(size) * qreal(0.25));
 
-  // Hug the green outer silhouette of either application-256 (~2% transparent
-  // padding, ~19.5% corner radius) or showCountIcon() (0% padding, 20/128 radius).
-  const qreal artworkMargin = countShape ? qreal(0.0) : qreal(size) * qreal(0.02);
+  // Hug the shared rounded-rectangle outer silhouette (~2% transparent padding,
+  // ~19.5% corner radius) of application-256 and the refreshed count badge.
+  const qreal artworkMargin = qreal(size) * qreal(0.02);
   const qreal inset = qMax(artworkMargin, strokeWidth * qreal(0.5));
   const QRectF borderRect(inset, inset, qreal(size) - inset * qreal(2.0), qreal(size) - inset * qreal(2.0));
   if (borderRect.width() <= qreal(0.0) || borderRect.height() <= qreal(0.0)) return;
 
-  const qreal baseRadius = countShape ? qreal(size) * qreal(20.0 / 128.0) : qreal(size) * qreal(0.195);
+  const qreal baseRadius = qreal(size) * qreal(0.195);
   const qreal cornerRadius = qMax(qreal(0.0), baseRadius - (inset - artworkMargin));
   const QPainterPath perimeter = buildClockwiseRoundedRectPath(borderRect, cornerRadius);
 
@@ -296,43 +394,17 @@ void TrayIconController::rebuildBaseIcon()
   }
 
   case BaseIconMode::Count: {
-    QString countText;
-    QFont font("Consolas");
-    if (baseCount_ > 99) {
-      font.setBold(false);
-      if (baseCount_ < 1000) {
-        font.setPixelSize(60);
-        countText = QString::number(baseCount_);
-      } else {
-        font.setPixelSize(86);
-        countText = "#";
-      }
-    } else {
-      font.setBold(true);
-      font.setPixelSize(90);
-      countText = QString::number(baseCount_);
+    cachedBasePixmap_ = QPixmap();
+    QIcon icon;
+    const int sizeCount = static_cast<int>(sizeof(kTrayIconSizes) / sizeof(kTrayIconSizes[0]));
+    scaledBasePixmaps_.reserve(sizeCount);
+    for (int size : kTrayIconSizes) {
+      const QPixmap pixmap = renderCountIconPixmap(size, baseCount_);
+      scaledBasePixmaps_.append(pixmap);
+      icon.addPixmap(pixmap);
     }
-
-    QPixmap icon(128, 128);
-    icon.fill(Qt::transparent);
-    {
-      QPainter painter(&icon);
-      painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
-      painter.setRenderHint(QPainter::TextAntialiasing, true);
-      const QRect rectangle(0, 0, 128, 128);
-      QLinearGradient gradient(rectangle.bottomLeft(), rectangle.topLeft());
-      const QColor color("#117C04");
-      gradient.setColorAt(0, color.lighter());
-      gradient.setColorAt(0.5, color);
-      gradient.setColorAt(1, color.lighter());
-      painter.setBrush(gradient);
-      painter.drawRoundedRect(rectangle, 20, 20);
-      painter.setFont(font);
-      painter.setPen("#FFFFFF");
-      painter.drawText(rectangle, Qt::AlignVCenter | Qt::AlignHCenter, countText);
-    }
-    cachedBasePixmap_ = icon;
-    cachedBaseIcon_ = QIcon(icon);
+    icon.addPixmap(renderCountIconPixmap(128, baseCount_));
+    cachedBaseIcon_ = icon;
     return;
   }
   }
@@ -427,14 +499,13 @@ QIcon TrayIconController::buildAnimatedFrameIcon(int frameIndex)
   if (scaledBasePixmaps_.isEmpty()) return cachedBaseIcon_;
 
   const int frames = effectiveFrameCount();
-  const bool countShape = (baseMode_ == BaseIconMode::Count);
   QIcon frameIcon;
   int idx = 0;
   for (int size : kTrayIconSizes) {
     QPixmap pixmap = scaledBasePixmaps_[idx++];
     {
       QPainter painter(&pixmap);
-      paintFetchSnake(painter, size, countShape, frameIndex, frames, fetchOptions_);
+      paintFetchSnake(painter, size, frameIndex, frames, fetchOptions_);
     }
     frameIcon.addPixmap(pixmap);
   }
