@@ -23,7 +23,8 @@ public:
     bool enabled = true;
     QColor headColor = QColor(QStringLiteral("#34ebe8"));
     QColor tailColor = QColor(QStringLiteral("#5f34eb"));
-    qreal lengthFraction = 0.25;
+    qreal lengthFraction = 0.32;
+    qreal tailFadeFraction = 0.35;
     qreal strokeWidthPx = 2.0;
     int revolutionMs = 4000;
     int frameCount = 32;
@@ -36,6 +37,7 @@ public:
              headColor == other.headColor &&
              tailColor == other.tailColor &&
              qFuzzyCompare(lengthFraction + 1.0, other.lengthFraction + 1.0) &&
+             qFuzzyCompare(tailFadeFraction + 1.0, other.tailFadeFraction + 1.0) &&
              qFuzzyCompare(strokeWidthPx + 1.0, other.strokeWidthPx + 1.0) &&
              revolutionMs == other.revolutionMs &&
              frameCount == other.frameCount &&

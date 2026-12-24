@@ -112,10 +112,14 @@ void paintFetchSnake(QPainter &painter, int size, bool countShape,
       qRadiansToDegrees(std::atan2(center.y() - tailPoint.y(), tailPoint.x() - center.x())));
 
   // QConicalGradient sweeps counter-clockwise from its start angle.
+  const qreal fadeFraction = qBound(qreal(0.0), options.tailFadeFraction, qreal(1.0));
+  QColor tailTipColor = options.tailColor;
+  if (fadeFraction > qreal(0.0)) tailTipColor.setAlpha(0);
+
   const qreal startAngle = options.clockwise ? headAngle : tailAngle;
   const qreal endAngle = options.clockwise ? tailAngle : headAngle;
-  const QColor &startColor = options.clockwise ? options.headColor : options.tailColor;
-  const QColor &endColor = options.clockwise ? options.tailColor : options.headColor;
+  const QColor &startColor = options.clockwise ? options.headColor : tailTipColor;
+  const QColor &endColor = options.clockwise ? tailTipColor : options.headColor;
 
   const qreal spanDeg = normalizeAngle(endAngle - startAngle);
   const qreal spanFrac = qBound(qreal(0.01), spanDeg / qreal(360.0), qreal(0.94));
@@ -124,6 +128,12 @@ void paintFetchSnake(QPainter &painter, int size, bool countShape,
 
   QConicalGradient gradient(center, startAngle);
   gradient.setColorAt(0.0, startColor);
+  if (fadeFraction > qreal(0.0) && fadeFraction < qreal(1.0)) {
+    const qreal midFrac = options.clockwise
+        ? spanFrac * (qreal(1.0) - fadeFraction)
+        : spanFrac * fadeFraction;
+    gradient.setColorAt(midFrac, options.tailColor);
+  }
   gradient.setColorAt(spanFrac, endColor);
   gradient.setColorAt(spanFrac + capMargin, endColor);
   gradient.setColorAt(qreal(1.0) - capMargin, startColor);
