@@ -1,17 +1,54 @@
 #ifndef TRAYICONCONTROLLER_H
 #define TRAYICONCONTROLLER_H
 
+#include <QColor>
+#include <QIcon>
 #include <QObject>
+#include <QPixmap>
 #include <QString>
+#include <QVector>
+#include <QtGlobal>
 
 class QAction;
 class QMenu;
 class QSystemTrayIcon;
+class QTimer;
 class QWidget;
 
 class TrayIconController : public QObject
 {
+  Q_OBJECT
 public:
+  struct FetchIndicatorOptions {
+    bool enabled = true;
+    QColor headColor = QColor(QStringLiteral("#34ebe8"));
+    QColor tailColor = QColor(QStringLiteral("#5f34eb"));
+    qreal lengthFraction = 0.25;
+    qreal strokeWidthPx = 2.0;
+    int revolutionMs = 4000;
+    int frameCount = 32;
+    bool clockwise = true;
+    int startDelayMs = 0;
+
+    bool operator==(const FetchIndicatorOptions &other) const
+    {
+      return enabled == other.enabled &&
+             headColor == other.headColor &&
+             tailColor == other.tailColor &&
+             qFuzzyCompare(lengthFraction + 1.0, other.lengthFraction + 1.0) &&
+             qFuzzyCompare(strokeWidthPx + 1.0, other.strokeWidthPx + 1.0) &&
+             revolutionMs == other.revolutionMs &&
+             frameCount == other.frameCount &&
+             clockwise == other.clockwise &&
+             startDelayMs == other.startDelayMs;
+    }
+
+    bool operator!=(const FetchIndicatorOptions &other) const
+    {
+      return !(*this == other);
+    }
+  };
+
   TrayIconController(QWidget *menuParent, QAction *showWindowAction,
                      QAction *addFeedAction, QAction *updateAllFeedsAction,
                      QAction *markAllFeedsReadAction, QAction *optionsAction,
@@ -27,9 +64,43 @@ public:
   void showNewNewsIcon();
   void showCountIcon(int count);
 
+  void setUpdating(bool updating);
+  FetchIndicatorOptions fetchIndicatorOptions() const;
+  void setFetchIndicatorOptions(const FetchIndicatorOptions &options);
+
 private:
+  enum class BaseIconMode {
+    Default,
+    NewNews,
+    Count
+  };
+
+  void setBaseIconState(BaseIconMode mode, int count);
+  void rebuildBaseIcon();
+  void ensureScaledBasePixmaps();
+  void applyCurrentIcon();
+  void syncAnimationState();
+  void beginAnimation();
+  void stopAnimation();
+  void advanceAnimation();
+  QIcon buildAnimatedFrameIcon(int frameIndex);
+  int effectiveFrameCount() const;
+  int effectiveFrameIntervalMs() const;
+
   QSystemTrayIcon *trayIcon_;
   QMenu *trayMenu_;
+  QTimer *animationTimer_;
+  QTimer *startDelayTimer_;
+  FetchIndicatorOptions fetchOptions_;
+  BaseIconMode baseMode_ = BaseIconMode::Default;
+  int baseCount_ = 0;
+  bool updating_ = false;
+  bool animating_ = false;
+  int animationFrame_ = 0;
+  QPixmap cachedBasePixmap_;
+  QIcon cachedBaseIcon_;
+  QVector<QPixmap> scaledBasePixmaps_;
+  QVector<QIcon> animatedFrames_;
 };
 
 #endif // TRAYICONCONTROLLER_H

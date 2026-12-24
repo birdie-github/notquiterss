@@ -256,6 +256,8 @@ void MainWindow::createTray()
   trayIconController_ = new TrayIconController(
         this, showWindowAct_, addFeedTrayAct_, updateAllFeedsAct_, markAllFeedsRead_,
         optionsAct_, exitAct_, this);
+  connect(statusBarController_, &StatusBarController::updatingChanged,
+          trayIconController_, &TrayIconController::setUpdating);
 
 #ifndef Q_OS_MAC
   connect(trayIcon(), &QSystemTrayIcon::activated, this, &MainWindow::slotActivationTray);

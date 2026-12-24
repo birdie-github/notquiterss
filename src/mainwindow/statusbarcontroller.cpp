@@ -198,6 +198,7 @@ void StatusBarController::queueFeed(int feedId, const QString &name)
   ++totalFeeds_;
   refreshProgress();
   progressWidget_->show();
+  setUpdating(true);
 }
 
 void StatusBarController::setFeedStage(int feedId, const QString &stage)
@@ -216,7 +217,10 @@ void StatusBarController::finishFeed(int feedId)
   activeFeeds_.removeAll(feedId);
   ++completedFeeds_;
   refreshProgress();
-  if (pendingFeeds_.isEmpty()) progressWidget_->hide();
+  if (pendingFeeds_.isEmpty()) {
+    progressWidget_->hide();
+    setUpdating(false);
+  }
 }
 
 void StatusBarController::refreshProgress()
@@ -250,6 +254,19 @@ void StatusBarController::hideProgress()
   // Stop hides the display immediately; cancellation completions still drain
   // tracking. Stage/completion events cannot show the widget again.
   progressWidget_->hide();
+  setUpdating(false);
+}
+
+bool StatusBarController::isUpdating() const
+{
+  return updating_;
+}
+
+void StatusBarController::setUpdating(bool updating)
+{
+  if (updating_ == updating) return;
+  updating_ = updating;
+  emit updatingChanged(updating_);
 }
 
 void StatusBarController::showMessage(const QString &message, int timeout)

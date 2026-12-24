@@ -24,6 +24,7 @@ public:
   void setFeedStage(int feedId, const QString &stage);
   void finishFeed(int feedId);
   void hideProgress();
+  bool isUpdating() const;
 
   void showMessage(const QString &message, int timeout = 0);
   void setCountTexts(const QString &unreadText, const QString &allText);
@@ -31,11 +32,15 @@ public:
   void setGlobalTexts(const QString &totalUnreadText, const QString &totalAllText,
                       const QString &feedsText, const QString &feedsToolTip);
 
+signals:
+  void updatingChanged(bool updating);
+
 protected:
   bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
   void refreshProgress();
+  void setUpdating(bool updating);
   void syncSelectionCountsVisibility();
   struct FeedProgress {
     QString name;
@@ -45,6 +50,7 @@ private:
   QList<int> activeFeeds_;
   int totalFeeds_ = 0;
   int completedFeeds_ = 0;
+  bool updating_ = false;
   bool unreadVisible_ = false;
   bool allVisible_ = false;
   QWidget *progressWidget_;
