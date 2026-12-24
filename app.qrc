@@ -46,6 +46,7 @@
         <file alias="feed-pane-toggle-right">resources/embedded/icons/feed-pane-toggle-right.svg</file>
         <file alias="feed-properties">resources/embedded/icons/feed-properties.svg</file>
         <file alias="feed-search">resources/embedded/icons/feed-search.svg</file>
+        <file alias="feed-stop-update">resources/embedded/icons/feed-stop-update.svg</file>
         <file alias="feed-update">resources/embedded/icons/feed-update.svg</file>
         <file alias="feed-update-all">resources/embedded/icons/feed-update-all.svg</file>
         <file alias="feed-update-overlay">resources/embedded/icons/feed-update-overlay.svg</file>
