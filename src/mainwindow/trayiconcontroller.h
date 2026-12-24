@@ -19,6 +19,14 @@ class TrayIconController : public QObject
 {
   Q_OBJECT
 public:
+  enum class IconAppearance {
+    ColorLight,
+    ColorDark,
+    MonochromeLight,
+    MonochromeDark,
+    MonochromeTransparent
+  };
+
   struct FetchIndicatorOptions {
     bool enabled = true;
     QColor headColor = QColor(Qt::white);
@@ -69,7 +77,7 @@ public:
   void showCountIcon(int count);
 
   void setUpdating(bool updating);
-  void setIconAppearance(bool monochrome, bool darkMode);
+  void setIconAppearance(IconAppearance appearance);
   FetchIndicatorOptions fetchIndicatorOptions() const;
   void setFetchIndicatorOptions(const FetchIndicatorOptions &options);
 
@@ -99,8 +107,7 @@ private:
   FetchIndicatorOptions fetchOptions_;
   BaseIconMode baseMode_ = BaseIconMode::Default;
   int baseCount_ = 0;
-  bool monochrome_ = false;
-  bool darkMode_ = false;
+  IconAppearance appearance_ = IconAppearance::ColorLight;
   bool updating_ = false;
   bool animating_ = false;
   int animationFrame_ = 0;

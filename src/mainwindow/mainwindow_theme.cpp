@@ -346,9 +346,34 @@ void MainWindow::updateTrayIconAppearance()
   const QPalette pal = qApp->palette();
   const bool paletteDark =
       pal.color(QPalette::Window).lightness() < pal.color(QPalette::WindowText).lightness();
-  const bool darkMode = (trayIconAppearance_ == 2) ||
-                        (trayIconAppearance_ == 0 && paletteDark);
-  trayIconController_->setIconAppearance(monochromeTrayIcon_, darkMode);
+
+  TrayIconController::IconAppearance appearance = TrayIconController::IconAppearance::ColorLight;
+  switch (trayIconStyle_) {
+  case 1: // Color (Light)
+    appearance = TrayIconController::IconAppearance::ColorLight;
+    break;
+  case 2: // Color (Dark)
+    appearance = TrayIconController::IconAppearance::ColorDark;
+    break;
+  case 3: // Monochrome (Automatic)
+    appearance = paletteDark ? TrayIconController::IconAppearance::MonochromeDark
+                             : TrayIconController::IconAppearance::MonochromeLight;
+    break;
+  case 4: // Monochrome (Light)
+    appearance = TrayIconController::IconAppearance::MonochromeLight;
+    break;
+  case 5: // Monochrome (Dark)
+    appearance = TrayIconController::IconAppearance::MonochromeDark;
+    break;
+  case 6: // Monochrome (Transparent)
+    appearance = TrayIconController::IconAppearance::MonochromeTransparent;
+    break;
+  default: // 0: Color (Automatic)
+    appearance = paletteDark ? TrayIconController::IconAppearance::ColorDark
+                             : TrayIconController::IconAppearance::ColorLight;
+    break;
+  }
+  trayIconController_->setIconAppearance(appearance);
 }
 
 void MainWindow::applyThemeColors(bool clearOverrides)

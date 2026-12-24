@@ -747,8 +747,7 @@ private:
   bool singleClickTray_;
   bool clearStatusNew_;
   bool emptyWorking_;
-  bool monochromeTrayIcon_ = false;
-  int trayIconAppearance_ = 0;
+  int trayIconStyle_ = 0;
   int behaviorIconTray_;
 
   int openingFeedAction_;

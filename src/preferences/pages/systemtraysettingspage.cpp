@@ -47,15 +47,16 @@ SystemTraySettingsPage::SystemTraySettingsPage(QWidget *parent,
       sub.radio(newCountTray_, OptionsDialog::tr("Show number of new articles"), QStringLiteral("tray badge counter"));
       sub.radio(unreadCountTray_, OptionsDialog::tr("Show number of unread articles"), QStringLiteral("tray badge counter"));
     });
-    grp.check(monochromeTrayIcon_, OptionsDialog::tr("Use monochrome icon"),
-              OptionsDialog::tr("Render the tray icon as a monochrome RSS glyph and watermarked counter instead of the colored icon"),
-              QStringLiteral("tray icon monochrome grayscale minimal plain"));
-    grp.comboRow(trayIconAppearance_, OptionsDialog::tr("Icon appearance:"),
-                 { OptionsDialog::tr("Automatic"),
-                   OptionsDialog::tr("Light"),
-                   OptionsDialog::tr("Dark") },
-                 QStringLiteral("tray icon appearance dark light theme panel color"),
-                 OptionsDialog::tr("Automatic follows the active application theme (or the system palette when using the Automatic theme). Choose Light or Dark to match your taskbar."));
+    grp.comboRow(trayIconStyle_, OptionsDialog::tr("Tray icon style:"),
+                 { OptionsDialog::tr("Color (Automatic)"),
+                   OptionsDialog::tr("Color (Light)"),
+                   OptionsDialog::tr("Color (Dark)"),
+                   OptionsDialog::tr("Monochrome (Automatic)"),
+                   OptionsDialog::tr("Monochrome (Light)"),
+                   OptionsDialog::tr("Monochrome (Dark)"),
+                   OptionsDialog::tr("Monochrome (Transparent)") },
+                 QStringLiteral("tray icon style appearance monochrome grayscale dark light transparent theme panel color"),
+                 OptionsDialog::tr("Automatic follows the active theme or system palette. Monochrome badges and Transparent mode remain visible on both light and dark panels."));
 #ifndef Q_OS_MAC
     grp.check(singleClickTray_, OptionsDialog::tr("Use a single click instead of a double click to show the window"),
               QString(), QStringLiteral("click open"));

@@ -165,7 +165,6 @@ const MainWindow::SettingBindings::BoolCheckSetting MainWindow::SettingBindings:
   { "singleClickTray",          &MainWindow::singleClickTray_,          false, OPT_PAGE_WIDGET(traySystemPage, singleClickTray_),       OptionsDialog::PageSystemTray },
   { "clearStatusNew",           &MainWindow::clearStatusNew_,           true,  OPT_PAGE_WIDGET(traySystemPage, clearStatusNew_),        OptionsDialog::PageSystemTray },
   { "emptyWorking",             &MainWindow::emptyWorking_,             true,  OPT_PAGE_WIDGET(traySystemPage, emptyWorking_),          OptionsDialog::PageSystemTray },
-  { "monochromeTrayIcon",       &MainWindow::monochromeTrayIcon_,       false, OPT_PAGE_WIDGET(traySystemPage, monochromeTrayIcon_),    OptionsDialog::PageSystemTray },
   { "autoLoadImages",           &MainWindow::autoLoadImages_,           true,  OPT_PAGE_WIDGET(browserPage, autoLoadImages_),           OptionsDialog::PageBrowser },
   { "askDownloadLocation",      &MainWindow::askDownloadLocation_,      true,  OPT_PAGE_WIDGET(browserPage, askDownloadLocation_),      OptionsDialog::PageBrowser },
   { "autoUpdatefeeds",          &MainWindow::updateFeedsEnable_,        true,  OPT_PAGE_WIDGET(feedsPage, updateFeedsEnable_),          OptionsDialog::PageFeeds },
@@ -230,7 +229,7 @@ const MainWindow::SettingBindings::IntSpinSetting MainWindow::SettingBindings::k
 };
 
 const MainWindow::SettingBindings::IntComboSetting MainWindow::SettingBindings::kIntCombo[] = {
-  { "trayIconAppearance",      &MainWindow::trayIconAppearance_,      0, OPT_PAGE_WIDGET(traySystemPage, trayIconAppearance_), 0, OptionsDialog::PageSystemTray },
+  { "trayIconStyle",           &MainWindow::trayIconStyle_,           0, OPT_PAGE_WIDGET(traySystemPage, trayIconStyle_), 0, OptionsDialog::PageSystemTray },
   { "autoUpdatefeedsInterval", &MainWindow::updateFeedsIntervalType_, 0, OPT_PAGE_WIDGET(feedsPage, updateIntervalType_), 1, OptionsDialog::PageFeeds },
   { "screenNotify",            &MainWindow::screenNotify_,            0, OPT_PAGE_WIDGET(notifierPage, screenNotify_),    1, OptionsDialog::PageNotifications },
   { "positionNotify",          &MainWindow::positionNotify_,          3, OPT_PAGE_WIDGET(notifierPage, positionNotify_),  0, OptionsDialog::PageNotifications },
@@ -294,7 +293,7 @@ void MainWindow::loadSettings()
     this->*(s.member) = settings.value(s.key, s.defaultValue).toInt();
   for (const auto &s : SettingBindings::kIntCombo)
     this->*(s.member) = settings.value(s.key, s.defaultValue).toInt();
-  trayIconAppearance_ = qBound(0, trayIconAppearance_, 2);
+  trayIconStyle_ = qBound(0, trayIconStyle_, 6);
   for (const auto &s : SettingBindings::kComboData)
     this->*(s.member) = settings.value(s.key, QString::fromLatin1(s.defaultValue)).toString();
 
