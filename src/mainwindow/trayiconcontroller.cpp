@@ -28,7 +28,7 @@ namespace {
 
 constexpr int kTrayIconSizes[] = {16, 22, 24, 32, 48, 64};
 constexpr qreal kReferenceTraySize = 24.0;
-constexpr int kSnakePathSegments = 48;
+constexpr int kSnakePathSegments = 96;
 
 qreal normalizePercent(qreal percent)
 {
@@ -165,6 +165,24 @@ QPixmap renderCountIconPixmap(int size, int count)
   return pixmap;
 }
 
+QPainterPath buildIconPerimeterPath(int size, qreal strokeWidth, QPointF *centerOut)
+{
+  // Hug the shared rounded-rectangle outer silhouette (~2% transparent padding,
+  // ~19.5% corner radius) of application-256 and the refreshed count badge.
+  const qreal artworkMargin = qreal(size) * qreal(0.02);
+  const qreal inset = qMax(artworkMargin, strokeWidth * qreal(0.5));
+  const QRectF borderRect(inset, inset,
+                          qreal(size) - inset * qreal(2.0),
+                          qreal(size) - inset * qreal(2.0));
+  if (centerOut) *centerOut = borderRect.center();
+  if (borderRect.width() <= qreal(0.0) || borderRect.height() <= qreal(0.0))
+    return QPainterPath();
+
+  const qreal baseRadius = qreal(size) * qreal(0.195);
+  const qreal cornerRadius = qMax(qreal(0.0), baseRadius - (inset - artworkMargin));
+  return buildClockwiseRoundedRectPath(borderRect, cornerRadius);
+}
+
 void paintFetchSnake(QPainter &painter, int size,
                      int frameIndex, int frameCount,
                      const TrayIconController::FetchIndicatorOptions &options)
@@ -173,16 +191,9 @@ void paintFetchSnake(QPainter &painter, int size,
   const qreal scaledWidth = options.strokeWidthPx * (qreal(size) / kReferenceTraySize);
   const qreal strokeWidth = qBound(qreal(1.0), scaledWidth, qreal(size) * qreal(0.25));
 
-  // Hug the shared rounded-rectangle outer silhouette (~2% transparent padding,
-  // ~19.5% corner radius) of application-256 and the refreshed count badge.
-  const qreal artworkMargin = qreal(size) * qreal(0.02);
-  const qreal inset = qMax(artworkMargin, strokeWidth * qreal(0.5));
-  const QRectF borderRect(inset, inset, qreal(size) - inset * qreal(2.0), qreal(size) - inset * qreal(2.0));
-  if (borderRect.width() <= qreal(0.0) || borderRect.height() <= qreal(0.0)) return;
-
-  const qreal baseRadius = qreal(size) * qreal(0.195);
-  const qreal cornerRadius = qMax(qreal(0.0), baseRadius - (inset - artworkMargin));
-  const QPainterPath perimeter = buildClockwiseRoundedRectPath(borderRect, cornerRadius);
+  QPointF center;
+  const QPainterPath perimeter = buildIconPerimeterPath(size, strokeWidth, &center);
+  if (perimeter.isEmpty()) return;
 
   const qreal stepFraction = qreal(frameIndex % frameCount) / qreal(frameCount);
   const qreal headPercent = options.clockwise
@@ -203,15 +214,18 @@ void paintFetchSnake(QPainter &painter, int size,
   }
   const QPointF headPoint = perimeter.pointAtPercent(snakePercentAt(qreal(1.0)));
 
-  const QPointF center = borderRect.center();
   const qreal headAngle = normalizeAngle(
       qRadiansToDegrees(std::atan2(center.y() - headPoint.y(), headPoint.x() - center.x())));
   const qreal tailAngle = normalizeAngle(
       qRadiansToDegrees(std::atan2(center.y() - tailPoint.y(), tailPoint.x() - center.x())));
 
   // QConicalGradient sweeps counter-clockwise from its start angle.
+  // Fade the tail to the body RGB with zero alpha so it dissolves cleanly into
+  // the underlying green icon pixels without dark premultiplied fringing.
+  const qreal headStop = qBound(qreal(0.0), options.headFraction, qreal(0.95));
   const qreal fadeFraction = qBound(qreal(0.0), options.tailFadeFraction, qreal(1.0));
-  QColor tailTipColor = options.tailColor;
+  const qreal fadeStart = qMax(headStop, qreal(1.0) - fadeFraction);
+  QColor tailTipColor = options.bodyColor;
   if (fadeFraction > qreal(0.0)) tailTipColor.setAlpha(0);
 
   const qreal startAngle = options.clockwise ? headAngle : tailAngle;
@@ -226,11 +240,16 @@ void paintFetchSnake(QPainter &painter, int size,
 
   QConicalGradient gradient(center, startAngle);
   gradient.setColorAt(0.0, startColor);
-  if (fadeFraction > qreal(0.0) && fadeFraction < qreal(1.0)) {
-    const qreal midFrac = options.clockwise
-        ? spanFrac * (qreal(1.0) - fadeFraction)
-        : spanFrac * fadeFraction;
-    gradient.setColorAt(midFrac, options.tailColor);
+  if (options.clockwise) {
+    if (headStop > qreal(0.0) && headStop < qreal(1.0))
+      gradient.setColorAt(spanFrac * headStop, options.bodyColor);
+    if (fadeStart > headStop && fadeStart < qreal(1.0))
+      gradient.setColorAt(spanFrac * fadeStart, options.bodyColor);
+  } else {
+    if (fadeStart > headStop && fadeStart < qreal(1.0))
+      gradient.setColorAt(spanFrac * (qreal(1.0) - fadeStart), options.bodyColor);
+    if (headStop > qreal(0.0) && headStop < qreal(1.0))
+      gradient.setColorAt(spanFrac * (qreal(1.0) - headStop), options.bodyColor);
   }
   gradient.setColorAt(spanFrac, endColor);
   gradient.setColorAt(spanFrac + capMargin, endColor);
@@ -239,6 +258,9 @@ void paintFetchSnake(QPainter &painter, int size,
 
   painter.save();
   painter.setRenderHint(QPainter::Antialiasing, true);
+  // Clip the stroke to the icon's anti-aliased alpha silhouette so it never
+  // bleeds outside the rounded corners onto the taskbar/panel.
+  painter.setCompositionMode(QPainter::CompositionMode_SourceAtop);
   painter.strokePath(
       snakePath,
       QPen(QBrush(gradient), strokeWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));

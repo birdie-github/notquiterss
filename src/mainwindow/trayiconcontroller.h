@@ -21,10 +21,11 @@ class TrayIconController : public QObject
 public:
   struct FetchIndicatorOptions {
     bool enabled = true;
-    QColor headColor = QColor(QStringLiteral("#34ebe8"));
-    QColor tailColor = QColor(QStringLiteral("#5f34eb"));
-    qreal lengthFraction = 0.32;
-    qreal tailFadeFraction = 0.35;
+    QColor headColor = QColor(Qt::white);
+    QColor bodyColor = QColor(QStringLiteral("#34ebe8"));
+    qreal lengthFraction = 0.65;
+    qreal headFraction = 0.14;
+    qreal tailFadeFraction = 0.64;
     qreal strokeWidthPx = 2.0;
     int revolutionMs = 4000;
     int frameCount = 32;
@@ -35,8 +36,9 @@ public:
     {
       return enabled == other.enabled &&
              headColor == other.headColor &&
-             tailColor == other.tailColor &&
+             bodyColor == other.bodyColor &&
              qFuzzyCompare(lengthFraction + 1.0, other.lengthFraction + 1.0) &&
+             qFuzzyCompare(headFraction + 1.0, other.headFraction + 1.0) &&
              qFuzzyCompare(tailFadeFraction + 1.0, other.tailFadeFraction + 1.0) &&
              qFuzzyCompare(strokeWidthPx + 1.0, other.strokeWidthPx + 1.0) &&
              revolutionMs == other.revolutionMs &&
