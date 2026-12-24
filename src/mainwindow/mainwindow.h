@@ -534,6 +534,7 @@ private:
   void refreshFeedSettings(const QList<int> &ids, bool columns, bool images, bool direction);
   bool bulkFeedSettingsConfirmed_ = false;
   void updateTrayToolTip();
+  void updateTrayIconAppearance();
   void setStatusCounts(int unreadCount, int allCount);
   void updateCurrentTabStatusCounts(int updatedFeedId = -1);
   void closeEvent(QCloseEvent *event);
@@ -746,6 +747,8 @@ private:
   bool singleClickTray_;
   bool clearStatusNew_;
   bool emptyWorking_;
+  bool monochromeTrayIcon_ = false;
+  int trayIconAppearance_ = 0;
   int behaviorIconTray_;
 
   int openingFeedAction_;

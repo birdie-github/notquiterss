@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "mainwindow.h"
+#include "trayiconcontroller.h"
 #include "preferences/applicationstyle.h"
 #include "app/mainapplication.h"
 #include "preferences/settings.h"
@@ -334,6 +335,20 @@ void MainWindow::refreshApplicationAppearance()
     NewsTabWidget *tab = qobject_cast<NewsTabWidget*>(stackedWidget_->widget(i));
     if (tab) tab->refreshAppearance(true);
   }
+
+  updateTrayIconAppearance();
+}
+
+void MainWindow::updateTrayIconAppearance()
+{
+  if (!trayIconController_) return;
+
+  const QPalette pal = qApp->palette();
+  const bool paletteDark =
+      pal.color(QPalette::Window).lightness() < pal.color(QPalette::WindowText).lightness();
+  const bool darkMode = (trayIconAppearance_ == 2) ||
+                        (trayIconAppearance_ == 0 && paletteDark);
+  trayIconController_->setIconAppearance(monochromeTrayIcon_, darkMode);
 }
 
 void MainWindow::applyThemeColors(bool clearOverrides)

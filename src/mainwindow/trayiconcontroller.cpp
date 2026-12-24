@@ -8,6 +8,7 @@
 #include <QFontMetricsF>
 #include <QGuiApplication>
 #include <QIcon>
+#include <QImage>
 #include <QLinearGradient>
 #include <QMenu>
 #include <QPainter>
@@ -69,7 +70,173 @@ QPainterPath buildClockwiseRoundedRectPath(const QRectF &rect, qreal radius)
   return path;
 }
 
-QPixmap renderCountIconPixmap(int size, int count)
+QPixmap darkenAppIconPixmap(const QPixmap &source)
+{
+  if (source.isNull()) return source;
+
+  QImage image = source.toImage().convertToFormat(QImage::Format_ARGB32);
+  const int height = image.height();
+  const int width = image.width();
+  for (int y = 0; y < height; ++y) {
+    QRgb *line = reinterpret_cast<QRgb *>(image.scanLine(y));
+    for (int x = 0; x < width; ++x) {
+      const QRgb px = line[x];
+      const int alpha = qAlpha(px);
+      if (alpha == 0) continue;
+
+      const qreal r = qreal(qRed(px)) / qreal(255.0);
+      const qreal g = qreal(qGreen(px)) / qreal(255.0);
+      const qreal b = qreal(qBlue(px)) / qreal(255.0);
+      // Darken green-dominant background pixels smoothly while keeping the
+      // white RSS arcs and gold star crisp.
+      const qreal greenMask = qBound(qreal(0.0), (g - qMax(r, b)) / qreal(0.09), qreal(1.0));
+      const qreal nr = r * (qreal(1.0) - greenMask * qreal(0.48)) * qreal(0.95);
+      const qreal ng = g * (qreal(1.0) - greenMask * qreal(0.40)) * qreal(0.95);
+      const qreal nb = b * (qreal(1.0) - greenMask * qreal(0.34)) * qreal(0.95);
+      line[x] = qRgba(qBound(0, qRound(nr * qreal(255.0)), 255),
+                      qBound(0, qRound(ng * qreal(255.0)), 255),
+                      qBound(0, qRound(nb * qreal(255.0)), 255),
+                      alpha);
+    }
+  }
+  return QPixmap::fromImage(image);
+}
+
+QColor monochromeInkColor(bool darkMode)
+{
+  return darkMode ? QColor(0xea, 0xed, 0xf0) : QColor(0x24, 0x26, 0x29);
+}
+
+void drawMonochromeRssGlyph(QPainter &painter, const QRectF &bounds, const QColor &color)
+{
+  const qreal w = qMin(bounds.width(), bounds.height());
+  if (w <= qreal(0.0)) return;
+
+  const qreal ox = bounds.left();
+  const qreal oy = bounds.bottom();
+  const qreal lw = qMax(qreal(1.3), w * qreal(0.165));
+  const qreal dotR = w * qreal(0.145);
+
+  painter.save();
+  painter.setRenderHint(QPainter::Antialiasing, true);
+  painter.setPen(Qt::NoPen);
+  painter.setBrush(color);
+  painter.drawEllipse(QPointF(ox + dotR, oy - dotR), dotR, dotR);
+
+  const QPointF arcOrigin(ox + lw * qreal(0.45), oy - lw * qreal(0.45));
+  painter.setBrush(Qt::NoBrush);
+  painter.setPen(QPen(color, lw, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+  static constexpr qreal kArcRadii[] = {qreal(0.50), qreal(0.86)};
+  for (qreal radiusFrac : kArcRadii) {
+    const qreal radius = w * radiusFrac;
+    painter.drawArc(QRectF(arcOrigin.x() - radius, arcOrigin.y() - radius,
+                           radius * qreal(2.0), radius * qreal(2.0)),
+                    0, 90 * 16);
+  }
+  painter.restore();
+}
+
+QFont fitCountFont(int size, const QString &text, qreal maxWidth, qreal maxHeight, QRectF *inkOut)
+{
+  QFont font = QGuiApplication::font();
+  font.setBold(true);
+  font.setItalic(false);
+  font.setStyleStrategy(QFont::PreferAntialias);
+
+  const qreal initialScale = (text.size() == 1)
+      ? qreal(0.70)
+      : (text.size() == 2 ? qreal(0.62) : qreal(0.46));
+  int pixelSize = qMax(6, qRound(qreal(size) * initialScale));
+
+  font.setPixelSize(pixelSize);
+  QFontMetricsF fm(font);
+  QRectF ink = fm.tightBoundingRect(text);
+  while (pixelSize > 6 &&
+         (qMax(fm.horizontalAdvance(text), ink.width()) > maxWidth ||
+          ink.height() > maxHeight)) {
+    --pixelSize;
+    font.setPixelSize(pixelSize);
+    fm = QFontMetricsF(font);
+    ink = fm.tightBoundingRect(text);
+  }
+
+  if (inkOut) *inkOut = ink;
+  return font;
+}
+
+QPixmap renderMonochromeRssPixmap(int size, bool darkMode, bool showNewDot)
+{
+  QPixmap pixmap(size, size);
+  pixmap.fill(Qt::transparent);
+
+  QPainter painter(&pixmap);
+  painter.setRenderHint(QPainter::Antialiasing, true);
+
+  const QColor ink = monochromeInkColor(darkMode);
+  const qreal pad = qreal(size) * qreal(0.16);
+  const QRectF glyphRect(pad, pad, qreal(size) - pad * qreal(2.0), qreal(size) - pad * qreal(2.0));
+  drawMonochromeRssGlyph(painter, glyphRect, ink);
+
+  if (showNewDot) {
+    const qreal dotR = qMax(qreal(1.8), qreal(size) * qreal(0.13));
+    const QPointF dotCenter(qreal(size) - pad - dotR * qreal(0.65), pad + dotR * qreal(0.65));
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(ink);
+    painter.drawEllipse(dotCenter, dotR, dotR);
+  }
+
+  return pixmap;
+}
+
+QPixmap renderMonochromeCountPixmap(int size, int count, bool darkMode)
+{
+  QPixmap pixmap(size, size);
+  pixmap.fill(Qt::transparent);
+
+  QPainter painter(&pixmap);
+  painter.setRenderHint(QPainter::Antialiasing, true);
+  painter.setRenderHint(QPainter::TextAntialiasing, true);
+
+  const QColor ink = monochromeInkColor(darkMode);
+  QColor watermark = ink;
+  watermark.setAlpha(87);
+  const qreal pad = qreal(size) * qreal(0.10);
+  const QRectF glyphRect(pad, pad, qreal(size) - pad * qreal(2.0), qreal(size) - pad * qreal(2.0));
+  drawMonochromeRssGlyph(painter, glyphRect, watermark);
+
+  const QString countText = (count < 1000) ? QString::number(count) : QStringLiteral("#");
+  const QRectF fullRect(0, 0, size, size);
+  QRectF inkRect;
+  const QFont font = fitCountFont(size, countText,
+                                  qreal(size) * qreal(0.84),
+                                  qreal(size) * qreal(0.70),
+                                  &inkRect);
+
+  painter.setFont(font);
+  if (!inkRect.isEmpty()) {
+    const QPointF origin = fullRect.center() - inkRect.center();
+    // Knock out a thin transparent halo from the RSS watermark behind the digits
+    // so counts stay sharp at 16-24 px while preserving the RSS silhouette.
+    QPainterPath textPath;
+    textPath.addText(origin, font, countText);
+    const qreal haloWidth = qMax(qreal(1.6), qreal(size) * qreal(0.10));
+    painter.save();
+    painter.setCompositionMode(QPainter::CompositionMode_Clear);
+    painter.strokePath(textPath, QPen(Qt::black, haloWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    painter.fillPath(textPath, Qt::black);
+    painter.restore();
+
+    painter.setPen(ink);
+    painter.drawText(origin, countText);
+  } else {
+    painter.setPen(ink);
+    painter.drawText(fullRect, Qt::AlignCenter, countText);
+  }
+
+  return pixmap;
+}
+
+QPixmap renderCountIconPixmap(int size, int count, bool darkMode)
 {
   QPixmap pixmap(size, size);
   pixmap.fill(Qt::transparent);
@@ -88,11 +255,17 @@ QPixmap renderCountIconPixmap(int size, int count)
 
   QLinearGradient rimGradient(qreal(85.0) * k, qreal(35.0) * k,
                               qreal(1030.0) * k, qreal(1065.0) * k);
-  rimGradient.setColorAt(0.00, QColor(0x9c, 0xff, 0x4d));
-  rimGradient.setColorAt(0.18, QColor(0x54, 0xeb, 0x36));
-  rimGradient.setColorAt(0.55, QColor(0x05, 0xbc, 0x3b));
-  rimGradient.setColorAt(0.82, QColor(0x00, 0x9b, 0x43));
-  rimGradient.setColorAt(1.00, QColor(0x00, 0x7a, 0x40));
+  if (darkMode) {
+    rimGradient.setColorAt(0.00, QColor(0x4e, 0x9e, 0x35));
+    rimGradient.setColorAt(0.55, QColor(0x05, 0x72, 0x2b));
+    rimGradient.setColorAt(1.00, QColor(0x00, 0x4a, 0x2b));
+  } else {
+    rimGradient.setColorAt(0.00, QColor(0x9c, 0xff, 0x4d));
+    rimGradient.setColorAt(0.18, QColor(0x54, 0xeb, 0x36));
+    rimGradient.setColorAt(0.55, QColor(0x05, 0xbc, 0x3b));
+    rimGradient.setColorAt(0.82, QColor(0x00, 0x9b, 0x43));
+    rimGradient.setColorAt(1.00, QColor(0x00, 0x7a, 0x40));
+  }
   painter.setBrush(rimGradient);
   painter.drawRoundedRect(rimRect, rimRadius, rimRadius);
 
@@ -102,63 +275,58 @@ QPixmap renderCountIconPixmap(int size, int count)
 
   QLinearGradient bgGradient(qreal(80.0) * k, qreal(65.0) * k,
                              qreal(1015.0) * k, qreal(1020.0) * k);
-  bgGradient.setColorAt(0.00, QColor(0x79, 0xf4, 0x3f));
-  bgGradient.setColorAt(0.24, QColor(0x35, 0xdf, 0x42));
-  bgGradient.setColorAt(0.53, QColor(0x08, 0xc9, 0x43));
-  bgGradient.setColorAt(0.80, QColor(0x00, 0xa1, 0x4d));
-  bgGradient.setColorAt(1.00, QColor(0x00, 0x82, 0x4f));
+  if (darkMode) {
+    bgGradient.setColorAt(0.00, QColor(0x3d, 0x96, 0x2b));
+    bgGradient.setColorAt(0.45, QColor(0x07, 0x79, 0x2f));
+    bgGradient.setColorAt(1.00, QColor(0x00, 0x4e, 0x34));
+  } else {
+    bgGradient.setColorAt(0.00, QColor(0x79, 0xf4, 0x3f));
+    bgGradient.setColorAt(0.24, QColor(0x35, 0xdf, 0x42));
+    bgGradient.setColorAt(0.53, QColor(0x08, 0xc9, 0x43));
+    bgGradient.setColorAt(0.80, QColor(0x00, 0xa1, 0x4d));
+    bgGradient.setColorAt(1.00, QColor(0x00, 0x82, 0x4f));
+  }
   painter.setBrush(bgGradient);
   painter.drawRoundedRect(bodyRect, bodyRadius, bodyRadius);
 
   // Subtle top-left specular glow toned down so white digits retain contrast.
   QRadialGradient glowGradient(qreal(260.0) * k, qreal(180.0) * k, qreal(700.0) * k);
-  glowGradient.setColorAt(0.00, QColor(0xe4, 0xff, 0xc4, 107));
-  glowGradient.setColorAt(0.28, QColor(0xb8, 0xff, 0x91, 56));
-  glowGradient.setColorAt(0.65, QColor(0x1a, 0xbe, 0x63, 10));
-  glowGradient.setColorAt(1.00, QColor(0x00, 0x8c, 0x55, 0));
+  if (darkMode) {
+    glowGradient.setColorAt(0.00, QColor(0xa6, 0xe6, 0x90, 42));
+    glowGradient.setColorAt(0.45, QColor(0x1a, 0x8c, 0x4b, 14));
+    glowGradient.setColorAt(1.00, QColor(0x00, 0x5c, 0x3a, 0));
+  } else {
+    glowGradient.setColorAt(0.00, QColor(0xe4, 0xff, 0xc4, 107));
+    glowGradient.setColorAt(0.28, QColor(0xb8, 0xff, 0x91, 56));
+    glowGradient.setColorAt(0.65, QColor(0x1a, 0xbe, 0x63, 10));
+    glowGradient.setColorAt(1.00, QColor(0x00, 0x8c, 0x55, 0));
+  }
   painter.setBrush(glowGradient);
   painter.drawRoundedRect(bodyRect, bodyRadius, bodyRadius);
 
   const QString countText = (count < 1000) ? QString::number(count) : QStringLiteral("#");
-
-  QFont font = QGuiApplication::font();
-  font.setBold(true);
-  font.setItalic(false);
-  font.setStyleStrategy(QFont::PreferAntialias);
-
-  const qreal initialScale = (countText.size() == 1)
-      ? qreal(0.70)
-      : (countText.size() == 2 ? qreal(0.62) : qreal(0.46));
-  int pixelSize = qMax(6, qRound(qreal(size) * initialScale));
-  const qreal maxTextWidth = bodyRect.width() * qreal(0.84);
-  const qreal maxTextHeight = bodyRect.height() * qreal(0.76);
-
-  font.setPixelSize(pixelSize);
-  QFontMetricsF fm(font);
-  QRectF ink = fm.tightBoundingRect(countText);
-  while (pixelSize > 6 &&
-         (qMax(fm.horizontalAdvance(countText), ink.width()) > maxTextWidth ||
-          ink.height() > maxTextHeight)) {
-    --pixelSize;
-    font.setPixelSize(pixelSize);
-    fm = QFontMetricsF(font);
-    ink = fm.tightBoundingRect(countText);
-  }
+  QRectF ink;
+  const QFont font = fitCountFont(size, countText,
+                                  bodyRect.width() * qreal(0.84),
+                                  bodyRect.height() * qreal(0.76),
+                                  &ink);
 
   painter.setFont(font);
   const qreal shadowOffsetY = qMax(qreal(0.5), qreal(size) * qreal(3.0 / 128.0));
-  const QColor shadowColor(0x00, 0x4b, 0x2c, 120);
+  const QColor shadowColor = darkMode ? QColor(0x00, 0x2e, 0x1a, 140)
+                                      : QColor(0x00, 0x4b, 0x2c, 120);
+  const QColor textColor = darkMode ? QColor(0xf2, 0xf7, 0xf5) : QColor(Qt::white);
 
   if (!ink.isEmpty()) {
     const QPointF origin = bodyRect.center() - ink.center();
     painter.setPen(shadowColor);
     painter.drawText(origin + QPointF(qreal(0.0), shadowOffsetY), countText);
-    painter.setPen(Qt::white);
+    painter.setPen(textColor);
     painter.drawText(origin, countText);
   } else {
     painter.setPen(shadowColor);
     painter.drawText(bodyRect.translated(qreal(0.0), shadowOffsetY), Qt::AlignCenter, countText);
-    painter.setPen(Qt::white);
+    painter.setPen(textColor);
     painter.drawText(bodyRect, Qt::AlignCenter, countText);
   }
 
@@ -185,7 +353,8 @@ QPainterPath buildIconPerimeterPath(int size, qreal strokeWidth, QPointF *center
 
 void paintFetchSnake(QPainter &painter, int size,
                      int frameIndex, int frameCount,
-                     const TrayIconController::FetchIndicatorOptions &options)
+                     const TrayIconController::FetchIndicatorOptions &options,
+                     bool clipToAlpha)
 {
   const qreal length = qBound(qreal(0.05), options.lengthFraction, qreal(0.90));
   const qreal scaledWidth = options.strokeWidthPx * (qreal(size) / kReferenceTraySize);
@@ -221,7 +390,7 @@ void paintFetchSnake(QPainter &painter, int size,
 
   // QConicalGradient sweeps counter-clockwise from its start angle.
   // Fade the tail to the body RGB with zero alpha so it dissolves cleanly into
-  // the underlying green icon pixels without dark premultiplied fringing.
+  // the underlying pixels without dark premultiplied fringing.
   const qreal headStop = qBound(qreal(0.0), options.headFraction, qreal(0.95));
   const qreal fadeFraction = qBound(qreal(0.0), options.tailFadeFraction, qreal(1.0));
   const qreal fadeStart = qMax(headStop, qreal(1.0) - fadeFraction);
@@ -258,9 +427,11 @@ void paintFetchSnake(QPainter &painter, int size,
 
   painter.save();
   painter.setRenderHint(QPainter::Antialiasing, true);
-  // Clip the stroke to the icon's anti-aliased alpha silhouette so it never
-  // bleeds outside the rounded corners onto the taskbar/panel.
-  painter.setCompositionMode(QPainter::CompositionMode_SourceAtop);
+  // Clip colored icons to their anti-aliased alpha silhouette so the stroke
+  // never bleeds onto the taskbar; monochrome icons have transparent backgrounds
+  // so they paint the chasing arc with normal SourceOver.
+  painter.setCompositionMode(clipToAlpha ? QPainter::CompositionMode_SourceAtop
+                                         : QPainter::CompositionMode_SourceOver);
   painter.strokePath(
       snakePath,
       QPen(QBrush(gradient), strokeWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
@@ -356,6 +527,17 @@ void TrayIconController::setUpdating(bool updating)
   syncAnimationState();
 }
 
+void TrayIconController::setIconAppearance(bool monochrome, bool darkMode)
+{
+  if (monochrome_ == monochrome && darkMode_ == darkMode)
+    return;
+
+  monochrome_ = monochrome;
+  darkMode_ = darkMode;
+  rebuildBaseIcon();
+  applyCurrentIcon();
+}
+
 TrayIconController::FetchIndicatorOptions TrayIconController::fetchIndicatorOptions() const
 {
   return fetchOptions_;
@@ -392,20 +574,44 @@ void TrayIconController::rebuildBaseIcon()
   scaledBasePixmaps_.clear();
   animatedFrames_.clear();
 
-  switch (baseMode_) {
-  case BaseIconMode::Default:
-    cachedBasePixmap_ = QPixmap(QStringLiteral(":/icons/application-256"));
-    cachedBaseIcon_ = QIcon(QStringLiteral(":/icons/application-256"));
+  if (monochrome_) {
+    cachedBasePixmap_ = QPixmap();
+    QIcon icon;
+    const int sizeCount = static_cast<int>(sizeof(kTrayIconSizes) / sizeof(kTrayIconSizes[0]));
+    scaledBasePixmaps_.reserve(sizeCount);
+    auto renderForSize = [this](int size) {
+      if (baseMode_ == BaseIconMode::Count)
+        return renderMonochromeCountPixmap(size, baseCount_, darkMode_);
+      return renderMonochromeRssPixmap(size, darkMode_, baseMode_ == BaseIconMode::NewNews);
+    };
+    for (int size : kTrayIconSizes) {
+      const QPixmap pixmap = renderForSize(size);
+      scaledBasePixmaps_.append(pixmap);
+      icon.addPixmap(pixmap);
+    }
+    icon.addPixmap(renderForSize(128));
+    cachedBaseIcon_ = icon;
     return;
+  }
+
+  switch (baseMode_) {
+  case BaseIconMode::Default: {
+    QPixmap base(QStringLiteral(":/icons/application-256"));
+    if (darkMode_) base = darkenAppIconPixmap(base);
+    cachedBasePixmap_ = base;
+    cachedBaseIcon_ = darkMode_ ? QIcon(base) : QIcon(QStringLiteral(":/icons/application-256"));
+    return;
+  }
 
   case BaseIconMode::NewNews: {
     // Derive the notification state from the current application artwork.
     QPixmap icon(QStringLiteral(":/icons/application-256"));
+    if (darkMode_) icon = darkenAppIconPixmap(icon);
     {
       QPainter painter(&icon);
       painter.setRenderHint(QPainter::Antialiasing);
       const qreal size = icon.width();
-      painter.setPen(QPen(QColor("#FFFFFF"), size / 64));
+      painter.setPen(QPen(darkMode_ ? QColor("#E0E0E0") : QColor("#FFFFFF"), size / 64));
       painter.setBrush(QColor("#B84DDB"));
       painter.drawEllipse(QRectF(size / 64, size * 0.61,
                                  size * 0.375, size * 0.375));
@@ -421,11 +627,11 @@ void TrayIconController::rebuildBaseIcon()
     const int sizeCount = static_cast<int>(sizeof(kTrayIconSizes) / sizeof(kTrayIconSizes[0]));
     scaledBasePixmaps_.reserve(sizeCount);
     for (int size : kTrayIconSizes) {
-      const QPixmap pixmap = renderCountIconPixmap(size, baseCount_);
+      const QPixmap pixmap = renderCountIconPixmap(size, baseCount_, darkMode_);
       scaledBasePixmaps_.append(pixmap);
       icon.addPixmap(pixmap);
     }
-    icon.addPixmap(renderCountIconPixmap(128, baseCount_));
+    icon.addPixmap(renderCountIconPixmap(128, baseCount_, darkMode_));
     cachedBaseIcon_ = icon;
     return;
   }
@@ -520,6 +726,17 @@ QIcon TrayIconController::buildAnimatedFrameIcon(int frameIndex)
   ensureScaledBasePixmaps();
   if (scaledBasePixmaps_.isEmpty()) return cachedBaseIcon_;
 
+  FetchIndicatorOptions effectiveOptions = fetchOptions_;
+  if (monochrome_) {
+    if (darkMode_) {
+      effectiveOptions.headColor = QColor(Qt::white);
+      effectiveOptions.bodyColor = QColor(210, 215, 220, 220);
+    } else {
+      effectiveOptions.headColor = QColor(25, 28, 32);
+      effectiveOptions.bodyColor = QColor(70, 75, 82, 220);
+    }
+  }
+
   const int frames = effectiveFrameCount();
   QIcon frameIcon;
   int idx = 0;
@@ -527,7 +744,7 @@ QIcon TrayIconController::buildAnimatedFrameIcon(int frameIndex)
     QPixmap pixmap = scaledBasePixmaps_[idx++];
     {
       QPainter painter(&pixmap);
-      paintFetchSnake(painter, size, frameIndex, frames, fetchOptions_);
+      paintFetchSnake(painter, size, frameIndex, frames, effectiveOptions, !monochrome_);
     }
     frameIcon.addPixmap(pixmap);
   }

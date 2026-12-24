@@ -6,6 +6,7 @@
 #include <QVector>
 
 class QCheckBox;
+class QComboBox;
 class QGroupBox;
 class QRadioButton;
 struct OptionSearchEntry;
@@ -28,6 +29,8 @@ public:
   QCheckBox *startingTray_ = nullptr;
   QCheckBox *minimizingTray_ = nullptr;
   QCheckBox *closingTray_ = nullptr;
+  QCheckBox *monochromeTrayIcon_ = nullptr;
+  QComboBox *trayIconAppearance_ = nullptr;
   QCheckBox *singleClickTray_ = nullptr;
   QCheckBox *clearStatusNew_ = nullptr;
   QCheckBox *emptyWorking_ = nullptr;

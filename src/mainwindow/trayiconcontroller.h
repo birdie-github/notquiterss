@@ -69,6 +69,7 @@ public:
   void showCountIcon(int count);
 
   void setUpdating(bool updating);
+  void setIconAppearance(bool monochrome, bool darkMode);
   FetchIndicatorOptions fetchIndicatorOptions() const;
   void setFetchIndicatorOptions(const FetchIndicatorOptions &options);
 
@@ -98,6 +99,8 @@ private:
   FetchIndicatorOptions fetchOptions_;
   BaseIconMode baseMode_ = BaseIconMode::Default;
   int baseCount_ = 0;
+  bool monochrome_ = false;
+  bool darkMode_ = false;
   bool updating_ = false;
   bool animating_ = false;
   int animationFrame_ = 0;
