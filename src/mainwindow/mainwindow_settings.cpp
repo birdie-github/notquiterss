@@ -293,7 +293,7 @@ void MainWindow::loadSettings()
     this->*(s.member) = settings.value(s.key, s.defaultValue).toInt();
   for (const auto &s : SettingBindings::kIntCombo)
     this->*(s.member) = settings.value(s.key, s.defaultValue).toInt();
-  trayIconStyle_ = qBound(0, trayIconStyle_, 6);
+  trayIconStyle_ = qBound(0, trayIconStyle_, 7);
   for (const auto &s : SettingBindings::kComboData)
     this->*(s.member) = settings.value(s.key, QString::fromLatin1(s.defaultValue)).toString();
 

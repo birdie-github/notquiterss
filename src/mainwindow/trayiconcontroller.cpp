@@ -416,11 +416,52 @@ QPixmap renderCountIconPixmap(int size, int count, bool darkMode)
   return pixmap;
 }
 
-QPainterPath buildIconPerimeterPath(int size, qreal strokeWidth, QPointF *centerOut)
+QPixmap renderClassicCountIconPixmap(int count)
 {
-  // Hug the shared rounded-rectangle outer silhouette (~2% transparent padding,
-  // ~19.5% corner radius) of application-256 and the refreshed count badge.
-  const qreal artworkMargin = qreal(size) * qreal(0.02);
+  QString countText;
+  QFont font(QStringLiteral("Consolas"));
+  if (count > 99) {
+    font.setBold(false);
+    if (count < 1000) {
+      font.setPixelSize(60);
+      countText = QString::number(count);
+    } else {
+      font.setPixelSize(86);
+      countText = QStringLiteral("#");
+    }
+  } else {
+    font.setBold(true);
+    font.setPixelSize(90);
+    countText = QString::number(count);
+  }
+
+  QPixmap icon(128, 128);
+  icon.fill(Qt::transparent);
+  {
+    QPainter painter(&icon);
+    painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
+    painter.setRenderHint(QPainter::TextAntialiasing, true);
+    const QRect rectangle(0, 0, 128, 128);
+    QLinearGradient gradient(rectangle.bottomLeft(), rectangle.topLeft());
+    const QColor color(QStringLiteral("#117C04"));
+    gradient.setColorAt(0, color.lighter());
+    gradient.setColorAt(0.5, color);
+    gradient.setColorAt(1, color.lighter());
+    painter.setBrush(gradient);
+    painter.drawRoundedRect(rectangle, 20, 20);
+    painter.setFont(font);
+    painter.setPen(QColor(QStringLiteral("#FFFFFF")));
+    painter.drawText(rectangle, Qt::AlignVCenter | Qt::AlignHCenter, countText);
+  }
+  return icon;
+}
+
+QPainterPath buildIconPerimeterPath(int size, qreal strokeWidth,
+                                    bool classicCountShape, QPointF *centerOut)
+{
+  // Hug either the classic 128x128 count badge (0% padding, 20/128 radius)
+  // or the shared rounded-rectangle silhouette (~2% padding, ~19.5% radius).
+  const qreal artworkMargin = classicCountShape ? qreal(0.0) : qreal(size) * qreal(0.02);
   const qreal inset = qMax(artworkMargin, strokeWidth * qreal(0.5));
   const QRectF borderRect(inset, inset,
                           qreal(size) - inset * qreal(2.0),
@@ -429,7 +470,8 @@ QPainterPath buildIconPerimeterPath(int size, qreal strokeWidth, QPointF *center
   if (borderRect.width() <= qreal(0.0) || borderRect.height() <= qreal(0.0))
     return QPainterPath();
 
-  const qreal baseRadius = qreal(size) * qreal(0.195);
+  const qreal baseRadius = classicCountShape ? qreal(size) * qreal(20.0 / 128.0)
+                                             : qreal(size) * qreal(0.195);
   const qreal cornerRadius = qMax(qreal(0.0), baseRadius - (inset - artworkMargin));
   return buildClockwiseRoundedRectPath(borderRect, cornerRadius);
 }
@@ -469,7 +511,7 @@ QConicalGradient buildSnakeGradient(const QPointF &center, qreal startAngle,
 void paintFetchSnake(QPainter &painter, int size,
                      int frameIndex, int frameCount,
                      const TrayIconController::FetchIndicatorOptions &options,
-                     bool clipToAlpha, bool drawDarkHalo)
+                     bool clipToAlpha, bool drawDarkHalo, bool classicCountShape)
 {
   const qreal length = qBound(qreal(0.05), options.lengthFraction, qreal(0.90));
   const qreal scaledWidth = options.strokeWidthPx * (qreal(size) / kReferenceTraySize);
@@ -477,7 +519,8 @@ void paintFetchSnake(QPainter &painter, int size,
   const qreal haloExtra = drawDarkHalo ? qMax(qreal(1.2), qreal(size) * qreal(0.06)) : qreal(0.0);
 
   QPointF center;
-  const QPainterPath perimeter = buildIconPerimeterPath(size, strokeWidth + haloExtra, &center);
+  const QPainterPath perimeter =
+      buildIconPerimeterPath(size, strokeWidth + haloExtra, classicCountShape, &center);
   if (perimeter.isEmpty()) return;
 
   const qreal stepFraction = qreal(frameIndex % frameCount) / qreal(frameCount);
@@ -737,6 +780,11 @@ void TrayIconController::rebuildBaseIcon()
   }
 
   case BaseIconMode::Count: {
+    if (appearance_ == IconAppearance::Classic) {
+      cachedBasePixmap_ = renderClassicCountIconPixmap(baseCount_);
+      cachedBaseIcon_ = QIcon(cachedBasePixmap_);
+      return;
+    }
     cachedBasePixmap_ = QPixmap();
     QIcon icon;
     const int sizeCount = static_cast<int>(sizeof(kTrayIconSizes) / sizeof(kTrayIconSizes[0]));
@@ -848,6 +896,7 @@ QIcon TrayIconController::buildAnimatedFrameIcon(int frameIndex)
   switch (appearance_) {
   case IconAppearance::ColorLight:
   case IconAppearance::ColorDark:
+  case IconAppearance::Classic:
     break;
   case IconAppearance::MonochromeDark:
     effectiveOptions.headColor = QColor(Qt::white);
@@ -866,13 +915,16 @@ QIcon TrayIconController::buildAnimatedFrameIcon(int frameIndex)
   }
 
   const int frames = effectiveFrameCount();
+  const bool classicCountShape =
+      (appearance_ == IconAppearance::Classic && baseMode_ == BaseIconMode::Count);
   QIcon frameIcon;
   int idx = 0;
   for (int size : kTrayIconSizes) {
     QPixmap pixmap = scaledBasePixmaps_[idx++];
     {
       QPainter painter(&pixmap);
-      paintFetchSnake(painter, size, frameIndex, frames, effectiveOptions, clipToAlpha, drawDarkHalo);
+      paintFetchSnake(painter, size, frameIndex, frames, effectiveOptions,
+                      clipToAlpha, drawDarkHalo, classicCountShape);
     }
     frameIcon.addPixmap(pixmap);
   }

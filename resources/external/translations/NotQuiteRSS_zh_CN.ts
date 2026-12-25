@@ -4698,6 +4698,11 @@ The default minimum of TLS 1.2 already allows TLS 1.3 and newer versions when av
         <source>Automatic follows the active theme or system palette. Monochrome badges and Transparent mode remain visible on both light and dark panels.</source>
         <translation>自动模式会跟随当前主题或系统配色。单色徽章和透明模式在浅色和深色面板上均清晰可见。</translation>
     </message>
+    <message>
+        <source>Classic</source>
+        <comment>Tray icon style</comment>
+        <translation>经典</translation>
+    </message>
 </context>
 <context>
     <name>ParseObject</name>

@@ -54,8 +54,9 @@ SystemTraySettingsPage::SystemTraySettingsPage(QWidget *parent,
                    OptionsDialog::tr("Monochrome (Automatic)"),
                    OptionsDialog::tr("Monochrome (Light)"),
                    OptionsDialog::tr("Monochrome (Dark)"),
-                   OptionsDialog::tr("Monochrome (Transparent)") },
-                 QStringLiteral("tray icon style appearance monochrome grayscale dark light transparent theme panel color"),
+                   OptionsDialog::tr("Monochrome (Transparent)"),
+                   OptionsDialog::tr("Classic", "Tray icon style") },
+                 QStringLiteral("tray icon style appearance monochrome grayscale dark light transparent classic theme panel color"),
                  OptionsDialog::tr("Automatic follows the active theme or system palette. Monochrome badges and Transparent mode remain visible on both light and dark panels."));
 #ifndef Q_OS_MAC
     grp.check(singleClickTray_, OptionsDialog::tr("Use a single click instead of a double click to show the window"),

@@ -368,6 +368,9 @@ void MainWindow::updateTrayIconAppearance()
   case 6: // Monochrome (Transparent)
     appearance = TrayIconController::IconAppearance::MonochromeTransparent;
     break;
+  case 7: // Classic
+    appearance = TrayIconController::IconAppearance::Classic;
+    break;
   default: // 0: Color (Automatic)
     appearance = paletteDark ? TrayIconController::IconAppearance::ColorDark
                              : TrayIconController::IconAppearance::ColorLight;

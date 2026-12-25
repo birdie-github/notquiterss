@@ -24,7 +24,8 @@ public:
     ColorDark,
     MonochromeLight,
     MonochromeDark,
-    MonochromeTransparent
+    MonochromeTransparent,
+    Classic
   };
 
   struct FetchIndicatorOptions {
