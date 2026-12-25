@@ -1,3 +1,14 @@
+Version 0.95.16 beta (2026-12-25)
+### New features and improvements
+* Added a **Tray icon style** selector in **Options → System Tray** with **Color** (*Automatic*, *Light*, *Dark*) and **Monochrome** (*Automatic*, *Light*, *Dark*, *Transparent*) variants so the system tray icon stays readable on light, mid-grey, and dark panels.
+* Added an animated perimeter indicator on the system tray icon while feeds are being fetched, and refreshed the numeric unread/new count tray icon to match the redesigned application artwork across tray sizes.
+* Added a dedicated icon for **Delete All Articles**, making the action available in **Customize Toolbar** as well as showing its icon in the **News** menu, article context menu, and **Options → Shortcuts**.
+* Added a dedicated, theme-friendly icon for **Stop Updating Feeds** instead of reusing the generic close (`×`) icon.
+* Localized application theme names in **View → Application Theme** and **Options → Appearance** from `Name[locale]` QSS metadata, with locale fallback and support for external themes.
+
+### Bug fixes
+* Fixed incoming new-article popups and notification sounds splitting across fast and slow feeds during a refresh: eligible arrivals are now delivered as one batch once the feed update finishes (including sound-only alerts), deferred while an existing popup is open, skipped if empty, and played immediately rather than waiting behind a previous audio clip.
+
 Version 0.95.15 beta (2026-12-20)
 ### New features and improvements
 * Windows builds now use official signed Qt 6.12.1 MinGW binaries (verified with SHA-256 checksums and Authenticode signatures) instead of MSYS2-built Qt packages, eliminating a large number of extra DLLs and making the Windows distribution significantly lighter.

@@ -1,5 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="16" height="16" role="img" aria-label="Stop updating feeds">
-  <circle cx="50" cy="50" r="46" fill="#ffffff" />
-  <circle cx="50" cy="50" r="40" fill="#1a1a1a" />
-  <rect x="26" y="43" width="48" height="14" rx="7" fill="#ffffff" />
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 128 128" role="img" aria-label="Do not enter icon - medium grey shaded">
+  <defs>
+    <linearGradient id="o" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a2a2a2"/>
+      <stop offset="55%" stop-color="#808080"/>
+      <stop offset="100%" stop-color="#666666"/>
+    </linearGradient>
+    <linearGradient id="d" x2="0" y2="1">
+      <stop offset="0%" stop-color="#686868"/>
+      <stop offset="55%" stop-color="#505050"/>
+      <stop offset="100%" stop-color="#3e3e3e"/>
+    </linearGradient>
+    <linearGradient id="r" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff"/>
+      <stop offset="100%" stop-color="#d2d2d2"/>
+    </linearGradient>
+    <linearGradient id="b" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b6b6b6"/>
+      <stop offset="28%" stop-color="#fff"/>
+      <stop offset="100%" stop-color="#efefef"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="63" fill="url(#o)"/>
+  <circle cx="64" cy="64" r="59" fill="url(#d)"/>
+  <circle cx="64" cy="64" r="58.5" fill="none" stroke="#2b2b2b" stroke-opacity=".55"/>
+  <circle cx="64" cy="65.5" r="52.5" fill="none" stroke="#2b2b2b" stroke-width="4.5"/>
+  <circle cx="64" cy="64" r="52.5" fill="none" stroke="url(#r)" stroke-width="4.5"/>
+  <rect x="26" y="55.5" width="76" height="20" rx="10" fill="#707070"/>
+  <rect x="26" y="54" width="76" height="20" rx="10" fill="url(#b)"/>
 </svg>

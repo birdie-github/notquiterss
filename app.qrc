@@ -8,6 +8,7 @@
         <file alias="arrow-right">resources/embedded/icons/arrow-right.svg</file>
         <file alias="arrow-up">resources/embedded/icons/arrow-up.svg</file>
         <file alias="article-column-chooser">resources/embedded/icons/article-column-chooser.svg</file>
+        <file alias="article-delete-all">resources/embedded/icons/article-delete-all.svg</file>
         <file alias="article-deleted">resources/embedded/icons/article-deleted.svg</file>
         <file alias="article-link-copy">resources/embedded/icons/article-link-copy.svg</file>
         <file alias="article-loading-dark">resources/embedded/icons/article-loading-dark.gif</file>
