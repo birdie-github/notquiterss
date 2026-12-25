@@ -4674,6 +4674,42 @@ The default minimum of TLS 1.2 already allows TLS 1.3 and newer versions when av
 
 При минимальной версии TLS 1.2, заданной по умолчанию, можно использовать и TLS 1.3, и более новые версии, если они доступны.</translation>
     </message>
+    <message>
+        <source>Tray icon style:</source>
+        <translation>Стиль иконки в трее:</translation>
+    </message>
+    <message>
+        <source>Color (Automatic)</source>
+        <translation>Цветная (автоматически)</translation>
+    </message>
+    <message>
+        <source>Color (Light)</source>
+        <translation>Цветная (светлая)</translation>
+    </message>
+    <message>
+        <source>Color (Dark)</source>
+        <translation>Цветная (тёмная)</translation>
+    </message>
+    <message>
+        <source>Monochrome (Automatic)</source>
+        <translation>Монохромная (автоматически)</translation>
+    </message>
+    <message>
+        <source>Monochrome (Light)</source>
+        <translation>Монохромная (светлая)</translation>
+    </message>
+    <message>
+        <source>Monochrome (Dark)</source>
+        <translation>Монохромная (тёмная)</translation>
+    </message>
+    <message>
+        <source>Monochrome (Transparent)</source>
+        <translation>Монохромная (прозрачная)</translation>
+    </message>
+    <message>
+        <source>Automatic follows the active theme or system palette. Monochrome badges and Transparent mode remain visible on both light and dark panels.</source>
+        <translation>Автоматический режим следует активной теме или системной палитре. Монохромные значки и прозрачный режим хорошо видны как на светлых, так и на тёмных панелях.</translation>
+    </message>
 </context>
 <context>
     <name>ParseObject</name>

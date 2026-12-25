@@ -4662,6 +4662,42 @@ The default minimum of TLS 1.2 already allows TLS 1.3 and newer versions when av
 
 默认最低版本为 TLS 1.2，已允许在可用时使用 TLS 1.3 及更高版本。</translation>
     </message>
+    <message>
+        <source>Tray icon style:</source>
+        <translation>托盘图标样式：</translation>
+    </message>
+    <message>
+        <source>Color (Automatic)</source>
+        <translation>彩色（自动）</translation>
+    </message>
+    <message>
+        <source>Color (Light)</source>
+        <translation>彩色（浅色）</translation>
+    </message>
+    <message>
+        <source>Color (Dark)</source>
+        <translation>彩色（深色）</translation>
+    </message>
+    <message>
+        <source>Monochrome (Automatic)</source>
+        <translation>单色（自动）</translation>
+    </message>
+    <message>
+        <source>Monochrome (Light)</source>
+        <translation>单色（浅色）</translation>
+    </message>
+    <message>
+        <source>Monochrome (Dark)</source>
+        <translation>单色（深色）</translation>
+    </message>
+    <message>
+        <source>Monochrome (Transparent)</source>
+        <translation>单色（透明）</translation>
+    </message>
+    <message>
+        <source>Automatic follows the active theme or system palette. Monochrome badges and Transparent mode remain visible on both light and dark panels.</source>
+        <translation>自动模式会跟随当前主题或系统配色。单色徽章和透明模式在浅色和深色面板上均清晰可见。</translation>
+    </message>
 </context>
 <context>
     <name>ParseObject</name>
