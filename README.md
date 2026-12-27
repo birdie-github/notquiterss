@@ -71,6 +71,9 @@ folder or work through all your unread articles without touching the mouse.
 
 ### Everyday reading
 
+- **[Global keyboard shortcuts](docs/GLOBAL_SHORTCUTS.md).** Bind a key
+  combination to `notquiterss --toggle` to bring the reader forward from
+  another application. Press it again to hide the reader.
 - **Consistent unread navigation.** Next and Previous Unread Article follow
   the order of your articles and feeds in both directions, wrapping at the
   ends of the tree and respecting active article filters.
@@ -213,7 +216,7 @@ rich text, which supports a subset of browser CSS. See the
 - [Backups and recovery](docs/BACKUPS.md), [feed settings](docs/FEED_SETTINGS.md) and [feed errors](docs/FEED_ERRORS.md)
 - [Article display](docs/ARTICLE_VIEW.md) and [themes](resources/external/themes/README.md)
 - [Website cookies](docs/COOKIES.md) and [network policy](docs/NETWORK_POLICY.md)
-- [Logging, command-line options and troubleshooting](docs/LOGGING.md)
+- [Global keyboard shortcuts](docs/GLOBAL_SHORTCUTS.md) and [command-line options, logging and troubleshooting](docs/LOGGING.md)
 - [Project metadata and paths](docs/PROJECT_METADATA.md), [resource deployment](resources/README.md) and [database internals](docs/SQL_OWNERSHIP.md)
 
 <details>
