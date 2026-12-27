@@ -676,7 +676,8 @@ void MainWindow::initUpdateFeeds()
 
   updateFeedsTimer_ = new QTimer(this);
   connect(updateFeedsTimer_, &QTimer::timeout, this, &MainWindow::slotGetFeedsTimer);
-  updateFeedsTimer_->start(1000);
+  updateFeedsTimer_->setTimerType(Qt::CoarseTimer);
+  updateFeedsTimer_->start(10000);
 }
 // ----------------------------------------------------------------------------
 void MainWindow::slotScheduledFeedsChecked()
@@ -690,7 +691,9 @@ void MainWindow::slotGetFeedsTimer()
   const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
   const qint64 gapMs = nowMs - lastScheduleTickMs_;
   lastScheduleTickMs_ = nowMs;
-  if (gapMs > 30000) {
+  // Repeated late ticks must not keep postponing the next scan.
+  if (gapMs > updateFeedsTimer_->interval() + 30000 && !resumeGracePending_) {
+    resumeGracePending_ = true;
     updateScheduleClock_.restart();
     qDebug() << "Feed scheduler inactive for" << gapMs / 1000
              << "seconds. Delaying automatic updates for" << updateScheduleGraceMs_ / 1000 << "seconds.";
@@ -698,6 +701,7 @@ void MainWindow::slotGetFeedsTimer()
   if (mainApp->isClosing() || updateScheduleClock_.elapsed() < updateScheduleGraceMs_ ||
       scheduledUpdatePending_)
     return;
+  resumeGracePending_ = false;
   scheduledUpdatePending_ = true;
   emit signalGetScheduledFeeds(updateFeedsEnable_, globalFeedIntervalSeconds());
 }

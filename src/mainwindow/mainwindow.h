@@ -739,6 +739,7 @@ private:
   static constexpr int updateScheduleGraceMs_ = 60000;
   QElapsedTimer updateScheduleClock_;
   qint64 lastScheduleTickMs_ = 0;
+  bool resumeGracePending_ = false;
   bool scheduledUpdatePending_ = false;
   bool updateFeedsEnable_;
   int  updateFeedsInterval_;

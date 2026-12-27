@@ -11,6 +11,14 @@ unchecking it enables them all, replacing their individual disabled states. Sche
 and timer counters are preserved. Folder edits and state changes are atomic. This is
 a one-time operation, not a persistent restriction on newly added or moved feeds.
 
+## Automatic update timing
+
+NotQuiteRSS checks for due feeds roughly every 10 seconds. Global and custom
+intervals count from the last request attempt. A feed that becomes due just
+after a check normally waits about 10 more seconds. Feed Properties can show
+**Due** during that wait. Intervals below 10 seconds cannot make checks run
+more often. A busy request queue can delay downloads further.
+
 ## Tools → Bulk configure feeds
 
 The command appears directly below Article Filters. There is no bulk command on
