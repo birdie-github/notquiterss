@@ -10,6 +10,9 @@ struct Options {
   bool version = false;
   QStringList messages;
   QString error;
+
+  // Called only when there is no existing instance to receive the commands.
+  bool prepareStartup();
 };
 Options parse(const QStringList &arguments);
 QString helpText();

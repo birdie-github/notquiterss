@@ -29,6 +29,9 @@ Application options:
 | `--version`, `-v` | Print name/version and exit before GUI initialization. |
 | `--debug` | Enable console logging in this process. |
 | `--show` | Show the main window; forward to an existing instance when present. |
+| `--hide` | Hide to the tray or minimize if the tray is unavailable. Alone, this does nothing when closed. |
+| `--toggle` | Hide the focused main window. Otherwise launch, restore or bring it forward. |
+| `--update-all` | Run Update All on enabled feeds. Start normally if needed, skipping the redundant automatic startup refresh. |
 | `--exit` | Exit an existing instance; do not start a new UI. |
 | `--` | End application options; subsequent arguments must be feed URLs. |
 | `feed:URL` | Open Add Feed using the existing feed protocol handling. |
@@ -40,7 +43,13 @@ console is attached or created when necessary, without reopening valid redirecte
 CRT streams. Windows shells may require `start /wait` (cmd) or `Start-Process -Wait`
 (PowerShell) to wait for a GUI-subsystem executable.
 
-Single-instance commands forward only --show, --exit and feed URLs. --debug is
+Bind `notquiterss --toggle` to a keyboard shortcut in your desktop settings.
+When a modal dialog is open, `--show` and `--toggle` bring it forward and
+`--hide` leaves it open. Hiding to the tray uses the usual tray preferences,
+including any actions that mark articles read or clear their new status.
+`--update-all` leaves a running window in its current state.
+
+Control commands and feed URLs are forwarded to the running instance. --debug is
 never forwarded or interpreted as a feed. To debug the UI, exit the existing
 instance and launch again with --debug. A second launch with --debug reports this
 limitation; it cannot redirect the original process's output to a new terminal.
@@ -64,6 +73,7 @@ Manual checks on supported platforms:
 4. Show log location with and without an existing file, and with logging disabled.
 5. Check --help/-h, --version/-v, --show, --exit and feed URLs. Try --debug while an
    instance is running and confirm only the intended commands are forwarded.
-
-No application compilation, launch, or Qt Test execution was performed during
-patch preparation; static checks do not establish runtime platform behavior.
+6. Try --toggle while focused, behind another window, minimized, hidden and closed.
+   Repeat with a modal dialog and with the tray icon disabled.
+7. Run --hide twice and check that it stays hidden or minimized. Run --update-all
+   while hidden and confirm the feeds refresh without showing the main window.

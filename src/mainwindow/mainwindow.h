@@ -97,6 +97,7 @@ public:
   bool startingTray_;
   bool isMinimizeToTray_;
   QSystemTrayIcon *trayIcon() const;
+  void hideToTrayOrMinimize();
 
   enum class NotificationDeleteResult {
     Deleted,
@@ -549,6 +550,7 @@ private:
   void createMenu();
   void createToolBar();
   void createStatusBar();
+  bool canUseTray() const;
   void createTray();
   void createTabBarWidget();
   void createCentralWidget();
@@ -726,7 +728,7 @@ private:
   NewsView *newsView_;
 
   StatusBarController *statusBarController_;
-  TrayIconController *trayIconController_;
+  TrayIconController *trayIconController_ = nullptr;
   int statusUnreadCount_ = 0;
   int statusAllCount_ = 0;
   GlobalFeedStats globalStats_;

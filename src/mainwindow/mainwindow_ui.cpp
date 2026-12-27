@@ -242,12 +242,10 @@ void MainWindow::createTray()
   showWindowAct_ = new QAction(this);
   connect(showWindowAct_, &QAction::triggered, this, [this] {
     if (mainApp->isClosing()) return;
-    if (isVisible() && !isMinimized()) {
-      oldState = windowState();
-      slotPlaceToTray();
-    } else {
+    if (isVisible() && !isMinimized())
+      hideToTrayOrMinimize();
+    else
       showWindows();
-    }
   }, Qt::QueuedConnection);
   QFont font = showWindowAct_->font();
   font.setBold(true);

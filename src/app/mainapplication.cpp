@@ -135,7 +135,7 @@ MainApplication::MainApplication(int &argc, char **argv)
   setOrganizationName(ProjectMetadata::organization());
   setApplicationVersion(ProjectMetadata::version());
   // QApplication has consumed Qt's platform arguments by this point.
-  const auto options = CommandLine::parse(arguments());
+  auto options = CommandLine::parse(arguments());
   if (!options.error.isEmpty()) {
     LogFile::prepareConsole();
     const QByteArray error = (options.error + "\nUse --help for usage.\n").toLocal8Bit();
@@ -146,22 +146,16 @@ MainApplication::MainApplication(int &argc, char **argv)
   }
   globals.init();
 
-  QString message = options.messages.join('\n');
   if (isRunning()) {
     if (options.debug)
       qInfo() << "An instance is already running. Restart it with --debug to enable its console logging.";
-    if (message.isEmpty()) {
-      sendMessage("--show");
-    } else {
-      sendMessage(message);
-    }
+    sendMessage(options.messages.isEmpty() ? QStringLiteral("--show") : options.messages.join('\n'));
     isClosing_ = true;
     return;
-  } else {
-    if (options.messages.contains("--exit")) {
-      isClosing_ = true;
-      return;
-    }
+  }
+  if (!options.prepareStartup()) {
+    isClosing_ = true;
+    return;
   }
 
   setWindowIcon(QIcon(":/icons/application-256"));
@@ -260,12 +254,13 @@ MainApplication::MainApplication(int &argc, char **argv)
     QTimer::singleShot(0, mainWindow_->trayIcon(), &QSystemTrayIcon::show);
   }
 
-  if (updateFeedsStartUp_) {
+  if (updateFeedsStartUp_ && !options.messages.contains("--update-all")) {
     QTimer::singleShot(0, mainWindow_, [this] { emit mainWindow_->signalGetAllFeedsStartup(); });
   }
 
   DatabaseBackup::instance()->start();
   connect(this, &MainApplication::messageReceived, this, &MainApplication::receiveMessage);
+  const QString message = options.messages.join('\n');
   if (!message.isEmpty())
     QTimer::singleShot(0, this, [this, message] { receiveMessage(message); });
 }
@@ -282,19 +277,34 @@ MainApplication *MainApplication::getInstance()
 
 void MainApplication::receiveMessage(const QString &message)
 {
-  if (isClosing_) return;
-  if (!message.isEmpty()) {
-    qWarning() << QString("Received message: %1").arg(message);
+  if (isClosing_ || message.isEmpty()) return;
+  qWarning() << QString("Received message: %1").arg(message);
 
-    QStringList params = message.split('\n');
-    for (const QString &param : std::as_const(params)) {
-      if (param == "--show") {
-        mainWindow_->showWindows();
+  const QStringList params = message.split('\n');
+  for (const QString &param : params) {
+    if (param == "--exit") {
+      mainWindow_->quitApp();
+      return;
+    }
+    if (param == "--update-all") {
+      mainWindow_->slotGetAllFeeds();
+    } else if (param.startsWith("feed:", Qt::CaseInsensitive)) {
+      mainWindow_->addFeedFromUrl(param);
+      if (isClosing_) return;
+    } else if (param == "--show" || param == "--hide" || param == "--toggle") {
+      if (QWidget *modal = activeModalWidget()) {
+        if (param == "--hide") continue;
+        if (modal->isMinimized()) modal->showNormal();
+        modal->raise();
+        modal->activateWindow();
+        continue;
       }
-      if (param == "--exit") { mainWindow_->quitApp(); return; }
-      if (param.startsWith("feed:", Qt::CaseInsensitive)) {
-        mainWindow_->addFeedFromUrl(param);
-        if (isClosing_) return;
+      const bool focused = mainWindow_->isActiveWindow() && !mainWindow_->isMinimized();
+      if (param == "--hide" || (param == "--toggle" && focused)) {
+        mainWindow_->hideToTrayOrMinimize();
+      } else {
+        mainWindow_->showWindows();
+        mainWindow_->raise();
       }
     }
   }

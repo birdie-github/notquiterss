@@ -11,12 +11,30 @@ CommandLine::Options CommandLine::parse(const QStringList &arguments)
     if (!positional && (arg == "--help" || arg == "-h")) result.help = true;
     else if (!positional && (arg == "--version" || arg == "-v")) result.version = true;
     else if (!positional && arg == "--debug") result.debug = true;
-    else if (!positional && (arg == "--show" || arg == "--exit")) result.messages.append(arg);
+    else if (!positional && (arg == "--show" || arg == "--hide" || arg == "--toggle" ||
+                             arg == "--update-all" || arg == "--exit"))
+      result.messages.append(arg);
     else if (arg.startsWith("feed:", Qt::CaseInsensitive) && !arg.contains('\n') && !arg.contains('\r'))
       result.messages.append(arg);
     else if (result.error.isEmpty()) result.error = QStringLiteral("Unrecognized argument: %1").arg(arg);
   }
   return result;
+}
+
+bool CommandLine::Options::prepareStartup()
+{
+  if (messages.contains("--exit") || (messages.size() == 1 && messages.first() == "--hide"))
+    return false;
+
+  // The new window may already have focus by the time commands are delivered.
+  for (QString &command : messages) {
+    if (command == "--show" || command == "--hide") break;
+    if (command == "--toggle") {
+      command = QStringLiteral("--show");
+      break;
+    }
+  }
+  return true;
 }
 
 QString CommandLine::helpText()
@@ -29,10 +47,13 @@ QString CommandLine::helpText()
       "  --debug        Print all application log levels to the console.\n"
       "                 File logging is controlled separately in Settings.\n"
       "  --show         Show the main window, including an existing instance.\n"
+      "  --hide         Hide to the tray or minimize. Do not launch if closed.\n"
+      "  --toggle       Hide the focused window, otherwise show or launch it.\n"
+      "  --update-all   Refresh all enabled feeds, starting the app if needed.\n"
       "  --exit         Exit an existing instance; do not start a new one.\n"
       "  --             Treat subsequent arguments as feed URLs.\n\n"
       "feed:URL opens the Add Feed dialog (for example feed:https://example.org/rss).\n"
-      "With an instance running, feed URLs and --show/--exit are forwarded to it.\n"
+      "Feed URLs and control commands are forwarded to an existing instance.\n"
       "--debug is local to the newly launched process: restart the application\n"
       "with --debug to enable console logging for the running UI.\n\n"
       "Qt's own platform options (such as -platform, -style and -stylesheet)\n"

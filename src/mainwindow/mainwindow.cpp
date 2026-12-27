@@ -414,7 +414,7 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
   else if (event->type() == QEvent::WindowDeactivate) {
     activationStateChangedTime_ = QDateTime::currentMSecsSinceEpoch();
   } else if (event->type() == QEvent::Hide) {
-    if (minimizingTray_  && showTrayIcon_ && !isMinimizeToTray_) {
+    if (minimizingTray_ && !isMinimizeToTray_ && canUseTray()) {
       emit signalPlaceToTray();
     }
   }
@@ -449,6 +449,23 @@ void MainWindow::changeEvent(QEvent *event)
     });
   }
   QMainWindow::changeEvent(event);
+}
+
+bool MainWindow::canUseTray() const
+{
+  return showTrayIcon_ && trayIconController_ && trayIcon()->isVisible() &&
+         QSystemTrayIcon::isSystemTrayAvailable();
+}
+
+void MainWindow::hideToTrayOrMinimize()
+{
+  if (isHidden()) return;
+  if (!canUseTray()) {
+    if (!isMinimized()) showMinimized();
+    return;
+  }
+  if (!isMinimized()) oldState = windowState();
+  slotPlaceToTray();
 }
 
 /** @brief Process placing to tray event

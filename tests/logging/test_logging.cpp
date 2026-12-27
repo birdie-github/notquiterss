@@ -81,6 +81,24 @@ private slots:
     QVERIFY(!CommandLine::parse({"reader", "--", "--debug"}).debug);
     QVERIFY(!CommandLine::parse({"reader", "feed:https://example.org/\n--exit"}).error.isEmpty());
   }
+  void remoteCommands()
+  {
+    auto commands = CommandLine::parse({"reader", "--debug", "--update-all", "--toggle",
+                                        "feed:https://example.org/--hide", "--hide"});
+    QVERIFY(commands.error.isEmpty());
+    QCOMPARE(commands.messages, QStringList({"--update-all", "--toggle",
+                                             "feed:https://example.org/--hide", "--hide"}));
+    QVERIFY(commands.prepareStartup());
+    QCOMPARE(commands.messages, QStringList({"--update-all", "--show",
+                                             "feed:https://example.org/--hide", "--hide"}));
+
+    QVERIFY(!CommandLine::parse({"reader", "--hide"}).prepareStartup());
+    QVERIFY(!CommandLine::parse({"reader", "--exit"}).prepareStartup());
+    QVERIFY(CommandLine::parse({"reader", "--update-all"}).prepareStartup());
+    QVERIFY(!CommandLine::parse({"reader", "--", "--toggle"}).error.isEmpty());
+    QVERIFY(!CommandLine::parse({"reader", "feed:https://example.org/\n--hide"}).error.isEmpty());
+  }
+
   void logFileLimit()
   {
     QTemporaryDir directory;
