@@ -319,6 +319,7 @@ void MainWindow::slotFeedsViewportUpdate()
 // ----------------------------------------------------------------------------
 void MainWindow::slotFeedCountsUpdate(FeedCountStruct counts)
 {
+  if (mainApp->isClosing()) return;
   QModelIndex index = feedsModel_->indexById(counts.feedId);
   if (index.isValid()) {
     QModelIndex indexUnread   = feedsModel_->indexSibling(index, "unread");

@@ -80,7 +80,6 @@ public:
   explicit ParseObject(QObject *parent = 0);
   ~ParseObject();
 
-  void disconnectObjects();
   void setDatabase(const QSqlDatabase &database);
 
 public slots:

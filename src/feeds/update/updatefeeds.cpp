@@ -342,6 +342,9 @@ void UpdateFeeds::disconnectObjects()
 {
   if (saveMemoryDBTimer_) saveMemoryDBTimer_->stop();
   if (!addFeed_) {
+    // Keep signalFinishUpdate connected so an in-flight parse can record poll
+    // results before the SQL worker flushes them on exit.
+    disconnect(parseObject_, &ParseObject::signalUserFilterApplied, updateObject_, nullptr);
     updateObject_->disconnect(updateObject_);
     updateObject_->disconnect(parseObject_);
     updateObject_->disconnect(requestFeed_);
@@ -353,7 +356,7 @@ void UpdateFeeds::disconnectObjects()
 
   requestFeed_->disconnect(parent());
   requestFeed_->disconnectObjects();
-  parseObject_->disconnectObjects();
+  parseObject_->disconnect(parent());
 }
 
 void UpdateFeeds::startSaveTimer()

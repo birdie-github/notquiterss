@@ -219,11 +219,6 @@ void ParseObject::setArticleSettings(bool markIdenticalNewsRead, bool avoidOldNe
   avoidedOldNewsDate_ = avoidedOldNewsDate;
 }
 
-void ParseObject::disconnectObjects()
-{
-  disconnect(this);
-}
-
 /** @brief Queueing xml-data
  *----------------------------------------------------------------------------*/
 void ParseObject::parseXml(QByteArray data, int feedId,

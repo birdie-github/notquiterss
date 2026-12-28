@@ -333,6 +333,10 @@ void MainWindow::finishQuitApp()
   quitStepTimer.start();
   quitTimer_.stop();
   mainApp->beginTeardown();
+  // Detach feed workers before closing dialogs or pumping events in showClosingWidget().
+  mainApp->updateFeeds()->disconnectObjects();
+  qint64 disconnectMs = quitStepTimer.restart();
+
   isMinimizeToTray_ = true;
   disconnect(this);
   if (updateAppDialog_) {
@@ -361,8 +365,7 @@ void MainWindow::finishQuitApp()
   }
 
   mainApp->networkManager()->disconnect(mainApp->networkManager());
-  mainApp->updateFeeds()->disconnectObjects();
-  const qint64 disconnectMs = quitStepTimer.elapsed();
+  disconnectMs += quitStepTimer.elapsed();
   qInfo().noquote() << QStringLiteral(
       "[perf] MainWindow::finishQuitApp: total=%1 ms (ui+closingWidget=%2, saveSettings=%3, disconnect=%4)")
       .arg(uiMs + settingsMs + disconnectMs).arg(uiMs).arg(settingsMs).arg(disconnectMs);
@@ -714,6 +717,7 @@ void MainWindow::slotRefreshInfoTray(GlobalFeedStats stats)
 // ----------------------------------------------------------------------------
 void MainWindow::slotPlaySound(const QString &path)
 {
+  if (mainApp->isClosing()) return;
   soundPlayer_->play(mainApp->absolutePath(path));
 }
 

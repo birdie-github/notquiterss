@@ -127,6 +127,7 @@ void MainWindow::dismissNotification()
 
 void MainWindow::slotAddColorList(int id, const QString &color)
 {
+  if (mainApp->isClosing()) return;
   if (idColorList_.indexOf(id) == -1)
   {
     idColorList_.append(id);
