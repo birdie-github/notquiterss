@@ -201,6 +201,7 @@ SoundPlayer::~SoundPlayer()
 
 void SoundPlayer::play(const QString &soundPath, Mode mode)
 {
+  if (soundPath.isEmpty()) return;
   if (!workerThread_.isRunning()) workerThread_.start();
   QMetaObject::invokeMethod(worker_, [worker = worker_, soundPath, mode]() {
     worker->enqueue(soundPath, mode);

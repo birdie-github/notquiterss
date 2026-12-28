@@ -657,13 +657,8 @@ QString MainApplication::dataDir() const
 
 QString MainApplication::absolutePath(const QString &path) const
 {
-  QString absolutePath = path;
-  if (isPortable()) {
-    if (!QDir::isAbsolutePath(path)) {
-      absolutePath = dataDir() % "/" % path;
-    }
-  }
-  return absolutePath;
+  if (path.isEmpty() || !isPortable() || QDir::isAbsolutePath(path)) return path;
+  return dataDir() % "/" % path;
 }
 
 QString MainApplication::dbFileName() const
