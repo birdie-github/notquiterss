@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "mainwindow.h"
+#include "database/database.h"
 #include "widgets/appicon.h"
 #include "preferences/applicationstyle.h"
 #include "preferences/pages/browsersettingspage.h"
@@ -699,6 +700,82 @@ void MainWindow::initOptionPage(int page)
   }
 }
 
+void MainWindow::reloadLabels()
+{
+  deferredDatabaseUi_.erase(DeferredDatabaseUi::LabelsReload);
+  auto access = Database::tryAccess();
+  if (!access.owns_lock()) {
+    deferDatabaseUi(DeferredDatabaseUi::LabelsReload, [this] { reloadLabels(); });
+    return;
+  }
+
+  QTreeWidgetItem *labelTreeItem = categoriesTree_->topLevelItem(CategoriesTreeWidget::LabelsItem);
+
+  QSqlQuery q;
+  // Keep the previous tree and tabs if the post-commit reload fails.
+  QList<QTreeWidgetItem *> children;
+  const auto defaults = nameLabels();
+  const auto translated = trNameLabels();
+  const bool loaded = q.exec("SELECT id, name, image, num, color_bg, color_text FROM labels ORDER BY num");
+  while (loaded && q.next()) {
+    int idLabel = q.value(0).toInt();
+    QString nameLabel = q.value(1).toString();
+    if (idLabel > 0 && idLabel <= defaults.size() && defaults.at(idLabel - 1) == nameLabel)
+      nameLabel = translated.at(idLabel - 1);
+    const QByteArray byteArray = Common::labelIconPng(q.value(2).toByteArray());
+    QPixmap imageLabel;
+    if (!byteArray.isNull())
+      imageLabel.loadFromData(byteArray);
+    QStringList dataItem;
+    dataItem << nameLabel << QString::number(NewsTabWidget::TabTypeLabel)
+             << QString::number(idLabel);
+    QTreeWidgetItem *childItem = new QTreeWidgetItem(dataItem);
+    childItem->setIcon(0, QIcon(imageLabel));
+    childItem->setData(0, CategoriesTreeWidget::ImageRole, byteArray);
+    childItem->setData(0, CategoriesTreeWidget::NumRole, q.value(3));
+    childItem->setData(0, CategoriesTreeWidget::colorBgRole, q.value(4));
+    childItem->setData(0, CategoriesTreeWidget::colorTextRole, q.value(5));
+    children.append(childItem);
+  }
+
+  if (!loaded || q.lastError().isValid()) {
+    qWarning() << "Cannot refresh labels:" << q.lastError();
+    qDeleteAll(children);
+  } else {
+    qDeleteAll(labelTreeItem->takeChildren());
+    labelTreeItem->addChildren(children);
+
+    // Closing a tab shifts all higher indexes.
+    for (int i = stackedWidget_->count() - 1; i >= 0; --i) {
+      auto *widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(i));
+      if (widget->type_ != NewsTabWidget::TabTypeLabel) continue;
+
+      auto *item = widget->labelId_ == 0 ? labelTreeItem : categoriesTree_->getLabelItem(widget->labelId_);
+      if (!item) {
+        if (i != TAB_WIDGET_PERMANENT) {
+          slotCloseTab(i);
+          continue;
+        }
+        // The permanent tab stays open and shows all labeled articles.
+        item = labelTreeItem;
+        widget->labelId_ = 0;
+        widget->categoryFilterStr_ = labelFilter(0);
+        QString filter = widget->categoryFilterStr_;
+        widget->appendSearchFilter(filter);
+        widget->newsModel_->setFilter(filter);
+      }
+      widget->newsIconTitle_->setPixmap(item->icon(0).pixmap(16, 16));
+      widget->setTextTab(item->text(0));
+      if (widget == currentNewsTab) {
+        categoriesTree_->setCurrentItem(item);
+        if (widget->labelId_ == 0)
+          slotUpdateNews(NewsTabWidget::RefreshWithPos);
+      }
+    }
+    recountCategoryCounts();
+  }
+}
+
 void MainWindow::showOptionDlg(int index)
 {
   static int pageIndex = 0;
@@ -772,71 +849,7 @@ void MainWindow::showOptionDlg(int index)
 
   if (optionsDialog_->isPageSaveEligible(OptionsDialog::PageLabels) &&
       optionsDialog_->labelsPage() && !optionsDialog_->labelsPage()->modifiedIds().isEmpty()) {
-    QTreeWidgetItem *labelTreeItem = categoriesTree_->topLevelItem(CategoriesTreeWidget::LabelsItem);
-
-    QSqlQuery q;
-    // Keep the previous tree and tabs if the post-commit reload fails.
-    QList<QTreeWidgetItem *> children;
-    const auto defaults = nameLabels();
-    const auto translated = trNameLabels();
-    const bool loaded = q.exec("SELECT id, name, image, num, color_bg, color_text FROM labels ORDER BY num");
-    while (loaded && q.next()) {
-      int idLabel = q.value(0).toInt();
-      QString nameLabel = q.value(1).toString();
-      if (idLabel > 0 && idLabel <= defaults.size() && defaults.at(idLabel - 1) == nameLabel)
-        nameLabel = translated.at(idLabel - 1);
-      const QByteArray byteArray = Common::labelIconPng(q.value(2).toByteArray());
-      QPixmap imageLabel;
-      if (!byteArray.isNull())
-        imageLabel.loadFromData(byteArray);
-      QStringList dataItem;
-      dataItem << nameLabel << QString::number(NewsTabWidget::TabTypeLabel)
-               << QString::number(idLabel);
-      QTreeWidgetItem *childItem = new QTreeWidgetItem(dataItem);
-      childItem->setIcon(0, QIcon(imageLabel));
-      childItem->setData(0, CategoriesTreeWidget::ImageRole, byteArray);
-      childItem->setData(0, CategoriesTreeWidget::NumRole, q.value(3));
-      childItem->setData(0, CategoriesTreeWidget::colorBgRole, q.value(4));
-      childItem->setData(0, CategoriesTreeWidget::colorTextRole, q.value(5));
-      children.append(childItem);
-    }
-
-    if (!loaded || q.lastError().isValid()) {
-      qWarning() << "Cannot refresh labels:" << q.lastError();
-      qDeleteAll(children);
-    } else {
-      qDeleteAll(labelTreeItem->takeChildren());
-      labelTreeItem->addChildren(children);
-
-      // Closing a tab shifts all higher indexes.
-      for (int i = stackedWidget_->count() - 1; i >= 0; --i) {
-        auto *widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(i));
-        if (widget->type_ != NewsTabWidget::TabTypeLabel) continue;
-
-        auto *item = widget->labelId_ == 0 ? labelTreeItem : categoriesTree_->getLabelItem(widget->labelId_);
-        if (!item) {
-          if (i != TAB_WIDGET_PERMANENT) {
-            slotCloseTab(i);
-            continue;
-          }
-          // The permanent tab stays open and shows all labeled articles.
-          item = labelTreeItem;
-          widget->labelId_ = 0;
-          widget->categoryFilterStr_ = labelFilter(0);
-          QString filter = widget->categoryFilterStr_;
-          widget->appendSearchFilter(filter);
-          widget->newsModel_->setFilter(filter);
-        }
-        widget->newsIconTitle_->setPixmap(item->icon(0).pixmap(16, 16));
-        widget->setTextTab(item->text(0));
-        if (widget == currentNewsTab) {
-          categoriesTree_->setCurrentItem(item);
-          if (widget->labelId_ == 0)
-            slotUpdateNews(NewsTabWidget::RefreshWithPos);
-        }
-      }
-      recountCategoryCounts();
-    }
+    reloadLabels();
   }
 
   const bool wasTrayIconEnabled = showTrayIcon_;

@@ -519,7 +519,8 @@ private:
   QTimer quitTimer_;
   QTimer returnFocusAfterLinkTimer_;
 
-  enum class DeferredDatabaseUi { FeedSelection, TabSelection, FeedsReload, NewsRefresh, UnreadNavigation, NewsFilter };
+  enum class DeferredDatabaseUi { FeedSelection, TabSelection, FeedsReload, NewsRefresh, UnreadNavigation, NewsFilter,
+                                  LabelsReload, NotificationFeedsReload };
   void deferDatabaseUi(DeferredDatabaseUi operation, std::function<void()> retry);
   void retryDatabaseUi();
   QTimer databaseUiTimer_;
@@ -577,6 +578,7 @@ private:
   void creatFeedTab(int feedId, int feedParId);
   void initUpdateFeeds();
   int globalFeedIntervalSeconds() const;
+  void reloadLabels();
   void reloadNotificationFeeds();
   bool defaultFeedIconsPending_ = false;
 

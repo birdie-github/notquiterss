@@ -6,6 +6,7 @@
 
 #include <QSqlDatabase>
 #include <QTabWidget>
+#include <QTimer>
 #include <QVector>
 #include <functional>
 
@@ -98,6 +99,7 @@ private:
   QToolButton *maxDayCleanUpWarning_ = nullptr;
   QLabel *cleanUpPreviewLabel_ = nullptr;
   QPushButton *cleanUpPreviewButton_ = nullptr;
+  QTimer cleanUpPreviewRetry_;
   ShutdownCleanUpPlan cleanUpPlan_;
   bool cleanUpPlanValid_ = false;
   int initialMaxDayCleanUp_ = -1;

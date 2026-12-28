@@ -629,8 +629,15 @@ void MainWindow::showFeed(QModelIndex index, bool createTab, int openingAction)
 // ----------------------------------------------------------------------------
 void MainWindow::reloadNotificationFeeds()
 {
+  deferredDatabaseUi_.erase(DeferredDatabaseUi::NotificationFeedsReload);
   if (!onlySelectedFeeds_) {
     idFeedsNotifyList_.clear();
+    return;
+  }
+
+  auto access = Database::tryAccess();
+  if (!access.owns_lock()) {
+    deferDatabaseUi(DeferredDatabaseUi::NotificationFeedsReload, [this] { reloadNotificationFeeds(); });
     return;
   }
 

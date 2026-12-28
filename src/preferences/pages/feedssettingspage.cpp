@@ -2,6 +2,7 @@
 #include "common/tooltip.h"
 #include "feedssettingspage.h"
 #include "widgets/appicon.h"
+#include "widgets/databaseui.h"
 
 #include "app/mainapplication.h"
 #include "preferences/optionsdialog.h"
@@ -329,6 +330,8 @@ FeedsSettingsPage::FeedsSettingsPage(QSqlDatabase db,
     }},
   });
 
+  cleanUpPreviewRetry_.setSingleShot(true);
+  connect(&cleanUpPreviewRetry_, &QTimer::timeout, this, &FeedsSettingsPage::updateCleanUpPreview);
   connect(cleanupOnShutdownBox_, &QGroupBox::toggled, this, &FeedsSettingsPage::updateCleanUpPreview);
   connect(cleanupOnShutdownBox_, &QGroupBox::toggled, this, &FeedsSettingsPage::updateMaxDayCleanUpWarning);
   connect(dayCleanUpOn_, &QAbstractButton::toggled, this, &FeedsSettingsPage::updateMaxDayCleanUpWarning);
@@ -420,13 +423,25 @@ ShutdownCleanUpConfig FeedsSettingsPage::currentCleanUpConfig() const
 
 void FeedsSettingsPage::updateCleanUpPreview()
 {
+  cleanUpPreviewRetry_.stop();
   if ((isPageActive_ && !isPageActive_()) || currentIndex() != 3) {
     return;
   }
   QElapsedTimer timer;
   timer.start();
   QString error;
-  cleanUpPlanValid_ = ShutdownCleanUp::evaluate(db_, currentCleanUpConfig(), cleanUpPlan_, error);
+  const auto config = currentCleanUpConfig();
+  {
+    auto access = Database::tryAccess();
+    if (config.cleanupOn && !access.owns_lock()) {
+      cleanUpPlanValid_ = false;
+      cleanUpPreviewButton_->setEnabled(false);
+      cleanUpPreviewLabel_->setText(DatabaseUi::busyMessage());
+      cleanUpPreviewRetry_.start(100);
+      return;
+    }
+    cleanUpPlanValid_ = ShutdownCleanUp::evaluate(db_, config, cleanUpPlan_, error);
+  }
   qInfo().noquote() << QStringLiteral("[perf] OptionsDialog::updateCleanUpPreview: %1 ms (cleanupOn=%2, valid=%3, total=%4)")
       .arg(timer.elapsed())
       .arg(cleanupOnShutdownBox_->isChecked())
