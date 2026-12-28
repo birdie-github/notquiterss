@@ -2,6 +2,7 @@
 #include "credentialstore.h"
 
 #include <QByteArray>
+#include <QSqlError>
 #include <QSqlQuery>
 #include <QVariant>
 
@@ -17,20 +18,24 @@ QString decodePassword(const QVariant &value)
 }
 } // namespace
 
-QList<CredentialStore::Entry> CredentialStore::loadAll(const QSqlDatabase &db)
+bool CredentialStore::loadAll(QList<Entry> &entries, QString &error, const QSqlDatabase &db)
 {
-  QList<Entry> entries;
+  entries.clear();
   QSqlQuery q(db);
   q.setForwardOnly(true);
-  if (!q.exec(QStringLiteral("SELECT id, server, username, password FROM passwords")))
-    return entries;
-  while (q.next()) {
+  const bool loaded = q.exec(QStringLiteral("SELECT id, server, username, password FROM passwords"));
+  while (loaded && q.next()) {
     entries.append({q.value(0).toInt(),
                     q.value(1).toString(),
                     q.value(2).toString(),
                     decodePassword(q.value(3))});
   }
-  return entries;
+  if (!loaded || q.lastError().isValid()) {
+    error = q.lastError().text();
+    entries.clear();
+    return false;
+  }
+  return true;
 }
 
 bool CredentialStore::load(const QSqlDatabase &db, const QString &server, Credentials &out)

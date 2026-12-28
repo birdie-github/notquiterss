@@ -132,11 +132,11 @@ private:
   QWidget *createFeedsWidget();
   void onFeedsPageEntered();
   QWidget *createLabelsWidget();
-  void loadLabels();
+  void loadDatabasePage();
+  QTimer databasePageRetry_;
   QWidget *createNotifierWidget();
   void openFeedsNotifierDlg();
   QWidget *createPasswordsWidget();
-  void loadPasswords();
   QWidget *createLanguageWidget();
   void loadLanguages();
   QWidget *createFontsColorsWidget();

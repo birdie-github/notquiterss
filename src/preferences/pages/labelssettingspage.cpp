@@ -187,17 +187,16 @@ LabelsSettingsPage::LabelsSettingsPage(QWidget *parent,
   }
 }
 
-void LabelsSettingsPage::load()
+bool LabelsSettingsPage::load(QString &error)
 {
-  if (loadLabelsOk_) return;
+  if (loadLabelsOk_) return true;
   QElapsedTimer timer;
   timer.start();
-  loadLabelsOk_ = true;
   idLabels_.clear();
 
   QSqlQuery q;
-  q.exec(QStringLiteral("SELECT id, name, image, color_text, color_bg, num FROM labels ORDER BY num"));
-  while (q.next()) {
+  const bool loaded = q.exec(QStringLiteral("SELECT id, name, image, color_text, color_bg, num FROM labels ORDER BY num"));
+  while (loaded && q.next()) {
     const int idLabel = q.value(0).toInt();
     QString nameLabel = q.value(1).toString();
     if (idLabel >= 1 && idLabel <= 6 && MainWindow::nameLabels().at(idLabel - 1) == nameLabel) {
@@ -217,8 +216,15 @@ void LabelsSettingsPage::load()
     if (!colorBg.isEmpty()) treeWidgetItem->setBackground(1, QColor(colorBg));
     labelsTree_->addTopLevelItem(treeWidgetItem);
   }
+  if (!loaded || q.lastError().isValid()) {
+    error = q.lastError().text();
+    labelsTree_->clear();
+    return false;
+  }
+  loadLabelsOk_ = true;
   labelsTree_->setCurrentIndex(QModelIndex());
   qInfo().noquote() << QStringLiteral("[perf] OptionsDialog::loadLabels: %1 ms").arg(timer.elapsed());
+  return true;
 }
 
 void LabelsSettingsPage::newLabel()

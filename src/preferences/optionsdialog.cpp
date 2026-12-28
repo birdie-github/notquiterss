@@ -54,9 +54,9 @@ const OptionsDialog::PageDescriptor OptionsDialog::kPages[OptionsDialog::PageCou
   { QT_TR_NOOP("Network"),            &OptionsDialog::createNetworkConnectionsWidget, nullptr },
   { QT_TR_NOOP("Article View"),       &OptionsDialog::createBrowserWidget,            nullptr },
   { QT_TR_NOOP("Feeds"),              &OptionsDialog::createFeedsWidget,              &OptionsDialog::onFeedsPageEntered },
-  { QT_TR_NOOP("Labels"),             &OptionsDialog::createLabelsWidget,             &OptionsDialog::loadLabels },
+  { QT_TR_NOOP("Labels"),             &OptionsDialog::createLabelsWidget,             &OptionsDialog::loadDatabasePage },
   { QT_TR_NOOP("Notifications"),      &OptionsDialog::createNotifierWidget,           nullptr },
-  { QT_TR_NOOP("Passwords"),          &OptionsDialog::createPasswordsWidget,          &OptionsDialog::loadPasswords },
+  { QT_TR_NOOP("Passwords"),          &OptionsDialog::createPasswordsWidget,          &OptionsDialog::loadDatabasePage },
   { QT_TR_NOOP("Language"),           &OptionsDialog::createLanguageWidget,           &OptionsDialog::loadLanguages },
   { QT_TR_NOOP("Appearance"),         &OptionsDialog::createFontsColorsWidget,        nullptr },
   { QT_TR_NOOP("Keyboard Shortcuts"), &OptionsDialog::createShortcutWidget,           &OptionsDialog::loadShortcuts },
@@ -67,6 +67,8 @@ OptionsDialog::OptionsDialog(QWidget *parent)
   : Dialog(parent)
 {
   openTimer_.start();
+  databasePageRetry_.setSingleShot(true);
+  connect(&databasePageRetry_, &QTimer::timeout, this, &OptionsDialog::loadDatabasePage);
   setWindowTitle(tr("Options"));
   setSizeGripEnabled(true);
 
@@ -260,7 +262,7 @@ void OptionsDialog::acceptDialog()
                       !labelsPage_->modifiedIds().isEmpty();
   const bool notifications = isPageSaveEligible(PageNotifications) &&
                              feedsNotifierDlg_ && feedsNotifierDlg_->isLoaded();
-  const bool passwords = isPageSaveEligible(PagePasswords) && passwordsPage_;
+  const bool passwords = isPageSaveEligible(PagePasswords) && passwordsPage_ && passwordsPage_->hasChanges();
   if (labels || notifications || passwords) {
     auto access = DatabaseUi::tryAccess(this);
     if (!access.owns_lock()) return;
@@ -400,9 +402,29 @@ QWidget *OptionsDialog::createLabelsWidget()
   return labelsPage_;
 }
 
-void OptionsDialog::loadLabels()
+void OptionsDialog::loadDatabasePage()
 {
-  if (labelsPage_) labelsPage_->load();
+  databasePageRetry_.stop();
+  const int index = contentStack_->currentIndex();
+  if (index != PageLabels && index != PagePasswords) return;
+  QWidget *page = pageWidgets_.at(index);
+  if (!page) return;
+  const bool labels = index == PageLabels;
+  if (labels ? labelsPage_->isLoaded() : passwordsPage_->isLoaded()) return;
+
+  page->setEnabled(false);
+  auto access = Database::tryAccess();
+  if (!access.owns_lock()) {
+    databasePageRetry_.start(100);
+    return;
+  }
+  QString error;
+  const bool loaded = labels ? labelsPage_->load(error) : passwordsPage_->load(error);
+  access.unlock();
+  if (loaded)
+    page->setEnabled(true);
+  else
+    QMessageBox::warning(this, tr("Options"), tr("Could not load %1:\n%2").arg(contentLabel_->text(), error));
 }
 
 QWidget *OptionsDialog::createNotifierWidget()
@@ -441,11 +463,6 @@ void OptionsDialog::openFeedsNotifierDlg()
 QWidget *OptionsDialog::createPasswordsWidget()
 {
   return (passwordsPage_ = new PasswordsSettingsPage(this, &searchEntries_, PagePasswords));
-}
-
-void OptionsDialog::loadPasswords()
-{
-  if (passwordsPage_) passwordsPage_->load();
 }
 
 QWidget *OptionsDialog::createLanguageWidget()

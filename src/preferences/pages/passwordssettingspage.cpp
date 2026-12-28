@@ -55,15 +55,26 @@ PasswordsSettingsPage::PasswordsSettingsPage(QWidget *parent,
   }
 }
 
-void PasswordsSettingsPage::load()
+bool PasswordsSettingsPage::load(QString &error)
 {
-  if (loadPasswordsOk_) return;
-  loadPasswordsOk_ = true;
+  if (loadPasswordsOk_) return true;
 
-  for (const auto &entry : CredentialStore::loadAll()) {
+  QList<CredentialStore::Entry> entries;
+  if (!CredentialStore::loadAll(entries, error)) return false;
+  for (const auto &entry : entries) {
     passTree_->addTopLevelItem(new QTreeWidgetItem(
         QStringList{QString::number(entry.id), entry.server, entry.username, entry.password}));
   }
+  loadPasswordsOk_ = true;
+  return true;
+}
+
+bool PasswordsSettingsPage::hasChanges() const
+{
+  for (int i = 0; i < passTree_->topLevelItemCount(); ++i) {
+    if (passTree_->topLevelItem(i)->isHidden()) return true;
+  }
+  return false;
 }
 
 bool PasswordsSettingsPage::apply(QSqlQuery &q)

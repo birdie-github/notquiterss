@@ -20,7 +20,9 @@ public:
                                  QVector<OptionSearchEntry> *searchEntries = nullptr,
                                  int pageIndex = -1);
 
-  void load();
+  bool isLoaded() const { return loadPasswordsOk_; }
+  [[nodiscard]] bool load(QString &error);
+  bool hasChanges() const;
   [[nodiscard]] bool apply(QSqlQuery &q);
 
 private slots:

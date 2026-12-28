@@ -26,7 +26,8 @@ public:
                               QVector<OptionSearchEntry> *searchEntries = nullptr,
                               int pageIndex = -1);
 
-  void load();
+  bool isLoaded() const { return loadLabelsOk_; }
+  [[nodiscard]] bool load(QString &error);
   [[nodiscard]] bool apply(QSqlDatabase &db, QSqlQuery &q, QString &error);
   const QStringList &modifiedIds() const { return idLabels_; }
 

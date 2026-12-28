@@ -23,7 +23,7 @@ struct Credentials {
 };
 
 // Load all stored credential entries with Base64-decoded passwords.
-QList<Entry> loadAll(const QSqlDatabase &db = QSqlDatabase::database());
+[[nodiscard]] bool loadAll(QList<Entry> &entries, QString &error, const QSqlDatabase &db = QSqlDatabase::database());
 
 // Look up credentials for a CredentialScope key; returns false if absent.
 bool load(const QSqlDatabase &db, const QString &server, Credentials &out);
