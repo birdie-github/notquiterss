@@ -66,6 +66,11 @@ For example, if you renamed it to `NotQuiteRSS.AppImage`:
 /home/alex/Applications/NotQuiteRSS.AppImage --toggle
 ```
 
+On Linux, the AppImage and installed builds forward commands to the running
+reader that uses the same data directory. If you set `XDG_DATA_HOME`, use
+the same value in your shortcut. Quit older versions before starting the
+updated reader for the first time, as they identify instances differently.
+
 ### GNOME
 
 1. Open **Settings → Keyboard → View and Customize Shortcuts**.

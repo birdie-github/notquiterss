@@ -47,12 +47,38 @@
 #include <QThread>
 #include <QDrag>
 #include <QScopedValueRollback>
+#ifdef Q_OS_LINUX
+#include <QCryptographicHash>
+#include <QDir>
+#include <QFileInfo>
+#endif
 #ifndef QT_NO_SESSIONMANAGER
 #include <QSessionManager>
 #endif
 #include "articles/rendering/articlecontent.h"
 
 namespace {
+#ifdef Q_OS_LINUX
+QString linuxInstanceId()
+{
+  // AppImage mount paths change on every launch. Resolve the existing part
+  // of the profile path even before the first instance creates the directory.
+  const QString dataDir = QDir::cleanPath(Globals::defaultDataDir());
+  QFileInfo path(dataDir);
+  QString suffix;
+  QString canonical = path.canonicalFilePath();
+  while (canonical.isEmpty() && !path.isRoot()) {
+    suffix.prepend("/" + path.fileName());
+    path.setFile(path.absolutePath());
+    canonical = path.canonicalFilePath();
+  }
+  const QString profile = canonical.isEmpty() ? dataDir : QDir::cleanPath(canonical + suffix);
+  // QtLocalPeer uses the first six letters and a checksum of the full ID.
+  const QByteArray key = (ProjectMetadata::bundleId() + "/" + profile).toUtf8();
+  return QString::fromLatin1(QCryptographicHash::hash(key, QCryptographicHash::Sha256).toHex());
+}
+#endif
+
 QString styleMsText(qint64 ns)
 {
   return QString::number(ns / 1e6, 'f', 2);
@@ -119,7 +145,11 @@ private:
 } // namespace
 
 MainApplication::MainApplication(int &argc, char **argv)
+#ifdef Q_OS_LINUX
+  : QtSingleApplication(linuxInstanceId(), argc, argv)
+#else
   : QtSingleApplication(argc, argv)
+#endif
   , dbFileExists_(false)
   , translator_(0)
   , qt_translator_(0)

@@ -30,6 +30,7 @@ public:
   Globals();
 
   void init();
+  static QString defaultDataDir();
 
   QString userAgent() const;
   QString requestUserAgent(const QUrl &url) const;

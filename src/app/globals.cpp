@@ -81,6 +81,13 @@ Globals::Globals()
 
 }
 
+QString Globals::defaultDataDir()
+{
+  // Single-instance detection runs before the application name is set.
+  return QDir(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation))
+      .filePath(ProjectMetadata::name());
+}
+
 void Globals::init()
 {
   // isPortable ...
@@ -111,7 +118,7 @@ void Globals::init()
     dataDir_ = QCoreApplication::applicationDirPath();
     soundNotifyDir_ = QDir(resourcesDir_).filePath(ProjectMetadata::sounds());
   } else {
-    dataDir_ = QDir(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)).filePath(QCoreApplication::applicationName());
+    dataDir_ = defaultDataDir();
     soundNotifyDir_ = QDir(resourcesDir_).filePath(ProjectMetadata::sounds());
 
     QDir dir(dataDir_);
