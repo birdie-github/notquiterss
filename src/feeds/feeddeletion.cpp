@@ -4,12 +4,46 @@
 #include "feeds/feedcounters.h"
 
 #include <QCoreApplication>
+#include <QMap>
 #include <QQueue>
 #include <QSet>
 #include <QSqlError>
 #include <QSqlQuery>
+#include <QStringList>
 #include <QVariant>
 #include <utility>
+
+bool FeedDeletion::pruneFilterScopes(QSqlQuery &q)
+{
+  // Only explicit scopes contain comma-delimited IDs. Leave '*' (all feeds)
+  // and ',' (no feeds) alone. Finish the scan before updating any filters.
+  QMap<qint64, QString> scopes;
+  if (!q.exec(QStringLiteral("SELECT id, feeds FROM filters WHERE feeds LIKE ',%,'"))) return false;
+  while (q.next()) scopes.insert(q.value(0).toLongLong(), q.value(1).toString());
+  if (q.lastError().isValid()) return false;
+  q.finish();
+  if (scopes.isEmpty()) return true;
+
+  QSet<QString> liveIds;
+  if (!q.exec(QStringLiteral("SELECT id FROM feeds"))) return false;
+  while (q.next()) liveIds.insert(q.value(0).toString());
+  if (q.lastError().isValid()) return false;
+  q.finish();
+
+  if (!q.prepare(QStringLiteral("UPDATE filters SET feeds=? WHERE id=?"))) return false;
+  for (auto it = scopes.cbegin(); it != scopes.cend(); ++it) {
+    QString scope = QStringLiteral(",");
+    const auto ids = it.value().split(QLatin1Char(','), Qt::SkipEmptyParts);
+    for (const QString &id : ids) {
+      if (liveIds.contains(id)) scope += id + QLatin1Char(',');
+    }
+    if (scope == it.value()) continue;
+    q.bindValue(0, scope);
+    q.bindValue(1, it.key());
+    if (!q.exec() || q.numRowsAffected() != 1) return false;
+  }
+  return true;
+}
 
 bool FeedDeletion::apply(QSqlDatabase db, const QList<int> &ids, QString &error)
 {
@@ -63,7 +97,7 @@ bool FeedDeletion::apply(QSqlDatabase db, const QList<int> &ids, QString &error)
       }
     }
 
-    q.finish();
+    if (!pruneFilterScopes(q)) return false;
     for (int parent : std::as_const(parents)) {
       if (!FeedCounters::renumberSiblings(db, parent, -1, nullptr, &error))
         return false;

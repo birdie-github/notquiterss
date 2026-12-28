@@ -22,7 +22,7 @@ class FeedDeletionTest : public QObject
   {
     QStringList result;
     QSqlQuery q(db);
-    for (const char *table : {"feeds", "news", "feeds_ex", "news_ex"}) {
+    for (const char *table : {"feeds", "news", "feeds_ex", "news_ex", "filters"}) {
       if (!q.exec(QString("SELECT * FROM %1 ORDER BY id").arg(QString::fromLatin1(table))))
         return {"snapshot failed"};
       while (q.next()) {
@@ -52,6 +52,8 @@ private slots:
     QVERIFY(q.exec("CREATE TABLE news(id INTEGER PRIMARY KEY, feedId)"));
     QVERIFY(q.exec("CREATE TABLE feeds_ex(id INTEGER PRIMARY KEY, feedId)"));
     QVERIFY(q.exec("CREATE TABLE news_ex(id INTEGER PRIMARY KEY, feedId, newsId)"));
+    QVERIFY(q.exec("CREATE TABLE filters(id INTEGER PRIMARY KEY, feeds TEXT, enable INTEGER DEFAULT 1)"));
+    QVERIFY(q.exec("INSERT INTO filters(id,feeds) VALUES(1,',2,3,4,5,'),(2,',6,'),(3,'*'),(4,',')"));
     for (int id : {2, 4, 5, 6}) {
       QVERIFY(q.exec(QString("INSERT INTO news VALUES(%1,%1)").arg(id)));
       QVERIFY(q.exec(QString("INSERT INTO feeds_ex VALUES(%1,%1)").arg(id)));
@@ -142,6 +144,48 @@ private slots:
     QCOMPARE(value("SELECT unread FROM feeds WHERE id=6").toInt(), 4);
   }
 
+  void filterScopes()
+  {
+    QSqlQuery q(db);
+    QVERIFY(q.exec("INSERT INTO feeds(id, parentId, rowToParent, xmlUrl) VALUES(14,0,2,'other')"));
+    QVERIFY(q.exec("INSERT INTO filters VALUES(5,',4,14,4,',0)"));
+    QString error;
+    QVERIFY2(FeedDeletion::apply(db, {3}, error), qPrintable(error));
+    QCOMPARE(value("SELECT feeds FROM filters WHERE id=1").toString(), QString(",2,5,"));
+    QCOMPARE(value("SELECT feeds FROM filters WHERE id=5").toString(), QString(",14,"));
+    QCOMPARE(value("SELECT enable FROM filters WHERE id=5").toInt(), 0);
+    QCOMPARE(value("SELECT feeds FROM filters WHERE id=3").toString(), QString("*"));
+    QCOMPARE(value("SELECT feeds FROM filters WHERE id=4").toString(), QString(","));
+  }
+
+  void reusedFeedId()
+  {
+    QString error;
+    QVERIFY2(FeedDeletion::apply(db, {6}, error), qPrintable(error));
+    QCOMPARE(value("SELECT feeds FROM filters WHERE id=2").toString(), QString(","));
+    QSqlQuery q(db);
+    QVERIFY(q.exec("INSERT INTO feeds(parentId, rowToParent, xmlUrl) VALUES(0,1,'unrelated')"));
+    QCOMPARE(q.lastInsertId().toInt(), 6);
+    QCOMPARE(value("SELECT group_concat(id) FROM filters WHERE feeds='*' OR feeds LIKE '%,6,%'")
+             .toString(), QString("3"));
+  }
+
+  void legacyFilterScopes()
+  {
+    QSqlQuery q(db);
+    QVERIFY(q.exec("INSERT INTO filters(id,feeds) VALUES(5,',7,2,8,'),(6,',7,')"));
+    QVERIFY(db.transaction());
+    QVERIFY2(FeedDeletion::pruneFilterScopes(q), qPrintable(q.lastError().text()));
+    QVERIFY(db.commit());
+    QCOMPARE(value("SELECT feeds FROM filters WHERE id=5").toString(), QString(",2,"));
+    QCOMPARE(value("SELECT feeds FROM filters WHERE id=6").toString(), QString(","));
+    QVERIFY(q.exec("CREATE TRIGGER no_rewrite BEFORE UPDATE ON filters "
+                   "BEGIN SELECT RAISE(ABORT,'unnecessary rewrite'); END"));
+    QVERIFY(db.transaction());
+    QVERIFY2(FeedDeletion::pruneFilterScopes(q), qPrintable(q.lastError().text()));
+    QVERIFY(db.commit());
+  }
+
   void wholeFolder()
   {
     QString error;
@@ -157,6 +201,7 @@ private slots:
   {
     QTest::addColumn<QString>("trigger");
     QTest::newRow("dependent delete") << QString("BEFORE DELETE ON news WHEN OLD.feedId=4");
+    QTest::newRow("filter scope") << QString("BEFORE UPDATE OF feeds ON filters");
     QTest::newRow("sibling ordering") << QString("BEFORE UPDATE OF rowToParent ON feeds WHEN OLD.id=5");
     QTest::newRow("folder recount") << QString("BEFORE UPDATE OF unread ON feeds WHEN OLD.id=1");
   }

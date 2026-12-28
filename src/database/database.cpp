@@ -18,6 +18,7 @@
 * ============================================================ */
 #include "backup/databasebackup.h"
 #include "database/transaction.h"
+#include "feeds/feeddeletion.h"
 #include <QSet>
 #include "database.h"
 #include "databaseschema.h"
@@ -509,7 +510,9 @@ bool Database::upgradeDatabase(QSqlDatabase &db, QString &error)
       return q.exec();
     };
 
+    // Repair scopes left by older versions before adding any subscriptions.
     return addMissingFeedColumns(q) &&
+           FeedDeletion::pruneFilterScopes(q) &&
            (!appVersionChanged || writeInfo(QStringLiteral("appVersion"), currentAppVersion,
                                             appVersion.isValid())) &&
            (schemaVersion.toInt() >= version() ||
