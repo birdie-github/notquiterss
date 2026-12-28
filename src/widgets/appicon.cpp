@@ -7,6 +7,8 @@
 #include <QPixmapCache>
 #include <QIconEngine>
 #include <QPainter>
+#include <QLibraryInfo>
+#include <QVersionNumber>
 #include <QRegularExpression>
 
 // Read once at startup. Existing actions and cached decorations keep their
@@ -122,25 +124,22 @@ public:
 
   QPixmap pixmap(const QSize &size, QIcon::Mode mode, QIcon::State state) override
   {
-    return render(size, 1, mode, state);
+    return render(size, mode, state);
   }
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
   QPixmap scaledPixmap(const QSize &size, QIcon::Mode mode, QIcon::State state, qreal scale) override
   {
-#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
-    // From 6.8 Qt passes logical dimensions. Earlier versions already scaled them.
-    return render(size * scale, scale, mode, state);
-#else
-    return render(size, scale, mode, state);
-#endif
+    // The calling Qt library determines whether size is logical or physical.
+    static const bool logical = QLibraryInfo::version() >= QVersionNumber(6, 8, 0);
+    return render(logical ? size * scale : size, mode, state);
   }
 #else
   void virtual_hook(int id, void *data) override
   {
     if (id != ScaledPixmapHook) return QIconEngine::virtual_hook(id, data);
     auto *arg = static_cast<ScaledPixmapArgument *>(data);
-    arg->pixmap = render(arg->size, arg->scale, arg->mode, arg->state);
+    arg->pixmap = render(arg->size, arg->mode, arg->state);
   }
 #endif
 
@@ -151,25 +150,35 @@ public:
       modern_.paint(painter, rect, Qt::AlignCenter, mode, state);
       return;
     }
-    painter->drawPixmap(rect, render(rect.size() * scale, scale, mode, state));
+    painter->drawPixmap(rect, render(rect.size() * scale, mode, state));
   }
 
 private:
-  QPixmap render(const QSize &pixels, qreal scale, QIcon::Mode mode, QIcon::State state) const
+  QPixmap modernPixmap(const QSize &pixels, QIcon::Mode mode, QIcon::State state) const
+  {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    return modern_.pixmap(pixels, 1.0, mode, state);
+#else
+    // Qt 5's windowless pixmap() applies the application-wide DPR again.
+    if (modern_.isNull()) return {};
+    QPixmap result(pixels);
+    result.fill(Qt::transparent);
+    QPainter painter(&result);
+    modern_.paint(&painter, result.rect(), Qt::AlignCenter, mode, state);
+    return result;
+#endif
+  }
+
+  QPixmap render(const QSize &pixels, QIcon::Mode mode, QIcon::State state) const
   {
     if (pixels.isEmpty()) return {};
     const bool preferClassic = useClassic(qMax(pixels.width(), pixels.height()));
-    if (original_.isNull() || (!preferClassic && !modern_.isNull())) {
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-      return modern_.pixmap(pixels, 1.0, mode, state);
-#else
-      return modern_.pixmap(pixels / scale, mode, state);
-#endif
-    }
+    if (original_.isNull() || (!preferClassic && !modern_.isNull()))
+      return modernPixmap(pixels, mode, state);
 
     const QSize native = original_.availableSizes().value(0);
     QPixmap source = original_.pixmap(native, mode, state);
-    if (source.isNull()) return modern_.pixmap(pixels / scale, mode, state);
+    if (source.isNull()) return modernPixmap(pixels, mode, state);
     if (source.size() == pixels) return source;
 
     // Reuse resized variants across repaints, including disabled actions.
