@@ -143,7 +143,7 @@ bool evaluate(QSqlDatabase db, const ShutdownCleanUpConfig &config,
   const QString candidates = QStringLiteral(
       "SELECT id, feedId, received, published, read, starred, label, deleted FROM news WHERE ") +
       (includeDeleted ? QStringLiteral("deleted IN (0, 1)") : QStringLiteral("deleted == 0")) +
-      QStringLiteral(" ORDER BY published");
+      QStringLiteral(" ORDER BY published, id");
   if (!q.exec(candidates)) {
     error = q.lastError().text();
     return false;

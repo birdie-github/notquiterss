@@ -1238,7 +1238,7 @@ bool UpdateObject::cleanUpArticles(bool isShutdown, const QStringList &feedsIdLi
       qStr = QString("SELECT id, received, published FROM news WHERE feedId=='%1' AND deleted == 0").
           arg(feedId);
       if (!eligibleClause.isEmpty()) qStr.append(QStringLiteral(" AND ") + eligibleClause);
-      qStr.append(" ORDER BY published");
+      qStr.append(" ORDER BY published, id");
       if (!execute(qStr)) return false;
       QList<int> removeIds;
       QList<int> readRemoveIds;
