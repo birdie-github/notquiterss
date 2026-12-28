@@ -168,7 +168,6 @@ MainWindow::MainWindow(QWidget *parent)
   , newsView_(nullptr)
   , soundPlayer_(new SoundPlayer(this))
   , updateAppDialog_(nullptr)
-  , notificationWidget(nullptr)
   , feedIdOld_(-2)
   , isStartImportFeed_(false)
   , recountCategoryCountsOn_(false)
@@ -315,6 +314,9 @@ void MainWindow::quitApp()
   if (updateFeedsTimer_) updateFeedsTimer_->stop();
   updateNewsTimer_.stop();
   timerTrayOpenNotify.stop();
+  newNews = {};
+  soundOnlyPending_ = false;
+  dismissNotification();
   databaseUiTimer_.stop();
   deferredDatabaseUi_.clear();
   DatabaseBackup::instance()->stop();
@@ -503,6 +505,7 @@ void MainWindow::slotPlaceToTray()
  *---------------------------------------------------------------------------*/
 void MainWindow::slotActivationTray(QSystemTrayIcon::ActivationReason reason)
 {
+  if (mainApp->isClosing()) return;
   bool activated = false;
 
   switch (reason) {

@@ -41,6 +41,7 @@ void MainWindow::NewNewsData::add(int feedId, int count)
 
 void MainWindow::queueNotification(int feedId, int newCount)
 {
+  if (mainApp->isClosing()) return;
   if (newCount > 0) {
     const bool selected = !onlySelectedFeeds_ || idFeedsNotifyList_.contains(feedId);
     if (selected) recentNews.add(feedId, newCount);
@@ -91,35 +92,35 @@ void MainWindow::showNotification(bool bShowRecentNews)
 
   timerTrayOpenNotify.stop();
 
-  notificationWidget = new NotificationWidget(curNews.idFeedList_, curNews.cntNewsList_,
-                                              idColorList_, colorList_, this);
+  auto widget = std::make_unique<NotificationWidget>(curNews.idFeedList_, curNews.cntNewsList_,
+                                                    idColorList_, colorList_, this);
+  if (widget->idNewsList().isEmpty()) return;
 
-  if (notificationWidget->idNewsList().isEmpty()) {
-    delete notificationWidget;
-    notificationWidget = nullptr;
-    return;
-  }
-
-  connect(notificationWidget, &NotificationWidget::signalShow, this, [this] { showWindows(); });
-  connect(notificationWidget, &NotificationWidget::signalClose, this, [this, popup = notificationWidget] {
-    if (popup == notificationWidget) dismissNotification();
-  });
-  connect(notificationWidget, &NotificationWidget::signalOpenNews, this, &MainWindow::slotOpenNew);
-  connect(notificationWidget, &NotificationWidget::signalMarkRead,
+  notificationWidget = std::move(widget);
+  auto *popup = notificationWidget.get();
+  connect(popup, &NotificationWidget::signalShow, this, [this] { showWindows(); });
+  connect(popup, &NotificationWidget::signalClose, this, &MainWindow::dismissNotification);
+  connect(popup, &NotificationWidget::signalOpenNews, this, &MainWindow::slotOpenNew);
+  connect(popup, &NotificationWidget::signalMarkRead,
           this, &MainWindow::slotMarkReadNewsInNotification);
-  connect(notificationWidget, &NotificationWidget::signalMarkAllRead,
+  connect(popup, &NotificationWidget::signalMarkAllRead,
           this, &MainWindow::slotMarkAllReadNewsInNotification);
 
-  notificationWidget->show();
-  if (!bShowRecentNews && soundNewNews_)
+  popup->show();
+  if (!mainApp->isClosing() && !bShowRecentNews && soundNewNews_)
     soundPlayer_->play(mainApp->absolutePath(soundNotifyPath_), SoundPlayer::Mode::Interrupt);
 }
 
 void MainWindow::dismissNotification()
 {
   if (!notificationWidget) return;
-  notificationWidget->deleteLater();
-  notificationWidget = nullptr;
+  // closeEvent also stops the timer and blocks direct article actions.
+  notificationWidget->disconnect(this);
+  notificationWidget->close();
+  // Keep ownership through shutdown even if deferred deletes stop running.
+  if (mainApp->isClosing()) return;
+
+  notificationWidget.release()->deleteLater();
   if (!newNews.idFeedList_.isEmpty())
     QTimer::singleShot(0, this, [this] { showNotification(); });
 }

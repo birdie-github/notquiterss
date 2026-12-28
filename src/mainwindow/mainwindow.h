@@ -30,6 +30,7 @@
 #include <functional>
 #include <QUrl>
 #include <map>
+#include <memory>
 #include <optional>
 
 #include "articles/categoriestreewidget.h"
@@ -801,7 +802,8 @@ private:
 
   bool updateCurrentTab_;
 
-  NotificationWidget *notificationWidget;
+  // Keep the popup independent of the main window's minimized/tray state.
+  std::unique_ptr<NotificationWidget> notificationWidget;
   bool feedUpdateActive_ = false;
   bool soundOnlyPending_ = false;
 
