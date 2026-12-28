@@ -370,7 +370,10 @@ void FilterRulesDialog::acceptDialog()
   QString errorText;
   if (!DbTransaction::run(db, "Save article filter", [&](QSqlQuery &q) {
     if (targetFilterId == -1) {
-      if (!q.prepare(QStringLiteral("INSERT INTO filters (name, type, feeds) VALUES (?, ?, ?)")))
+      // A deleted filter ID can be reused while its old position is still occupied.
+      if (!q.prepare(QStringLiteral(
+              "INSERT INTO filters (name, type, feeds, num) "
+              "SELECT ?, ?, ?, COALESCE(MAX(COALESCE(NULLIF(num, 0), id)), 0) + 1 FROM filters")))
         return false;
       q.addBindValue(filterName_->text());
       q.addBindValue(matchComboBox_->currentIndex());
@@ -384,13 +387,6 @@ void FilterRulesDialog::acceptDialog()
         errorText = tr("Could not obtain the new article filter ID.");
         return false;
       }
-
-      if (!q.prepare(QStringLiteral("UPDATE filters SET num=? WHERE id=?")))
-        return false;
-      q.addBindValue(targetFilterId);
-      q.addBindValue(targetFilterId);
-      if (!q.exec()) return false;
-      q.finish();
     } else {
       if (!q.prepare(QStringLiteral("UPDATE filters SET name=?, type=?, feeds=? WHERE id=?")))
         return false;

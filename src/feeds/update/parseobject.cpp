@@ -933,7 +933,8 @@ void ParseObject::applyUserFilter(int feedId, int filterId, UpdateEffects &effec
     if (!checkQuery(q.exec(QString("SELECT enable, type FROM filters WHERE id='%1' AND (feeds='*' OR feeds LIKE '%,%2,%')").
            arg(filterId).arg(feedId)), q)) return;
   } else {
-    if (!checkQuery(q.exec(QString("SELECT enable, type, id FROM filters WHERE (feeds='*' OR feeds LIKE '%,%1,%') ORDER BY num").
+    if (!checkQuery(q.exec(QString("SELECT enable, type, id FROM filters WHERE (feeds='*' OR feeds LIKE '%,%1,%')"
+                             " ORDER BY COALESCE(NULLIF(num, 0), id), id").
            arg(feedId)), q)) return;
   }
 

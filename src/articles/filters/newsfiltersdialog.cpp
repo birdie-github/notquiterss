@@ -53,18 +53,22 @@ NewsFiltersDialog::NewsFiltersDialog(QWidget *parent)
   filtersTree_->setHeaderLabels(treeItem);
 
   QSqlQuery q;
+  // Match execution order even before legacy positions have been repaired.
   bool needsOrderRepair = false;
-  bool loaded = q.exec("SELECT id, name, feeds, enable, num, COALESCE(NULLIF(num, 0), id) AS position "
-                       "FROM filters ORDER BY position");
+  qint64 previous = 0;
+  bool loaded = q.exec("SELECT id, name, feeds, enable, num FROM filters "
+                       "ORDER BY COALESCE(NULLIF(num, 0), id), id");
   while (loaded && q.next()) {
-    if (q.value(4).toInt() == 0) needsOrderRepair = true;
+    const qint64 position = q.value(4).toLongLong();
+    if (position <= previous) needsOrderRepair = true;
+    previous = position;
     const QString strNameFeeds = feedScopeText(q.value(2).toString());
 
     treeItem.clear();
     treeItem << q.value(0).toString()
              << q.value(1).toString()
              << strNameFeeds
-             << q.value(5).toString();
+             << QString::number(position);
     QTreeWidgetItem *treeWidgetItem = new QTreeWidgetItem(treeItem);
     if (q.value(3).toInt() == 1)
       treeWidgetItem->setCheckState(1, Qt::Checked);
@@ -73,12 +77,30 @@ NewsFiltersDialog::NewsFiltersDialog(QWidget *parent)
     treeWidgetItem->setToolTip(2, ToolTip::wrap(strNameFeeds));
     filtersTree_->addTopLevelItem(treeWidgetItem);
   }
-  if (loaded && !q.lastError().isValid() && needsOrderRepair) {
-    q.finish();
-    loaded = q.exec("UPDATE filters SET num=id WHERE num=0 OR num IS NULL");
-  }
+  QString listError;
   if (!loaded || q.lastError().isValid()) {
-    const QString listError = q.lastError().text();
+    loaded = false;
+    listError = q.lastError().text();
+  } else if (needsOrderRepair) {
+    q.finish();
+    QSqlDatabase db = QSqlDatabase::database();
+    loaded = DbTransaction::run(db, "Repair article filter order", [&](QSqlQuery &update) {
+      if (!update.prepare(QStringLiteral("UPDATE filters SET num=? WHERE id=?"))) return false;
+      for (int row = 0; row < filtersTree_->topLevelItemCount(); ++row) {
+        auto *item = filtersTree_->topLevelItem(row);
+        if (item->text(3).toLongLong() == row + 1) continue;
+        update.bindValue(0, row + 1);
+        update.bindValue(1, item->text(0).toInt());
+        if (!update.exec() || update.numRowsAffected() != 1) return false;
+      }
+      return true;
+    }, &listError);
+    if (loaded) {
+      for (int row = 0; row < filtersTree_->topLevelItemCount(); ++row)
+        filtersTree_->topLevelItem(row)->setText(3, QString::number(row + 1));
+    }
+  }
+  if (!loaded) {
     filtersTree_->clear();
     filtersTree_->setDisabled(true);
     QTimer::singleShot(0, this, [this, listError] {
@@ -132,7 +154,7 @@ NewsFiltersDialog::NewsFiltersDialog(QWidget *parent)
         if (!DbTransaction::run(db, "Reorder article filters", [&](QSqlQuery &q) {
           if (!q.prepare(QStringLiteral("UPDATE filters SET num=? WHERE id=?"))) return false;
           for (QTreeWidgetItem *item : {moved, other}) {
-            q.bindValue(0, (item == moved ? other : moved)->text(3).toInt());
+            q.bindValue(0, (item == moved ? other : moved)->text(3).toLongLong());
             q.bindValue(1, item->text(0).toInt());
             if (!q.exec() || q.numRowsAffected() != 1) return false;
           }
