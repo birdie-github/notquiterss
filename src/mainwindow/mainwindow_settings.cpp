@@ -34,12 +34,23 @@
 #include "preferences/settings.h"
 #include "trayiconcontroller.h"
 #include "feeds/update/updatefeeds.h"
+#include <QDir>
 #include <QElapsedTimer>
 #include <QScreen>
 #include <QSqlError>
 #include <utility>
 
 namespace {
+void saveResourceOverride(Settings &settings, const QString &key, const QString &path,
+                          const QString &defaultPath)
+{
+  // Resolve bundled defaults on each launch, including after an AppImage remount.
+  if (QDir::cleanPath(mainApp->absolutePath(path)) == QDir::cleanPath(defaultPath))
+    settings.remove(key);
+  else
+    settings.setValue(key, path);
+}
+
 QSize virtualDesktopSize()
 {
   QScreen *screen = QGuiApplication::primaryScreen();
@@ -520,7 +531,7 @@ void MainWindow::saveSettings()
   settings.setValue("avoidedOldNewsDate", avoidedOldNewsDate_);
   settings.setValue("downloadLocation", downloadLocation_);
   settings.setValue("preloadNewspaperPages", preloadNewspaperPages_);
-  settings.setValue("soundNotifyPath", soundNotifyPath_);
+  saveResourceOverride(settings, "soundNotifyPath", soundNotifyPath_, mainApp->soundNotifyDefaultFile());
 
 #ifdef HAVE_X11
   if (allWorkspacesAct_)
@@ -944,9 +955,10 @@ void MainWindow::showOptionDlg(int index)
       avoidedOldNewsDate_ = QDate::currentDate();
     }
 
-    QString styleSheetNews = p->styleSheetNewsEdit_->text();
-    if (styleSheetNews.isEmpty()) styleSheetNews = mainApp->styleSheetNewsDefaultFile();
-    settings.setValue("Settings/styleSheetNews", styleSheetNews);
+    const QString styleSheetNews = p->styleSheetNewsEdit_->text();
+    const QString defaultStyle = mainApp->styleSheetNewsDefaultFile();
+    saveResourceOverride(settings, "Settings/styleSheetNews",
+                         styleSheetNews.isEmpty() ? defaultStyle : styleSheetNews, defaultStyle);
   }
 
   if (optionsDialog_->isPageSaveEligible(OptionsDialog::PageNotifications)) {
