@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "articles/rendering/articlecontent.h"
+#include "sharing/shareservice.h"
+#include <QtTest>
+#include <QUrlQuery>
+
+class ArticleContentTest : public QObject
+{
+  Q_OBJECT
+private slots:
+  void externalLinks()
+  {
+    for (const char *link : {"https://example.org/?bcc=test", "mailto:a@example.org",
+                             "mailto:a@example.org?CC=b@example.org&subject=Hello%20there",
+                             "mailto:?body=Line%201%0D%0ALine%202"})
+      QVERIFY2(ArticleContent::isExternalLink(QUrl(link)), link);
+
+    for (const char *link : {"mailto://example.org/path", "mailto:a@example.org#fragment",
+                             "mailto:a@example.org?attach=test", "mailto:?Bcc=test",
+                             "mailto:?%62cc=test", "mailto:?subject=A&Subject=B",
+                             "mailto:?subject=x%0Aheader", "mailto:?cc=x%0Dy",
+                             "mailto:a%00b", "mailto:?body=x%00y", "mailto:?body=x;other=y",
+                             "mailto:x%3Fother=y", "file:///example", "https://user@example.org/"})
+      QVERIFY2(!ArticleContent::isExternalLink(QUrl(link)), link);
+  }
+
+  void emailSharing()
+  {
+    const QUrl mail = ShareServiceLoader::createUrl("mailto:?subject={title}&body={url}",
+        "A & B", "https://example.org/?a=1&b=2");
+    QVERIFY(ArticleContent::isExternalLink(mail));
+    QCOMPARE(QUrlQuery(mail).queryItemValue("body", QUrl::FullyDecoded),
+             QString("https://example.org/?a=1&b=2"));
+    QVERIFY(ShareServiceLoader::createUrl("mailto:?bcc={title}", "test", "").isEmpty());
+  }
+};
+QTEST_GUILESS_MAIN(ArticleContentTest)
+#include "test_articlecontent.moc"

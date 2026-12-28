@@ -9,6 +9,7 @@
 * ============================================================ */
 #include "projectmetadata.h"
 #include "shareservice.h"
+#include "articles/rendering/articlecontent.h"
 
 #include <QDebug>
 
@@ -25,14 +26,6 @@ const QString imageDirectoryName = ProjectMetadata::sharingIcons();
 QString encoded(const QString &value)
 {
   return QString::fromLatin1(QUrl::toPercentEncoding(value));
-}
-
-bool supportedUrl(const QUrl &url)
-{
-  const QString scheme = url.scheme().toLower();
-  return url.isValid() && url.userInfo().isEmpty() &&
-      (((scheme == QLatin1String("http") || scheme == QLatin1String("https")) &&
-        !url.host().isEmpty()) || scheme == QLatin1String("mailto"));
 }
 
 bool validTemplate(const QString &urlTemplate, QString *error)
@@ -52,10 +45,10 @@ bool validTemplate(const QString &urlTemplate, QString *error)
   }
 
   const QUrl url = QUrl::fromEncoded(testUrl.toUtf8(), QUrl::StrictMode);
-  if (!supportedUrl(url)) {
+  if (!ArticleContent::isExternalLink(url)) {
     if (error) {
       *error = QStringLiteral(
-          "the URL template must produce an HTTP, HTTPS or mailto URL without user credentials");
+          "expected HTTP(S) without credentials or mailto with only subject, body and cc");
     }
     return false;
   }
@@ -177,7 +170,7 @@ QUrl ShareServiceLoader::createUrl(const QString &urlTemplate, const QString &ti
   expanded.replace(QStringLiteral("{url}"), encoded(articleUrl));
   expanded.replace(QStringLiteral("{title}"), encoded(title));
   const QUrl url = QUrl::fromEncoded(expanded.toUtf8(), QUrl::StrictMode);
-  if (!supportedUrl(url)) {
+  if (!ArticleContent::isExternalLink(url)) {
     if (error) *error = QStringLiteral("the expanded sharing URL is unsupported or invalid");
     return QUrl();
   }

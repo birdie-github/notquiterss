@@ -23,6 +23,7 @@
 #include <iterator>
 #include <QRegularExpression>
 #include <QCoreApplication>
+#include <QUrlQuery>
 
 namespace ArticleLinks {
 namespace {
@@ -223,10 +224,40 @@ QUrl ArticleContent::resolveArticleUrl(const QUrl &feed, const QUrl &home, const
   return isExternalLink(result) ? result : QUrl();
 }
 
-bool ArticleContent::isExternalLink(const QUrl &url) {
-  return url.isValid() && url.userInfo().isEmpty() &&
-    (((url.scheme() == "http" || url.scheme() == "https") && !url.host().isEmpty()) || url.scheme() == "mailto");
+bool ArticleContent::isExternalLink(const QUrl &url)
+{
+  if (!url.isValid() || !url.userInfo().isEmpty()) return false;
+  if (url.scheme() == "http" || url.scheme() == "https") return !url.host().isEmpty();
+  if (url.scheme() != "mailto" || !url.authority().isEmpty() || url.hasFragment()) return false;
+
+  // Mail handlers may interpret extra fields as commands or local attachments.
+  // Split before decoding so escaped delimiters in shared URLs remain data.
+  static const QRegularExpression unsafeAddress(QStringLiteral(R"([/?#&;\\\p{Cc}\p{Zl}\p{Zp}])"));
+  static const QRegularExpression controls(QStringLiteral(R"([\p{Cc}\p{Zl}\p{Zp}])"));
+  static const QRegularExpression bodyControls(QStringLiteral(R"([\x00-\x09\x0b\x0c\x0e-\x1f\x7f-\x9f])"));
+  const QString address = url.path(QUrl::FullyDecoded);
+  if (address.contains(unsafeAddress) || url.query(QUrl::FullyEncoded).contains(';')) return false;
+
+  QSet<QString> seen;
+  const auto fields = QUrlQuery(url).queryItems(QUrl::FullyDecoded);
+  for (const auto &field : fields) {
+    const QString key = field.first.toLower();
+    if (seen.contains(key)) return false;
+    seen.insert(key);
+    if (key == "subject") {
+      if (field.second.contains(controls)) return false;
+    } else if (key == "body") {
+      if (field.second.contains(bodyControls)) return false;
+    } else if (key == "cc") {
+      if (field.second.contains(unsafeAddress)) return false;
+    } else {
+      return false;
+    }
+  }
+  // The built-in sharing template supplies subject and body without a recipient.
+  return !address.isEmpty() || !fields.isEmpty();
 }
+
 bool ArticleContent::isInlineImage(const QUrl &url) { return dataImage(url); }
 bool ArticleContent::isRemoteImage(const QUrl &url) {
   return isExternalLink(url) && (url.scheme() == "http" || url.scheme() == "https");
