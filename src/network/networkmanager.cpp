@@ -157,7 +157,7 @@ void NetworkManager::slotAuthentication(QNetworkReply *reply, QAuthenticator *au
   // The outer manager can forward signals for an isolated reply. Never
   // answer a rejected subscription login with shared origin credentials.
   if (isolatedTransport_ || reply->property("explicitCredentials").toBool() ||
-      reply->request().attribute(NetworkPolicy::DiscoveryProbe).toBool())
+      reply->request().attribute(NetworkPolicy::SuppressServerAuthentication).toBool())
     return;
   authenticate(reply->url(), auth);
 }

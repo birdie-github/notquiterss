@@ -9,7 +9,15 @@
 #include <QVariant>
 
 namespace NetworkPolicy {
-constexpr auto DiscoveryProbe = static_cast<QNetworkRequest::Attribute>(QNetworkRequest::User + 1);
+constexpr auto SuppressServerAuthentication = static_cast<QNetworkRequest::Attribute>(QNetworkRequest::User + 1);
+
+// Disable both Qt's cached credentials and the application's challenge handler.
+inline void suppressServerAuthentication(QNetworkRequest &request)
+{
+  request.setAttribute(QNetworkRequest::AuthenticationReuseAttribute, QNetworkRequest::Manual);
+  request.setAttribute(SuppressServerAuthentication, true);
+}
+
 inline bool isHttpUrl(const QUrl &url)
 {
   return url.isValid() && !url.host().isEmpty() &&

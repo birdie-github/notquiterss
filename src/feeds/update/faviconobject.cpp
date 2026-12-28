@@ -88,8 +88,8 @@ QUrl faviconUrl(const QByteArray &data, const QUrl &pageUrl)
     if (href.trimmed().isEmpty()) continue;
     const QString decodedHref = FeedHtml::decodeHref(href);
     if (decodedHref.isEmpty()) continue;
-    const QUrl target = pageUrl.resolved(QUrl(decodedHref));
-    if (!NetworkPolicy::isHttpUrl(target)) continue;
+    const QUrl target = pageUrl.resolved(QUrl(decodedHref)).adjusted(QUrl::RemoveUserInfo);
+    if (!NetworkPolicy::isSafeRedirect(pageUrl, target)) continue;
     const QStringList dimensions = sizes.toLower().split(whitespace, Qt::SkipEmptyParts);
     const int score = (icon ? 100 : 0) + (dimensions.contains(QStringLiteral("16x16")) ? 3
         : dimensions.contains(QStringLiteral("32x32")) ? 2 : 1);
@@ -135,8 +135,8 @@ void FaviconObject::stopRequest()
 QUrl FaviconObject::initialPageUrl(const QString &websiteUrl, const QString &feedUrl)
 {
   const QUrl website = QUrl::fromEncoded(websiteUrl.trimmed().toUtf8());
-  if (NetworkPolicy::isHttpUrl(website)) return siteRoot(website);
   const QUrl feed = QUrl::fromEncoded(feedUrl.trimmed().toUtf8());
+  if (NetworkPolicy::isSafeRedirect(feed, website)) return siteRoot(website);
   return NetworkPolicy::isHttpUrl(feed) ? siteRoot(feed) : QUrl();
 }
 
@@ -186,6 +186,9 @@ void FaviconObject::dispatchResource(const QUrl &getUrl, const RequestIdentity &
   if (queue_->isShuttingDown()) return;
 
   QNetworkRequest request(getUrl);
+  NetworkPolicy::suppressServerAuthentication(request);
+  request.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
+  request.setAttribute(QNetworkRequest::CookieSaveControlAttribute, QNetworkRequest::Manual);
 
   QNetworkReply *reply = queue_->networkManager()->get(request);
   emit signalConnecting(identity.resultKey, REQUEST_TIMEOUT);

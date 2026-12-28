@@ -218,10 +218,7 @@ void RequestFeed::dispatchGet(const QUrl &getUrl, int id, const QString &feedUrl
 
   qDebug() << objectName() << "::get:" << LogFile::urlForLog(getUrl) << "feed:" << LogFile::urlForLog(QUrl(feedUrl)) << "countRepeats:" << count;
   QNetworkRequest request(getUrl);
-  if (id <= FirstProbe) {
-    request.setAttribute(NetworkPolicy::DiscoveryProbe, true);
-    request.setAttribute(QNetworkRequest::AuthenticationReuseAttribute, QNetworkRequest::Manual);
-  }
+  if (id <= FirstProbe) NetworkPolicy::suppressServerAuthentication(request);
   request.setRawHeader("Accept", "application/atom+xml,application/rss+xml;q=0.9,application/xml;q=0.8,text/xml;q=0.7,*/*;q=0.6");
 
   emit feedProgressStage(id, count ? tr("Retrying…") : tr("Connecting…"));
