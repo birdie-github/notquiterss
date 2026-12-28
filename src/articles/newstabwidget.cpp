@@ -20,6 +20,7 @@
 #include "widgets/appicon.h"
 #include "common/tooltip.h"
 #include "database/transaction.h"
+#include "widgets/databaseui.h"
 #include "database/database.h"
 #include "common/common.h"
 #include <utility>
@@ -2024,6 +2025,9 @@ void NewsTabWidget::setLabelNews(int labelId)
   const int cnt = indexes.count();
   if (cnt == 0) return;
 
+  auto access = DatabaseUi::tryAccess(this);
+  if (!access.owns_lock()) return;
+
   const QString token = QString(",%1,").arg(labelId);
   bool setLabel = false;
   for (int i = cnt - 1; i >= 0; --i) {
@@ -2065,6 +2069,7 @@ void NewsTabWidget::setLabelNews(int labelId)
     if (modelChanged) revertAndRefreshNewsModel();
     return;
   }
+  access.unlock();
   for (const QModelIndex &index : std::as_const(deselectIndexes)) {
     newsView_->selectionModel()->select(
           index, QItemSelectionModel::Deselect | QItemSelectionModel::Rows);
