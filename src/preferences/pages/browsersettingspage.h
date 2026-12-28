@@ -32,7 +32,6 @@ public:
   LineEdit *externalBrowser_ = nullptr;
   QCheckBox *returnFocusAfterLink_ = nullptr;
   LineEdit *downloadLocationEdit_ = nullptr;
-  QCheckBox *askDownloadLocation_ = nullptr;
 
 private slots:
   void selectionDownloadLocation();

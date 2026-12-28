@@ -177,7 +177,6 @@ const MainWindow::SettingBindings::BoolCheckSetting MainWindow::SettingBindings:
   { "clearStatusNew",           &MainWindow::clearStatusNew_,           true,  OPT_PAGE_WIDGET(traySystemPage, clearStatusNew_),        OptionsDialog::PageSystemTray },
   { "emptyWorking",             &MainWindow::emptyWorking_,             true,  OPT_PAGE_WIDGET(traySystemPage, emptyWorking_),          OptionsDialog::PageSystemTray },
   { "autoLoadImages",           &MainWindow::autoLoadImages_,           true,  OPT_PAGE_WIDGET(browserPage, autoLoadImages_),           OptionsDialog::PageBrowser },
-  { "askDownloadLocation",      &MainWindow::askDownloadLocation_,      true,  OPT_PAGE_WIDGET(browserPage, askDownloadLocation_),      OptionsDialog::PageBrowser },
   { "autoUpdatefeeds",          &MainWindow::updateFeedsEnable_,        true,  OPT_PAGE_WIDGET(feedsPage, updateFeedsEnable_),          OptionsDialog::PageFeeds },
   { "markReadSwitchingFeed",    &MainWindow::markReadSwitchingFeed_,    false, OPT_PAGE_WIDGET(feedsPage, markReadSwitchingFeed_),      OptionsDialog::PageFeeds },
   { "markReadClosingTab",       &MainWindow::markReadClosingTab_,       false, OPT_PAGE_WIDGET(feedsPage, markReadClosingTab_),         OptionsDialog::PageFeeds },
@@ -937,7 +936,11 @@ void MainWindow::showOptionDlg(int index)
     AppSettings::returnFocusAfterLink.set(p->returnFocusAfterLink_->isChecked());
     if (!p->returnFocusAfterLink_->isChecked()) returnFocusAfterLinkTimer_.stop();
 
-    downloadLocation_ = p->downloadLocationEdit_->text();
+    const QString location = p->downloadLocationEdit_->text();
+    if (location != downloadLocation_) {
+      downloadLocation_ = location;
+      settings.remove("Settings/curDownloadLocation");
+    }
   }
 
   if (optionsDialog_->isPageSaveEligible(OptionsDialog::PageFeeds)) {

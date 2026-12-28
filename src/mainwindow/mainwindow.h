@@ -247,7 +247,6 @@ public:
   int preloadNewspaperPages_;
 
   QString downloadLocation_;
-  bool askDownloadLocation_;
   int defaultZoomPages_;
 
   int newsLayout_;

@@ -88,8 +88,6 @@ BrowserSettingsPage::BrowserSettingsPage(QWidget *parent,
       QPushButton *browse = b.pathRow(downloadLocationEdit_, OptionsDialog::tr("Download location:"), OptionsDialog::tr("Browse..."),
                                       QStringLiteral("save folder directory path"));
       connect(browse, &QAbstractButton::clicked, this, &BrowserSettingsPage::selectionDownloadLocation);
-      b.check(askDownloadLocation_, OptionsDialog::tr("Ask where to save each file before downloading"),
-              QString(), QStringLiteral("prompt save as dialog"));
       b.stretch();
     }},
   });
