@@ -5,6 +5,7 @@
 #include "mainwindow/mainwindow.h"
 #include "preferences/optionsdialog.h"
 #include "preferences/optionspagebuilder.h"
+#include "widgets/databaseui.h"
 #include "widgets/reorderabletreecontroller.h"
 
 #include <QBuffer>
@@ -238,19 +239,16 @@ void LabelsSettingsPage::newLabel()
   for (const QString &pendingId : std::as_const(idLabels_)) {
     idLabel = qMax(idLabel, pendingId.toInt());
   }
+  auto access = DatabaseUi::tryAccess(this);
+  if (!access.owns_lock()) return;
   QSqlQuery q;
-  if (!q.exec(QStringLiteral("SELECT action, params FROM filterActions"))) {
-    qWarning() << "Could not check filterActions for reserved label IDs:" << q.lastError();
-    QMessageBox::warning(
-        this, tr("Create Label"),
-        tr("Could not check existing article filter label references:\n%1").arg(q.lastError().text()));
-    return;
-  }
-  while (q.next()) {
+  const bool loaded = q.exec(QStringLiteral("SELECT action, params FROM filterActions"));
+  while (loaded && q.next()) {
     if (q.value(0).toInt() == 3)
       idLabel = qMax(idLabel, q.value(1).toInt());
   }
-  if (q.lastError().isValid()) {
+  access.unlock();
+  if (!loaded || q.lastError().isValid()) {
     qWarning() << "Could not read filterActions for reserved label IDs:" << q.lastError();
     QMessageBox::warning(
         this, tr("Create Label"),
@@ -311,7 +309,11 @@ void LabelsSettingsPage::deleteLabel()
 
   QList<DependentFilter> dependents;
   QString queryError;
-  if (!findDependentFilters(QSqlDatabase::database(), idLabelStr.toInt(), dependents, queryError)) {
+  auto access = DatabaseUi::tryAccess(this);
+  if (!access.owns_lock()) return;
+  const bool loaded = findDependentFilters(QSqlDatabase::database(), idLabelStr.toInt(), dependents, queryError);
+  access.unlock();
+  if (!loaded) {
     QMessageBox::warning(
         this, tr("Delete Label"),
         tr("Could not check article filters for label '%1':\n%2").arg(labelName, queryError));

@@ -18,6 +18,7 @@
 * ============================================================ */
 #include "optionsdialog.h"
 #include "database/transaction.h"
+#include "widgets/databaseui.h"
 #include <QMessageBox>
 
 #include "app/mainapplication.h"
@@ -261,12 +262,15 @@ void OptionsDialog::acceptDialog()
                              feedsNotifierDlg_ && feedsNotifierDlg_->isLoaded();
   const bool passwords = isPageSaveEligible(PagePasswords) && passwordsPage_;
   if (labels || notifications || passwords) {
+    auto access = DatabaseUi::tryAccess(this);
+    if (!access.owns_lock()) return;
     QString error;
     if (!DbTransaction::run(db_, "Save Options", [&](QSqlQuery &q) {
       return (!labels || labelsPage_->apply(db_, q, error)) &&
              (!notifications || feedsNotifierDlg_->apply(db_, q, error)) &&
              (!passwords || passwordsPage_->apply(q));
     }, &error)) {
+      access.unlock();
       QMessageBox::warning(this, tr("Options"), tr("Could not save settings:\n%1").arg(error));
       return;
     }
@@ -419,12 +423,17 @@ QWidget *OptionsDialog::createNotifierWidget()
 void OptionsDialog::openFeedsNotifierDlg()
 {
   if (!feedsNotifierDlg_) feedsNotifierDlg_ = new NotifierFeedsDialog(this);
-  QString error;
-  if (!feedsNotifierDlg_->load(db_, mainApp->mainWindow()->defaultIconFeeds_, error)) {
-    QString message = tr("Could not load notification settings.");
-    if (!error.isEmpty()) message += QLatin1Char('\n') + error;
-    QMessageBox::warning(this, tr("Options"), message);
-    return;
+  if (!feedsNotifierDlg_->isLoaded()) {
+    auto access = DatabaseUi::tryAccess(this);
+    if (!access.owns_lock()) return;
+    QString error;
+    if (!feedsNotifierDlg_->load(db_, mainApp->mainWindow()->defaultIconFeeds_, error)) {
+      access.unlock();
+      QString message = tr("Could not load notification settings.");
+      if (!error.isEmpty()) message += QLatin1Char('\n') + error;
+      QMessageBox::warning(this, tr("Options"), message);
+      return;
+    }
   }
   feedsNotifierDlg_->exec();
 }
