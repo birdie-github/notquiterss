@@ -112,7 +112,7 @@ public slots:
   void startCleanUp(bool isShutdown, QStringList feedsIdList, QList<int> foldersIdList);
   void cleanUpShutdown();
   void quitApp();
-  void retryQuitApp(const QString &fileName = QString());
+  void retryQuitApp(const QString &fileName = QString(), bool skipCleanup = false);
 
 signals:
   void newsFilterReady(int feedId, quint64 request);

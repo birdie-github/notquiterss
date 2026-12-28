@@ -1104,12 +1104,17 @@ void UpdateObject::retryCleanUpRollback()
   cleanupRollbackRetry_.release();
 }
 
+static sqlite3 *cleanupHandle(const QSqlDatabase &db)
+{
+  QVariant value = db.isOpen() && db.driver() ? db.driver()->handle() : QVariant();
+  return value.isValid() && qstrcmp(value.typeName(), "sqlite3*") == 0
+      ? *static_cast<sqlite3 **>(value.data()) : nullptr;
+}
+
 bool UpdateObject::rollbackCleanUp(QString &error)
 {
   error.clear();
-  QVariant value = db_.driver() ? db_.driver()->handle() : QVariant();
-  sqlite3 *handle = value.isValid() && qstrcmp(value.typeName(), "sqlite3*") == 0
-      ? *static_cast<sqlite3 **>(value.data()) : nullptr;
+  sqlite3 *handle = cleanupHandle(db_);
   if (!handle) {
     error = tr("The live SQLite connection is unavailable.");
     return false;
@@ -1335,18 +1340,30 @@ void UpdateObject::quitApp()
   retryQuitApp();
 }
 
-void UpdateObject::retryQuitApp(const QString &fileName)
+void UpdateObject::retryQuitApp(const QString &fileName, bool skipCleanup)
 {
   auto databaseAccess = Database::backgroundAccess();
   if (!shutdownPrepared_) return;
-  auto reportFailure = [](const QString &error) {
+  auto canSkipCleanup = [this] {
+    if (mainApp->storeDBMemory() || shutdownCleanup_ != ShutdownCleanup::NotStarted)
+      return false;
+    sqlite3 *handle = cleanupHandle(db_);
+    return handle && sqlite3_get_autocommit(handle);
+  };
+  auto reportFailure = [&](const QString &error) {
     qCritical().noquote() << error;
-    QMetaObject::invokeMethod(mainApp, [error] {
-      mainApp->reportDatabaseSaveFailure(error);
+    QMetaObject::invokeMethod(mainApp, [error, allowSkip = canSkipCleanup()] {
+      mainApp->reportDatabaseSaveFailure(error, allowSkip);
     }, Qt::QueuedConnection);
   };
   QElapsedTimer timer;
   timer.start();
+  // Recheck on the SQL thread after the dialog. A failed BEGIN alone
+  // does not establish that the connection has no pending transaction.
+  if (skipCleanup && canSkipCleanup()) {
+    qWarning() << "Exiting without database cleanup";
+    shutdownCleanup_ = ShutdownCleanup::Finished;
+  }
   if (shutdownCleanup_ == ShutdownCleanup::NotStarted) {
     cleanUpShutdown();
     if (shutdownCleanup_ == ShutdownCleanup::NotStarted) {

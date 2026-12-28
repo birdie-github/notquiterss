@@ -524,11 +524,13 @@ void MainApplication::showClosingWidget()
   qApp->processEvents();
 }
 
-void MainApplication::reportDatabaseSaveFailure(const QString &error)
+void MainApplication::reportDatabaseSaveFailure(const QString &error, bool canSkipCleanup)
 {
   closingWidget_->hide();
-  QString message = tr("Shutdown could not finish safely. The application will remain open "
-                       "to preserve its database. Fix the problem and retry.");
+  QString message = canSkipCleanup
+      ? tr("Database cleanup could not start. You can retry or exit without running cleanup.")
+      : tr("Shutdown could not finish safely. The application will remain open "
+           "to preserve its database. Fix the problem and retry.");
   if (storeDBMemory_)
     message += tr(" You can also save a recovery copy to another location.");
   QMessageBox dialog(QMessageBox::Critical, tr("Database save failed"),
@@ -536,7 +538,10 @@ void MainApplication::reportDatabaseSaveFailure(const QString &error)
   QPushButton *retry = dialog.addButton(tr("Retry"), QMessageBox::AcceptRole);
   QPushButton *recover = storeDBMemory_
       ? dialog.addButton(tr("Save recovery copy..."), QMessageBox::ActionRole) : nullptr;
+  QPushButton *skip = canSkipCleanup
+      ? dialog.addButton(tr("Exit without cleanup"), QMessageBox::ActionRole) : nullptr;
   dialog.setDefaultButton(retry);
+  if (skip) dialog.setEscapeButton(retry);
   dialog.exec();
 
   QString fileName;
@@ -544,16 +549,19 @@ void MainApplication::reportDatabaseSaveFailure(const QString &error)
     fileName = QFileDialog::getSaveFileName(closingWidget_, tr("Save recovery copy"),
         dbFileName() + ".recovery", tr("All files (*)"));
   }
-  if (dialog.clickedButton() != retry && fileName.isEmpty()) {
+  const bool skipCleanup = skip && dialog.clickedButton() == skip;
+  if (!skipCleanup && dialog.clickedButton() != retry && fileName.isEmpty()) {
     // Dismissing either dialog must not release the only current database.
-    QTimer::singleShot(0, this, [this, error] { reportDatabaseSaveFailure(error); });
+    QTimer::singleShot(0, this, [this, error, canSkipCleanup] {
+      reportDatabaseSaveFailure(error, canSkipCleanup);
+    });
     return;
   }
 
   closingWidget_->show();
   UpdateObject *updater = updateFeeds_->updateObject_;
-  QMetaObject::invokeMethod(updater, [updater, fileName] {
-    updater->retryQuitApp(fileName);
+  QMetaObject::invokeMethod(updater, [updater, fileName, skipCleanup] {
+    updater->retryQuitApp(fileName, skipCleanup);
   }, Qt::QueuedConnection);
 }
 

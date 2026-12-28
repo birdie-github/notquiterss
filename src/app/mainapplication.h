@@ -53,7 +53,7 @@ public:
   bool isClosing() const;
   bool isNoDebugOutput() const;
   void showClosingWidget();
-  void reportDatabaseSaveFailure(const QString &error);
+  void reportDatabaseSaveFailure(const QString &error, bool canSkipCleanup);
 
   QString resourcesDir() const;
   QString dataDir() const;
