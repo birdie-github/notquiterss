@@ -104,6 +104,7 @@ private:
   void commitData(QSessionManager &manager);
   bool committingSession_ = false;
 #endif
+  void saveCookies();
   void createSettings();
   bool connectDatabase();
   bool confirmPrerelease();

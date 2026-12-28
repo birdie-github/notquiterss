@@ -19,6 +19,7 @@ public:
   static QString directory();
   static void skipUpgradeBackup(); // Explicit startup choice; this session only.
   static Result create(QSqlDatabase db, Trigger trigger, int cleanOverride = -1);
+  static void createOnExit(QSqlDatabase db);
   static void report(const Result &result, bool manual, QWidget *parent = nullptr);
   static void subscriptionsChanged(const char *reason); // May be called from the import worker.
   void start();

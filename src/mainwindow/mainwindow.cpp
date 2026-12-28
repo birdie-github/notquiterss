@@ -349,6 +349,8 @@ void MainWindow::finishQuitApp()
 
   saveSettings();
   saveArticleLayout();
+  if (!Settings::syncSettings())
+    qWarning() << "Failed to synchronize settings before shutdown cleanup";
   const qint64 settingsMs = quitStepTimer.restart();
 
   for (int i = 0; i < stackedWidget_->count(); i++) {

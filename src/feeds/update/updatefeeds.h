@@ -168,7 +168,6 @@ private:
   enum class ShutdownCleanup { NotStarted, TransactionOpen, Finished };
   ShutdownCleanup shutdownCleanup_ = ShutdownCleanup::NotStarted;
   QString shutdownCleanupError_;
-  QString shutdownCleanupWarning_;
   QSemaphore cleanupRollbackRetry_;
   QTimer *updateModelTimer_;
 

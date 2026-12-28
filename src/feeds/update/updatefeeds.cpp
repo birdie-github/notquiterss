@@ -1157,9 +1157,6 @@ void UpdateObject::startCleanUp(bool isShutdown, QStringList feedsIdList, QList<
   if (!success) {
     qWarning().noquote() << "Cleanup failed:" << error;
     if (isShutdown) {
-      shutdownCleanupWarning_ = tr("Shutdown cleanup failed and was skipped. "
-                                  "Previously committed changes from this session are preserved.\n%1")
-                                  .arg(error);
       // The exit recovery path resolves this transaction before copying.
       return;
     }
@@ -1190,8 +1187,7 @@ void UpdateObject::startCleanUp(bool isShutdown, QStringList feedsIdList, QList<
       qWarning().noquote() << warning;
     }
   }
-  if (isShutdown && !warning.isEmpty()) shutdownCleanupWarning_ = warning;
-  emit signalFinishCleanUp(countDeleted, warning);
+  if (!isShutdown) emit signalFinishCleanUp(countDeleted, warning);
 }
 
 void UpdateObject::retryCleanUpRollback()
@@ -1456,7 +1452,6 @@ void UpdateObject::retryQuitApp(const QString &fileName)
       return;
     }
     shutdownCleanup_ = ShutdownCleanup::Finished;
-    qWarning().noquote() << shutdownCleanupWarning_;
   }
   // Routine scheduler metadata must never prevent a recovery export.
   QString pollError;
@@ -1482,17 +1477,13 @@ void UpdateObject::retryQuitApp(const QString &fileName)
     memdbMs = timer.restart();
   }
   timer.restart();
-  const auto backup = DatabaseBackup::create(db_, DatabaseBackup::Trigger::Exit);
+  DatabaseBackup::createOnExit(db_);
   const qint64 exitBackupMs = timer.elapsed();
   qInfo().noquote() << QStringLiteral(
       "[perf] UpdateObject::retryQuitApp: total=%1 ms (cleanup=%2, memdbSave=%3, exitBackup=%4)")
       .arg(cleanupMs + memdbMs + exitBackupMs)
       .arg(cleanupMs).arg(memdbMs).arg(exitBackupMs);
-  const QString cleanupWarning = shutdownCleanupWarning_;
-  QMetaObject::invokeMethod(mainApp, [backup, fileName, cleanupWarning] {
-    if (!cleanupWarning.isEmpty())
-      QMessageBox::warning(nullptr, MainApplication::tr("Shutdown cleanup"), cleanupWarning);
-    DatabaseBackup::report(backup, false);
+  QMetaObject::invokeMethod(mainApp, [fileName] {
     if (!fileName.isEmpty()) {
       QMessageBox::information(nullptr, MainApplication::tr("Database recovery"),
           MainApplication::tr("The database was saved to:\n%1\n\n"

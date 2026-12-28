@@ -435,6 +435,13 @@ bool MainApplication::finishModalOperations()
   return true;
 }
 
+void MainApplication::saveCookies()
+{
+  QString error;
+  if (cookieJar_ && !cookieJar_->saveCookies(&error))
+    qWarning().noquote() << "Could not save cookies:" << error;
+}
+
 void MainApplication::quitApplication()
 {
   // Also cover dialogs opened by a queued callback during worker shutdown.
@@ -453,7 +460,7 @@ void MainApplication::quitApplication()
   const qint64 mainWindowMs = timer.restart();
   delete networkManager_;
   const qint64 netMs = timer.restart();
-  if (cookieJar_) cookieJar_->saveCookies();
+  saveCookies();
   delete cookieJar_;
   const qint64 cookiesMs = timer.restart();
   delete closingWidget_;
@@ -560,6 +567,7 @@ void MainApplication::commitData(QSessionManager &manager)
     }
   }
 
+  saveCookies();
   if (!Settings::syncSettings()) {
     if (!error.isEmpty()) error += QLatin1Char('\n');
     error += tr("Could not save application settings.");

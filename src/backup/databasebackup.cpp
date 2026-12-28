@@ -30,6 +30,8 @@
 namespace {
 using Handle = std::unique_ptr<sqlite3, decltype(&sqlite3_close)>;
 QMutex backupMutex;
+const QString exitErrorKey = QStringLiteral("Backup/pendingExitError");
+QString lastAutomaticError; // GUI thread only
 bool upgradeBackupHandled = false;
 std::atomic<bool> subscriptionPending{false};
 const char *triggerName(DatabaseBackup::Trigger trigger)
@@ -359,10 +361,21 @@ DatabaseBackup::Result DatabaseBackup::create(QSqlDatabase db, Trigger trigger, 
   return result;
 }
 
+void DatabaseBackup::createOnExit(QSqlDatabase db)
+{
+  const Result result = create(db, Trigger::Exit);
+  if (result.error.isEmpty()) return;
+
+  // An optional backup must never hold up final database and cookie writes.
+  qWarning().noquote() << result.error;
+  Settings().setValue(exitErrorKey, result.error);
+  if (!Settings::syncSettings())
+    qWarning() << "Could not save the exit backup warning";
+}
+
 void DatabaseBackup::report(const Result &result, bool manual, QWidget *parent)
 {
   // Repeated automatic failures remain in the log without stacking dialogs.
-  static QString lastAutomaticError;
   const QString created = result.directory.isEmpty() ? QString() :
       tr("Backup created:\n%1\n%2").arg(
           QDir(result.directory).filePath(ProjectMetadata::database() + ".backup"),
@@ -409,6 +422,23 @@ DatabaseBackup::DatabaseBackup(QObject *parent) : QObject(parent)
 void DatabaseBackup::start()
 {
   stopped_ = false;
+  Settings settings;
+  const QString error = settings.value(exitErrorKey).toString();
+  if (!error.isEmpty()) {
+    // Show the previous error before the scheduler can retry the same backup.
+    lastAutomaticError = error;
+    auto *notice = new QMessageBox(QMessageBox::Warning, tr("Database Backup"),
+                                   QString(), QMessageBox::Ok, mainApp->mainWindow());
+    notice->setAttribute(Qt::WA_DeleteOnClose);
+    notice->setTextFormat(Qt::PlainText);
+    notice->setText(tr("There was a problem with the backup at the last shutdown.") +
+                    QStringLiteral("\n\n") + error);
+    notice->setModal(false);
+    notice->show();
+    settings.remove(exitErrorKey);
+    if (!Settings::syncSettings())
+      qWarning() << "Could not clear the exit backup warning";
+  }
   nextScheduleCheck_ = QDateTime();
   scheduleTimer_.start();
   QTimer::singleShot(0, this, [this] { scheduled(); });
