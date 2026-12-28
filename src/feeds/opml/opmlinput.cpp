@@ -4,7 +4,9 @@
 #include "network/feedurl.h"
 #include "network/networkpolicy.h"
 #include <QDateTime>
+#include <QHash>
 #include <QObject>
+#include <QQueue>
 #include <QSet>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -63,9 +65,18 @@ bool OpmlInput::insertOutlines(QSqlQuery &q, const QString &data, bool upgradeHt
 {
   result = {};
   QSet<QString> knownUrls;
-  if (!q.exec("SELECT xmlUrl FROM feeds WHERE xmlUrl != ''")) return false;
-  while (q.next())
-    knownUrls.insert(FeedUrl::identity(FeedUrl::normalize(q.value(0).toString())));
+  // Only folders present before import are candidates. Consume equal names
+  // once each in sibling order so intentionally repeated folders stay distinct.
+  QHash<QPair<int, QString>, QQueue<int>> folders;
+  if (!q.exec("SELECT id, parentId, text, xmlUrl FROM feeds ORDER BY parentId, rowToParent, id"))
+    return false;
+  while (q.next()) {
+    const QString url = q.value(3).toString();
+    if (url.isEmpty())
+      folders[qMakePair(q.value(1).toInt(), q.value(2).toString())].enqueue(q.value(0).toInt());
+    else
+      knownUrls.insert(FeedUrl::identity(FeedUrl::normalize(url)));
+  }
   if (q.lastError().isValid()) return false;
   q.finish();
 
@@ -89,6 +100,11 @@ bool OpmlInput::insertOutlines(QSqlQuery &q, const QString &data, bool upgradeHt
     if (text.isEmpty()) text = title;
     const QString xmlUrl = attributes.value("xmlUrl").toString();
     if (xmlUrl.isEmpty()) {
+      auto existing = folders.find(qMakePair(parentId, text));
+      if (existing != folders.end() && !existing.value().isEmpty()) {
+        parents.push(existing.value().dequeue());
+        continue;
+      }
       if (!q.prepare("INSERT INTO feeds(text, title, xmlUrl, created, f_Expanded, parentId, rowToParent) "
                      "VALUES (?, ?, '', ?, 0, ?, (SELECT count(*) FROM feeds WHERE parentId=?))")) return false;
       q.addBindValue(text);

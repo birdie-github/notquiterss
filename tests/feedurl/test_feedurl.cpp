@@ -198,6 +198,57 @@ private slots:
                                 "root/F:4", "Folder/C:0", "Folder/D:1", "Folder/E:2"}));
   }
 
+  void repeatedOpmlFolders()
+  {
+    const QString connection = QStringLiteral("opml-folder-test");
+    const auto cleanup = qScopeGuard([&] { QSqlDatabase::removeDatabase(connection); });
+    auto db = QSqlDatabase::addDatabase("QSQLITE", connection);
+    db.setDatabaseName(":memory:");
+    QVERIFY2(db.open(), qPrintable(db.lastError().text()));
+    QSqlQuery q(db);
+    QVERIFY(q.exec("CREATE TABLE feeds(id INTEGER PRIMARY KEY, text, title, description, "
+                   "xmlUrl, htmlUrl, created, f_Expanded, parentId, rowToParent)"));
+    // IDs deliberately disagree with sibling order. Manual folders may use NULL.
+    QVERIFY(q.exec("INSERT INTO feeds(id,text,xmlUrl,parentId,rowToParent) VALUES "
+                   "(10,'News','',0,1),(20,'News',NULL,0,0),(21,'Local','',20,0),"
+                   "(22,'Old','https://example.org/old',0,2)"));
+    const QString data = QStringLiteral(
+        "<opml><body>"
+        "<outline text='News'><outline text='Local'>"
+          "<outline xmlUrl='https://EXAMPLE.org/old'/><outline xmlUrl='https://example.org/a'/>"
+        "</outline></outline>"
+        "<outline title='News'><outline text='Local'><outline xmlUrl='https://example.org/b'/>"
+        "</outline></outline>"
+        "<outline text='News'/><outline text='news'/>"
+        "</body></opml>");
+    QString error;
+    for (int pass = 0; pass < 2; ++pass) {
+      OpmlInput::ImportResult result;
+      QVERIFY(db.transaction());
+      QVERIFY2(OpmlInput::insertOutlines(q, data, true, result, error),
+               qPrintable(error + q.lastError().text()));
+      QVERIFY(db.commit());
+      QCOMPARE(result.folders, pass ? 0 : 3);
+      QCOMPARE(result.duplicates, pass ? 3 : 1);
+      QCOMPARE(result.feeds.size(), pass ? 0 : 2);
+      QVERIFY(q.exec("SELECT f.parentId, p.parentId FROM feeds f LEFT JOIN feeds p "
+                     "ON p.id=f.parentId WHERE f.xmlUrl!='' ORDER BY f.xmlUrl"));
+      QVERIFY(q.next());
+      QCOMPARE(q.value(0).toInt(), 21);
+      QVERIFY(q.next());
+      QCOMPARE(q.value(1).toInt(), 10);
+      QVERIFY(q.next());
+      QCOMPARE(q.value(0).toInt(), 0); // The pre-existing subscription stays at root.
+      QVERIFY(!q.next());
+      q.finish();
+      QVERIFY(q.exec("SELECT text FROM feeds WHERE parentId=0 ORDER BY rowToParent"));
+      QStringList names;
+      while (q.next()) names << q.value(0).toString();
+      QCOMPARE(names, QStringList({"News", "News", "Old", "News", "news"}));
+      q.finish();
+    }
+  }
+
   void opmlPreflight()
   {
     int count = -1;

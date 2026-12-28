@@ -646,10 +646,15 @@ void UpdateObject::slotImportFeeds(const QString &xmlData, bool upgradeHttp)
     reportFailure(tr("Import failed: %1").arg(error));
     return;
   }
-  DatabaseBackup::subscriptionsChanged("import OPML");
   emit signalMessageStatusBar(
       tr("Import complete: %1 feeds and %2 folders imported; %3 duplicate feeds skipped.")
           .arg(result.feeds.size()).arg(result.folders).arg(result.duplicates), 5000);
+
+  if (result.feeds.isEmpty() && result.folders == 0) {
+    emit importFinished(false);
+    return;
+  }
+  DatabaseBackup::subscriptionsChanged("import OPML");
 
   // This connection is blocking: the UI must be able to acquire access while
   // rebuilding its feed model. The import transaction and query are finished.
