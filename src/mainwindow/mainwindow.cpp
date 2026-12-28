@@ -940,16 +940,8 @@ void MainWindow::showDownloadManager(bool activate)
     widget->retranslateStrings();
   }
 
-  if (activate) {
-    currentNewsTab = widget;
-    currentNewsTab->updateActionStates();
-    currentNewsTab->setTextTab(tr("Downloads"));
-    statusBarController_->setCountsVisible(false, false);
-    downloadManager_->show();
-    emit signalSetCurrentTab(indexTab);
-  } else {
-    widget->setTextTab(tr("Downloads"));
-  }
+  widget->setTextTab(tr("Downloads"));
+  if (activate) setCurrentTab(indexTab);
 }
 // ----------------------------------------------------------------------------
 void MainWindow::updateInfoDownloads(const QString &text)

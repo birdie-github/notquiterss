@@ -27,14 +27,6 @@ class TabBar : public QTabBar
 public:
   explicit TabBar(QWidget *parent = 0);
 
-  enum CloseTabsState {
-    CloseTabIdle = 0,
-    CloseTabCurrentIndex,
-    CloseTabOtherIndex
-  };
-
-  CloseTabsState closingTabState_;
-
 public slots:
   void slotCloseTab();
   void slotCloseOtherTabs();
@@ -52,6 +44,8 @@ private slots:
   void showContextMenuTabBar(const QPoint &pos);
 
 private:
+  void closeTabsExcept(int keep);
+
   int indexClickedTab_;
   bool tabFixed_;
 

@@ -283,7 +283,6 @@ public slots:
   void slotImportFinished(bool updatesQueued);
   void slotExportFeeds();
   void slotFeedClicked(QModelIndex index);
-  void slotFeedSelected(QModelIndex index, bool createTab = false);
   void setFeedsFilter(bool clicked = true);
   void slotGetFeed();
   void slotGetAllFeeds();
@@ -340,7 +339,6 @@ signals:
   void signalImportFeeds(const QString &xmlData, bool upgradeHttp);
   void faviconRequestUrl(QString urlString, QString feedUrl);
   void signalIconFeedReady(QString feedUrl, QByteArray faviconData);
-  void signalSetCurrentTab(int index, bool updateTab = false);
   void signalRefreshInfoTray();
   void signalNextUpdate(bool finish);
   void signalRecountCategoryCounts();
@@ -420,7 +418,6 @@ private slots:
   void slotShowLabelsMenu();
   void slotArticlePageUp();
   void slotArticlePageDown();
-  void setCurrentTab(int index, bool updateCurrentTab = false);
 
   void showNotification(bool bShowRecentNews=false);
   void dismissNotification();
@@ -569,7 +566,10 @@ private:
   // Values 0..3 are the user-configurable actions for ordinary feed opens.
   enum { OpenFirstUnread = 4, OpenLastUnread = 5 };
   void navigateUnread(bool next);
+  void setCurrentTab(int index);
+  void reusePermanentTab();
   void openFeed(QModelIndex index, std::optional<int> unreadAction);
+  void openFeedById(int feedId, std::optional<int> openingAction);
   void showFeed(QModelIndex index, bool createTab, int openingAction);
   // Reading positions belong to this session and survive model reloads.
   QHash<int, int> lastFeedArticle_;
@@ -802,8 +802,6 @@ private:
 
   bool reopenFeedStartup_;
   bool openNewTabNextToActive_;
-
-  bool updateCurrentTab_;
 
   // Keep the popup independent of the main window's minimized/tray state.
   std::unique_ptr<NotificationWidget> notificationWidget;

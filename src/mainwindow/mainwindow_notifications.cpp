@@ -19,7 +19,8 @@
 #include "mainwindow.h"
 #include "app/mainapplication.h"
 #include "articles/cleanup/newsretention.h"
-#include "preferences/settings.h"
+#include "database/database.h"
+#include <QScopedValueRollback>
 #include "platform/soundplayer.h"
 #include <QDebug>
 #include <utility>
@@ -139,59 +140,38 @@ void MainWindow::slotAddColorList(int id, const QString &color)
  *---------------------------------------------------------------------------*/
 void MainWindow::slotOpenNew(int feedId, int newsId)
 {
-  openingFeedAction_ = 0;
-  openArticleOnFeedSelection_ = true;
+  if (mainApp->isClosing()) return;
+  deferredDatabaseUi_.erase(DeferredDatabaseUi::FeedSelection);
+  deferredDatabaseUi_.erase(DeferredDatabaseUi::TabSelection);
+  auto access = Database::tryAccess();
+  if (!access.owns_lock()) {
+    // Retry navigation and article selection together, using stable IDs.
+    deferDatabaseUi(DeferredDatabaseUi::FeedSelection, [this, feedId, newsId] {
+      slotOpenNew(feedId, newsId);
+    });
+    return;
+  }
 
-  QModelIndex feedIndex = feedsModel_->indexById(feedId);
+  const QModelIndex feedIndex = feedsModel_->indexById(feedId);
+  if (!feedIndex.isValid()) return;
   feedsView_->setCurrentIndex(feedsProxyModel_->mapFromSource(feedIndex));
+  if (feedSearchSelection_) feedSearchSelection_ = feedId;
 
-  if (stackedWidget_->count() && currentNewsTab->type_ < NewsTabWidget::TabTypeDownloads) {
-    currentNewsTab->newsHeader_->captureColumnLayout(currentNewsTab);
-  }
-
-  // Search open tab containing this feed
-  int indexTab = -1;
-  for (int i = 0; i < stackedWidget_->count(); i++) {
-    NewsTabWidget *widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(i));
-    if (widget->feedId_ == feedId) {
-      indexTab = i;
-      break;
-    }
-  }
-
-  if (indexTab == -1) {
-    if (tabBar_->currentIndex() != TAB_WIDGET_PERMANENT) {
-      setFeedRead(currentNewsTab->type_, currentNewsTab->feedId_, FeedReadSwitchingTab, currentNewsTab);
-
-      updateCurrentTab_ = false;
-      tabBar_->setCurrentIndex(TAB_WIDGET_PERMANENT);
-      updateCurrentTab_ = true;
-
-      currentNewsTab = static_cast<NewsTabWidget *>(stackedWidget_->widget(TAB_WIDGET_PERMANENT));
-      newsModel_ = currentNewsTab->newsModel_;
-      newsView_ = currentNewsTab->newsView_;
-    } else {
-      if (stackedWidget_->count() && currentNewsTab->type_ != NewsTabWidget::TabTypeFeed) {
-        setFeedRead(currentNewsTab->type_, currentNewsTab->feedId_, FeedReadSwitchingFeed, currentNewsTab);
-      } else {
-        // Mark previous feed Read while switching to another feed
-        setFeedRead(NewsTabWidget::TabTypeFeed, feedIdOld_, FeedReadSwitchingFeed, 0, feedId);
-      }
-
-      categoriesTree_->setCurrentIndex(QModelIndex());
-    }
-  } else {
-    tabBar_->setCurrentIndex(indexTab);
-  }
+  // Switching to an existing tab refreshes its model. The active feed
+  // needs an explicit refresh to include the newly arrived article.
+  if (currentNewsTab && currentNewsTab->type_ == NewsTabWidget::TabTypeFeed &&
+      currentNewsTab->feedId_ == feedId)
+    slotUpdateNews(NewsTabWidget::RefreshWithPos);
   lastFeedArticle_.insert(feedId, newsId);
-  slotFeedSelected(feedIndex);
-  feedsView_->repaint();
-  feedIdOld_ = feedId;
-
-  openingFeedAction_ = AppSettings::openingFeedAction.get();
-  openArticleOnFeedSelection_ = AppSettings::openArticleOnFeedSelection.get();
+  {
+    QScopedValueRollback<bool> openArticle(openArticleOnFeedSelection_, true);
+    openFeedById(feedId, 0);
+  }
+  access.unlock();
   showWindows();
-  newsView_->setFocus();
+  if (currentNewsTab && currentNewsTab->type_ == NewsTabWidget::TabTypeFeed &&
+      currentNewsTab->feedId_ == feedId)
+    currentNewsTab->newsView_->setFocus();
 }
 
 void MainWindow::slotMarkReadNewsInNotification(int feedId, int newsId, int read)

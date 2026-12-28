@@ -525,6 +525,11 @@ void MainWindow::openFeed(QModelIndex index, std::optional<int> unreadAction)
     return;
   }
 
+  openFeedById(feedIdCur, unreadAction);
+}
+
+void MainWindow::openFeedById(int feedIdCur, std::optional<int> openingAction)
+{
   if (stackedWidget_->count() && currentNewsTab->type_ < NewsTabWidget::TabTypeDownloads) {
     currentNewsTab->newsHeader_->captureColumnLayout(currentNewsTab);
   }
@@ -533,27 +538,19 @@ void MainWindow::openFeed(QModelIndex index, std::optional<int> unreadAction)
   int indexTab = -1;
   for (int i = 0; i < stackedWidget_->count(); i++) {
     NewsTabWidget *widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(i));
-    if (widget->feedId_ == feedIdCur) {
+    if (widget->type_ == NewsTabWidget::TabTypeFeed && widget->feedId_ == feedIdCur) {
       indexTab = i;
       break;
     }
   }
 
   if (indexTab == -1) {
-    if (tabBar_->currentIndex() != TAB_WIDGET_PERMANENT) {
-      setFeedRead(currentNewsTab->type_, currentNewsTab->feedId_, FeedReadSwitchingTab, currentNewsTab);
-
-      updateCurrentTab_ = false;
-      tabBar_->setCurrentIndex(TAB_WIDGET_PERMANENT);
-      updateCurrentTab_ = true;
+    if (stackedWidget_->count() && stackedWidget_->indexOf(currentNewsTab) != TAB_WIDGET_PERMANENT) {
+      reusePermanentTab();
       const QModelIndex currentIndex = feedsProxyModel_->mapFromSource(feedIdCur)
           .siblingAtColumn(feedsView_->columnIndex("text"));
       feedsView_->selectionModel()->setCurrentIndex(
           currentIndex, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
-
-      currentNewsTab = static_cast<NewsTabWidget *>(stackedWidget_->widget(TAB_WIDGET_PERMANENT));
-      newsModel_ = currentNewsTab->newsModel_;
-      newsView_ = currentNewsTab->newsView_;
     } else {
       if (stackedWidget_->count() && currentNewsTab->type_ != NewsTabWidget::TabTypeFeed) {
         setFeedRead(currentNewsTab->type_, currentNewsTab->feedId_, FeedReadSwitchingFeed, currentNewsTab);
@@ -562,23 +559,17 @@ void MainWindow::openFeed(QModelIndex index, std::optional<int> unreadAction)
         setFeedRead(NewsTabWidget::TabTypeFeed, feedIdOld_, FeedReadSwitchingFeed, 0, feedIdCur);
       }
 
-      categoriesTree_->setCurrentIndex(QModelIndex());
+      if (stackedWidget_->count()) setCurrentTab(TAB_WIDGET_PERMANENT);
     }
+    categoriesTree_->setCurrentIndex(QModelIndex());
 
-    showFeed(feedsModel_->indexById(feedIdCur), false, unreadAction.value_or(openingFeedAction_));
+    showFeed(feedsModel_->indexById(feedIdCur), false, openingAction.value_or(openingFeedAction_));
   } else {
-    tabBar_->setCurrentIndex(indexTab);
-    if (unreadAction && currentNewsTab && currentNewsTab->feedId_ == feedIdCur)
-      selectArticleOnOpen(currentNewsTab, *unreadAction);
+    setCurrentTab(indexTab);
+    if (openingAction && currentNewsTab && currentNewsTab->feedId_ == feedIdCur)
+      selectArticleOnOpen(currentNewsTab, *openingAction);
   }
   feedIdOld_ = feedIdCur;
-}
-
-/** @brief Process feed choosing
- *---------------------------------------------------------------------------*/
-void MainWindow::slotFeedSelected(QModelIndex index, bool createTab)
-{
-  showFeed(index, createTab, openingFeedAction_);
 }
 
 void MainWindow::showFeed(QModelIndex index, bool createTab, int openingAction)
@@ -598,7 +589,8 @@ void MainWindow::showFeed(QModelIndex index, bool createTab, int openingAction)
     if (!index.isValid())
       currentNewsTab->setVisible(false);
 
-    emit signalSetCurrentTab(indexTab);
+    categoriesTree_->setCurrentIndex(QModelIndex());
+    setCurrentTab(indexTab);
   } else {
     currentNewsTab->type_ = NewsTabWidget::TabTypeFeed;
     currentNewsTab->feedId_ = feedId;
@@ -1123,10 +1115,8 @@ void MainWindow::restoreFeedsOnStartUp()
     feedIndex = feedsProxyModel_->mapFromSource(feedId);
   }
   feedsView_->setCurrentIndex(feedIndex);
-  updateCurrentTab_ = false;
   slotFeedClicked(feedIndex);
   currentNewsTab->articleView_->setFocus();
-  updateCurrentTab_ = true;
 
   slotUpdateStatus(-1, false);
   recountCategoryCounts();
@@ -1403,23 +1393,10 @@ void MainWindow::slotCategoriesClicked(QTreeWidgetItem *item, int, bool createTa
       feedsView_->setCurrentIndex(QModelIndex());
       feedProperties_->setEnabled(false);
 
-      if (tabBar_->currentIndex() != TAB_WIDGET_PERMANENT) {
-        setFeedRead(currentNewsTab->type_, currentNewsTab->feedId_,
-                    FeedReadSwitchingTab, currentNewsTab);
-
-        QModelIndex curIndex = categoriesTree_->currentIndex();
-        updateCurrentTab_ = false;
-        tabBar_->setCurrentIndex(TAB_WIDGET_PERMANENT);
-        updateCurrentTab_ = true;
-        categoriesTree_->setCurrentIndex(curIndex);
-
-        currentNewsTab = static_cast<NewsTabWidget *>(stackedWidget_->widget(TAB_WIDGET_PERMANENT));
-        newsModel_ = currentNewsTab->newsModel_;
-        newsView_ = currentNewsTab->newsView_;
-      } else {
+      if (stackedWidget_->indexOf(currentNewsTab) == TAB_WIDGET_PERMANENT)
         setFeedRead(currentNewsTab->type_, currentNewsTab->feedId_,
                     FeedReadSwitchingFeed, currentNewsTab);
-      }
+      reusePermanentTab();
 
       currentNewsTab->type_ = tabType;
       currentNewsTab->feedId_ = -1;
@@ -1467,10 +1444,14 @@ void MainWindow::slotCategoriesClicked(QTreeWidgetItem *item, int, bool createTa
 
     selectArticleOnOpen(currentNewsTab, openingFeedAction_);
 
-    if (createTab)
-      emit signalSetCurrentTab(indexTab);
+    if (createTab) {
+      feedsView_->setCurrentIndex(QModelIndex());
+      feedProperties_->setEnabled(false);
+      setCurrentTab(indexTab);
+    }
   } else {
-    emit signalSetCurrentTab(indexTab, true);
+    setCurrentTab(indexTab);
+    return;
   }
 
   const int unreadCount = currentNewsTab->getUnreadCount(item->text(4));

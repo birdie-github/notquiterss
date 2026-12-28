@@ -22,7 +22,6 @@
 
 TabBar::TabBar(QWidget *parent)
   : QTabBar(parent)
-  , closingTabState_(CloseTabIdle)
   , indexClickedTab_(-1)
   , tabFixed_(false)
 {
@@ -94,40 +93,22 @@ void TabBar::slotCloseTab()
 
 void TabBar::slotCloseOtherTabs()
 {
-  int index = indexClickedTab_;
-  int curIndex = -1;
-  if (index == -1) index = currentIndex();
-  else {
-    if (indexClickedTab_ > currentIndex()) {
-      curIndex = currentIndex();
-    } else if (indexClickedTab_ < currentIndex()){
-      curIndex = indexClickedTab_ + 1;
-    }
-  }
-
-  closingTabState_ = CloseTabOtherIndex;
-  for (int i = count()-1; i > 0; i--) {
-    if (i == index) continue;
-    if (i == curIndex) {
-      closingTabState_ = CloseTabCurrentIndex;
-    } else {
-      closingTabState_ = CloseTabOtherIndex;
-    }
-
-    emit closeTab(i);
-  }
-  closingTabState_ = CloseTabIdle;
+  closeTabsExcept(indexClickedTab_ == -1 ? currentIndex() : indexClickedTab_);
 }
 
 void TabBar::slotCloseAllTab()
 {
-  closingTabState_ = CloseTabOtherIndex;
-  for (int i = count()-1; i > 0; i--) {
-    if (i == 1) closingTabState_ = CloseTabCurrentIndex;
+  closeTabsExcept(0);
+}
 
-    emit closeTab(i);
+void TabBar::closeTabsExcept(int keep)
+{
+  // Close the selected tab last so its replacement survives the batch.
+  const int selected = currentIndex();
+  for (int i = count() - 1; i > 0; --i) {
+    if (i != keep && i != selected) emit closeTab(i);
   }
-  closingTabState_ = CloseTabIdle;
+  if (selected > 0 && selected != keep) emit closeTab(currentIndex());
 }
 
 void TabBar::slotNextTab()

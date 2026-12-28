@@ -327,7 +327,7 @@ void MainWindow::slotOpenFeedNewTab()
   QModelIndex index = indexList.takeFirst();
   feedsView_->selectIdEn_ = false;
   feedsView_->setCurrentIndex(index);
-  slotFeedSelected(feedsProxyModel_->mapToSource(index), true);
+  showFeed(feedsProxyModel_->mapToSource(index), true, openingFeedAction_);
 
   for (const QModelIndex &indexProxy : std::as_const(indexList)) {
     QModelIndex index = feedsProxyModel_->mapToSource(indexProxy);
@@ -345,7 +345,7 @@ void MainWindow::slotOpenCategoryNewTab()
  *---------------------------------------------------------------------------*/
 void MainWindow::slotCloseTab(int index)
 {
-  if (index != 0) {
+  if (index > 0 && index < stackedWidget_->count()) {
     NewsTabWidget *widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(index));
 
     setFeedRead(widget->type_, widget->feedId_, FeedReadClosingTab, widget);
@@ -358,6 +358,10 @@ void MainWindow::slotCloseTab(int index)
     }
     stackedWidget_->removeWidget(widget);
     tabBar_->removeTab(index);
+    // A deferred switch may have left the closing page active even though
+    // removing its tab did not change the bar's selected index.
+    if (currentNewsTab == widget)
+      slotTabCurrentChanged(tabBar_->currentIndex());
     widget->disconnectObjects();
     widget->newsTitleLabel_->deleteLater();
     widget->deleteLater();
@@ -370,15 +374,15 @@ void MainWindow::slotTabCurrentChanged(int index)
 {
   if (mainApp->isClosing() || index < 0 || index >= stackedWidget_->count() ||
       index != tabBar_->currentIndex()) return;
+  auto *widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(index));
   const bool currentTabAlive = stackedWidget_->indexOf(currentNewsTab) >= 0;
-  // A newer selection supersedes an older queued tab change, except when
-  // closing a tab requires replacing the pointer before it is destroyed.
-  if (currentTabAlive && deferredDatabaseUi_.count(DeferredDatabaseUi::FeedSelection)) return;
-  if (tabBar_->closingTabState_ == TabBar::CloseTabOtherIndex) return;
+  // New and repurposed pages are already prepared by their caller. Removing
+  // a background tab can also renumber the same page without leaving it.
+  const bool switching = widget != currentNewsTab;
   auto databaseAccess = Database::tryAccess();
   // Closing a tab must replace currentNewsTab before deleteLater destroys it.
   // Only an ordinary switch between live tabs can safely be deferred.
-  if (!databaseAccess.owns_lock() && currentTabAlive) {
+  if (switching && !databaseAccess.owns_lock() && currentTabAlive) {
     const QPointer<QWidget> tab(stackedWidget_->widget(index));
     deferDatabaseUi(DeferredDatabaseUi::TabSelection, [this, tab] {
       if (tab && stackedWidget_->widget(tabBar_->currentIndex()) == tab)
@@ -387,15 +391,6 @@ void MainWindow::slotTabCurrentChanged(int index)
     return;
   }
   deferredDatabaseUi_.erase(DeferredDatabaseUi::TabSelection);
-
-  NewsTabWidget *widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(index));
-
-  if ((widget->type_ == NewsTabWidget::TabTypeFeed) || (widget->type_ >= NewsTabWidget::TabTypeDownloads))
-    categoriesTree_->setCurrentIndex(QModelIndex());
-  if (widget->type_ != NewsTabWidget::TabTypeFeed) {
-    feedsView_->setCurrentIndex(QModelIndex());
-    feedProperties_->setEnabled(false);
-  }
 
   if (index == TAB_WIDGET_PERMANENT) {
     feedsWidgetVisibleAct_->setChecked(showFeedsTabPermanent_);
@@ -409,12 +404,20 @@ void MainWindow::slotTabCurrentChanged(int index)
 
   stackedWidget_->setCurrentIndex(index);
 
-  if (!updateCurrentTab_) return;
+  if (!switching) {
+    widget->updateActionStates();
+    return;
+  }
+  if (widget->type_ == NewsTabWidget::TabTypeFeed || !widget->supportsArticles())
+    categoriesTree_->setCurrentIndex(QModelIndex());
+  if (widget->type_ != NewsTabWidget::TabTypeFeed) {
+    feedsView_->setCurrentIndex(QModelIndex());
+    feedProperties_->setEnabled(false);
+  }
   if (feedSearchSelection_)
     feedSearchSelection_ = widget->type_ == NewsTabWidget::TabTypeFeed ? widget->feedId_ : 0;
 
-  if (currentTabAlive && tabBar_->closingTabState_ == TabBar::CloseTabIdle &&
-      currentNewsTab->type_ < NewsTabWidget::TabTypeDownloads) {
+  if (currentTabAlive && currentNewsTab->supportsArticles()) {
     setFeedRead(currentNewsTab->type_, currentNewsTab->feedId_, FeedReadSwitchingTab, currentNewsTab);
 
     currentNewsTab->newsHeader_->captureColumnLayout(currentNewsTab);
@@ -424,7 +427,7 @@ void MainWindow::slotTabCurrentChanged(int index)
   if (widget->type_ == NewsTabWidget::TabTypeFeed) {
     if (widget->feedId_ == 0)
       widget->hide();
-    currentNewsTab = static_cast<NewsTabWidget *>(stackedWidget_->widget(index));
+    currentNewsTab = widget;
     currentNewsTab->setSettings(false);
     currentNewsTab->retranslateStrings();
     currentNewsTab->setBrowserPosition();
@@ -464,7 +467,7 @@ void MainWindow::slotTabCurrentChanged(int index)
     // A removed label must not prevent switching away from a closing tab.
     categoriesTree_->setCurrentItem(treeItems.value(0));
 
-    currentNewsTab = static_cast<NewsTabWidget *>(stackedWidget_->widget(index));
+    currentNewsTab = widget;
     currentNewsTab->setSettings(false);
     currentNewsTab->retranslateStrings();
     currentNewsTab->setBrowserPosition();
@@ -768,11 +771,25 @@ void MainWindow::slotArticlePageDown()
   QApplication::sendEvent(currentNewsTab->articleView_, &keyEvent);
 }
 // ----------------------------------------------------------------------------
-void MainWindow::setCurrentTab(int index, bool updateCurrentTab)
+void MainWindow::setCurrentTab(int index)
 {
-  updateCurrentTab_ = updateCurrentTab;
-  tabBar_->setCurrentIndex(index);
-  updateCurrentTab_ = true;
+  // Qt emits no signal if the bar already points at a deferred selection.
+  if (tabBar_->currentIndex() != index)
+    tabBar_->setCurrentIndex(index);
+  else if (stackedWidget_->currentIndex() != index || stackedWidget_->widget(index) != currentNewsTab)
+    slotTabCurrentChanged(index);
+}
+
+void MainWindow::reusePermanentTab()
+{
+  auto *page = static_cast<NewsTabWidget *>(stackedWidget_->widget(TAB_WIDGET_PERMANENT));
+  if (currentNewsTab != page) {
+    setFeedRead(currentNewsTab->type_, currentNewsTab->feedId_, FeedReadSwitchingTab, currentNewsTab);
+    currentNewsTab = page;
+    newsModel_ = page->newsModel_;
+    newsView_ = page->newsView_;
+  }
+  setCurrentTab(TAB_WIDGET_PERMANENT);
 }
 
 /** @brief Set focus to search field (CTRL+F)

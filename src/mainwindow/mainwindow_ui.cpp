@@ -321,13 +321,12 @@ void MainWindow::createTabBarWidget()
 
   connect(mainMenuButton_, &QAbstractButton::clicked, this, &MainWindow::showMainMenu);
   connect(tabBar_, &TabBar::closeTab, this, &MainWindow::slotCloseTab);
-  connect(tabBar_, &QTabBar::currentChanged, this, [this] {
+  connect(tabBar_, &QTabBar::currentChanged, this, [this](int index) {
     deferredDatabaseUi_.erase(DeferredDatabaseUi::FeedSelection);
     deferredDatabaseUi_.erase(DeferredDatabaseUi::TabSelection);
+    slotTabCurrentChanged(index);
   });
-  connect(tabBar_, &QTabBar::currentChanged, this, &MainWindow::slotTabCurrentChanged, Qt::QueuedConnection);
   connect(tabBar_, &QTabBar::tabMoved, this, &MainWindow::slotTabMoved);
-  connect(this, &MainWindow::signalSetCurrentTab, this, &MainWindow::setCurrentTab, Qt::QueuedConnection);
 
   connect(closeTabAct_, &QAction::triggered, tabBar_, &TabBar::slotCloseTab);
   connect(closeOtherTabsAct_, &QAction::triggered, tabBar_, &TabBar::slotCloseOtherTabs);
