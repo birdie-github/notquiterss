@@ -236,7 +236,9 @@ MainApplication::MainApplication(int &argc, char **argv)
   const qint64 restoreMs = stepTimer.restart();
 
   new FirstPaintTimer(mainWindow_);
-  if (!mainWindow_->startingTray_ || !mainWindow_->showTrayIcon_) {
+  // The tray icon itself is shown on the first event loop iteration.
+  if (!mainWindow_->startingTray_ || !mainWindow_->showTrayIcon_ ||
+      !QSystemTrayIcon::isSystemTrayAvailable()) {
     mainWindow_->show();
   }
   mainWindow_->isMinimizeToTray_ = false;

@@ -292,7 +292,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
   if (mainApp->isClosing())
     return;
 
-  if (closingTray_ && showTrayIcon_) {
+  if (closingTray_ && canUseTray()) {
     event->ignore();
 
     oldState_ = windowState();
@@ -488,7 +488,7 @@ void MainWindow::hideToTrayOrMinimize()
  *---------------------------------------------------------------------------*/
 void MainWindow::slotPlaceToTray()
 {
-  if (mainApp->isClosing()) return;
+  if (mainApp->isClosing() || !canUseTray()) return;
   isMinimizeToTray_ = true;
   trayGeometry_ = saveGeometry();
   hide();
