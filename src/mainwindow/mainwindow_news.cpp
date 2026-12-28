@@ -311,6 +311,11 @@ void MainWindow::slotNewsFilter()
  *---------------------------------------------------------------------------*/
 void MainWindow::slotOpenFeedNewTab()
 {
+  auto access = Database::tryAccess();
+  if (!access.owns_lock()) {
+    showMessageStatusBar(tr("The database is busy. Please try again shortly."), 5000);
+    return;
+  }
   if (stackedWidget_->count() && currentNewsTab->type_ < NewsTabWidget::TabTypeDownloads) {
     setFeedRead(currentNewsTab->type_, currentNewsTab->feedId_, FeedReadSwitchingTab, currentNewsTab);
     currentNewsTab->newsHeader_->captureColumnLayout(currentNewsTab);
@@ -1008,7 +1013,13 @@ void MainWindow::slotSavePageAs()
  *---------------------------------------------------------------------------*/
 void MainWindow::restoreLastNews()
 {
-  const auto reportError = [this](const QString &message, const QString &detail) {
+  auto access = Database::tryAccess();
+  if (!access.owns_lock()) {
+    showMessageStatusBar(tr("The database is busy. Please try again shortly."), 5000);
+    return;
+  }
+  const auto reportError = [this, &access](const QString &message, const QString &detail) {
+    access.unlock();
     qWarning() << message << detail;
     QMessageBox::warning(this, tr("Restore Last Deleted Article"),
                          detail.isEmpty() ? message : message + QLatin1Char('\n') + detail);

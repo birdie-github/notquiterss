@@ -23,12 +23,18 @@
 #include "feeds/feedcounters.h"
 #include "mainwindow/mainwindow.h"
 #include <QQueue>
+#include <mutex>
 #include <QSet>
 #include <QSqlDriver>
 #include <QStringList>
 #include <QThread>
 
 namespace {
+// Both parsers share one live database. Only protect the cutoffs here, never
+// wait for SQL or call application code with this mutex held.
+std::mutex pendingMutex;
+QQueue<qint64> pendingCutoffs;
+
 QString buildInPredicate(const QString &column, const QList<int> &ids, int excludeId = -1)
 {
   QStringList literals;
@@ -328,9 +334,44 @@ QList<int> FeedReadState::getIdFeedsInList(const QSqlDatabase &db, int idFolder,
   return idList;
 }
 
-void FeedReadState::slotSetFeedRead(int readType, int feedId, int idException, QList<int> idNewsList,
-                                    bool markAllRead, int articleToMarkRead)
+void FeedReadState::articlesInserted(qint64 firstId)
 {
+  std::lock_guard<std::mutex> guard(pendingMutex);
+  for (auto &limit : pendingCutoffs)
+    if (!limit || firstId < limit) limit = firstId;
+}
+
+void FeedReadState::setFeedRead(FeedReadState *worker, int readType, int feedId, int idException,
+                                const QList<int> &ids, bool markAllRead, int articleToMarkRead)
+{
+  auto access = Database::tryAccess();
+  {
+    std::lock_guard<std::mutex> guard(pendingMutex);
+    // Do not let a later synchronous write overtake an earlier queued one.
+    if (!access.owns_lock() || !pendingCutoffs.isEmpty()) {
+      pendingCutoffs.enqueue(0);
+      // Post one value-only request per operation to the same worker as quitApp.
+      // The tab can disappear immediately and shutdown stays behind these writes.
+      QMetaObject::invokeMethod(worker, [=] {
+        auto workerAccess = Database::backgroundAccess();
+        qint64 beforeId;
+        {
+          std::lock_guard<std::mutex> lock(pendingMutex);
+          beforeId = pendingCutoffs.dequeue();
+        }
+        worker->applyRead(readType, feedId, idException, ids, markAllRead, articleToMarkRead, beforeId);
+      }, Qt::QueuedConnection);
+      return;
+    }
+  }
+  applyRead(readType, feedId, idException, ids, markAllRead, articleToMarkRead, 0);
+}
+
+void FeedReadState::applyRead(int readType, int feedId, int idException, const QList<int> &idNewsList,
+                              bool markAllRead, int articleToMarkRead, qint64 beforeId)
+{
+  const QString limit = beforeId ? QStringLiteral(" AND id<%1").arg(beforeId) : QString();
+  const auto failed = [this] { emit readFailed(tr("Could not save article read status."), 5000); };
   if (readType != FeedReadSwitchingTab) {
     QString error;
     if (!DbTransaction::run(db_, "Mark feed read", [&](QSqlQuery &q) {
@@ -338,14 +379,14 @@ void FeedReadState::slotSetFeedRead(int readType, int feedId, int idException, Q
       if (scope.isEmpty()) return false;
       if (scope == "feedId=-1") scope = QStringLiteral("feedId=%1").arg(feedId);
       const QString condition = markAllRead ? QStringLiteral("read!=2") : QStringLiteral("read=1");
-      if (!q.exec(QStringLiteral("UPDATE news SET read=2 WHERE (%1) AND %2").arg(scope, condition)) ||
-          !q.exec(QStringLiteral("UPDATE news SET new=0 WHERE (%1) AND new=1").arg(scope)))
+      if (!q.exec(QStringLiteral("UPDATE news SET read=2 WHERE (%1) AND %2").arg(scope, condition) + limit) ||
+          !q.exec(QStringLiteral("UPDATE news SET new=0 WHERE (%1) AND new=1").arg(scope) + limit))
         return false;
-      if (articleToMarkRead <= 0) return true;
+      if (articleToMarkRead <= 0 || (beforeId && articleToMarkRead >= beforeId)) return true;
       if (!q.prepare(QStringLiteral("UPDATE news SET read=2 WHERE id=?"))) return false;
       q.addBindValue(articleToMarkRead);
       return q.exec();
-    }, &error)) return;
+    }, &error)) return failed();
 
     slotRecountFeedCounts(feedId);
     emit requestCategoryCounts();
@@ -353,11 +394,11 @@ void FeedReadState::slotSetFeedRead(int readType, int feedId, int idException, Q
     slotRefreshInfoTray();
   } else {
     if (!idNewsList.isEmpty()) {
-      const QString idStr = buildInPredicate(QStringLiteral("id"), idNewsList);
+      const QString idStr = buildInPredicate(QStringLiteral("id"), idNewsList) + limit;
       if (!DbTransaction::run(db_, "Mark tab articles read", [&](QSqlQuery &q) {
         return q.exec(QStringLiteral("UPDATE news SET read=2 WHERE (%1) AND read==1").arg(idStr)) &&
                q.exec(QStringLiteral("UPDATE news SET new=0 WHERE (%1) AND new==1").arg(idStr));
-      })) return;
+      })) return failed();
     }
 
     if (feedId > -1)

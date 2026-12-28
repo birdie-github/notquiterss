@@ -43,20 +43,28 @@ public:
                                      bool *ok = nullptr, QSqlError *sqlError = nullptr);
   static QString getIdFeedsString(const QSqlDatabase &db, int idFolder, int idException = -1);
 
+  // Called after commit by either parser while it still owns database access.
+  static void articlesInserted(qint64 firstId);
+  void setFeedRead(FeedReadState *worker, int readType, int feedId, int idException,
+                   const QList<int> &ids, bool markAllRead, int articleToMarkRead);
+
 public slots:
   void slotRecountCategoryCounts();
   void slotRecountFeedCounts(int feedId, bool updateViewport = true);
-  void slotSetFeedRead(int readType, int feedId, int idException, QList<int> idNewsList,
-                       bool markAllRead = false, int articleToMarkRead = 0);
   void slotRefreshInfoTray();
 
 signals:
+  void readFailed(QString message, int timeout);
   void signalRecountCategoryCounts(CategoryCounts counts);
   void requestCategoryCounts();
   void feedCountsUpdate(FeedCountStruct counts);
   void signalFeedsViewportUpdate();
   void signalRefreshInfoTray(GlobalFeedStats stats);
   void signalSetFeedsFilter(bool clicked = false);
+
+private:
+  void applyRead(int readType, int feedId, int idException, const QList<int> &ids,
+                 bool markAllRead, int articleToMarkRead, qint64 beforeId);
 
 protected:
   QString getIdFeedsString(int idFolder, QString &error, int idException = -1);

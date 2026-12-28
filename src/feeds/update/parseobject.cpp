@@ -30,6 +30,7 @@
 #include "app/mainapplication.h"
 #include "database/database.h"
 #include "feeds/feedcounters.h"
+#include "articles/feedreadstate.h"
 #include "articles/cleanup/newsretention.h"
 #include "preferences/settings.h"
 
@@ -333,6 +334,7 @@ void ParseObject::slotParse(const QByteArray &xmlData, const int &feedId,
                             "-6 " + tr("Database update failed: %1").arg(error));
     return;
   }
+  if (insertedCount_ > 0) FeedReadState::articlesInserted(firstInsertedId_);
   publishEffects(effects);
   emit signalFinishUpdate(feedId, feedChanged_, newCount, "0");
   qDebug() << "=================== parseXml:finish ===========================";
