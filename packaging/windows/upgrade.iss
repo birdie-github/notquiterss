@@ -2,7 +2,7 @@ var
   Root, NewManifest: String;
   Incoming, Previous: TArrayOfString;
   Backups, Obsolete: TStringList;
-  Installing, Committed, Finished: Boolean;
+  Installing, PostInstall, Verified, Finished: Boolean;
 
 function Attributes(Name: String): Cardinal;
   external 'GetFileAttributesW@kernel32.dll stdcall';
@@ -76,8 +76,9 @@ var
 begin
   Result := NoLinks(Path) and not DirExists(Path);
   if not Result or not FileExists(Path) then Exit;
-  { Request DELETE access without actually deleting anything. }
-  Handle := OpenExisting(Path, $10000, 7, 0, 3, 0, 0);
+  { A mapped executable can permit DELETE but deny FILE_WRITE_DATA.
+    Request both without truncating the file or excluding other readers. }
+  Handle := OpenExisting(Path, $10002, 7, 0, 3, 0, 0);
   Result := Handle <> -1;
   if Result then CloseFileHandle(Handle);
 end;
@@ -182,6 +183,9 @@ begin
     if not FileExists(Path) or (CompareText(GetSHA256OfFile(Path), Copy(Incoming[I], 1, 64)) <> 0) then
       RaiseException('Incomplete installation. Run Setup again to repair ' + Path);
   end;
+  { From here on cleanup may remove old dependencies. Keep the verified
+    payload even if cleanup or manifest publication needs a retry. }
+  Verified := True;
   { Leave the old manifest in place until cleanup succeeds. A rerun can
     resume after interruption, including files that have already gone. }
   Staged := Root + 'install.manifest.new';
@@ -204,26 +208,42 @@ procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssInstall then Installing := True;
   if CurStep = ssPostInstall then begin
-    Committed := True;
-    FinishUpgrade;
-    Finished := True;
+    PostInstall := True;
+    try
+      FinishUpgrade;
+      Finished := True;
+    except
+      Log(GetExceptionMessage);
+      SuppressibleMsgBox(GetExceptionMessage, mbError, MB_OK, IDOK);
+    end;
   end;
 end;
 
 procedure DeinitializeSetup;
 var
   I: Integer;
+  Name, Path: String;
 begin
-  { Inno removes newly installed files on cancellation, but does not
-    restore overwritten application files. }
-  if Installing and not Committed then
-    for I := 0 to Backups.Count - 1 do
-      if not FileCopy(ExpandConstant('{tmp}\previous\') + Backups[I], Root + Backups[I], False) then
-        Log('Failed to restore ' + Backups[I]);
+  { Inno rolls back cancellations but has already committed by ssPostInstall.
+    Restore overwritten files in either case. }
+  if not Installing or Verified then Exit;
+  for I := 0 to Backups.Count - 1 do
+    if not NoLinks(Root + Backups[I]) or
+       not FileCopy(ExpandConstant('{tmp}\previous\') + Backups[I], Root + Backups[I], False) then
+      Log('Failed to restore ' + Backups[I]);
+  { Remove only newly introduced files that still match this package. }
+  if not PostInstall or (Backups.IndexOf('{#AppExe}') < 0) then Exit;
+  for I := 1 to GetArrayLength(Incoming) - 1 do begin
+    Name := Copy(Incoming[I], 66, 32767);
+    Path := Root + Name;
+    if (Backups.IndexOf(Name) < 0) and NoLinks(Path) and FileExists(Path) and
+       (CompareText(GetSHA256OfFile(Path), Copy(Incoming[I], 1, 64)) = 0) and
+       not DeleteFile(Path) then Log('Failed to remove ' + Path);
+  end;
 end;
 
 function GetCustomSetupExitCode: Integer;
 begin
-  { Inno handles ssPostInstall exceptions without failing silent installs. }
-  if Committed and not Finished then Result := 10 else Result := 0;
+  { Inno calls this only when it would otherwise report success. }
+  if Finished then Result := 0 else Result := 10;
 end;
