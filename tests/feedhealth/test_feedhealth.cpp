@@ -38,12 +38,13 @@ private slots:
   void wrappedTooltip()
   {
     QVERIFY(ToolTip::wrapAsHtml(QString()).isEmpty());
+    const QString start = QStringLiteral("<qt style=\"white-space: nowrap\">");
     const QString token(80, QLatin1Char('x'));
     QCOMPARE(ToolTip::wrap(token + " tail"), token + "\ntail");
     QCOMPARE(ToolTip::wrapAsHtml(token + " a&b\n\n  <tag>"),
-             QStringLiteral("<qt>") + token + "<br>a&amp;b<br><br>  &lt;tag&gt;</qt>");
+             start + token + "<br>a&amp;b<br><br>  &lt;tag&gt;</qt>");
     QCOMPARE(ToolTip::wrapAsHtml(QStringLiteral("\"a&b\"")),
-             QStringLiteral("<qt>&quot;a&amp;b&quot;</qt>"));
+             start + "&quot;a&amp;b&quot;</qt>");
   }
   void safeTooltipAndSqlRoundTrip()
   {
