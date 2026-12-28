@@ -246,6 +246,33 @@ private slots:
     QVERIFY(doc.toString().contains("<?test & <br>?>"));
   }
 
+  void directArticles_data()
+  {
+    QTest::addColumn<QByteArray>("xml");
+    QTest::newRow("Atom") << QByteArray(
+        "<feed><entry id='1'><content><entry/></content></entry><entry id='2'/></feed>");
+    QTest::newRow("RSS") << QByteArray(
+        "<rss><channel><item id='1'><description><item/></description></item>"
+        "<item id='2'/></channel><item/></rss>");
+    QTest::newRow("prefixed RSS") << QByteArray(
+        "<rss><rss:channel><rss:item id='1'/><item id='2'/></rss:channel></rss>");
+    QTest::newRow("RDF") << QByteArray(
+        "<rdf:RDF><channel><item/></channel><item id='1'/><rss:item id='2'/></rdf:RDF>");
+  }
+
+  void directArticles()
+  {
+    QFETCH(QByteArray, xml);
+    QDomDocument doc;
+    QString error;
+    int line = 0, column = 0;
+    QVERIFY2(FeedXml::parse(doc, xml, error, line, column), qPrintable(error));
+    const auto articles = FeedXml::articleElements(doc);
+    QCOMPARE(articles.size(), 2);
+    QCOMPARE(articles.at(0).attribute("id"), QString("1"));
+    QCOMPARE(articles.at(1).attribute("id"), QString("2"));
+  }
+
   void structuralLimits()
   {
     QDomDocument doc;

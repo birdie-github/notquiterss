@@ -203,6 +203,28 @@ bool FeedXml::parse(QDomDocument &doc, const QString &input, QString &error, int
   return fixed != escaped && retry(fixed);
 }
 
+QDomElement FeedXml::rssChannel(const QDomDocument &doc)
+{
+  const QDomElement root = doc.documentElement();
+  const QDomElement channel = root.firstChildElement("channel");
+  return channel.isNull() ? root.firstChildElement("rss:channel") : channel;
+}
+
+QVector<QDomElement> FeedXml::articleElements(const QDomDocument &doc)
+{
+  const QDomElement root = doc.documentElement();
+  const bool atom = root.tagName() == "feed";
+  // RDF items are siblings of the channel. Never descend into article bodies.
+  const QDomElement parent = root.tagName() == "rss" ? rssChannel(doc) : root;
+  QVector<QDomElement> articles;
+  for (auto child = parent.firstChildElement(); !child.isNull(); child = child.nextSiblingElement()) {
+    const QString tag = child.tagName();
+    if (atom ? tag == "entry" : (tag == "item" || tag == "rss:item"))
+      articles.append(child);
+  }
+  return articles;
+}
+
 QString FeedXml::atomText(const QDomElement &element)
 {
   if (element.isNull()) return QString();

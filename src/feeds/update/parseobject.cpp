@@ -298,12 +298,10 @@ void ParseObject::slotParse(const QByteArray &xmlData, const int &feedId,
     return;
   }
 
-  if (xmlData.size() <= 256 * 1024) {
-    const QString itemTag = (feedType == QLatin1String("feed"))
-        ? QStringLiteral("entry") : QStringLiteral("item");
-    const int itemCount = doc.elementsByTagName(itemTag).count();
-    const qint64 totalParseMs = decodeMs + xmlDomMs;
-    if (itemCount <= 100 && totalParseMs >= 20) {
+  const qint64 totalParseMs = decodeMs + xmlDomMs;
+  if (xmlData.size() <= 256 * 1024 && totalParseMs >= 20) {
+    const auto itemCount = FeedXml::articleElements(doc).size();
+    if (itemCount <= 100) {
       qInfo().noquote() << QStringLiteral(
           "[perf] ParseObject::slotParse(feed=%1): total=%2 ms (decode=%3, xmlDom=%4, bytes=%5, items=%6)")
           .arg(feedId).arg(totalParseMs).arg(decodeMs).arg(xmlDomMs)
@@ -477,9 +475,7 @@ void ParseObject::parseAtom(const QString &feedUrl, const QDomDocument &doc)
 
   if (!updateFeedMetadata(feedItem, true)) return;
 
-  QDomNodeList newsList = doc.elementsByTagName("entry");
-  for (int i = 0; i < newsList.size(); i++) {
-    const QDomNode itemNode = newsList.item(i);
+  for (const QDomElement &itemNode : FeedXml::articleElements(doc)) {
     ParsedNewsItem newsItem;
     newsItem.isAtom = true;
     newsItem.id = itemNode.namedItem("id").toElement().text();
@@ -494,17 +490,17 @@ void ParseObject::parseAtom(const QString &feedUrl, const QDomDocument &doc)
     newsItem.content = FeedXml::atomText(itemNode.namedItem("content").toElement());
     applyMediaAndBody(itemNode, newsItem, true);
 
-    QDomNodeList categoryElem = itemNode.toElement().elementsByTagName("category");
-    for (int j = 0; j < categoryElem.size(); j++) {
+    for (auto categoryElem = itemNode.firstChildElement("category"); !categoryElem.isNull();
+         categoryElem = categoryElem.nextSiblingElement("category")) {
       if (!newsItem.category.isEmpty()) newsItem.category.append(", ");
-      QString category = categoryElem.at(j).toElement().attribute("label");
+      QString category = categoryElem.attribute("label");
       if (category.isEmpty())
-        category = categoryElem.at(j).toElement().attribute("term");
+        category = categoryElem.attribute("term");
       newsItem.category.append(toPlainText(category));
     }
     parseEnclosure(itemNode, newsItem);
 
-    const QUrl entryBase = FeedXml::xmlBase(base, itemNode.toElement());
+    const QUrl entryBase = FeedXml::xmlBase(base, itemNode);
     QString fallback;
     for (QDomElement link = itemNode.firstChildElement("link"); !link.isNull();
          link = link.nextSiblingElement("link")) {
@@ -533,9 +529,7 @@ void ParseObject::parseAtom(const QString &feedUrl, const QDomDocument &doc)
 
 void ParseObject::parseRss(const QString &feedUrl, const QDomDocument &doc)
 {
-  QDomNode channel = doc.documentElement().namedItem("channel");
-  if (channel.isNull())
-    channel = doc.documentElement().namedItem("rss:channel");
+  const QDomElement channel = FeedXml::rssChannel(doc);
   FeedItemStruct feedItem;
 
   feedItem.title = toPlainText(channel.namedItem("title").toElement().text());
@@ -545,7 +539,7 @@ void ParseObject::parseRss(const QString &feedUrl, const QDomDocument &doc)
   if (feedItem.description.isEmpty())
     feedItem.description = toPlainText(channel.namedItem("rss:description").toElement().text());
   const QUrl rootBase = FeedXml::xmlBase(QUrl(feedUrl).adjusted(QUrl::RemoveUserInfo), doc.documentElement());
-  const QUrl base = FeedXml::xmlBase(rootBase, channel.toElement());
+  const QUrl base = FeedXml::xmlBase(rootBase, channel);
   const auto rssLink = [](const QUrl &parent, const QDomNode &node) {
     QDomElement link = node.firstChildElement("link");
     if (link.text().trimmed().isEmpty()) link = node.firstChildElement("rss:link");
@@ -562,11 +556,7 @@ void ParseObject::parseRss(const QString &feedUrl, const QDomDocument &doc)
 
   if (!updateFeedMetadata(feedItem, false)) return;
 
-  QDomNodeList newsList = doc.elementsByTagName("item");
-  if (newsList.isEmpty())
-    newsList = doc.elementsByTagName("rss:item");
-  for (int i = 0; i < newsList.size(); i++) {
-    const QDomNode itemNode = newsList.item(i);
+  for (const QDomElement &itemNode : FeedXml::articleElements(doc)) {
     ParsedNewsItem newsItem;
     const QDomElement guid = itemNode.firstChildElement("guid");
     newsItem.id = guid.text();
@@ -583,7 +573,7 @@ void ParseObject::parseRss(const QString &feedUrl, const QDomDocument &doc)
     if (newsItem.author.isEmpty())
       newsItem.author = toPlainText(itemNode.namedItem("dc:creator").toElement().text());
     const QUrl &parent = itemNode.parentNode() == channel ? base : rootBase;
-    newsItem.link = rssLink(FeedXml::xmlBase(parent, itemNode.toElement()), itemNode);
+    newsItem.link = rssLink(FeedXml::xmlBase(parent, itemNode), itemNode);
     if (newsItem.link.isEmpty() && guid.attribute("isPermaLink", "true") == "true") {
       const QUrl permalink(newsItem.id.trimmed());
       if (NetworkPolicy::isHttpUrl(permalink)) newsItem.link = permalink.toString();
@@ -603,10 +593,10 @@ void ParseObject::parseRss(const QString &feedUrl, const QDomDocument &doc)
     }
     applyMediaAndBody(itemNode, newsItem, false);
 
-    QDomNodeList categoryElem = itemNode.toElement().elementsByTagName("category");
-    for (int j = 0; j < categoryElem.size(); j++) {
+    for (auto categoryElem = itemNode.firstChildElement("category"); !categoryElem.isNull();
+         categoryElem = categoryElem.nextSiblingElement("category")) {
       if (!newsItem.category.isEmpty()) newsItem.category.append(", ");
-      newsItem.category.append(toPlainText(categoryElem.at(j).toElement().text()));
+      newsItem.category.append(toPlainText(categoryElem.text()));
     }
     newsItem.comments = itemNode.namedItem("comments").toElement().text();
     parseEnclosure(itemNode, newsItem);

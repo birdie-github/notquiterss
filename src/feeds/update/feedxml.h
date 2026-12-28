@@ -6,6 +6,7 @@
 #include <QDomDocument>
 #include <QString>
 #include <QUrl>
+#include <QVector>
 
 namespace FeedXml {
 // Decode a downloaded feed using its BOM, XML declaration, or HTTP charset.
@@ -21,6 +22,9 @@ inline bool isFeed(const QDomDocument &doc)
   const QString root = doc.documentElement().tagName();
   return root == "rss" || root == "feed" || root == "rdf:RDF";
 }
+QDomElement rssChannel(const QDomDocument &doc);
+QVector<QDomElement> articleElements(const QDomDocument &doc);
+
 // Convert an Atom text construct into HTML for the existing rendering pipeline.
 // Missing/unknown types are plain text; declared HTML/XHTML still need sanitizing.
 QString atomText(const QDomElement &element);
