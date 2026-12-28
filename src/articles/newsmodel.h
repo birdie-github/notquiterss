@@ -21,6 +21,7 @@
 
 #include <QtWidgets>
 #include <QtSql>
+#include <optional>
 
 class NewsModel : public QSqlTableModel
 {
@@ -39,8 +40,8 @@ public:
       Qt::MatchFlags(Qt::MatchExactly|Qt::MatchWrap)
       ) const;
   QVariant dataField(int row, const QString &fieldName) const;
-  QString articleBody(int row) const;
-  QHash<int, QString> articleBodies(const QVector<int> &newsIds) const;
+  // nullopt means the worker is busy. An empty body is valid article content.
+  std::optional<QHash<int, QString>> articleBodies(const QVector<int> &newsIds) const;
   void setFilter(const QString &filter);
   bool select();
 

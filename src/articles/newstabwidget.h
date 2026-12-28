@@ -199,9 +199,11 @@ private:
   void createArticleWidget();
   int effectivePreloadPages() const;
   QString formatArticleDate(int row) const;
-  const CachedArticle &prepareCachedArticle(int row, int newsId, const QUrl &baseUrl,
-                                            const QModelIndex &feedIndex,
-                                            const QHash<int, QString> *prefetchedBodies = nullptr);
+  void retryNewspaper(quint64 request, int refresh);
+  quint64 renderRequest_ = 0;
+  CachedArticle prepareCachedArticle(int row, int newsId, const QUrl &baseUrl,
+                                     const QModelIndex &feedIndex,
+                                     const QHash<int, QString> &bodies);
   QString getHtmlLabels(int row);
   void actionNewspaper(QUrl url);
 

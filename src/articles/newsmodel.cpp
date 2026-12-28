@@ -20,6 +20,7 @@
 #include "feeds/update/feeddate.h"
 #include "widgets/appicon.h"
 #include "newsmodel.h"
+#include "database/database.h"
 #include <utility>
 
 #include "app/mainapplication.h"
@@ -272,48 +273,17 @@ QVariant NewsModel::data(const QModelIndex &index, int role) const
 // ----------------------------------------------------------------------------
 QVariant NewsModel::dataField(int row, const QString &fieldName) const
 {
-  if (fieldName == QLatin1String("description") ||
-      fieldName == QLatin1String("content")) {
-    const int newsId = index(row, fieldIndex(QStringLiteral("id"))).data(Qt::EditRole).toInt();
-    if (newsId <= 0)
-      return QVariant();
-
-    QSqlQuery q(database());
-    q.setForwardOnly(true);
-    q.prepare(QStringLiteral("SELECT %1 FROM news WHERE id = ?").arg(fieldName));
-    q.addBindValue(newsId);
-    if (q.exec() && q.next())
-      return q.value(0);
-    return QVariant();
-  }
+  // Body columns are placeholders in the list model. Only articleBodies()
+  // fetches their content, so a field lookup never initiates a hidden query.
   return index(row, fieldIndex(fieldName)).data(Qt::EditRole);
 }
 
-QString NewsModel::articleBody(int row) const
-{
-  const int newsId = index(row, fieldIndex(QStringLiteral("id"))).data(Qt::EditRole).toInt();
-  if (newsId <= 0)
-    return QString();
-
-  QSqlQuery q(database());
-  q.setForwardOnly(true);
-  q.prepare(QStringLiteral("SELECT description, content FROM news WHERE id = ?"));
-  q.addBindValue(newsId);
-  if (!q.exec() || !q.next())
-    return QString();
-
-  const QString description = q.value(0).toString();
-  const QString content = q.value(1).toString();
-  if (content.isEmpty() || (description.length() > content.length()))
-    return description;
-  return content;
-}
-
-QHash<int, QString> NewsModel::articleBodies(const QVector<int> &newsIds) const
+std::optional<QHash<int, QString>> NewsModel::articleBodies(const QVector<int> &newsIds) const
 {
   QHash<int, QString> result;
-  if (newsIds.isEmpty())
-    return result;
+  if (newsIds.isEmpty()) return result;
+  auto access = Database::tryAccess();
+  if (!access.owns_lock()) return std::nullopt;
 
   result.reserve(newsIds.size());
   constexpr int batchSize = 256;
@@ -333,8 +303,10 @@ QHash<int, QString> NewsModel::articleBodies(const QVector<int> &newsIds) const
       continue;
 
     if (!q.exec(QStringLiteral("SELECT id, description, content FROM news WHERE id IN (%1)")
-                .arg(idLiterals.join(QLatin1Char(',')))))
-      continue;
+                .arg(idLiterals.join(QLatin1Char(','))))) {
+      qWarning() << "Cannot fetch article bodies:" << q.lastError();
+      break;
+    }
 
     while (q.next()) {
       const int id = q.value(0).toInt();
@@ -342,6 +314,10 @@ QHash<int, QString> NewsModel::articleBodies(const QVector<int> &newsIds) const
       const QString content = q.value(2).toString();
       result.insert(id, (content.isEmpty() || (description.length() > content.length()))
                         ? description : content);
+    }
+    if (q.lastError().isValid()) {
+      qWarning() << "Cannot finish fetching article bodies:" << q.lastError();
+      break;
     }
   }
   return result;

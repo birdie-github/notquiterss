@@ -19,6 +19,7 @@
 #include "feeds/update/feeddate.h"
 #include "widgets/appicon.h"
 #include "database/transaction.h"
+#include "database/database.h"
 #include "common/common.h"
 #include <utility>
 #include "newstabwidget.h"
@@ -216,6 +217,7 @@ NewsTabWidget::~NewsTabWidget()
 
 void NewsTabWidget::disconnectObjects()
 {
+  ++renderRequest_;
   disconnect(this);
   if (type_ != TabTypeDownloads) {
     articleSearchTimer_->stop();
@@ -1300,15 +1302,10 @@ QString NewsTabWidget::formatArticleDate(int row) const
   return dtLocal.toString(mainWindow_->formatDate_ + " " + mainWindow_->formatTime_);
 }
 
-const NewsTabWidget::CachedArticle &NewsTabWidget::prepareCachedArticle(
+NewsTabWidget::CachedArticle NewsTabWidget::prepareCachedArticle(
     int row, int newsId, const QUrl &baseUrl, const QModelIndex &feedIndex,
-    const QHash<int, QString> *prefetchedBodies)
+    const QHash<int, QString> &bodies)
 {
-  if (newspaperCacheAutoLoadImages_ != autoLoadImages_) {
-    newspaperCache_.clear();
-    newspaperCacheAutoLoadImages_ = autoLoadImages_;
-  }
-
   const auto it = newspaperCache_.constFind(newsId);
   if (it != newspaperCache_.cend()) {
     articleView_->allowImages(it->allowedImages);
@@ -1360,9 +1357,7 @@ const NewsTabWidget::CachedArticle &NewsTabWidget::prepareCachedArticle(
     }
   }
 
-  QString content = (prefetchedBodies && prefetchedBodies->contains(newsId))
-      ? prefetchedBodies->value(newsId)
-      : newsModel_->articleBody(row);
+  const QString content = bodies.value(newsId);
 
   QString enclosureStr;
   const QString enclosureUrl = newsModel_->dataField(row, "enclosure_url").toString();
@@ -1395,7 +1390,9 @@ const NewsTabWidget::CachedArticle &NewsTabWidget::prepareCachedArticle(
       enclosureStr + content, baseUrl, "feed-" + newsIdStr + "-",
       autoLoadImages_, &entry.allowedImages);
 
-  return newspaperCache_.insert(newsId, entry).value();
+  // A missing row or failed query must not poison the cache.
+  if (bodies.contains(newsId)) newspaperCache_.insert(newsId, entry);
+  return entry;
 }
 
 /** @brief Load/Update browser contents
@@ -1410,8 +1407,7 @@ void NewsTabWidget::updateArticleView(QModelIndex index, bool preservePosition)
   QElapsedTimer renderTimer;
   renderTimer.start();
 
-  articleView_->beginArticles();
-  articleView_->setPreloadPages(0);
+  const quint64 request = ++renderRequest_;
   const int row = index.row();
   const int newsIdInt = newsModel_->dataField(row, "id").toInt();
   const QString newsId = QString::number(newsIdInt);
@@ -1425,11 +1421,31 @@ void NewsTabWidget::updateArticleView(QModelIndex index, bool preservePosition)
   const QModelIndex directionIndex = type_ == TabTypeFeed
       ? feedsModel_->indexById(feedId_) : feedIndex;
 
+  if (newspaperCacheAutoLoadImages_ != autoLoadImages_) {
+    newspaperCache_.clear();
+    newspaperCacheAutoLoadImages_ = autoLoadImages_;
+  }
   const bool wasCached = newspaperCache_.contains(newsIdInt);
+  const auto bodies = newsModel_->articleBodies(wasCached ? QVector<int>{} : QVector<int>{newsIdInt});
+  if (!bodies) {
+    if (!preservePosition && !articleView_->document()->isEmpty()) {
+      articleView_->beginArticles();
+      articleView_->setArticleHtml(QString());
+    }
+    QTimer::singleShot(50, this, [this, request, newsIdInt, preservePosition] {
+      if (request != renderRequest_ || mainApp->isClosing() || mainWindow_->newsLayout_ == 1) return;
+      const QModelIndex current = newsView_->currentIndex();
+      if (current.isValid() && newsModel_->dataField(current.row(), "id").toInt() == newsIdInt)
+        updateArticleView(current, preservePosition);
+    });
+    return;
+  }
+  articleView_->beginArticles();
+  articleView_->setPreloadPages(0);
   if (newspaperCache_.size() >= 64 && !wasCached)
     newspaperCache_.clear();
 
-  const CachedArticle &cached = prepareCachedArticle(row, newsIdInt, baseUrl, feedIndex);
+  const CachedArticle &cached = prepareCachedArticle(row, newsIdInt, baseUrl, feedIndex, *bodies);
 
   QString titleString = escapeHtmlAttr(newsModel_->dataField(row, "title").toString());
   if (!linkString.isEmpty()) {
@@ -1473,11 +1489,20 @@ void NewsTabWidget::updateArticleView(QModelIndex index, bool preservePosition)
   }
 }
 
+void NewsTabWidget::retryNewspaper(quint64 request, int refresh)
+{
+  QTimer::singleShot(100, this, [this, request, refresh] {
+    if (request != renderRequest_ || mainApp->isClosing() || mainWindow_->newsLayout_ != 1) return;
+    // Avoid walking the whole model on every tick during a long write.
+    if (!Database::tryAccess().owns_lock()) return retryNewspaper(request, refresh);
+    loadNewspaper(refresh);
+  });
+}
+
 void NewsTabWidget::loadNewspaper(int refresh)
 {
   if (mainWindow_->newsLayout_ != 1) return;
-  articleView_->beginArticles();
-  articleView_->setPreloadPages(effectivePreloadPages());
+  const quint64 request = ++renderRequest_;
   QString htmlStr;
   bool ltr = true;
 
@@ -1502,7 +1527,17 @@ void NewsTabWidget::loadNewspaper(int refresh)
     if (!newspaperCache_.contains(newsIdInt))
       uncachedIds.append(newsIdInt);
   }
-  const QHash<int, QString> prefetchedBodies = newsModel_->articleBodies(uncachedIds);
+  const auto bodies = newsModel_->articleBodies(uncachedIds);
+  if (!bodies) {
+    if (refresh == RefreshAll && !articleView_->document()->isEmpty()) {
+      articleView_->beginArticles();
+      articleView_->setArticleHtml(QString());
+    }
+    retryNewspaper(request, refresh);
+    return;
+  }
+  articleView_->beginArticles();
+  articleView_->setPreloadPages(effectivePreloadPages());
 
   QHash<int, QString> feedIconHtmlById;
   QString cssStr = cssString_.arg(ltr ? "left" : "right")
@@ -1564,7 +1599,7 @@ void NewsTabWidget::loadNewspaper(int refresh)
 
     const QString dateString = formatArticleDate(idx);
     const CachedArticle &cached = prepareCachedArticle(
-        idx, newsIdInt, baseUrl, feedIndex, &prefetchedBodies);
+        idx, newsIdInt, baseUrl, feedIndex, *bodies);
     const QString authorString = cached.sanitizedAuthor +
         QString("<table class=\"labels\" id=\"labels%1\"><tr>%2</tr></table>")
         .arg(newsId, getHtmlLabels(idx));
@@ -1618,6 +1653,7 @@ void NewsTabWidget::loadNewspaper(int refresh)
 void NewsTabWidget::hideArticleContent()
 {
   if (mainWindow_->newsLayout_ == 1) return;
+  ++renderRequest_;
 
   articleView_->beginArticles();
   articleView_->setArticleHtml(QString());
