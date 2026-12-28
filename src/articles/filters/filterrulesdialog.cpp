@@ -184,8 +184,8 @@ FilterRulesDialog::FilterRulesDialog(QWidget *parent, int filterId, int feedId)
   scopeLayout->addWidget(feedsTree_);
   mainSpliter->addWidget(scopeWidget);
 
-  QLabel *iconWarning = new QLabel(this);
-  iconWarning->setPixmap(QPixmap(AppIcon::imagePath(":/icons/warning")));
+  auto *iconWarning = new AppIcon::Label(this);
+  iconWarning->setIcon(AppIcon::icon(":/icons/warning"));
   textWarning_ = new QLabel(this);
   QFont font = textWarning_->font();
   font.setBold(true);

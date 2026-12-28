@@ -759,7 +759,7 @@ void MainWindow::reloadLabels()
         widget->appendSearchFilter(filter);
         widget->newsModel_->setFilter(filter);
       }
-      widget->newsIconTitle_->setPixmap(item->icon(0).pixmap(16, 16));
+      widget->newsIconTitle_->setIcon(item->icon(0));
       widget->setTextTab(item->text(0));
       if (widget == currentNewsTab) {
         categoriesTree_->setCurrentItem(item);

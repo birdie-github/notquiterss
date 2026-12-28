@@ -21,9 +21,8 @@ SearchLineEdit::SearchLineEdit(const QString &defaultButtonIcon,
 
   findButton_ = new QToolButton(this);
   findButton_->setFocusPolicy(Qt::NoFocus);
-  const QPixmap findPixmap(AppIcon::imagePath(defaultButtonIcon_));
   findButton_->setIcon(AppIcon::icon(defaultButtonIcon_));
-  findButton_->setIconSize(findPixmap.size());
+  findButton_->setIconSize(QSize(16, 16));
   findButton_->setCursor(Qt::ArrowCursor);
   findButton_->setStyleSheet(QStringLiteral("QToolButton { border: none; padding: 0px; background: none; }"));
 
@@ -32,9 +31,8 @@ SearchLineEdit::SearchLineEdit(const QString &defaultButtonIcon,
 
   clearButton_ = new QToolButton(this);
   clearButton_->setFocusPolicy(Qt::NoFocus);
-  const QPixmap clearPixmap(AppIcon::imagePath(QStringLiteral(":/icons/clear")));
   clearButton_->setIcon(AppIcon::icon(QStringLiteral(":/icons/clear")));
-  clearButton_->setIconSize(clearPixmap.size());
+  clearButton_->setIconSize(QSize(16, 16));
   clearButton_->setCursor(Qt::ArrowCursor);
   clearButton_->setStyleSheet(QStringLiteral("QToolButton { border: none; padding: 0px; background: none; }"));
   clearButton_->hide();

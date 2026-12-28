@@ -600,21 +600,10 @@ void MainWindow::showFeed(QModelIndex index, bool createTab, int openingAction)
   }
   statusBarController_->setCountsVisible(index.isValid(), index.isValid());
 
-  // Set icon for tab has opened
-  bool isFeed = (index.isValid() && feedsModel_->isFolder(index)) ? false : true;
-
-  QPixmap iconTab;
-  QByteArray byteArray = feedsModel_->dataField(index, "image").toByteArray();
-  if (!isFeed) {
-    iconTab.load(AppIcon::imagePath(":/icons/folder"));
-  } else {
-    if (byteArray.isNull() || defaultIconFeeds_) {
-      iconTab.load(AppIcon::imagePath(":/icons/feed-default"));
-    } else if (isFeed) {
-      iconTab.loadFromData(QByteArray::fromBase64(byteArray));
-    }
-  }
-  currentNewsTab->newsIconTitle_->setPixmap(iconTab);
+  currentNewsTab->newsIconTitle_->setIcon(
+      index.isValid() && feedsModel_->isFolder(index) ? AppIcon::icon(":/icons/folder")
+      : AppIcon::feed(defaultIconFeeds_ ? QByteArray() :
+                      QByteArray::fromBase64(feedsModel_->dataField(index, "image").toByteArray())));
 
   // Set title for tab has opened
   currentNewsTab->setTextTab(feedsModel_->dataField(index, "text").toString());
@@ -1177,13 +1166,7 @@ void MainWindow::slotIconFeedUpdate(int feedId, QByteArray faviconData)
   for (int i = 0; i < stackedWidget_->count(); i++) {
     NewsTabWidget *widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(i));
     if (widget->feedId_ == feedId) {
-      QPixmap iconTab;
-      if (!faviconData.isNull()) {
-        iconTab.loadFromData(faviconData);
-      } else {
-        iconTab.load(AppIcon::imagePath(":/icons/feed-default"));
-      }
-      widget->newsIconTitle_->setPixmap(iconTab);
+      widget->newsIconTitle_->setIcon(AppIcon::feed(faviconData));
     }
   }
   if (currentNewsTab->type_ < NewsTabWidget::TabTypeDownloads)
@@ -1413,7 +1396,7 @@ void MainWindow::slotCategoriesClicked(QTreeWidgetItem *item, int, bool createTa
     }
 
     // Set icon and title of current tab
-    currentNewsTab->newsIconTitle_->setPixmap(item->icon(0).pixmap(16,16));
+    currentNewsTab->newsIconTitle_->setIcon(item->icon(0));
     currentNewsTab->setTextTab(item->text(0));
 
     currentNewsTab->labelId_ = item->text(2).toInt();

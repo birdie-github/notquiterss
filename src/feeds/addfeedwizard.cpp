@@ -162,8 +162,8 @@ QWizardPage *AddFeedWizard::createUrlFeedPage()
 
   authentication_->setLayout(authenticationLayout);
 
-  QLabel *iconWarning = new QLabel(this);
-  iconWarning->setPixmap(QPixmap(AppIcon::imagePath(":/icons/warning")));
+  auto *iconWarning = new AppIcon::Label(this);
+  iconWarning->setIcon(AppIcon::icon(":/icons/warning"));
   textWarning = new QLabel(this);
   textWarning->setTextFormat(Qt::PlainText);
   textWarning->setWordWrap(true);

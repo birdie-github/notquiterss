@@ -609,23 +609,9 @@ void MainWindow::creatFeedTab(int feedId, int feedParId)
     widget->retranslateStrings();
     widget->setBrowserPosition();
 
-    bool isFeed = true;
-    if (q.value(2).toString().isEmpty())
-      isFeed = false;
-
-    // Set icon and title for tab
-    QPixmap iconTab;
-    QByteArray byteArray = q.value(1).toByteArray();
-    if (!isFeed) {
-      iconTab.load(AppIcon::imagePath(":/icons/folder"));
-    } else {
-      if (byteArray.isNull() || defaultIconFeeds_) {
-        iconTab.load(AppIcon::imagePath(":/icons/feed-default"));
-      } else if (isFeed) {
-        iconTab.loadFromData(QByteArray::fromBase64(byteArray));
-      }
-    }
-    widget->newsIconTitle_->setPixmap(iconTab);
+    widget->newsIconTitle_->setIcon(
+        q.value(2).toString().isEmpty() ? AppIcon::icon(":/icons/folder")
+        : AppIcon::feed(defaultIconFeeds_ ? QByteArray() : QByteArray::fromBase64(q.value(1).toByteArray())));
     widget->setTextTab(q.value(0).toString());
 
     widget->feedFilterStr_ = buildFeedNewsFilter(feedId, newsFilterGroup_->checkedAction());

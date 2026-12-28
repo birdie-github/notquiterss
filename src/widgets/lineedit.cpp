@@ -36,9 +36,8 @@ LineEdit::LineEdit(QWidget *parent, const QString &text)
 {
   clearButton = new QToolButton(this);
   clearButton->setFocusPolicy(Qt::NoFocus);
-  QPixmap pixmap(AppIcon::imagePath(QStringLiteral(":/icons/clear")));
   clearButton->setIcon(AppIcon::icon(QStringLiteral(":/icons/clear")));
-  clearButton->setIconSize(pixmap.size());
+  clearButton->setIconSize(QSize(16, 16));
   clearButton->setCursor(Qt::ArrowCursor);
   clearButton->setStyleSheet("QToolButton { border: none; padding: 0px; background: none; }");
   clearButton->hide();

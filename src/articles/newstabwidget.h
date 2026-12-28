@@ -27,6 +27,7 @@
 #include "feeds/feedsview.h"
 #include "findtext.h"
 #include "widgets/lineedit.h"
+#include "widgets/appicon.h"
 #include "newsheader.h"
 #include "newsmodel.h"
 #include "newsview.h"
@@ -129,7 +130,7 @@ public:
   QWidget *newsWidget_ = nullptr;
   ArticleView *articleView_ = nullptr;
 
-  QLabel *newsIconTitle_;
+  AppIcon::Label *newsIconTitle_;
   QMovie *newsIconMovie_;
   QLabel *newsTextTitle_;
   QWidget *newsTitleLabel_;

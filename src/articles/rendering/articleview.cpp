@@ -71,11 +71,23 @@ public:
   }
   void drawObject(QPainter *painter, const QRectF &rect, QTextDocument *doc,
                   int posInDocument, const QTextFormat &format) override {
+    // QTextDocument caches images by URL across zoom and screen changes.
+    // Keep the scalable icon and draw it at the current destination instead.
+    const QString name = format.toImageFormat().name();
+    if (name.startsWith(QLatin1String("qrc:/icons/"))) {
+      auto it = icons_.find(name);
+      if (it == icons_.end())
+        it = icons_.insert(name, AppIcon::icon(name.mid(3)));
+      if (!it.value().isNull()) {
+        it.value().paint(painter, rect.toRect());
+        return;
+      }
+    }
     const bool prev = painter->testRenderHint(QPainter::SmoothPixmapTransform);
     painter->setRenderHint(QPainter::SmoothPixmapTransform, true);
     if (view_->lanczos_ && AppSettings::highQualityImageScaling.get() &&
         painter->device() == view_->viewport()) {
-      const QUrl url(format.toImageFormat().name());
+      const QUrl url(name);
       if (!view_->movies_.contains(url)) {
         const QImage src = view_->imagesCache_.value(url);
         if (!src.isNull()) {
@@ -99,6 +111,7 @@ public:
 private:
   ArticleView *view_;
   QTextObjectInterface *base_;
+  QHash<QString, QIcon> icons_;
 };
 
 class ArticleDocument : public QTextDocument {
@@ -368,7 +381,8 @@ QVariant ArticleView::loadResource(int type, const QUrl &url) {
   if (imagesCache_.contains(url)) return imagesCache_.value(url);
   if (failed_.contains(url)) return placeholder();
   if (icon) {
-    const QImage image(AppIcon::imagePath(QLatin1Char(':') + url.path(), qRound(16 * devicePixelRatioF())));
+    const QIcon artwork = AppIcon::icon(QLatin1Char(':') + url.path());
+    const QImage image = AppIcon::pixmap(artwork, QSize(16, 16), devicePixelRatioF()).toImage();
     if (!image.isNull()) {
       imagesCache_.insert(url, image);
       return image;
@@ -580,7 +594,10 @@ void ArticleView::scaleImageCursor(QTextCursor &cursor, const QTextCharFormat &f
   const QImage pixels = imagesCache_.value(QUrl(image.name()), placeholder());
   qreal w = image.doubleProperty(OriginalImageWidth);
   qreal h = image.doubleProperty(OriginalImageHeight);
-  if (w <= 0 && h <= 0) { w = pixels.width(); h = pixels.height(); }
+  if (w <= 0 && h <= 0) {
+    w = pixels.width() / pixels.devicePixelRatio();
+    h = pixels.height() / pixels.devicePixelRatio();
+  }
   else if (w <= 0) w = h * pixels.width() / qMax(1, pixels.height());
   else if (h <= 0) h = w * pixels.height() / qMax(1, pixels.width());
   const qreal width = qMin(w * zoom_, qreal(qMax(16, viewport()->width() - 32)));
@@ -692,6 +709,18 @@ QString ArticleView::exportHtml() const {
     const QUrl link(format.anchorHref());
     const bool appIcon = format.isImageFormat() &&
         QUrl(format.toImageFormat().name()).scheme() == "qrc";
+    if (appIcon && !ArticleLinks::isAction(link) &&
+        format.toImageFormat().name().startsWith(QLatin1String("qrc:/icons/label-"))) {
+      // Exported documents cannot resolve the application's preset URLs.
+      QTextImageFormat image = format.toImageFormat();
+      QBuffer png;
+      if (png.open(QIODevice::WriteOnly) &&
+          AppIcon::pixmap(AppIcon::icon(image.name().mid(3)), QSize(16, 16), 2).save(&png, "PNG")) {
+        image.setName(QStringLiteral("data:image/png;base64,") + QString::fromLatin1(png.data().toBase64()));
+        cursor.setCharFormat(image);
+        continue;
+      }
+    }
     if (ArticleLinks::isAction(link) || appIcon) cursor.removeSelectedText();
     else if (ArticleLinks::isAnchor(link)) {
       format.setAnchorHref("#" + link.path());

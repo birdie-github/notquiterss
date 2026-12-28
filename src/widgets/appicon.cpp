@@ -223,4 +223,45 @@ QIcon icon(const QString &svgPath, const QString &pngPath)
   if (style == Style::Modern && !svgPath.isEmpty()) return QIcon(svgPath);
   return QIcon(new Engine(svgPath, pngPath));
 }
+
+QIcon feed(const QByteArray &favicon)
+{
+  QPixmap custom;
+  if (!favicon.isEmpty() && custom.loadFromData(favicon)) return QIcon(custom);
+  static const QIcon fallback = icon(QStringLiteral(":/icons/feed-default"));
+  return fallback;
+}
+
+QPixmap pixmap(const QIcon &icon, const QSize &size, qreal dpr)
+{
+  const QSize pixels = size * dpr;
+  if (icon.isNull() || pixels.isEmpty()) return {};
+  QPixmap result(pixels);
+  result.fill(Qt::transparent);
+  {
+    QPainter painter(&result);
+    icon.paint(&painter, result.rect());
+  }
+  result.setDevicePixelRatio(dpr);
+  return result;
+}
+
+Label::Label(QWidget *parent) : QLabel(parent)
+{
+  setFixedSize(16, 16);
+}
+
+void Label::setIcon(const QIcon &icon)
+{
+  clear();
+  icon_ = icon;
+  update();
+}
+
+void Label::paintEvent(QPaintEvent *event)
+{
+  if (icon_.isNull()) return QLabel::paintEvent(event);
+  QPainter painter(this);
+  icon_.paint(&painter, QRect(0, 0, 16, 16));
+}
 }

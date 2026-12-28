@@ -63,11 +63,8 @@ bool populateTree(QTreeWidget *tree, const QSqlDatabase &db, bool defaultIcons,
       } else {
         item->setCheckState(0, targetId != -1 && (targetId == id || targetId == parentId)
                             ? Qt::Checked : Qt::Unchecked);
-        QPixmap icon;
-        if (!isFeed) icon.load(AppIcon::imagePath(QStringLiteral(":/icons/folder")));
-        else if (q.value(2).isNull() || defaultIcons) icon.load(AppIcon::imagePath(QStringLiteral(":/icons/feed-default")));
-        else icon.loadFromData(QByteArray::fromBase64(q.value(2).toByteArray()));
-        item->setIcon(0, icon);
+        item->setIcon(0, !isFeed ? AppIcon::icon(QStringLiteral(":/icons/folder"))
+                        : AppIcon::feed(defaultIcons ? QByteArray() : QByteArray::fromBase64(q.value(2).toByteArray())));
         if (!isFeed) parents.enqueue(item);
       }
     }

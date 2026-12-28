@@ -481,9 +481,9 @@ void FeedPropertiesDialog::slotFaviconUpdate(const QString &feedUrl, const QByte
       icon.loadFromData(faviconData);
       setWindowIcon(icon);
     } else if (isFeed_) {
-      setWindowIcon(QPixmap(AppIcon::imagePath(":/icons/feed-default")));
+      setWindowIcon(AppIcon::icon(":/icons/feed-default"));
     } else {
-      setWindowIcon(QPixmap(AppIcon::imagePath(":/icons/folder")));
+      setWindowIcon(AppIcon::icon(":/icons/folder"));
     }
     selectIconButton_->setIcon(windowIcon());
   }
@@ -804,13 +804,7 @@ void FeedPropertiesDialog::updateBulkTargetIcon(int feedId, const QByteArray &fa
   const QList<QTreeWidgetItem *> items = bulkTargets_->findItems(
       QString::number(feedId), Qt::MatchExactly | Qt::MatchRecursive, 1);
   if (items.isEmpty()) return;
-  QPixmap icon;
-  if (faviconData.isNull() || defaultIcons) {
-    icon.load(AppIcon::imagePath(QStringLiteral(":/icons/feed-default")));
-  } else {
-    icon.loadFromData(faviconData);
-    if (icon.isNull()) icon.load(AppIcon::imagePath(QStringLiteral(":/icons/feed-default")));
-  }
+  const QIcon icon = AppIcon::feed(defaultIcons ? QByteArray() : faviconData);
   for (QTreeWidgetItem *item : items) {
     if (item->data(0, FeedSelectionTree::IsFeedRole).toBool())
       item->setIcon(0, icon);
