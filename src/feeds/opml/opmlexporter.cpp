@@ -28,27 +28,48 @@
 #include <QXmlStreamWriter>
 
 namespace {
+// XML 1.0 excludes most C0 controls, U+FFFE/U+FFFF and unpaired surrogates.
+// Repair display metadata only. Let the writer reject invalid URLs unchanged.
+QString xmlText(QString text)
+{
+  for (int i = 0; i < text.size(); ++i) {
+    const QChar ch = text.at(i);
+    if (ch.isHighSurrogate() && i + 1 < text.size() && text.at(i + 1).isLowSurrogate()) {
+      ++i;
+      continue;
+    }
+    const ushort code = ch.unicode();
+    if ((code < 0x20 && code != 9 && code != 10 && code != 13) ||
+        code >= 0xfffe || ch.isSurrogate())
+      text[i] = QChar(QChar::ReplacementCharacter);
+  }
+  return text;
+}
+
 void writeBranch(QXmlStreamWriter &xml, const FeedsModel &model,
                  const QModelIndex &parent, QSet<int> &visitedFolders)
 {
   const int rows = model.rowCount(parent);
   for (int row = 0; row < rows; ++row) {
     const QModelIndex index = model.index(row, 0, parent);
+    const QString text = xmlText(model.dataField(index, QStringLiteral("text")).toString());
     if (model.isFolder(index)) {
       const int folderId = model.idByIndex(index);
       if (visitedFolders.contains(folderId)) continue;
       visitedFolders.insert(folderId);
       xml.writeStartElement(QStringLiteral("outline"));
-      xml.writeAttribute(QStringLiteral("text"),
-                         model.dataField(index, QStringLiteral("text")).toString());
+      xml.writeAttribute(QStringLiteral("text"), text);
       writeBranch(xml, model, index, visitedFolders);
       if (xml.hasError()) return;
       xml.writeEndElement();
     } else {
       xml.writeEmptyElement(QStringLiteral("outline"));
-      xml.writeAttribute(QStringLiteral("text"),
-                         model.dataField(index, QStringLiteral("text")).toString());
+      xml.writeAttribute(QStringLiteral("text"), text);
       xml.writeAttribute(QStringLiteral("type"), QStringLiteral("rss"));
+      for (const QString &field : {QStringLiteral("title"), QStringLiteral("description")}) {
+        const QString value = model.dataField(index, field).toString();
+        if (!value.isEmpty()) xml.writeAttribute(field, xmlText(value));
+      }
       xml.writeAttribute(QStringLiteral("htmlUrl"),
                          model.dataField(index, QStringLiteral("htmlUrl")).toString());
       xml.writeAttribute(QStringLiteral("xmlUrl"),
@@ -68,8 +89,9 @@ bool OpmlExporter::write(QIODevice &output, const FeedsModel &model, QString *er
   xml.writeStartElement(QStringLiteral("opml"));
   xml.writeAttribute(QStringLiteral("version"), QStringLiteral("2.0"));
   xml.writeStartElement(QStringLiteral("head"));
-  xml.writeTextElement(QStringLiteral("title"), QCoreApplication::applicationName());
-  xml.writeTextElement(QStringLiteral("dateModified"), QDateTime::currentDateTime().toString());
+  xml.writeTextElement(QStringLiteral("title"), xmlText(QCoreApplication::applicationName()));
+  xml.writeTextElement(QStringLiteral("dateModified"),
+                       QDateTime::currentDateTimeUtc().toString(Qt::RFC2822Date));
   xml.writeEndElement(); // </head>
 
   xml.writeStartElement(QStringLiteral("body"));

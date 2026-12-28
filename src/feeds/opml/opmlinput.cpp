@@ -13,7 +13,14 @@
 
 QString OpmlInput::prepare(const QByteArray &xmlData)
 {
-  const QString decoded = FeedXml::decode(xmlData, QString());
+  QString decoded = FeedXml::decode(xmlData, QString());
+  // Some exporters put blank lines before the declaration. Decode first so
+  // the BOM and declared encoding still apply, including for legacy files.
+  int start = 0;
+  while (start < decoded.size() && decoded.at(start).isSpace()) ++start;
+  if (start && decoded.size() - start > 5 && decoded.at(start + 5).isSpace() &&
+      decoded.mid(start, 5) == QLatin1String("<?xml"))
+    decoded.remove(0, start);
   QXmlStreamReader xml(decoded);
   while (!xml.atEnd()) xml.readNext();
   return xml.hasError() ? FeedXml::repair(decoded, false) : decoded;

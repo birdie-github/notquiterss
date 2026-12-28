@@ -102,6 +102,8 @@ private slots:
   }
   void upgradeAndIdentity()
   {
+    QCOMPARE(FeedUrl::identity(FeedUrl::normalize("https://Example.COM/Rss?User=Me")),
+             FeedUrl::identity(FeedUrl::normalize("https://example.com/Rss?User=Me")));
     QCOMPARE(FeedUrl::upgrade(QUrl("http://example.org:80/rss?a=%2F&b=2")),
              QUrl("https://example.org/rss?a=%2F&b=2"));
     QCOMPARE(FeedUrl::upgrade(QUrl("http://example.org:8080/rss")).port(), 8080);
@@ -121,6 +123,9 @@ private slots:
         "<opml><body><![CDATA[A & B<br>]]><outline text='\xCF\xF0\xE8\xEC\xE5\xF0 & Co'/>"
         "</body></opml>";
     const QString data = OpmlInput::prepare(bytes);
+    QCOMPARE(OpmlInput::prepare(" \t\r\n" + bytes), data);
+    const QString spaced = OpmlInput::prepare("  \n<?xml version='1.0'?><opml><body/></opml>");
+    QCOMPARE(spaced, QStringLiteral("<?xml version='1.0'?><opml><body/></opml>"));
     QVERIFY(data.contains(QString::fromUtf8("Пример &amp; Co")));
     QVERIFY(data.contains("<![CDATA[A & B<br>]]>"));
     int count = 0;
