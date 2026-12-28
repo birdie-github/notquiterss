@@ -29,6 +29,7 @@ public:
 
   static void createSettings(const QString &fileName = QString());
   static bool syncSettings();
+  static void releaseThreadStorage();
   QString fileName();
 
   void setValue(const QString &key, const QVariant &value = QVariant());

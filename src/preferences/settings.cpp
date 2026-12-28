@@ -21,7 +21,10 @@
 #include <QDebug>
 
 #include <QCoreApplication>
+#include <QFile>
+#include <QTemporaryFile>
 #include <memory>
+#include <utility>
 
 namespace {
 // Initialized once on the main thread, before any workers are started.
@@ -29,6 +32,43 @@ QString settingsFileName;
 QString settingsOrganization;
 QString settingsApplication;
 bool settingsCreated = false;
+
+struct ThreadSettings {
+  std::unique_ptr<QSettings> store;
+  bool retry = false;
+  bool checkFormat = false;
+};
+thread_local ThreadSettings cache;
+
+std::unique_ptr<QSettings> openSettings(const QString &fileName)
+{
+  std::unique_ptr<QSettings> result(fileName.isEmpty()
+      ? new QSettings(QSettings::IniFormat, QSettings::UserScope,
+                      settingsOrganization, settingsApplication)
+      : new QSettings(fileName, QSettings::IniFormat));
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+  result->setIniCodec("UTF-8");
+#endif
+  return result;
+}
+
+bool validIniFile(const QString &path)
+{
+  // QSettings shares parsed data by path. After a format error, reopening
+  // the same path can silently reuse the successfully parsed subset.
+  QFile source(path);
+  if (!source.open(QIODevice::ReadOnly)) return false;
+  const QByteArray data = source.readAll();
+  if (source.error() != QFile::NoError) return false;
+  QTemporaryFile snapshot(path + QStringLiteral(".XXXXXX"));
+  if (!snapshot.open() || snapshot.write(data) != data.size() || !snapshot.flush())
+    return false;
+  snapshot.close();
+  auto reader = openSettings(snapshot.fileName());
+  reader->setFallbacksEnabled(false);
+  (void)reader->allKeys(); // Force lazy parsing of every section.
+  return reader->status() == QSettings::NoError;
+}
 }
 
 void Settings::createSettings(const QString &fileName)
@@ -44,26 +84,42 @@ void Settings::createSettings(const QString &fileName)
 QSettings *Settings::storage()
 {
   Q_ASSERT(settingsCreated);
-  // Distinct objects per thread, kept alive across temporary Settings wrappers.
-  // QSettings shares changes to the same location within this process.
-  static thread_local std::unique_ptr<QSettings> settings = []() {
-    std::unique_ptr<QSettings> result(settingsFileName.isEmpty()
-        ? new QSettings(QSettings::IniFormat, QSettings::UserScope,
-                        settingsOrganization, settingsApplication)
-        : new QSettings(settingsFileName, QSettings::IniFormat));
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-    // Read settings written by either Qt major version, including Unicode values.
-    result->setIniCodec("UTF-8");
-#endif
-    return result;
-  }();
-  return settings.get();
+  if (!cache.store) cache.store = openSettings(settingsFileName);
+  return cache.store.get();
+}
+
+void Settings::releaseThreadStorage()
+{
+  cache = {};
 }
 
 bool Settings::syncSettings()
 {
+  // Flush with the existing codec first. In Qt 5 a new instance can write
+  // shared pending edits in its constructor, before setIniCodec() runs.
   storage()->sync();
-  return storage()->status() == QSettings::NoError;
+  if (cache.retry) {
+    // status() retains the first error. Check this retry with a fresh
+    // instance while the original still holds the shared settings data.
+    auto replacement = openSettings(settingsFileName);
+    replacement->sync();
+    cache.store = std::move(replacement);
+  }
+  const auto status = cache.store->status();
+  cache.retry = status != QSettings::NoError;
+  if (cache.retry) {
+    if (status == QSettings::FormatError) cache.checkFormat = true;
+    qWarning() << "[ini] Synchronization failed:" << status;
+    return false;
+  }
+  if (cache.checkFormat) {
+    if (!validIniFile(cache.store->fileName())) {
+      qWarning() << "[ini] Could not verify settings after a format error";
+      return false;
+    }
+    cache.checkFormat = false;
+  }
+  return true;
 }
 
 QString Settings::fileName()

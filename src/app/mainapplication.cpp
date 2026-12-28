@@ -268,7 +268,8 @@ MainApplication::MainApplication(int &argc, char **argv)
 
 MainApplication::~MainApplication()
 {
-
+  // The main thread outlives QApplication, including on early startup exits.
+  Settings::releaseThreadStorage();
 }
 
 MainApplication *MainApplication::getInstance()
