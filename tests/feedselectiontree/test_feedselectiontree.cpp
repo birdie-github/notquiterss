@@ -79,6 +79,20 @@ private slots:
     QVERIFY(selected().isEmpty());
     QCOMPARE(tree.topLevelItemCount(), 1);
   }
+  void restoredFilterScope() {
+    tree.collapseAll();
+    for (int id : {2, 4, 5}) item(id)->setCheckState(0, Qt::Checked);
+    FeedSelectionTree::updateChecks(&tree);
+    QCOMPARE(item(0)->checkState(0), Qt::Checked);
+    QCOMPARE(item(1)->checkState(0), Qt::Checked);
+    QCOMPARE(item(3)->checkState(0), Qt::Checked);
+    QCOMPARE(item(6)->checkState(0), Qt::Unchecked);
+    QCOMPARE(selected(), QList<int>({2, 4, 5}));
+    check(4, Qt::Unchecked);
+    QCOMPARE(item(0)->checkState(0), Qt::PartiallyChecked);
+    check(4, Qt::Checked);
+    QCOMPARE(item(0)->checkState(0), Qt::Checked);
+  }
   void filterPreselectionPreserved() {
     QString error;
     QVERIFY(FeedSelectionTree::populate(&tree, db, true, "All Feeds", 2, error));

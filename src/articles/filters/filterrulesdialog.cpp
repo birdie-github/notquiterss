@@ -67,10 +67,9 @@ FilterRulesDialog::FilterRulesDialog(QWidget *parent, int filterId, int feedId)
       childItem = feedsTree_->itemBelow(childItem);
     }
     feedsTree_->verticalScrollBar()->setValue(rowCount);
-    root->setCheckState(0, Qt::Unchecked);
   }
   connect(feedsTree_, &QTreeWidget::itemChanged, this, [this](QTreeWidgetItem *item, int column) {
-    if (column == 0) FeedSelectionTree::cascadeChecks(feedsTree_, item);
+    if (column == 0) FeedSelectionTree::updateChecks(feedsTree_, item);
   });
 
   connect(allFeeds_, &QCheckBox::toggled, feedsTree_, &QWidget::setDisabled);
@@ -212,6 +211,7 @@ FilterRulesDialog::FilterRulesDialog(QWidget *parent, int filterId, int feedId)
   pageLayout->addWidget(mainSpliter);
 
   if (!loadFailed_) setData();
+  if (!loadFailed_) FeedSelectionTree::updateChecks(feedsTree_);
 
   filterName_->setFocus();
   filterName_->selectAll();
@@ -255,15 +255,12 @@ void FilterRulesDialog::setData()
     QSet<QString> selectedIds;
     for (const QString &strIdFeed : strIdFeeds) selectedIds.insert(strIdFeed);
     const QSignalBlocker blocker(feedsTree_);
-    bool allChecked = true;
-    QTreeWidgetItem *root = feedsTree_->topLevelItem(0);
     for (QTreeWidgetItemIterator it(feedsTree_); *it; ++it) {
       QTreeWidgetItem *item = *it;
-      if (item == root) continue;
-      if (selectedIds.contains(item->text(1))) item->setCheckState(0, Qt::Checked);
-      if (item->checkState(0) == Qt::Unchecked) allChecked = false;
+      if (item->data(0, FeedSelectionTree::IsFeedRole).toBool() &&
+          selectedIds.contains(item->text(1)))
+        item->setCheckState(0, Qt::Checked);
     }
-    if (root && !allChecked) root->setCheckState(0, Qt::Unchecked);
 
     qStr = QString("SELECT field, condition, content "
                    "FROM filterConditions WHERE idFilter=='%1' ORDER BY content").
@@ -358,19 +355,13 @@ void FilterRulesDialog::acceptDialog()
     }
   }
 
-  feedsTree_->expandAll();
-  QString strIdFeeds;
-  QTreeWidgetItem *treeItem = feedsTree_->itemBelow(feedsTree_->topLevelItem(0));
-  while (treeItem) {
-    if (treeItem->checkState(0) == Qt::Checked) {
-      strIdFeeds.append(",");
-      strIdFeeds.append(treeItem->text(1));
-    }
-    treeItem = feedsTree_->itemBelow(treeItem);
+  // Only the explicit all-feeds option includes future subscriptions.
+  QString strIdFeeds = QStringLiteral("*");
+  if (!allFeeds_->isChecked()) {
+    strIdFeeds = QStringLiteral(",");
+    for (int id : FeedSelectionTree::checkedFeeds(feedsTree_))
+      strIdFeeds += QString::number(id) + QLatin1Char(',');
   }
-  strIdFeeds.append(",");
-  // '*' is an explicit dynamic scope; an empty selection still means no feeds.
-  if (allFeeds_->isChecked()) strIdFeeds = "*";
 
   auto access = DatabaseUi::tryAccess(this);
   if (!access.owns_lock()) return;
