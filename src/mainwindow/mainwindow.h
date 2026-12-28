@@ -252,7 +252,7 @@ public:
   int newsLayout_;
   int browserPosition_;
 
-  int oldState;
+  Qt::WindowStates oldState_ = Qt::WindowNoState;
 
   bool hideFeedsOpenTab_;
   bool showToggleFeedsTree_;
@@ -822,7 +822,7 @@ private:
   QSplitter *feedsSplitter_;
   QByteArray feedsWidgetSplitterState_;
 
-  qint64 activationStateChangedTime_;
+  qint64 activationStateChangedTime_ = 0;
 
   bool isStartImportFeed_;
 

@@ -294,7 +294,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
   if (closingTray_ && showTrayIcon_) {
     event->ignore();
 
-    oldState = windowState();
+    oldState_ = windowState();
     emit signalPlaceToTray();
   } else {
 #if defined(Q_OS_MAC)
@@ -442,9 +442,9 @@ void MainWindow::changeEvent(QEvent *event)
 {
   if (event->type() == QEvent::WindowStateChange) {
     if (isMinimized()) {
-      oldState = static_cast<QWindowStateChangeEvent *>(event)->oldState();
+      oldState_ = static_cast<QWindowStateChangeEvent *>(event)->oldState();
     } else {
-      oldState = windowState();
+      oldState_ = windowState();
     }
   } else if (event->type() == QEvent::ActivationChange) {
     if (isActiveWindow() && (behaviorIconTray_ == CHANGE_ICON_TRAY)) {
@@ -477,7 +477,7 @@ void MainWindow::hideToTrayOrMinimize()
     if (!isMinimized()) showMinimized();
     return;
   }
-  if (!isMinimized()) oldState = windowState();
+  if (!isMinimized()) oldState_ = windowState();
   slotPlaceToTray();
 }
 
@@ -582,9 +582,9 @@ void MainWindow::showWindows(bool trayClick)
 {
   if (!trayClick || isHidden()) {
     const bool restoreTrayGeometry = isHidden() && !trayGeometry_.isEmpty();
-    if (oldState & Qt::WindowFullScreen) {
+    if (oldState_ & Qt::WindowFullScreen) {
       show();
-    } else if (oldState & Qt::WindowMaximized) {
+    } else if (oldState_ & Qt::WindowMaximized) {
       showMaximized();
     } else {
       showNormal();
