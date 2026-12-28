@@ -6,3 +6,6 @@ TEMPLATE = app
 TARGET = feedxml-test
 SOURCES += test_feedxml.cpp ../../src/feeds/update/feedxml.cpp
 INCLUDEPATH += ../../src
+CONFIG += link_pkgconfig
+PKGCONFIG += libxml-2.0
+SOURCES += ../../src/feeds/update/feedhtml.cpp

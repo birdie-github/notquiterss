@@ -1,11 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "feeds/update/feedxml.h"
+#include "feeds/update/feedhtml.h"
 #include <QtTest>
 
 class FeedXmlTest : public QObject
 {
   Q_OBJECT
 private slots:
+  void workerHtml()
+  {
+    QCOMPARE(FeedHtml::plainText("  plain   text  "), QString("plain text"));
+    QCOMPARE(FeedHtml::plainText("<p>in<b>line</b><br>two</p><p>three</p>"),
+             QString("inline two three"));
+    QCOMPARE(FeedHtml::plainText("<style>hidden</style><a href='x'>A&nbsp;&amp; B</a>"
+                                 "<script>hidden</script>"), QString("A & B"));
+    QCOMPARE(FeedHtml::plainText("&lt;b&gt; &#x41; &#66;"), QString("<b> A B"));
+    QCOMPARE(FeedHtml::decodeHref(" /a  b<x>?a=1&amp;b=2&#38;c=&amp;copy; "),
+             QString("/a  b<x>?a=1&b=2&c=&copy;"));
+  }
+
   void feedLinks()
   {
     const QUrl base("https://intranet:8443/news/feed.xml");

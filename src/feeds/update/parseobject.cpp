@@ -22,6 +22,7 @@
 #include "feedxml.h"
 #include "network/networkpolicy.h"
 #include "common/logfile.h"
+#include "feedhtml.h"
 #include "projectmetadata.h"
 #include <utility>
 #include "parseobject.h"
@@ -37,7 +38,6 @@
 #include <QRegularExpression>
 #include <QThread>
 #include <QDesktopServices>
-#include <QTextDocumentFragment>
 #if defined(Q_OS_WIN)
 #include <windows.h>
 #endif
@@ -849,7 +849,7 @@ void ParseObject::insertParsedNews(const ParsedNewsItem &newsItem)
 
 QString ParseObject::toPlainText(const QString &text)
 {
-  return QTextDocumentFragment::fromHtml(text).toPlainText().simplified();
+  return FeedHtml::plainText(text);
 }
 
 QString ParseObject::fromPlainText(QString text)

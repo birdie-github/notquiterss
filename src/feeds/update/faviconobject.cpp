@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "common/logfile.h"
+#include "feedhtml.h"
 #include "faviconobject.h"
 #include <utility>
 #include "network/httprequestqueue.h"
@@ -31,7 +32,6 @@
 #include <QThread>
 #include <QtSql>
 #include <QRegularExpression>
-#include <QTextDocumentFragment>
 
 #define REPLY_MAX_COUNT 4
 #define REQUEST_TIMEOUT 30
@@ -86,7 +86,8 @@ QUrl faviconUrl(const QByteArray &data, const QUrl &pageUrl)
     const bool icon = relations.contains(QStringLiteral("icon"));
     if (!icon && !relations.contains(QStringLiteral("apple-touch-icon"))) continue;
     if (href.trimmed().isEmpty()) continue;
-    const QString decodedHref = QTextDocumentFragment::fromHtml(href).toPlainText().trimmed();
+    const QString decodedHref = FeedHtml::decodeHref(href);
+    if (decodedHref.isEmpty()) continue;
     const QUrl target = pageUrl.resolved(QUrl(decodedHref));
     if (!NetworkPolicy::isHttpUrl(target)) continue;
     const QStringList dimensions = sizes.toLower().split(whitespace, Qt::SkipEmptyParts);

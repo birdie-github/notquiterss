@@ -165,6 +165,7 @@ HEADERS += \
     src/common/tooltip.h \
     src/common/common.h \
     src/feeds/update/feedxml.h \
+    src/feeds/update/feedhtml.h \
     src/feeds/update/feeddate.h \
     src/widgets/appicon.h \
     src/widgets/delegatewithoutfocus.h \
@@ -264,6 +265,7 @@ SOURCES += \
     src/database/pendingdatabase.cpp \
     src/common/common.cpp \
     src/feeds/update/feedxml.cpp \
+    src/feeds/update/feedhtml.cpp \
     src/feeds/update/feeddate.cpp \
     src/widgets/appicon.cpp \
     src/widgets/delegatewithoutfocus.cpp \
