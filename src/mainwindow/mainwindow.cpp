@@ -485,6 +485,7 @@ void MainWindow::hideToTrayOrMinimize()
  *---------------------------------------------------------------------------*/
 void MainWindow::slotPlaceToTray()
 {
+  if (mainApp->isClosing()) return;
   isMinimizeToTray_ = true;
   trayGeometry_ = saveGeometry();
   hide();
