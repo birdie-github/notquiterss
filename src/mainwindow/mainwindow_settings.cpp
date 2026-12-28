@@ -336,14 +336,8 @@ void MainWindow::loadSettings()
   lockMainToolbar(toolBarLockAct_->isChecked());
   categoriesWidget_->setVisible(categoriesPanelToggle_->isChecked());
 
-  populateToolbarActions(mainToolbar_, actions(),
-                         settings.value("mainToolBar",
-                                        "newAct,Separator,updateFeedAct,updateAllFeedsAct,"
-                                        "Separator,markFeedRead,Separator,autoLoadImagesToggle").toString());
-  populateToolbarActions(feedsToolBar_, actions(),
-                         settings.value("feedsToolBar2",
-                                        "newAct,Separator,updateAllFeedsAct,markFeedRead,"
-                                        "Separator,feedsFilter,findFeedAct").toString());
+  populateToolbarActions(mainToolbar_, actions(), AppSettings::mainToolBar.get());
+  populateToolbarActions(feedsToolBar_, actions(), AppSettings::feedsToolBar.get());
 
   setToolBarStyle(AppSettings::toolBarStyle.get());
   setToolBarIconSize(mainToolbar_, AppSettings::toolBarIconSize.get());

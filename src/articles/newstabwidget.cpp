@@ -242,14 +242,7 @@ void NewsTabWidget::createNewsList()
   newsToolBar_->setStyleSheet("QToolBar { border: none; padding: 0px; }");
   newsToolBar_->setContextMenuPolicy(Qt::CustomContextMenu);
 
-  Settings settings;
-  QString actionListStr = "markNewsRead,markAllNewsRead,Separator,markStarAct,"
-                          "newsLabelAction,shareMenuAct,openInExternalBrowserAct,Separator,"
-                          "nextUnreadNewsAct,prevUnreadNewsAct,Separator,"
-                          "newsFilter,Separator,deleteNewsAct";
-  QString str = settings.value("Settings/newsToolBar", actionListStr).toString();
-
-  MainWindow::populateToolbarActions(newsToolBar_, mainWindow_->actions(), str);
+  MainWindow::populateToolbarActions(newsToolBar_, mainWindow_->actions(), AppSettings::newsToolBar.get());
   separatorRAct_ = newsToolBar_->addSeparator();
   separatorRAct_->setObjectName("separatorRAct");
   newsToolBar_->addAction(mainWindow_->restoreNewsAct_);

@@ -89,6 +89,9 @@ constexpr Setting<bool> highQualityImageScaling = {"Settings/highQualityImageSca
 
 extern const Setting<QString> iconStyle;
 extern const Setting<QString> toolBarStyle;
+extern const Setting<QString> mainToolBar;
+extern const Setting<QString> feedsToolBar;
+extern const Setting<QString> newsToolBar;
 inline constexpr int minToolBarIconSize = 16;
 inline constexpr int maxToolBarIconSize = 64;
 inline constexpr int defaultToolBarIconSize = 24;

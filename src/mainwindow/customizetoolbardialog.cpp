@@ -186,7 +186,6 @@ CustomizeToolbarDialog::CustomizeToolbarDialog(QWidget *parent, QToolBar *toolba
 
 void CustomizeToolbarDialog::acceptDialog()
 {
-  Settings settings;
   const int iconSize = iconSizeBox_->value();
   MainWindow *mainWindow = mainApp->mainWindow();
 
@@ -240,7 +239,7 @@ void CustomizeToolbarDialog::acceptDialog()
   }
 
   if (toolbar_->objectName() == "ToolBar_General") {
-    settings.setValue("Settings/mainToolBar", str);
+    AppSettings::mainToolBar.set(str);
 
     switch (styleBox_->currentIndex()) {
     case 0: str = "toolBarStyleI_"; break;
@@ -254,12 +253,12 @@ void CustomizeToolbarDialog::acceptDialog()
     AppSettings::toolBarIconSize.set(iconSize);
     mainWindow->setToolBarIconSize(toolbar_, iconSize);
   } else if (toolbar_->objectName() == "feedsToolBar") {
-    settings.setValue("Settings/feedsToolBar2", str);
+    AppSettings::feedsToolBar.set(str);
 
     AppSettings::feedsToolBarIconSize.set(iconSize);
     mainWindow->setToolBarIconSize(toolbar_, iconSize);
   } else if (toolbar_->objectName() == "newsToolBar") {
-    settings.setValue("Settings/newsToolBar", str);
+    AppSettings::newsToolBar.set(str);
     AppSettings::newsToolBarIconSize.set(iconSize);
 
     for (int i = 0; i < mainWindow->stackedWidget_->count(); i++) {
@@ -329,15 +328,11 @@ void CustomizeToolbarDialog::defaultShortcut()
 
   QString actionListStr;
   if (toolbar_->objectName() == "ToolBar_General") {
-    actionListStr = "newAct,Separator,updateFeedAct,updateAllFeedsAct,"
-        "Separator,markFeedRead,Separator,autoLoadImagesToggle";
+    actionListStr = AppSettings::mainToolBar.defaultValue;
   } else if (toolbar_->objectName() == "feedsToolBar") {
-    actionListStr = "findFeedAct,feedsFilter";
+    actionListStr = AppSettings::feedsToolBar.defaultValue;
   } else if (toolbar_->objectName() == "newsToolBar") {
-    actionListStr = "markNewsRead,markAllNewsRead,Separator,markStarAct,"
-        "newsLabelAction,shareMenuAct,openInExternalBrowserAct,Separator,"
-        "nextUnreadNewsAct,prevUnreadNewsAct,Separator,"
-        "newsFilter,Separator,deleteNewsAct";
+    actionListStr = AppSettings::newsToolBar.defaultValue;
   }
 
   for (const QString &actionStr : actionListStr.split(",", Qt::SkipEmptyParts)) {

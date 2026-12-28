@@ -198,6 +198,23 @@ namespace AppSettings {
 const Setting<QString> externalBrowser = {"Settings/externalBrowser", QString()};
 const Setting<QString> iconStyle = {"Settings/iconStyle", QStringLiteral("automatic")};
 const Setting<QString> toolBarStyle = {"Settings/toolBarStyle", QStringLiteral("toolBarStyleTuI_")};
+const Setting<QString> mainToolBar = {
+  "Settings/mainToolBar",
+  QStringLiteral("newAct,Separator,updateFeedAct,updateAllFeedsAct,"
+                 "Separator,markFeedRead,Separator,autoLoadImagesToggle")
+};
+const Setting<QString> feedsToolBar = {
+  "Settings/feedsToolBar2",
+  QStringLiteral("newAct,Separator,updateAllFeedsAct,markFeedRead,"
+                 "Separator,feedsFilter,findFeedAct")
+};
+const Setting<QString> newsToolBar = {
+  "Settings/newsToolBar",
+  QStringLiteral("markNewsRead,markAllNewsRead,Separator,markStarAct,"
+                 "newsLabelAction,shareMenuAct,openInExternalBrowserAct,Separator,"
+                 "nextUnreadNewsAct,prevUnreadNewsAct,Separator,"
+                 "newsFilter,Separator,deleteNewsAct")
+};
 const Setting<int> toolBarIconSize = {"Settings/toolBarIconSizePx", defaultToolBarIconSize};
 const Setting<int> feedsToolBarIconSize = {"Settings/feedsToolBarIconSizePx", defaultToolBarIconSize};
 const Setting<int> newsToolBarIconSize = {"Settings/newsToolBarIconSizePx", defaultToolBarIconSize};
