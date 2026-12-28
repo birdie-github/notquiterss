@@ -25,7 +25,6 @@
 
 #include <QtCore>
 #include <QIcon>
-#include <QPainter>
 #include <QSet>
 
 FeedsModel::FeedsModel(QObject *parent)
@@ -242,29 +241,12 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
     }
   } else if (role == Qt::DecorationRole) {
     if (indexColumnOf("text") == index.column()) {
-      if (isFolder(index)) {
-        static const QIcon folderIcon = AppIcon::icon(QStringLiteral(":/icons/folder"));
-        return folderIcon;
-      } else {
-        const UserData *userData = static_cast<const UserData*>(index.internalPointer());
-        ensureStatusDecoded(userData);
-        if (!defaultIconFeeds_) ensureIconDecoded(userData);
-        const bool custom = !defaultIconFeeds_ && !userData->customIconPixmap.isNull();
-        if (!userData->updating) {
-          if (custom) return userData->customIconPixmap;
-          static const QIcon defaultFeedIcon = AppIcon::icon(QStringLiteral(":/icons/feed-default"));
-          return defaultFeedIcon;
-        }
-
-        static const QImage overlay(AppIcon::imagePath(QStringLiteral(":/icons/feed-update-overlay")));
-        static const QImage defaultImage(AppIcon::imagePath(QStringLiteral(":/icons/feed-default")));
-        QImage resultImage = custom ? userData->customIconImage : defaultImage;
-        QPainter painter(&resultImage);
-        painter.drawImage(0, 0, overlay);
-        painter.end();
-        return resultImage;
-      }
+      if (defaultIconFeeds_ && !isFolder(index)) return AppIcon::feed();
+      return feedIcon(index);
     }
+  } else if (role == FeedHealth::UpdatingRole) {
+    return indexColumnOf("text") == index.column() &&
+           static_cast<const UserData *>(index.internalPointer())->updating;
   } else if (role == Qt::TextAlignmentRole) {
     if (indexColumnOf("id") == index.column()) {
       int flag = Qt::AlignRight|Qt::AlignVCenter;
@@ -336,7 +318,6 @@ bool FeedsModel::setData(const QModelIndex &index, const QVariant &value, int)
     disabledCountsDirty_ = true;
   if (name == "image" || name == "xmlUrl") {
     userData->iconDecoded = false;
-    userData->customIconImage = QImage();
     userData->customIconPixmap = QPixmap();
   }
   if (name == "xmlUrl" && record->value(field).toString() != value.toString()) {
@@ -468,27 +449,27 @@ void FeedsModel::ensureIconDecoded(const UserData *userData) const
   if (indexImage_ < 0)
     return;
   const QByteArray byteArray = userData->record.value(indexImage_).toByteArray();
-  if (!byteArray.isNull()) {
-    if (userData->customIconImage.loadFromData(QByteArray::fromBase64(byteArray))) {
-      userData->customIconPixmap = QPixmap::fromImage(userData->customIconImage);
-    }
-  }
+  if (!byteArray.isNull())
+    userData->customIconPixmap.loadFromData(QByteArray::fromBase64(byteArray));
 }
 
-QPixmap FeedsModel::feedIcon(const QModelIndex &index) const
+QPixmap FeedsModel::customFeedPixmap(const QModelIndex &index) const
 {
-  if (!index.isValid())
-    return QPixmap();
-  if (isFolder(index)) {
-    static const QPixmap folderPixmap(AppIcon::imagePath(QStringLiteral(":/icons/folder")));
-    return folderPixmap;
-  }
-  const UserData *userData = static_cast<const UserData*>(index.internalPointer());
+  if (!index.isValid()) return {};
+  const auto *userData = static_cast<const UserData *>(index.internalPointer());
   ensureIconDecoded(userData);
-  if (!userData->customIconPixmap.isNull())
-    return userData->customIconPixmap;
-  static const QPixmap feedPixmap(AppIcon::imagePath(QStringLiteral(":/icons/feed-default")));
-  return feedPixmap;
+  return userData->customIconPixmap;
+}
+
+QIcon FeedsModel::feedIcon(const QModelIndex &index) const
+{
+  if (!index.isValid()) return {};
+  if (isFolder(index)) {
+    static const QIcon folder = AppIcon::icon(QStringLiteral(":/icons/folder"));
+    return folder;
+  }
+  const QPixmap custom = customFeedPixmap(index);
+  return custom.isNull() ? AppIcon::feed() : QIcon(custom);
 }
 
 /** @brief Check if item is folder

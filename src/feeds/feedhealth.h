@@ -10,6 +10,7 @@ inline QString updateIdentity(int id, const QString &url, const QString &created
 }
 constexpr int WarningRole = Qt::UserRole + 77;
 constexpr int DisabledRole = Qt::UserRole + 78;
+constexpr int UpdatingRole = Qt::UserRole + 79;
 struct State {
   int failures = 0;
   bool warning = false;

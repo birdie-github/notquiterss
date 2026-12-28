@@ -28,7 +28,7 @@ NewsItem::NewsItem(int idFeed, int idNews, int width, QWidget * parent)
 {
   setCursor(Qt::PointingHandCursor);
 
-  iconLabel_ = new QLabel(this);
+  iconLabel_ = new AppIcon::Label(this);
   iconLabel_->setFixedWidth(19);
 
   textLabel_ = new QLabel(this);

@@ -20,6 +20,7 @@
 #define NOTIFICATIONSFEEDITEM_H
 
 #include <QtWidgets>
+#include "widgets/appicon.h"
 
 class FeedItem : public QWidget
 {
@@ -28,13 +29,13 @@ public:
   FeedItem(int width, QWidget * parent = 0);
   ~FeedItem();
 
-  void setIcon(const QPixmap &icon);
+  void setIcon(const QIcon &icon);
   void setTitle(const QString &text, int cntNews);
   void setFontTitle(const QFont &font);
   void setColorText(const QColor &color);
 
 private:
-  QLabel *iconLabel_;
+  AppIcon::Label *iconLabel_;
   QLabel *titleLabel_;
 
 };

@@ -3,7 +3,6 @@
 
 #include <QFile>
 #include <QImage>
-#include <QGuiApplication>
 #include <QPixmapCache>
 #include <QIconEngine>
 #include <QPainter>
@@ -78,17 +77,6 @@ QIcon label(const QByteArray &data, QString *presetPath)
     return icon(preset.path);
   }
   return QIcon(QPixmap::fromImage(image));
-}
-
-// For fixed-size decorations that load an image directly instead of a QIcon.
-QString imagePath(const QString &path, int physicalSize)
-{
-  if (physicalSize <= 0) physicalSize = qRound(16 * qApp->devicePixelRatio());
-  if (useClassic(physicalSize)) {
-    const QString classic = classicPath(path);
-    if (QFile::exists(classic)) return classic;
-  }
-  return path;
 }
 
 // QSS loads images directly, bypassing QIconEngine. Resolve only complete

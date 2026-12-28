@@ -21,7 +21,7 @@
 FeedItem::FeedItem(int width, QWidget * parent)
   : QWidget(parent)
 {
-  iconLabel_ = new QLabel(this);
+  iconLabel_ = new AppIcon::Label(this);
   titleLabel_ = new QLabel(this);
   titleLabel_->setTextFormat(Qt::PlainText);
   titleLabel_->setFixedWidth(width + 21*1);
@@ -46,9 +46,9 @@ FeedItem::~FeedItem()
 
 }
 
-void FeedItem::setIcon(const QPixmap &icon)
+void FeedItem::setIcon(const QIcon &icon)
 {
-  iconLabel_->setPixmap(icon);
+  iconLabel_->setIcon(icon);
 }
 
 void FeedItem::setTitle(const QString &text, int cntNews)

@@ -20,6 +20,7 @@
 #define NOTIFICATIONSNEWSITEM_H
 
 #include <QtWidgets>
+#include "widgets/appicon.h"
 #include <QtSql>
 
 #include "widgets/toolbutton.h"
@@ -38,7 +39,7 @@ public:
   void markDeleted();
   void setRead(bool read);
 
-  QLabel *iconLabel_;
+  AppIcon::Label *iconLabel_;
   ToolButton *readButton_;
   ToolButton *openExternalBrowserButton_;
   ToolButton *deleteButton_;

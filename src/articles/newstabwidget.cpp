@@ -1567,7 +1567,7 @@ void NewsTabWidget::loadNewspaper(int refresh)
     auto feedIconIt = feedIconHtmlById.constFind(feedId);
     if (feedIconIt == feedIconHtmlById.cend()) {
       QString source = QStringLiteral("qrc:/icons/feed-default");
-      QPixmap icon = feedsModel_->feedIcon(feedIndex);
+      QPixmap icon = feedsModel_->customFeedPixmap(feedIndex);
       if (!icon.isNull()) {
         // Keep up to 2x resolution for the 16px newspaper icon.
         if (icon.width() > 32 || icon.height() > 32)

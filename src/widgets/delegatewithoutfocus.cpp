@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "delegatewithoutfocus.h"
+#include <QWidget>
 #include <QPixmap>
 #include <QPixmapCache>
 #include <QStyleOptionViewItem>
@@ -45,19 +46,23 @@ void FeedTreeDelegate::initStyleOption(QStyleOptionViewItem *option, const QMode
   // Qt uses the native size of pixmap decorations and won't enlarge a
   // small raster icon. Keep the same slot for favicons, labels and SVGs.
   option->decorationSize = target;
-  const QSize actual = option->icon.actualSize(target);
-  if (actual.width() < target.width() && actual.height() < target.height()) {
-    const QPixmap source = option->icon.pixmap(target);
+  const qreal dpr = option->widget ? option->widget->devicePixelRatioF() : 1.0;
+  const QSize pixels = target * dpr;
+  // Scalable engines have no fixed sizes. Let the style paint those directly.
+  const auto sizes = option->icon.availableSizes();
+  if (sizes.size() != 1) return;
+  const QSize native = sizes.first();
+  if (native.width() < pixels.width() && native.height() < pixels.height()) {
+    const QPixmap source = option->icon.pixmap(native);
     if (!source.isNull()) {
       // The delegate can receive a new QIcon wrapper for the same source pixmap.
-      const qreal dpr = source.devicePixelRatio();
-      const QSize pixels = target * dpr;
       const QString key = QStringLiteral("NotQuiteRSS/tree/%1/%2x%3/%4")
           .arg(source.cacheKey()).arg(pixels.width()).arg(pixels.height()).arg(dpr, 0, 'g', 17);
       QPixmap scaled;
       if (!QPixmapCache::find(key, &scaled)) {
         scaled = source.scaled(pixels, Qt::KeepAspectRatio, Qt::SmoothTransformation);
         if (scaled.isNull()) return;
+        scaled.setDevicePixelRatio(dpr);
         QPixmapCache::insert(key, scaled);
       }
       option->icon = QIcon(scaled);

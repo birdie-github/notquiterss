@@ -119,14 +119,10 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
   int blueColor = color.blue()-20;
   if (blueColor < 0) blueColor = 0;
 
-  iconTitle_ = new QLabel(this);
-  QPixmap titleIcon(":/icons/application-64");
-  const qreal iconScale = devicePixelRatioF();
-  const int iconPixels = qRound(16 * iconScale);
-  titleIcon = titleIcon.scaled(iconPixels, iconPixels, Qt::KeepAspectRatio,
-                               Qt::SmoothTransformation);
-  titleIcon.setDevicePixelRatio(iconScale);
-  iconTitle_->setPixmap(titleIcon);
+  // The target screen is only known after positioning in showEvent.
+  // Let each label paint on its actual device, including after screen changes.
+  iconTitle_ = new AppIcon::Label(this);
+  iconTitle_->setIcon(QIcon(QStringLiteral(":/icons/application-64")));
   iconTitle_->setStyleSheet("background: none;");
   textTitle_ = new QLabel(this);
   textTitle_->setStyleSheet("background: none;");
@@ -229,7 +225,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
       QSqlQuery q;
       QString qStr;
       QString titleFeed;
-      QPixmap icon;
+      QIcon icon;
       int idFeed = idFeedList[i];
       int cntNews;
 
@@ -242,12 +238,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
           continue;
 
         titleFeed = q.value(0).toString();
-        QByteArray byteArray = q.value(1).toByteArray();
-        if (!byteArray.isNull()) {
-          icon.loadFromData(QByteArray::fromBase64(byteArray));
-        } else {
-          icon.load(AppIcon::imagePath(":/icons/feed-default"));
-        }
+        icon = AppIcon::feed(QByteArray::fromBase64(q.value(1).toByteArray()));
       } else {
         continue;
       }
@@ -305,7 +296,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
           newsItem->setColorText(colorList.at(index), linkColor);
         else
           newsItem->setColorText(textColor, linkColor);
-        newsItem->iconLabel_->setPixmap(icon);
+        newsItem->iconLabel_->setIcon(icon);
         newsItem->iconLabel_->setToolTip(ToolTip::wrapAsHtml(titleFeed));
         newsItem->readButton_->setVisible(showButtonMarkReadNotify);
         newsItem->iconLabel_->setVisible(showIconFeedNotify);
@@ -345,7 +336,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
         } else countItems++;
 
         FeedItem *feedItem = new FeedItem(widthList, this);
-        feedItem->setIcon(QPixmap(AppIcon::imagePath(":/icons/feed-default")));
+        feedItem->setIcon(AppIcon::feed());
         feedItem->setFontTitle(QFont(fontFamily, fontSize, -1, true));
         feedItem->setColorText(textColor);
         feedItem->setTitle(QString("Title Feed %1").arg(i+1), 9);
@@ -359,7 +350,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
             countItems = 2;
 
             FeedItem *feedItem = new FeedItem(widthList, this);
-            feedItem->setIcon(QPixmap(AppIcon::imagePath(":/icons/feed-default")));
+            feedItem->setIcon(AppIcon::feed());
             feedItem->setFontTitle(QFont(fontFamily, fontSize, -1, true));
             feedItem->setColorText(textColor);
             feedItem->setTitle(QString("Title Feed %1").arg(i+1), 9);
@@ -374,7 +365,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
         newsItem->setFontText(QFont(fontFamily, fontSize, QFont::Bold));
         newsItem->setColorText(textColor, linkColor);
         newsItem->setText("Test News Test News Test News Test News Test News");
-        newsItem->iconLabel_->setPixmap(QPixmap(AppIcon::imagePath(":/icons/feed-default")));
+        newsItem->iconLabel_->setIcon(AppIcon::feed());
         newsItem->iconLabel_->setToolTip(QString("Title Feed %1").arg(i+1));
         newsItem->readButton_->setVisible(showButtonMarkReadNotify);
         newsItem->iconLabel_->setVisible(showIconFeedNotify);

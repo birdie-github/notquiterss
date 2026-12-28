@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "feedstatusdelegate.h"
 #include "feedhealth.h"
+#include "widgets/appicon.h"
 #include <QPainter>
 #include <QImage>
 #include <QSvgRenderer>
@@ -35,6 +36,11 @@ void FeedStatusDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
     opt.text = opt.fontMetrics.elidedText(opt.text, opt.textElideMode, qMax(0, text.width()-size-6));
   }
   style->drawControl(QStyle::CE_ItemViewItem, &opt, painter, opt.widget);
+  if (!opt.icon.isNull() && index.data(FeedHealth::UpdatingRole).toBool()) {
+    static const QIcon overlay = AppIcon::icon(QStringLiteral(":/icons/feed-update-overlay"));
+    const QRect icon = style->subElementRect(QStyle::SE_ItemViewItemDecoration, &opt, opt.widget);
+    overlay.paint(painter, icon);
+  }
   if (index.data(FeedHealth::DisabledRole).toBool() && !opt.icon.isNull()) {
     const QRect icon = style->subElementRect(QStyle::SE_ItemViewItemDecoration, &opt, opt.widget);
     // Logical coordinates: the painter supplies the screen's device-pixel ratio.

@@ -20,7 +20,7 @@
 #define FEEDSMODEL_H
 
 #include <QHash>
-#include <QImage>
+#include <QIcon>
 #include <QPixmap>
 #include <QPointer>
 #include <QSqlRecord>
@@ -47,7 +47,6 @@ struct UserData
   bool liveUpdate = false;
   mutable bool warning = false;
   mutable bool iconDecoded = false;
-  mutable QImage customIconImage;
   mutable QPixmap customIconPixmap;
 };
 
@@ -62,7 +61,8 @@ public:
   void setView(QTreeView *view);
 
   QVariant dataField(const QModelIndex &index, const QString &fieldName) const;
-  QPixmap feedIcon(const QModelIndex &index) const;
+  QIcon feedIcon(const QModelIndex &index) const;
+  QPixmap customFeedPixmap(const QModelIndex &index) const;
   bool isFolder(const QModelIndex &index) const;
   bool isFeedInFolder(int feedId, int folderId) const;
   // Total and disabled descendant feeds; no stored folder restriction.

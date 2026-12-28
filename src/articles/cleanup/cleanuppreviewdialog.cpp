@@ -409,11 +409,7 @@ void CleanUpPreviewDialog::populateFeedsTree()
             auto *feedItem = new QTreeWidgetItem();
             feedItem->setText(0, title);
             feedItem->setText(1, QStringLiteral("(%1)").arg(count));
-            QPixmap icon = feedsModel->feedIcon(idx);
-            if (icon.isNull() || mainWindow->defaultIconFeeds_) {
-              icon.load(AppIcon::imagePath(QStringLiteral(":/icons/feed-default")));
-            }
-            feedItem->setIcon(0, icon);
+            feedItem->setIcon(0, mainWindow->defaultIconFeeds_ ? AppIcon::feed() : feedsModel->feedIcon(idx));
             feedItem->setData(0, kItemTypeRole, FeedItem);
             feedItem->setData(0, kFeedIdRole, id);
             styleRow(feedItem, false, false);

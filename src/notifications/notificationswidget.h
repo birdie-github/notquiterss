@@ -20,6 +20,7 @@
 #define NOTIFICATIONSWIDGET_H
 
 #include <QtWidgets>
+#include "widgets/appicon.h"
 #include <QtSql>
 #include <QSet>
 
@@ -69,7 +70,7 @@ private:
   void requestClose();
   void addPage(bool next = true);
 
-  QLabel *iconTitle_;
+  AppIcon::Label *iconTitle_;
   QLabel *textTitle_;
   QToolButton *closeButton_;
   QStackedWidget *stackedWidget_;
