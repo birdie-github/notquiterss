@@ -144,6 +144,20 @@ See [how articles are displayed](docs/ARTICLE_VIEW.md) for details.
 Choose a build from [GitHub Releases](https://github.com/birdie-github/notquiterss/releases).
 See [INSTALL.md](INSTALL.md) for dependencies and instructions for building from source.
 
+### Windows installer
+
+Choose **Normal** to install for all users, or **Portable** to keep your feeds
+and settings beside the executable in a writable folder. Close NotQuiteRSS
+from the tray before upgrading. Select the same mode and folder as before.
+Keep a backup of your portable folder, including `portable.dat`.
+
+Normal installations can be removed from Installed Apps or by running
+`unins000.exe` in the installation folder. Keep the matching `unins000.dat`
+beside it. Your Windows profile and feed database are left alone. A portable
+folder contains your data, so copy it somewhere safe before deleting it.
+
+See [Windows packaging](packaging/windows/README.md) for build and unattended installation instructions.
+
 ### Windows and CPU requirements
 
 | Build | Windows | CPU |

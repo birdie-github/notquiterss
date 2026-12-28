@@ -160,3 +160,25 @@ jobs:
           path: _build/release/target/
           if-no-files-found: error
           retention-days: 14
+
+      - name: Build the Windows installer
+        shell: pwsh
+        run: |
+          if (!(Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE) { throw 'Inno Setup installation failed' }
+          }
+          python scripts/build-windows-installer.py
+
+      - name: Test normal and portable upgrades and local uninstallation
+        shell: pwsh
+        timeout-minutes: 12
+        run: ./scripts/test-windows-installer.ps1
+
+      - name: Upload tested installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.PROJECT_NAME }}-Windows-Installer-${{ github.sha }}
+          path: _build/installer/*.exe
+          if-no-files-found: error
+          retention-days: 14
