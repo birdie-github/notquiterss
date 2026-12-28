@@ -143,12 +143,14 @@ MainApplication::MainApplication(int &argc, char **argv)
     beginTeardown();
     return;
   }
-  globals.init();
-
   if (isRunning()) {
     if (options.debug)
       qInfo() << "An instance is already running. Restart it with --debug to enable its console logging.";
-    sendMessage(options.messages.isEmpty() ? QStringLiteral("--show") : options.messages.join('\n'));
+    if (!sendMessage(options.messages.isEmpty() ? QStringLiteral("--show") : options.messages.join('\n'))) {
+      LogFile::prepareConsole();
+      std::fputs("Could not confirm delivery to the running instance.\n", stderr);
+      startupExitCode_ = 1;
+    }
     beginTeardown();
     return;
   }
@@ -157,6 +159,8 @@ MainApplication::MainApplication(int &argc, char **argv)
     return;
   }
 
+  // Only the primary instance should initialize the profile and its log file.
+  globals.init();
   setWindowIcon(QIcon(":/icons/application-256"));
   setQuitOnLastWindowClosed(false);
   installEventFilter(new ToolTipFilter(this));
@@ -280,8 +284,6 @@ MainApplication *MainApplication::getInstance()
 void MainApplication::receiveMessage(const QString &message)
 {
   if (isClosing() || message.isEmpty()) return;
-  qWarning() << QString("Received message: %1").arg(message);
-
   const QStringList params = message.split('\n');
   for (const QString &param : params) {
     if (param == "--exit") {
