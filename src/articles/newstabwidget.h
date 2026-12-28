@@ -62,6 +62,7 @@ public:
 
   explicit NewsTabWidget(QWidget *parent, TabType type, int feedId = -1, int feedParId = -1);
 
+  bool supportsArticles() const { return type_ < TabTypeDownloads; }
   void disconnectObjects();
 
   void retranslateStrings();
@@ -117,16 +118,16 @@ public:
   QString feedFilterStr_ = QStringLiteral("feedId=-1");
   QString categoryFilterStr_;
 
-  FindTextContent *findText_;
+  FindTextContent *findText_ = nullptr;
 
-  NewsModel *newsModel_;
-  NewsView *newsView_;
-  NewsHeader *newsHeader_;
-  QToolBar *newsToolBar_;
-  QSplitter *newsTabWidgetSplitter_;
+  NewsModel *newsModel_ = nullptr;
+  NewsView *newsView_ = nullptr;
+  NewsHeader *newsHeader_ = nullptr;
+  QToolBar *newsToolBar_ = nullptr;
+  QSplitter *newsTabWidgetSplitter_ = nullptr;
 
-  QWidget *newsWidget_;
-  ArticleView *articleView_;
+  QWidget *newsWidget_ = nullptr;
+  ArticleView *articleView_ = nullptr;
 
   QLabel *newsIconTitle_;
   QMovie *newsIconMovie_;
@@ -134,7 +135,7 @@ public:
   QWidget *newsTitleLabel_;
   QToolButton *closeButton_;
 
-  QAction *separatorRAct_;
+  QAction *separatorRAct_ = nullptr;
 
 public slots:
   void setAutoLoadImages(bool apply = true);
@@ -214,17 +215,17 @@ private:
   FeedsProxyModel *feedsProxyModel_;
   FeedsView *feedsView_;
 
-  QWidget *webWidget_;
-  QProgressBar *imageLoadProgress_;
+  QWidget *webWidget_ = nullptr;
+  QProgressBar *imageLoadProgress_ = nullptr;
 
-  QTimer *markNewsReadTimer_;
-  QTimer *articleSearchTimer_;
+  QTimer *markNewsReadTimer_ = nullptr;
+  QTimer *articleSearchTimer_ = nullptr;
   int filteredOutNewsId_ = -1;
 
   QString tabTitle_;
   QString linkNewsString_;
 
-  QWidget *newsPanelWidget_;
+  QWidget *newsPanelWidget_ = nullptr;
 
   QString newspaperHeadHtml_;
   QString newspaperHtml_;

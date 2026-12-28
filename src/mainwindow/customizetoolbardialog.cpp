@@ -193,6 +193,7 @@ void CustomizeToolbarDialog::acceptDialog()
   if (toolbar_->objectName() == "newsToolBar") {
     for (int i = 0; i < mainWindow->stackedWidget_->count(); i++) {
       NewsTabWidget *widget = static_cast<NewsTabWidget *>(mainWindow->stackedWidget_->widget(i));
+      if (!widget->supportsArticles()) continue;
       QListIterator<QAction *> iter(widget->newsToolBar_->actions());
       while (iter.hasNext()) {
         QAction *pAction = iter.next();
@@ -263,6 +264,7 @@ void CustomizeToolbarDialog::acceptDialog()
 
     for (int i = 0; i < mainWindow->stackedWidget_->count(); i++) {
       NewsTabWidget *widget = static_cast<NewsTabWidget *>(mainWindow->stackedWidget_->widget(i));
+      if (!widget->supportsArticles()) continue;
       MainWindow::populateToolbarActions(widget->newsToolBar_, mainWindow->actions(), str);
       widget->newsToolBar_->addAction(widget->separatorRAct_);
       widget->newsToolBar_->addAction(mainWindow->restoreNewsAct_);

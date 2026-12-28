@@ -712,6 +712,15 @@ void MainWindow::slotCopyLinkNews()
 void MainWindow::updateNewsActionStates(bool hasSelection, bool hasNews,
                                         bool hasArticle)
 {
+  const bool supportsArticles = currentNewsTab && currentNewsTab->supportsArticles();
+  switchFocusAct_->setEnabled(supportsArticles);
+  switchFocusPrevAct_->setEnabled(supportsArticles);
+  newsKeyUpAct_->setEnabled(supportsArticles);
+  newsKeyDownAct_->setEnabled(supportsArticles);
+  newsKeyPageUpAct_->setEnabled(supportsArticles);
+  newsKeyPageDownAct_->setEnabled(supportsArticles);
+  restoreLastNewsAct_->setEnabled(supportsArticles);
+
   openDescriptionNewsAct_->setEnabled(hasSelection);
   openInExternalBrowserAct_->setEnabled(hasSelection);
   markNewsRead_->setEnabled(hasSelection);
@@ -1016,6 +1025,8 @@ void MainWindow::slotSavePageAs()
  *---------------------------------------------------------------------------*/
 void MainWindow::restoreLastNews()
 {
+  if (!currentNewsTab || !currentNewsTab->supportsArticles()) return;
+
   auto access = Database::tryAccess();
   if (!access.owns_lock()) {
     showMessageStatusBar(tr("The database is busy. Please try again shortly."), 5000);

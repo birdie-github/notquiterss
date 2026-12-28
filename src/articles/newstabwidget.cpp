@@ -144,7 +144,7 @@ NewsTabWidget::NewsTabWidget(QWidget *parent, TabType type, int feedId, int feed
     newsTitleLabel_->setFixedWidth(MAX_TAB_WIDTH);
   }
 
-  if (type_ != TabTypeDownloads) {
+  if (supportsArticles()) {
     createNewsList();
     createArticleWidget();
 
@@ -745,6 +745,8 @@ void NewsTabWidget::slotNewsEndPressed(QModelIndex index)
  *----------------------------------------------------------------------------*/
 void NewsTabWidget::slotNewsPageUpPressed(QModelIndex index)
 {
+  if (!supportsArticles()) return;
+
   int row;
   if (!index.isValid()) {
     if (!newsView_->currentIndex().isValid())
@@ -764,6 +766,8 @@ void NewsTabWidget::slotNewsPageUpPressed(QModelIndex index)
  *----------------------------------------------------------------------------*/
 void NewsTabWidget::slotNewsPageDownPressed(QModelIndex index)
 {
+  if (!supportsArticles()) return;
+
   int row;
   if (!index.isValid()) {
     if (!newsView_->currentIndex().isValid())
@@ -1494,7 +1498,7 @@ void NewsTabWidget::retryNewspaper(quint64 request, int refresh)
 
 void NewsTabWidget::loadNewspaper(int refresh)
 {
-  if (mainWindow_->newsLayout_ != 1) return;
+  if (!supportsArticles() || mainWindow_->newsLayout_ != 1) return;
   const quint64 request = ++renderRequest_;
   QString htmlStr;
   bool ltr = true;
@@ -2215,7 +2219,7 @@ void NewsTabWidget::slotShareNews(QAction *action)
 bool NewsTabWidget::canApplyBulkAction() const
 {
   // A pending edit can either narrow or expand the visible list.
-  return type_ < TabTypeDownloads && !mainApp->isClosing() &&
+  return supportsArticles() && !mainApp->isClosing() &&
       !articleSearchTimer_->isActive() && newsModel_->rowCount() > 0 &&
       !newsModel_->lastError().isValid();
 }
@@ -2224,10 +2228,9 @@ void NewsTabWidget::updateActionStates()
 {
   if (mainWindow_->currentNewsTab != this) return;
 
-  const bool supportsArticles = type_ < TabTypeDownloads;
-  const bool hasSelection = supportsArticles &&
+  const bool hasSelection = supportsArticles() &&
       !newsView_->selectionModel()->selectedRows(0).isEmpty();
-  const bool hasArticle = supportsArticles &&
+  const bool hasArticle = supportsArticles() &&
       articleView_ && !articleView_->document()->isEmpty();
   mainWindow_->updateNewsActionStates(hasSelection, canApplyBulkAction(), hasArticle);
 }

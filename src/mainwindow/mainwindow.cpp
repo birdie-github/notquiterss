@@ -798,6 +798,8 @@ void MainWindow::slotNewVersion(const QString &newVersion)
  *---------------------------------------------------------------------------*/
 void MainWindow::slotSwitchFocus()
 {
+  if (!currentNewsTab || !currentNewsTab->supportsArticles()) return;
+
   if (feedsView_->hasFocus()) {
     newsView_->setFocus();
   } else if (newsView_->hasFocus()) {
@@ -811,6 +813,8 @@ void MainWindow::slotSwitchFocus()
  *---------------------------------------------------------------------------*/
 void MainWindow::slotSwitchPrevFocus()
 {
+  if (!currentNewsTab || !currentNewsTab->supportsArticles()) return;
+
   if (feedsView_->hasFocus()) {
     currentNewsTab->articleView_->setFocus();
   } else if (currentNewsTab->articleView_->hasFocus()) {
@@ -938,6 +942,7 @@ void MainWindow::showDownloadManager(bool activate)
 
   if (activate) {
     currentNewsTab = widget;
+    currentNewsTab->updateActionStates();
     currentNewsTab->setTextTab(tr("Downloads"));
     statusBarController_->setCountsVisible(false, false);
     downloadManager_->show();
