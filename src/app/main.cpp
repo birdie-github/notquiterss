@@ -112,7 +112,7 @@ int main(int argc, char **argv)
       // Disable before requesting exit; repeated signals cannot dispatch it again.
       notifier.setEnabled(false);
       // Enter normal shutdown, including modal unwinding and memory-DB saving.
-      app.mainWindow()->quitApp();
+      if (!app.isClosing()) app.mainWindow()->quitApp();
     });
     const int result = app.exec();
     notifier.setEnabled(false);
