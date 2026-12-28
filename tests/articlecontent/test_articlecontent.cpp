@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "articles/rendering/articlecontent.h"
 #include "sharing/shareservice.h"
+#include "common/common.h"
 #include <QtTest>
 #include <QUrlQuery>
 
@@ -22,6 +23,22 @@ private slots:
                              "mailto:a%00b", "mailto:?body=x%00y", "mailto:?body=x;other=y",
                              "mailto:x%3Fother=y", "file:///example", "https://user@example.org/"})
       QVERIFY2(!ArticleContent::isExternalLink(QUrl(link)), link);
+  }
+
+  void suggestedFilenames()
+  {
+    const QString controls = QStringLiteral("\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e"
+                                            "\u2066\u2067\u2068\u2069");
+    QCOMPARE(Common::cleanSuggestedFilename("report_" + controls + "fdp.exe"),
+             QString("report_fdp.exe"));
+    const QUrl image("https://example.org/photo%E2%80%AEname.png");
+    QCOMPARE(Common::cleanSuggestedFilename(QFileInfo(image.fileName()).completeBaseName()),
+             QString("photoname"));
+    const QString rtl = QStringLiteral("שלום فارسی\u200cعربي.txt");
+    QCOMPARE(Common::cleanSuggestedFilename(rtl), rtl);
+    QVERIFY(Common::cleanSuggestedFilename(controls + " ... ").isEmpty());
+    QVERIFY(Common::isReservedDeviceName(Common::cleanSuggestedFilename("C" + controls + "ON.txt")));
+    QCOMPARE(Common::cleanSuggestedFilename(" ../a\\b:c? ."), QString("_a_b_c_"));
   }
 
   void emailSharing()

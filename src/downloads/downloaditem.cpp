@@ -60,6 +60,7 @@ DownloadItem::DownloadItem(QNetworkReply *reply,
   if (total > 0) total_ = total;
 
   fileNameLabel_ = new QLabel();
+  fileNameLabel_->setTextFormat(Qt::PlainText);
   fileNameLabel_->setStyleSheet("background: none;");
   QFileInfo info(fileName);
   fileNameLabel_->setText(info.fileName());

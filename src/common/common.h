@@ -27,6 +27,8 @@
 namespace Common
 {
 
+  QString cleanSuggestedFilename(QString name);
+  bool isReservedDeviceName(const QString &name);
   QString ensureUniqueFilename(const QString &name, const QString &appendFormat = QString("(%1)"));
 
   QByteArray labelIconPng(const QByteArray &data);

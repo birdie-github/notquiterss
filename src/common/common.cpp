@@ -23,6 +23,29 @@
 #include <QFile>
 #include <QFileInfo>
 
+QString Common::cleanSuggestedFilename(QString name)
+{
+  // Remove Unicode Bidi_Control characters before checking edges and device
+  // names. Keep ordinary right-to-left text and non-directional joiners.
+  static const QRegularExpression bidi(
+      QStringLiteral(R"([\x{061c}\x{200e}\x{200f}\x{202a}-\x{202e}\x{2066}-\x{2069}])"));
+  static const QRegularExpression invalid(QStringLiteral(R"rx([\\/:*?"<>|\x00-\x1f\x7f])rx"));
+  static const QRegularExpression edges(QStringLiteral("^[. ]+|[. ]+$"));
+  name.remove(bidi);
+  name = name.trimmed();
+  name.replace(invalid, QStringLiteral("_"));
+  name.remove(edges);
+  return name;
+}
+
+bool Common::isReservedDeviceName(const QString &name)
+{
+  static const QRegularExpression device(
+      QStringLiteral(R"rx(^(CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|COM[1-9\x{b9}\x{b2}\x{b3}]|LPT[1-9\x{b9}\x{b2}\x{b3}]) *(?:\.|$))rx"),
+      QRegularExpression::CaseInsensitiveOption);
+  return name.contains(device);
+}
+
 QString Common::ensureUniqueFilename(const QString &name, const QString &appendFormat)
 {
   if (!QFile::exists(name)) {

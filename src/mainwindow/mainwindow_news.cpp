@@ -18,6 +18,7 @@
 * ============================================================ */
 #include "mainwindow.h"
 #include "widgets/appicon.h"
+#include "common/common.h"
 
 #include "database/database.h"
 #include "articles/feedreadstate.h"
@@ -938,14 +939,10 @@ void MainWindow::slotSavePageAs()
     }
   }
   const QString title = fileName.trimmed();
-  fileName = title;
-  fileName.replace(QRegularExpression(QStringLiteral("[\\\\/:*?\"<>|\\x00-\\x1f]")), QStringLiteral("_"));
-  fileName.remove(QRegularExpression(QStringLiteral("^[. ]+|[. ]+$")));
+  fileName = Common::cleanSuggestedFilename(title);
   if (fileName.isEmpty()) fileName = tr("Article");
 #ifdef Q_OS_WIN
-  if (fileName.contains(QRegularExpression(QStringLiteral("^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]) *(\\.|$)"),
-                                           QRegularExpression::CaseInsensitiveOption)))
-    fileName.prepend(QLatin1Char('_'));
+  if (Common::isReservedDeviceName(fileName)) fileName.prepend(QLatin1Char('_'));
 #endif
 
   const QString htmlFilter = tr("HTML Files (*.%1)").arg(QStringLiteral("html"));

@@ -1922,12 +1922,8 @@ void NewsTabWidget::saveImageAs(const QUrl &url, const QByteArray &data)
 
   QString name;
   if (ArticleContent::isRemoteImage(url))
-    name = QFileInfo(url.fileName()).completeBaseName().trimmed();
-  name.replace(QRegularExpression(QStringLiteral("[\\\\/:*?\"<>|\\x00-\\x1f]")), QStringLiteral("_"));
-  name.remove(QRegularExpression(QStringLiteral("^[. ]+|[. ]+$")));
-  if (name.isEmpty() || name.toUtf8().size() > 240 ||
-      name.contains(QRegularExpression(QStringLiteral("^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]) *(\\.|$)"),
-                                       QRegularExpression::CaseInsensitiveOption)))
+    name = Common::cleanSuggestedFilename(QFileInfo(url.fileName()).completeBaseName());
+  if (name.isEmpty() || name.toUtf8().size() > 240 || Common::isReservedDeviceName(name))
     name = QStringLiteral("image");
 
   Settings settings;

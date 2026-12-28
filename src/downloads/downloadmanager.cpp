@@ -124,15 +124,9 @@ QString safeDownloadName(QString name)
 {
   // Treat both path separators alike even on Unix.
   name.replace(QLatin1Char('\\'), QLatin1Char('/'));
-  name = name.section(QLatin1Char('/'), -1).trimmed();
-  static const QRegularExpression invalid(QStringLiteral(R"rx([:*?"<>|;\x00-\x1f\x7f])rx"));
-  static const QRegularExpression edges(QStringLiteral("^[. ]+|[. ]+$"));
-  static const QRegularExpression device(
-      QStringLiteral(R"rx(^(CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|COM[1-9\x{b9}\x{b2}\x{b3}]|LPT[1-9\x{b9}\x{b2}\x{b3}]) *(?:\.|$))rx"),
-      QRegularExpression::CaseInsensitiveOption);
-  name.replace(invalid, QStringLiteral("_"));
-  name.remove(edges);
-  if (name.contains(device)) name.prepend(QLatin1Char('_'));
+  name = Common::cleanSuggestedFilename(name.section(QLatin1Char('/'), -1));
+  name.replace(QLatin1Char(';'), QLatin1Char('_'));
+  if (Common::isReservedDeviceName(name)) name.prepend(QLatin1Char('_'));
   return name.toUtf8().size() <= 240 ? name : QString();
 }
 
