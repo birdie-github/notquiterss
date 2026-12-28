@@ -343,6 +343,7 @@ void MainWindow::finishQuitApp()
   if (updateAppDialog_) {
     updateAppDialog_->disconnectObjects();
     updateAppDialog_->deleteLater();
+    updateAppDialog_ = nullptr;
   }
   if (optionsDialog_) {
     optionsDialog_->close();
@@ -658,6 +659,7 @@ void MainWindow::slotShowAboutDlg()
 // ----------------------------------------------------------------------------
 void MainWindow::slotShowUpdateAppDlg()
 {
+  if (mainApp->isClosing()) return;
   UpdateAppDialog *updateAppDialog = new UpdateAppDialog(this);
   updateAppDialog->activateWindow();
   updateAppDialog->exec();
@@ -783,6 +785,7 @@ void MainWindow::slotUpdateAppCheck()
 // ----------------------------------------------------------------------------
 void MainWindow::slotNewVersion(const QString &newVersion)
 {
+  if (!updateAppDialog_ || mainApp->isClosing()) return;
   updateAppDialog_->disconnectObjects();
   delete updateAppDialog_;
   updateAppDialog_ = nullptr;
