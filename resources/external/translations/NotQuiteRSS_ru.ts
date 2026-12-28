@@ -860,10 +860,6 @@ Expired cookies skipped: %1.</source>
         <translation>Не удается открыть резервную копию БД.</translation>
     </message>
     <message>
-        <source>Cannot open the database before upgrade.</source>
-        <translation>Не удается открыть БД перед обновлением.</translation>
-    </message>
-    <message>
         <source>The live SQLite connection is unavailable.</source>
         <translation>Подключение к SQLite в режиме реального времени недоступно.</translation>
     </message>

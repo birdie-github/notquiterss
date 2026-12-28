@@ -53,7 +53,7 @@ jobs:
           qt_plugins="$("$qt_bin/qmake" -query QT_INSTALL_PLUGINS)"
           deploy_args=(-no-plugins -verbose=2 -no-codesign)
           shopt -s nullglob
-          for plugin_type in platforms printsupport styles tls networkinformation imageformats iconengines platforminputcontexts sqldrivers; do
+          for plugin_type in platforms printsupport styles tls networkinformation imageformats iconengines platforminputcontexts; do
             for plugin in "$qt_plugins/$plugin_type/"*.dylib; do
               plugin_name="${plugin##*/}"
               case "$plugin_name" in
@@ -83,7 +83,6 @@ jobs:
             --source "$GITHUB_WORKSPACE" --resources "$bundle/Contents/Resources" \
             --qt-translations "$("$qt_bin/qmake" -query QT_INSTALL_TRANSLATIONS)"
           test -f "$bundle/Contents/PlugIns/platforms/libqcocoa.dylib"
-          test -f "$bundle/Contents/PlugIns/sqldrivers/libqsqlite.dylib"
 
           # Some transitive Homebrew references survive deployment even when
           # their libraries were copied. Repair only references with an existing

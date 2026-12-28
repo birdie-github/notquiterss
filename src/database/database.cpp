@@ -406,7 +406,7 @@ bool Database::prepareDatabase()
   bool prepared = false;
   QString error;
   {
-    QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", "initialization");
+    QSqlDatabase db = QSqlDatabase::addDatabase(new SQLiteDriver(), "initialization");
     db.setDatabaseName(mainApp->dbFileName());
     if (!db.open()) {
       error = db.lastError().text();
@@ -581,9 +581,24 @@ bool Database::createTables(QSqlDatabase &db, QString &error)
 
 bool Database::maintainIndexes(QSqlDatabase &db, QString &error)
 {
-  static const char *const statements[] = {
+  // Only UTF-16 databases could have used SQLitex's former NOCASE override.
+  // Retire that index once, leaving large UTF-8 databases untouched.
+  QSqlQuery q(db);
+  if (!q.exec("PRAGMA encoding") || !q.next()) {
+    error = q.lastError().text();
+    return false;
+  }
+  const bool utf16 = q.value(0).toString().startsWith(QLatin1String("UTF-16"));
+  q.finish();
+  if (utf16 && !q.exec("DROP INDEX IF EXISTS idx_news_title_nocase")) {
+    error = q.lastError().text();
+    return false;
+  }
+
+  const char *const statements[] = {
     "CREATE INDEX IF NOT EXISTS idx_news_feed_state ON news(feedId, deleted, read, new)",
-    "CREATE INDEX IF NOT EXISTS idx_news_title_nocase ON news(title COLLATE NOCASE, feedId)",
+    utf16 ? "CREATE INDEX IF NOT EXISTS idx_news_title_nocase_v2 ON news(title COLLATE NOCASE, feedId)"
+          : "CREATE INDEX IF NOT EXISTS idx_news_title_nocase ON news(title COLLATE NOCASE, feedId)",
     "CREATE INDEX IF NOT EXISTS idx_news_category_state ON news(deleted, starred, read)",
     "CREATE INDEX IF NOT EXISTS idx_feeds_parent_row ON feeds(parentId, rowToParent)",
     "CREATE INDEX IF NOT EXISTS idx_feeds_ex_feed_name ON feeds_ex(feedId, name)",
@@ -595,7 +610,6 @@ bool Database::maintainIndexes(QSqlDatabase &db, QString &error)
     // The leading column of idx_news_feed_state covers lookups by feed.
     "DROP INDEX IF EXISTS feedId"
   };
-  QSqlQuery q(db);
   for (const char *sql : statements) {
     if (!q.exec(QLatin1String(sql))) {
       error = q.lastError().text();

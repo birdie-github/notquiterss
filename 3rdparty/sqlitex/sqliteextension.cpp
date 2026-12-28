@@ -46,14 +46,6 @@ static int localeCompare( void* /*arg*/, int len1, const void* data1, int len2, 
   return collator.compare( str1, str2 );
 }
 
-static int nocaseCompare( void* /*arg*/, int len1, const void* data1, int len2, const void* data2 )
-{
-  QString string1 = QString::fromRawData( reinterpret_cast<const QChar*>( data1 ), len1 / sizeof( QChar ) );
-  QString string2 = QString::fromRawData( reinterpret_cast<const QChar*>( data2 ), len2 / sizeof( QChar ) );
-
-  return QString::compare( string1, string2, Qt::CaseInsensitive );
-}
-
 static void regexpFunction( sqlite3_context* context, int /*argc*/, sqlite3_value** argv )
 {
   const void* data1 = sqlite3_value_text16( argv[ 0 ] );
@@ -94,7 +86,7 @@ static void upperFunction(sqlite3_context* context, int /*argc*/, sqlite3_value*
 void installSQLiteExtension( sqlite3* db )
 {
   sqlite3_create_collation( db, "LOCALE", SQLITE_UTF16, nullptr, &localeCompare );
-  sqlite3_create_collation( db, "NOCASE", SQLITE_UTF16, nullptr, &nocaseCompare );
+  // Leave NOCASE to SQLite: the title index must match LIKE and raw backup connections.
   sqlite3_create_function( db, "UPPER", 1, SQLITE_UTF16, nullptr, &upperFunction, nullptr, nullptr );
   sqlite3_create_function( db, "regexp", 2, SQLITE_UTF16, nullptr, &regexpFunction, nullptr, nullptr );
 }

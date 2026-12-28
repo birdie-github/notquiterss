@@ -15,7 +15,7 @@ See [the translation guide](resources/external/translations/README.md) for disco
 - pkg-config (pkgconf is supported)
 - Qt 6.2+ (default) or Qt 5.15.x development packages and matching qmake
 - Qt modules: Core, Gui, Widgets, PrintSupport, Network, Sql, Xml, Svg
-- Qt's QSQLITE plugin (used for initialization and VACUUM)
+- Qt's QSQLITE plugin for standalone tests that use it (optional for the reader)
 - Qt 6 additionally requires Core5Compat for the existing QTextCodec decoders
 - QtSingleApplication for the selected Qt: headers, library and qtsingleapplication.prf
 - miniaudio 0.11.26 headers (pinned by the helper below; no shared library)
@@ -369,7 +369,7 @@ versions are not validated by CI.
 
 No signing secrets are required. These beta packages are not Developer ID signed
 or notarized, so Gatekeeper may require approval through Privacy & Security.
-The job checks for required Cocoa/SQLite plugins, remaining absolute non-system
+The job checks for the required Cocoa plugin, remaining absolute non-system
 library dependencies, signature validity and DMG integrity. It does not launch
 the application or publish a GitHub Release. Test a downloaded package on a Mac
 without Homebrew/Qt, including HTTPS feeds, images, sound and database access.
@@ -401,7 +401,7 @@ Include the licenses of deployed dependencies, including the helper's installed
 share/licenses/qtsingleapplication directory. Packaged shared QtSingleApplication
 builds also require that shared library; the helper's static build does not.
 
-Keep the QSQLITE plugin, Qt platform plugin and image-format
+Keep the Qt platform plugin and image-format
 plugins, including WebP. Linux packages should depend on the selected Qt's
 image-format package (qt5-qtimageformats for Qt 5 on Fedora), or its distribution
 equivalent at runtime. Without WebP support the reader does

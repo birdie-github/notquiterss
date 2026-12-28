@@ -860,10 +860,6 @@ Expired cookies skipped: %1.</source>
         <translation>无法打开备份数据库。</translation>
     </message>
     <message>
-        <source>Cannot open the database before upgrade.</source>
-        <translation>升级前无法打开数据库。</translation>
-    </message>
-    <message>
         <source>The live SQLite connection is unavailable.</source>
         <translation>实时 SQLite 连接不可用。</translation>
     </message>

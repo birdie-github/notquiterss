@@ -45,6 +45,26 @@ class SqlOwnershipTest : public QObject
 {
   Q_OBJECT
 private slots:
+  void titleIndexCollation()
+  {
+    // A UTF-16-only override of NOCASE is invisible on default UTF-8 profiles.
+    Connection connection(":memory:", false);
+    QVERIFY(connection.db.isOpen());
+    QSqlQuery q(connection.db);
+    QVERIFY(q.exec("PRAGMA encoding='UTF-16'"));
+    QVERIFY(q.exec("CREATE TABLE news(title TEXT, feedId INTEGER)"));
+    QVERIFY(q.exec("INSERT INTO news VALUES ('абв',1),('Бвг',2),('АБВ',3)"));
+    QVERIFY(q.exec("CREATE INDEX idx_news_title_nocase ON news(title COLLATE NOCASE, feedId)"));
+    QVERIFY(q.exec("SELECT feedId FROM news WHERE title = 'абв' COLLATE NOCASE"));
+    QVERIFY(q.next());
+    QCOMPARE(q.value(0).toInt(), 1);
+    QVERIFY(!q.next());
+    QVERIFY(q.exec("SELECT feedId FROM news WHERE title LIKE 'абв' ESCAPE '!' AND feedId != 2"));
+    QVERIFY(q.next());
+    QCOMPARE(q.value(0).toInt(), 1);
+    QVERIFY(!q.next());
+  }
+
   void connections_data()
   {
     QTest::addColumn<bool>("memory");

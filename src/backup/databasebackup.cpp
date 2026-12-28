@@ -243,23 +243,11 @@ DatabaseBackup::Result DatabaseBackup::create(QSqlDatabase db, Trigger trigger, 
       if (!copySnapshot(source, target, error)) return fail(error);
     }
   } else {
-    sqlite3 *source = nullptr;
-    Handle upgradeSource(nullptr, sqlite3_close);
-    if (upgrade) {
-      // Initialization uses Qt's QSQLITE plugin, which may bundle a different
-      // SQLite library. Never pass its native handle to our linked SQLite API.
-      // No migrations have run yet; read the committed database independently.
-      const int rc = sqlite3_open_v2(mainApp->dbFileName().toUtf8().constData(),
-                                    &source, SQLITE_OPEN_READONLY, nullptr);
-      upgradeSource.reset(source);
-      if (rc != SQLITE_OK)
-        return fail(source ? sqlError(source) : tr("Cannot open the database before upgrade."));
-    } else {
-      QVariant value = db.driver() ? db.driver()->handle() : QVariant();
-      if (!value.isValid() || qstrcmp(value.typeName(), "sqlite3*") != 0)
-        return fail(tr("The live SQLite connection is unavailable."));
-      source = *static_cast<sqlite3 **>(value.data());
-    }
+    // Initialization and live connections both use our linked SQLitex driver.
+    QVariant value = db.driver() ? db.driver()->handle() : QVariant();
+    if (!value.isValid() || qstrcmp(value.typeName(), "sqlite3*") != 0)
+      return fail(tr("The live SQLite connection is unavailable."));
+    sqlite3 *source = *static_cast<sqlite3 **>(value.data());
     if (!source) return fail(tr("The live SQLite connection is closed."));
     sqlite3 *raw = nullptr;
     const int openRc = sqlite3_open(staging.filePath(dbName).toUtf8().constData(), &raw);
