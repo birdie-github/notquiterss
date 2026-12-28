@@ -298,6 +298,25 @@ MainApplication::MainApplication(int &argc, char **argv)
     QTimer::singleShot(0, mainWindow_->trayIcon(), &QSystemTrayIcon::show);
   }
 
+#ifdef Q_OS_MACOS
+  // Wait until the event loop starts so launch activation can leave the
+  // reader in the tray. Cocoa also sends ApplicationActive on Dock reopen.
+  QTimer::singleShot(0, mainWindow_, [this] {
+    connect(this, &QGuiApplication::applicationStateChanged, mainWindow_,
+            [this](Qt::ApplicationState state) {
+      if (state != Qt::ApplicationActive || isClosing() || !mainWindow_->isHidden()) return;
+      // A dialog can activate the application before Qt registers it as modal.
+      QTimer::singleShot(0, mainWindow_, [this] {
+        if (isClosing() || applicationState() != Qt::ApplicationActive ||
+            !mainWindow_->isHidden() || activeModalWidget() || activePopupWidget())
+          return;
+        mainWindow_->showWindows();
+        mainWindow_->raise();
+      });
+    });
+  });
+#endif
+
   if (updateFeedsStartUp_ && !pendingCommands_.contains("--update-all")) {
     QTimer::singleShot(0, mainWindow_, [this] {
       if (!isClosing()) emit mainWindow_->signalGetAllFeedsStartup();
