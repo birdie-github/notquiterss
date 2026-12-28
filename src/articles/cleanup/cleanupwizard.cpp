@@ -172,7 +172,7 @@ QWizardPage *CleanUpWizard::createCleanUpOptionsPage()
   neverUnreadCleanUp_->setChecked(settings.value("neverUnreadClearUp", true).toBool());
   neverStarCleanUp_->setChecked(settings.value("neverStarClearUp", true).toBool());
   neverLabelCleanUp_->setChecked(settings.value("neverLabelClearUp", true).toBool());
-  cleanUpDeleted_->setChecked(settings.value("cleanUpDeleted", true).toBool());
+  cleanUpDeleted_->setChecked(settings.value("cleanUpDeleted", false).toBool());
   fullCleanUp_->setChecked(settings.value("fullCleanUp", false).toBool());
 
   b.stretch(1);
