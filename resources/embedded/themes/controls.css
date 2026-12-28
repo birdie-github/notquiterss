@@ -92,8 +92,12 @@ QPushButton {
                                 stop:0 var(--button_top),
                                 stop:1 var(--button_bottom));
     color: var(--text);
-    padding: 4px 8px;
     border-radius: 3px;
+}
+
+/* Match only ordinary push buttons. On macOS, ToolButton inherits QPushButton. */
+.QPushButton {
+    padding: 4px 8px;
     min-width: 80px;
 }
 
