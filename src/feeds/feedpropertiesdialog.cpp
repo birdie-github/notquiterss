@@ -844,21 +844,16 @@ void FeedPropertiesDialog::cancelFaviconUpdateForShutdown()
 
 void FeedPropertiesDialog::reject()
 {
-  if (faviconUpdateRunning_) {
-    if (!mainApp || !mainApp->isClosing()) return;
-    cancelFaviconUpdateForShutdown();
-  }
+  if (faviconUpdateRunning_) return;
   Dialog::reject();
 }
 
 void FeedPropertiesDialog::closeEvent(QCloseEvent *event)
 {
   if (faviconUpdateRunning_) {
-    if (!mainApp || !mainApp->isClosing()) {
-      event->ignore();
-      return;
-    }
-    cancelFaviconUpdateForShutdown();
+    // Cancellation waits for any outstanding icon save, even during shutdown.
+    event->ignore();
+    return;
   }
   Dialog::closeEvent(event);
 }

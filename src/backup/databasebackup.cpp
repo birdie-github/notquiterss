@@ -421,6 +421,7 @@ void DatabaseBackup::stop()
 }
 void DatabaseBackup::manual(QWidget *parent)
 {
+  if (stopped_) return;
   report(create(QSqlDatabase::database(), Trigger::Manual), true, parent);
 }
 void DatabaseBackup::subscriptionsChanged(const char *reason)

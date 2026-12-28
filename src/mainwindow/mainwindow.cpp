@@ -181,7 +181,7 @@ MainWindow::MainWindow(QWidget *parent)
   returnFocusAfterLinkTimer_.setInterval(1000);
   connect(&returnFocusAfterLinkTimer_, &QTimer::timeout, this, [this]() {
     if (!AppSettings::returnFocusAfterLink.get() || mainApp->isClosing() ||
-        quitTimer_.isActive() || !isVisible() || isMinimized() || isActiveWindow() ||
+        !isVisible() || isMinimized() || isActiveWindow() ||
         QApplication::activeModalWidget() || QApplication::activePopupWidget()) return;
     // Request activation once; the desktop may refuse it. Never unhide a window.
 #ifdef Q_OS_WIN
@@ -309,8 +309,17 @@ void MainWindow::closeEvent(QCloseEvent *event)
  *---------------------------------------------------------------------------*/
 void MainWindow::quitApp()
 {
+  if (mainApp->isClosing()) return;
+  mainApp->beginShutdown();
   returnFocusAfterLinkTimer_.stop();
-  if (mainApp->isClosing() || quitTimer_.isActive()) return;
+  if (updateFeedsTimer_) updateFeedsTimer_->stop();
+  updateNewsTimer_.stop();
+  timerTrayOpenNotify.stop();
+  databaseUiTimer_.stop();
+  deferredDatabaseUi_.clear();
+  DatabaseBackup::instance()->stop();
+  emit quitRequested();
+
   // Always return to the event loop first, including for a tray menu action.
   quitTimer_.start();
 }
@@ -321,10 +330,7 @@ void MainWindow::finishQuitApp()
   QElapsedTimer quitStepTimer;
   quitStepTimer.start();
   quitTimer_.stop();
-  mainApp->setClosing();
-  databaseUiTimer_.stop();
-  deferredDatabaseUi_.clear();
-  DatabaseBackup::instance()->stop();
+  mainApp->beginTeardown();
   isMinimizeToTray_ = true;
   disconnect(this);
   if (updateAppDialog_) {
@@ -750,6 +756,7 @@ void MainWindow::showFilterRulesDlg()
 // ----------------------------------------------------------------------------
 void MainWindow::slotUpdateAppCheck()
 {
+  if (mainApp->isClosing()) return;
   updateAppDialog_ = new UpdateAppDialog(this, false);
   connect(updateAppDialog_, &UpdateAppDialog::signalNewVersion,
           this, &MainWindow::slotNewVersion, Qt::QueuedConnection);

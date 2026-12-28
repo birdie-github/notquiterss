@@ -327,6 +327,7 @@ public slots:
 
 signals:
   void articleSettingsChanged(bool markIdenticalNewsRead, bool avoidOldNews, QDate avoidedOldNewsDate);
+  void quitRequested();
   void signalQuitApp();
   void signalPlaceToTray();
   void signalGetScheduledFeeds(bool globalEnabled, int globalIntervalSeconds);
@@ -735,7 +736,7 @@ private:
 
   QPushButton *pushButtonNull_;
 
-  QTimer *updateFeedsTimer_;
+  QTimer *updateFeedsTimer_ = nullptr;
   static constexpr int updateScheduleGraceMs_ = 60000;
   QElapsedTimer updateScheduleClock_;
   qint64 lastScheduleTickMs_ = 0;

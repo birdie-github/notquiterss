@@ -48,7 +48,8 @@ public:
   static MainApplication *getInstance();
 
   bool isPortable() const;
-  void setClosing();
+  void beginShutdown();
+  void beginTeardown();
   bool finishModalOperations();
   bool isClosing() const;
   bool isNoDebugOutput() const;
@@ -113,7 +114,8 @@ private:
 
   void setProxy();
 
-  bool isClosing_;
+  enum class ShutdownPhase { Running, ClosingDialogs, Teardown };
+  ShutdownPhase shutdownPhase_ = ShutdownPhase::Running;
   int startupExitCode_ = 0;
 
   bool storeDBMemory_;

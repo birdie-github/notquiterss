@@ -120,7 +120,6 @@ private:
 
 MainApplication::MainApplication(int &argc, char **argv)
   : QtSingleApplication(argc, argv)
-  , isClosing_(false)
   , dbFileExists_(false)
   , translator_(0)
   , qt_translator_(0)
@@ -141,7 +140,7 @@ MainApplication::MainApplication(int &argc, char **argv)
     const QByteArray error = (options.error + "\nUse --help for usage.\n").toLocal8Bit();
     std::fwrite(error.constData(), 1, size_t(error.size()), stderr);
     startupExitCode_ = 1;
-    isClosing_ = true;
+    beginTeardown();
     return;
   }
   globals.init();
@@ -150,11 +149,11 @@ MainApplication::MainApplication(int &argc, char **argv)
     if (options.debug)
       qInfo() << "An instance is already running. Restart it with --debug to enable its console logging.";
     sendMessage(options.messages.isEmpty() ? QStringLiteral("--show") : options.messages.join('\n'));
-    isClosing_ = true;
+    beginTeardown();
     return;
   }
   if (!options.prepareStartup()) {
-    isClosing_ = true;
+    beginTeardown();
     return;
   }
 
@@ -172,7 +171,7 @@ MainApplication::MainApplication(int &argc, char **argv)
   // Run before applying the theme (which saves settings), replacing a pending
   // database, initializing SQL, or starting any feed workers.
   if (!confirmPrerelease()) {
-    isClosing_ = true;
+    beginTeardown();
     return;
   }
 
@@ -192,7 +191,7 @@ MainApplication::MainApplication(int &argc, char **argv)
 
   if (!connectDatabase()) {
     startupExitCode_ = 1;
-    isClosing_ = true;
+    beginTeardown();
     closeSplashScreen();
     return;
   }
@@ -255,7 +254,9 @@ MainApplication::MainApplication(int &argc, char **argv)
   }
 
   if (updateFeedsStartUp_ && !options.messages.contains("--update-all")) {
-    QTimer::singleShot(0, mainWindow_, [this] { emit mainWindow_->signalGetAllFeedsStartup(); });
+    QTimer::singleShot(0, mainWindow_, [this] {
+      if (!isClosing()) emit mainWindow_->signalGetAllFeedsStartup();
+    });
   }
 
   DatabaseBackup::instance()->start();
@@ -277,7 +278,7 @@ MainApplication *MainApplication::getInstance()
 
 void MainApplication::receiveMessage(const QString &message)
 {
-  if (isClosing_ || message.isEmpty()) return;
+  if (isClosing() || message.isEmpty()) return;
   qWarning() << QString("Received message: %1").arg(message);
 
   const QStringList params = message.split('\n');
@@ -290,7 +291,7 @@ void MainApplication::receiveMessage(const QString &message)
       mainWindow_->slotGetAllFeeds();
     } else if (param.startsWith("feed:", Qt::CaseInsensitive)) {
       mainWindow_->addFeedFromUrl(param);
-      if (isClosing_) return;
+      if (isClosing()) return;
     } else if (param == "--show" || param == "--hide" || param == "--toggle") {
       if (QWidget *modal = activeModalWidget()) {
         if (param == "--hide") continue;
@@ -523,14 +524,16 @@ void MainApplication::commitData(QSessionManager &manager)
   if (!mainWindow_ || committingSession_) return;
   QScopedValueRollback<bool> committing(committingSession_, true);
 
-  // The session can continue after this request. Leave normal shutdown alone.
-  if (!isClosing_) {
+  // While dialogs unwind, normal shutdown has not saved settings or handed
+  // pending polls to the worker yet. A session commit still needs both.
+  const bool saveSession = shutdownPhase_ != ShutdownPhase::Teardown;
+  if (saveSession) {
     mainWindow_->saveSettings();
     mainWindow_->saveArticleLayout();
   }
 
   QString error;
-  if (storeDBMemory_ || !isClosing_) {
+  if (storeDBMemory_ || saveSession) {
     // Use the GUI connection. A queued save may run too late, and waiting
     // indefinitely for a worker that needs the GUI would deadlock logout.
     QElapsedTimer wait;
@@ -542,7 +545,7 @@ void MainApplication::commitData(QSessionManager &manager)
     }
     if (access) {
       auto db = QSqlDatabase::database(QSqlDatabase::defaultConnection, false);
-      if (!isClosing_ && updateFeeds_)
+      if (saveSession && updateFeeds_)
         updateFeeds_->updateObject_->flushPolls(db, error);
       if (storeDBMemory_) {
         QString copyError;
@@ -580,14 +583,19 @@ bool MainApplication::isPortable() const
   return globals.isPortable_;
 }
 
-void MainApplication::setClosing()
+void MainApplication::beginShutdown()
 {
-  isClosing_ = true;
+  shutdownPhase_ = ShutdownPhase::ClosingDialogs;
+}
+
+void MainApplication::beginTeardown()
+{
+  shutdownPhase_ = ShutdownPhase::Teardown;
 }
 
 bool MainApplication::isClosing() const
 {
-  return isClosing_;
+  return shutdownPhase_ != ShutdownPhase::Running;
 }
 
 bool MainApplication::isNoDebugOutput() const

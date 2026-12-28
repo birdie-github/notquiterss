@@ -332,8 +332,10 @@ void MainWindow::showBulkFeedSettings()
     else dispatchNext();
   };
 
+  connect(this, &MainWindow::quitRequested,
+          &dialog, &FeedPropertiesDialog::cancelFaviconUpdateForShutdown);
   connect(&dialog, &FeedPropertiesDialog::startFaviconUpdateRequested, &dialog, [&]() {
-    if (session.running) return;
+    if (mainApp->isClosing() || session.running) return;
     const QList<int> ids = dialog.bulkFeedIds();
     if (ids.isEmpty()) return;
 

@@ -743,6 +743,7 @@ void MainWindow::updateFeedActionText()
 
 void MainWindow::slotGetFeed()
 {
+  if (mainApp->isClosing()) return;
   const QModelIndexList indexes = selectedFeedIndexes();
   QList<int> ids;
   QSet<int> explicitFeeds;
@@ -778,6 +779,7 @@ void MainWindow::slotGetFeed()
  *---------------------------------------------------------------------------*/
 void MainWindow::slotGetAllFeeds()
 {
+  if (mainApp->isClosing()) return;
   emit signalGetAllFeeds();
 }
 

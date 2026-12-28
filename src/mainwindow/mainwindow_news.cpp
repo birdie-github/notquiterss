@@ -131,11 +131,11 @@ bool MainWindow::openArticleUrl(const QUrl &url)
   const bool returnFocus = AppSettings::returnFocusAfterLink.get() &&
       (isActiveWindow() || returnFocusAfterLinkTimer_.isActive()) &&
       isVisible() && !isMinimized() && !mainApp->isClosing() &&
-      !quitTimer_.isActive() && url.scheme() != QLatin1String("mailto");
+      url.scheme() != QLatin1String("mailto");
   returnFocusAfterLinkTimer_.stop();
   const bool opened = mainApp->openExternalUrl(url);
   if (opened && returnFocus && isVisible() && !isMinimized() &&
-      !mainApp->isClosing() && !quitTimer_.isActive())
+      !mainApp->isClosing())
     returnFocusAfterLinkTimer_.start();
   return opened;
 }

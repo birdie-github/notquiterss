@@ -79,6 +79,7 @@ DownloadManager::~DownloadManager()
 
 void DownloadManager::download(const QNetworkRequest &request)
 {
+  if (mainApp->isClosing()) return;
   if (!NetworkPolicy::isHttpUrl(request.url())) {
     QMessageBox::warning(this, tr("Download failed"), tr("Only HTTP and HTTPS downloads are supported."));
     return;
