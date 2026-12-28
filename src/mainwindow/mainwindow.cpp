@@ -334,7 +334,6 @@ void MainWindow::finishQuitApp()
   QElapsedTimer quitStepTimer;
   quitStepTimer.start();
   quitTimer_.stop();
-  mainApp->beginTeardown();
   // Detach feed workers before closing dialogs or pumping events in showClosingWidget().
   mainApp->updateFeeds()->disconnectObjects();
   qint64 disconnectMs = quitStepTimer.restart();
@@ -371,6 +370,8 @@ void MainWindow::finishQuitApp()
   qInfo().noquote() << QStringLiteral(
       "[perf] MainWindow::finishQuitApp: total=%1 ms (ui+closingWidget=%2, saveSettings=%3, disconnect=%4)")
       .arg(uiMs + settingsMs + disconnectMs).arg(uiMs).arg(settingsMs).arg(disconnectMs);
+  // Keep session saves enabled until the SQL worker takes over shutdown.
+  mainApp->beginTeardown();
   emit signalQuitApp();
 }
 
