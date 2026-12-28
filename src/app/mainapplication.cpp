@@ -46,8 +46,8 @@
 #include <QProcess>
 #include <QThread>
 #include <QDrag>
-#ifndef QT_NO_SESSIONMANAGER
 #include <QScopedValueRollback>
+#ifndef QT_NO_SESSIONMANAGER
 #include <QSessionManager>
 #endif
 #include "articles/rendering/articlecontent.h"
@@ -143,6 +143,9 @@ MainApplication::MainApplication(int &argc, char **argv)
     beginTeardown();
     return;
   }
+  // isRunning() starts the listener. Startup dialogs and the splash screen
+  // can process messages before the main window and workers are ready.
+  connect(this, &MainApplication::messageReceived, this, &MainApplication::receiveMessage);
   if (isRunning()) {
     if (options.debug)
       qInfo() << "An instance is already running. Restart it with --debug to enable its console logging.";
@@ -253,21 +256,28 @@ MainApplication::MainApplication(int &argc, char **argv)
       .arg(startupTotalMs).arg(settingsMs).arg(styleMs).arg(dbMs).arg(mainWindowMs)
       .arg(netWorkersMs).arg(restoreMs).arg(showMs);
 
+  // Enter the main loop before starting shutdown, even for an early --exit.
+  if (pendingCommands_.contains(QStringLiteral("--exit"))) {
+    QTimer::singleShot(0, mainWindow_, &MainWindow::quitApp);
+    return;
+  }
+  pendingCommands_ = options.messages + pendingCommands_;
+
   if (mainWindow_->showTrayIcon_) {
     QTimer::singleShot(0, mainWindow_->trayIcon(), &QSystemTrayIcon::show);
   }
 
-  if (updateFeedsStartUp_ && !options.messages.contains("--update-all")) {
+  if (updateFeedsStartUp_ && !pendingCommands_.contains("--update-all")) {
     QTimer::singleShot(0, mainWindow_, [this] {
       if (!isClosing()) emit mainWindow_->signalGetAllFeedsStartup();
     });
   }
 
   DatabaseBackup::instance()->start();
-  connect(this, &MainApplication::messageReceived, this, &MainApplication::receiveMessage);
-  const QString message = options.messages.join('\n');
-  if (!message.isEmpty())
-    QTimer::singleShot(0, this, [this, message] { receiveMessage(message); });
+  commandTimer_.setSingleShot(true);
+  connect(&commandTimer_, &QTimer::timeout, this, &MainApplication::dispatchCommands);
+  commandsReady_ = true;
+  if (!pendingCommands_.isEmpty()) commandTimer_.start(0);
 }
 
 MainApplication::~MainApplication()
@@ -284,17 +294,33 @@ MainApplication *MainApplication::getInstance()
 void MainApplication::receiveMessage(const QString &message)
 {
   if (isClosing() || message.isEmpty()) return;
-  const QStringList params = message.split('\n');
-  for (const QString &param : params) {
-    if (param == "--exit") {
-      mainWindow_->quitApp();
-      return;
-    }
+  const auto commands = message.split('\n', Qt::SkipEmptyParts);
+  if (commandsReady_ && commands.contains(QStringLiteral("--exit"))) {
+    // Don't wait behind a deferred URL or an open Add Feed wizard.
+    mainWindow_->quitApp();
+    return;
+  }
+  pendingCommands_.append(commands);
+  if (commandsReady_ && !dispatchingCommands_ && !commandTimer_.isActive())
+    commandTimer_.start(0);
+}
+
+void MainApplication::dispatchCommands()
+{
+  if (isClosing() || dispatchingCommands_) return;
+  QScopedValueRollback<bool> dispatching(dispatchingCommands_, true);
+  while (!pendingCommands_.isEmpty() && !isClosing()) {
+    const QString param = pendingCommands_.takeFirst();
     if (param == "--update-all") {
       mainWindow_->slotGetAllFeeds();
     } else if (param.startsWith("feed:", Qt::CaseInsensitive)) {
+      // A dialog can be hidden while its exec() caller is still unwinding.
+      if (activeModalWidget() || activePopupWidget() || QThread::currentThread()->loopLevel() != 1) {
+        pendingCommands_.prepend(param);
+        commandTimer_.start(100);
+        return;
+      }
       mainWindow_->addFeedFromUrl(param);
-      if (isClosing()) return;
     } else if (param == "--show" || param == "--hide" || param == "--toggle") {
       if (QWidget *modal = activeModalWidget()) {
         if (param == "--hide") continue;
@@ -597,6 +623,8 @@ bool MainApplication::isPortable() const
 void MainApplication::beginShutdown()
 {
   shutdownPhase_ = ShutdownPhase::ClosingDialogs;
+  commandTimer_.stop();
+  pendingCommands_.clear();
 }
 
 void MainApplication::beginTeardown()

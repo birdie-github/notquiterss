@@ -104,6 +104,12 @@ private:
   void commitData(QSessionManager &manager);
   bool committingSession_ = false;
 #endif
+  void dispatchCommands();
+  QStringList pendingCommands_;
+  QTimer commandTimer_;
+  bool commandsReady_ = false;
+  bool dispatchingCommands_ = false;
+
   void saveCookies();
   void createSettings();
   bool connectDatabase();
