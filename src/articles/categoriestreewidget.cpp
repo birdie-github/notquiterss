@@ -77,16 +77,11 @@ CategoriesTreeWidget::CategoriesTreeWidget(QWidget * parent)
   while (q.next()) {
     int idLabel = q.value(0).toInt();
     QString nameLabel = q.value(1).toString();
-    const QByteArray byteArray = Common::labelIconPng(q.value(2).toByteArray());
-    QPixmap imageLabel;
-    if (!byteArray.isNull())
-      imageLabel.loadFromData(byteArray);
     treeItem.clear();
     treeItem << nameLabel << QString::number(NewsTabWidget::TabTypeLabel)
              << QString::number(idLabel);
     QTreeWidgetItem *childItem = new QTreeWidgetItem(treeItem);
-    childItem->setIcon(0, QIcon(imageLabel));
-    childItem->setData(0, ImageRole, byteArray);
+    CategoriesTreeWidget::setLabelIcon(childItem, q.value(2).toByteArray());
     childItem->setData(0, NumRole, q.value(3));
     childItem->setData(0, colorBgRole, q.value(4));
     childItem->setData(0, colorTextRole, q.value(5));
@@ -152,4 +147,14 @@ void CategoriesTreeWidget::openCategoryNewTab()
 void CategoriesTreeWidget::slotMarkRead()
 {
   emit signalMarkRead(itemClicked_);
+}
+
+void CategoriesTreeWidget::setLabelIcon(QTreeWidgetItem *item, const QByteArray &data)
+{
+  QString preset;
+  item->setIcon(0, AppIcon::label(data, &preset));
+  const QString source = preset.isEmpty()
+      ? QStringLiteral("data:image/png;base64,") + QString::fromLatin1(Common::labelIconPng(data).toBase64())
+      : QStringLiteral("qrc") + preset;
+  item->setData(0, ImageRole, source);
 }

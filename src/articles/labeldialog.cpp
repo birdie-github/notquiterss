@@ -18,6 +18,8 @@
 * ============================================================ */
 #include "labeldialog.h"
 #include "widgets/appicon.h"
+#include "common/common.h"
+#include <QBuffer>
 #include "mainwindow/mainwindow.h"
 
 LabelDialog::LabelDialog(QWidget *parent)
@@ -29,9 +31,10 @@ LabelDialog::LabelDialog(QWidget *parent)
 
   QMenu *iconMenu = new QMenu(this);
   for (int i = 0; i < 6; i++) {
-    auto *preset = iconMenu->addAction(AppIcon::icon(MainWindow::defaultLabelIcon(i)),
+    auto *preset = iconMenu->addAction(AppIcon::icon(AppIcon::labelPath(i)),
                                        MainWindow::trNameLabels().at(i));
-    connect(preset, &QAction::triggered, this, [this, preset]() {
+    connect(preset, &QAction::triggered, this, [this, preset, i]() {
+      iconData_ = Common::readAllFileByteContents(AppIcon::labelPath(i));
       icon_ = preset->icon();
       iconButton_->setIcon(icon_);
     });
@@ -121,6 +124,9 @@ void LabelDialog::loadIcon()
                                         tr("Could not open the icon file."));
   if (pixmap.isNull()) return;
 
+  QBuffer buffer;
+  if (!buffer.open(QIODevice::WriteOnly) || !pixmap.save(&buffer, "PNG")) return;
+  iconData_ = buffer.data();
   icon_ = QIcon(pixmap);
   iconButton_->setIcon(icon_);
 }

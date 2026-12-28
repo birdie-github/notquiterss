@@ -28,6 +28,8 @@ class CategoriesTreeWidget : public QTreeWidget
 public:
   explicit CategoriesTreeWidget(QWidget *parent = 0);
 
+  static void setLabelIcon(QTreeWidgetItem *item, const QByteArray &data);
+
   enum Items {UnreadItem, StarredItem, DeletedItem, LabelsItem};
   enum LabelRole {ImageRole = Qt::UserRole+1, NumRole, colorBgRole, colorTextRole};
 

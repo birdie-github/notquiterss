@@ -32,6 +32,7 @@ public:
 
   LineEdit *nameEdit_;
   QIcon icon_;
+  QByteArray iconData_;
   QString colorTextStr_;
   QString colorBgStr_;
 

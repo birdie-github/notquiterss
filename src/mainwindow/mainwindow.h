@@ -124,15 +124,6 @@ public:
                << "To Do" << "Later" << "Fun";
     return nameLabels;
   }
-  static QString defaultLabelIcon(int index) {
-    // Keep the colors in the same order as nameLabels().
-    static const QStringList icons = {
-      QStringLiteral(":/icons/label-red"), QStringLiteral(":/icons/label-gray"),
-      QStringLiteral(":/icons/label-orange"), QStringLiteral(":/icons/label-green"),
-      QStringLiteral(":/icons/label-yellow"), QStringLiteral(":/icons/label-purple")
-    };
-    return icons.at(index);
-  }
   static QStringList trNameLabels() {
     QStringList trNameLabels;
     trNameLabels << tr("Important") << tr("Work") << tr("Personal")

@@ -134,11 +134,8 @@ FilterRulesDialog::FilterRulesDialog(QWidget *parent, int filterId, int feedId)
       nameLabel = MainWindow::trNameLabels().at(idLabel-1);
     }
     QByteArray byteArray = q.value(2).toByteArray();
-    QPixmap imageLabel;
-    if (!byteArray.isNull())
-      imageLabel.loadFromData(byteArray);
 
-    labels_.append(Label{QIcon(imageLabel), nameLabel, idLabel});
+    labels_.append(Label{AppIcon::label(byteArray), nameLabel, idLabel});
   }
 
   if (q.lastError().isValid()) loadFailed(q.lastError().text());

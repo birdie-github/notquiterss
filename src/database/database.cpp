@@ -21,6 +21,7 @@
 #include "feeds/feeddeletion.h"
 #include <QSet>
 #include "database.h"
+#include "widgets/appicon.h"
 #include "databaseschema.h"
 
 #include "common/common.h"
@@ -627,13 +628,13 @@ bool Database::createLabels(QSqlDatabase &db, QString &error)
       return false;
     }
     q.bindValue(":name", MainWindow::nameLabels().at(i));
-    const QString path = MainWindow::defaultLabelIcon(i);
-    const QByteArray png = Common::labelIconPng(Common::readAllFileByteContents(path));
-    if (png.isEmpty()) {
-      error = QStringLiteral("Could not prepare default label icon %1 as PNG").arg(path);
+    const QString path = AppIcon::labelPath(i);
+    const QByteArray artwork = Common::readAllFileByteContents(path);
+    if (artwork.isEmpty()) {
+      error = QStringLiteral("Could not prepare default label icon %1").arg(path);
       return false;
     }
-    q.bindValue(":image", png);
+    q.bindValue(":image", artwork);
     if (!q.exec()) {
       error = q.lastError().text();
       q.finish();

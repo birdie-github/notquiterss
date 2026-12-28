@@ -2,6 +2,7 @@
 #include "appicon.h"
 
 #include <QFile>
+#include <QImage>
 #include <QGuiApplication>
 #include <QPixmapCache>
 #include <QIconEngine>
@@ -29,6 +30,52 @@ static QString classicPath(const QString &path)
 static bool useClassic(int physicalSize)
 {
   return style == Style::Classic || (style == Style::Automatic && physicalSize <= 18);
+}
+
+QString labelPath(int index) {
+  // Keep the colors in the same order as nameLabels().
+  static const QStringList icons = {
+    QStringLiteral(":/icons/label-red"), QStringLiteral(":/icons/label-gray"),
+    QStringLiteral(":/icons/label-orange"), QStringLiteral(":/icons/label-green"),
+    QStringLiteral(":/icons/label-yellow"), QStringLiteral(":/icons/label-purple")
+  };
+  return icons.at(index);
+}
+
+QIcon label(const QByteArray &data, QString *presetPath)
+{
+  if (presetPath) presetPath->clear();
+  if (data.isEmpty()) return {};
+
+  // Older databases contain either the original artwork or a 16 px PNG
+  // rendered from it. Never infer a preset from a label ID or name.
+  struct Preset { QString path; QByteArray svg; QImage modern, classic; };
+  static const auto presets = [] {
+    QList<Preset> result;
+    for (int i = 0; i < 6; ++i) {
+      const QString path = labelPath(i);
+      QFile file(path);
+      if (!file.open(QIODevice::ReadOnly)) continue;
+      const QByteArray svg = file.readAll();
+      result.append(Preset{path, svg, QImage::fromData(svg).convertToFormat(QImage::Format_ARGB32),
+                           QImage(classicPath(path)).convertToFormat(QImage::Format_ARGB32)});
+    }
+    return result;
+  }();
+  for (const auto &preset : presets) {
+    if (data == preset.svg) {
+      if (presetPath) *presetPath = preset.path;
+      return icon(preset.path);
+    }
+  }
+  const QImage image = QImage::fromData(data).convertToFormat(QImage::Format_ARGB32);
+  if (image.isNull()) return {};
+  for (const auto &preset : presets) {
+    if (image != preset.modern && image != preset.classic) continue;
+    if (presetPath) *presetPath = preset.path;
+    return icon(preset.path);
+  }
+  return QIcon(QPixmap::fromImage(image));
 }
 
 // For fixed-size decorations that load an image directly instead of a QIcon.

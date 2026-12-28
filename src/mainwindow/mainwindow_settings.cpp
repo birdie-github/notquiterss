@@ -722,16 +722,11 @@ void MainWindow::reloadLabels()
     QString nameLabel = q.value(1).toString();
     if (idLabel > 0 && idLabel <= defaults.size() && defaults.at(idLabel - 1) == nameLabel)
       nameLabel = translated.at(idLabel - 1);
-    const QByteArray byteArray = Common::labelIconPng(q.value(2).toByteArray());
-    QPixmap imageLabel;
-    if (!byteArray.isNull())
-      imageLabel.loadFromData(byteArray);
     QStringList dataItem;
     dataItem << nameLabel << QString::number(NewsTabWidget::TabTypeLabel)
              << QString::number(idLabel);
     QTreeWidgetItem *childItem = new QTreeWidgetItem(dataItem);
-    childItem->setIcon(0, QIcon(imageLabel));
-    childItem->setData(0, CategoriesTreeWidget::ImageRole, byteArray);
+    CategoriesTreeWidget::setLabelIcon(childItem, q.value(2).toByteArray());
     childItem->setData(0, CategoriesTreeWidget::NumRole, q.value(3));
     childItem->setData(0, CategoriesTreeWidget::colorBgRole, q.value(4));
     childItem->setData(0, CategoriesTreeWidget::colorTextRole, q.value(5));

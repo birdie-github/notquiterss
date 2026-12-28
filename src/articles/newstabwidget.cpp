@@ -2277,10 +2277,10 @@ QString NewsTabWidget::getHtmlLabels(int row)
   for (QTreeWidgetItem *item : std::as_const(labelListItems)) {
     if (strLabelIdList.contains(item->text(2))) {
       strLabelIdList.removeOne(item->text(2));
-      QByteArray byteArray = item->data(0, CategoriesTreeWidget::ImageRole).toByteArray();
+      const QString source = item->data(0, CategoriesTreeWidget::ImageRole).toString();
       labelsString.append(QStringLiteral("<td><img width='16' height='16' class='%1' "
-                                         "src=\"data:image/png;base64,%2\"/></td>")
-                          .arg(ArticleLinks::iconClass(), QString::fromLatin1(byteArray.toBase64())));
+                                         "src=\"%2\"/></td>")
+                          .arg(ArticleLinks::iconClass(), source));
       labelsString.append("<td>" % item->text(0).toHtmlEscaped());
       if (strLabelIdList.count())
         labelsString.append(",");

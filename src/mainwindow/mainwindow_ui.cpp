@@ -694,10 +694,7 @@ void MainWindow::createActions()
     int idLabel = q.value(0).toInt();
     QString nameLabel = q.value(1).toString();
     QByteArray byteArray = q.value(2).toByteArray();
-    QPixmap imageLabel;
-    if (!byteArray.isNull())
-      imageLabel.loadFromData(byteArray);
-    QAction *action = new QAction(QIcon(imageLabel), nameLabel, this);
+    QAction *action = new QAction(AppIcon::label(byteArray), nameLabel, this);
     action->setObjectName(QString("labelAction_%1").arg(idLabel));
     action->setCheckable(true);
     action->setData(idLabel);

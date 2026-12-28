@@ -8,7 +8,7 @@
 #include "widgets/databaseui.h"
 #include "widgets/reorderabletreecontroller.h"
 
-#include <QBuffer>
+#include "widgets/appicon.h"
 #include <QDebug>
 #include <QElapsedTimer>
 #include <QHBoxLayout>
@@ -206,12 +206,11 @@ bool LabelsSettingsPage::load(QString &error)
     const QString colorText = q.value(3).toString();
     const QString colorBg = q.value(4).toString();
     const int numLabel = q.value(5).toInt();
-    QPixmap imageLabel;
-    if (!byteArray.isNull()) imageLabel.loadFromData(byteArray);
 
     auto *treeWidgetItem = new QTreeWidgetItem(QStringList{
         QString::number(idLabel), nameLabel, colorText, colorBg, QString::number(numLabel)});
-    treeWidgetItem->setIcon(1, QIcon(imageLabel));
+    treeWidgetItem->setIcon(1, AppIcon::label(byteArray));
+    treeWidgetItem->setData(1, Qt::UserRole, byteArray);
     if (!colorText.isEmpty()) treeWidgetItem->setForeground(1, QColor(colorText));
     if (!colorBg.isEmpty()) treeWidgetItem->setBackground(1, QColor(colorBg));
     labelsTree_->addTopLevelItem(treeWidgetItem);
@@ -267,6 +266,7 @@ void LabelsSettingsPage::newLabel()
   auto *treeWidgetItem = new QTreeWidgetItem(QStringList{
       idStr, nameLabel, colorText, colorBg, idStr});
   treeWidgetItem->setIcon(1, labelDialog.icon_);
+  treeWidgetItem->setData(1, Qt::UserRole, labelDialog.iconData_);
   if (!colorText.isEmpty()) treeWidgetItem->setForeground(1, QColor(colorText));
   if (!colorBg.isEmpty()) treeWidgetItem->setBackground(1, QColor(colorBg));
   labelsTree_->addTopLevelItem(treeWidgetItem);
@@ -284,6 +284,7 @@ void LabelsSettingsPage::editLabel()
   LabelDialog labelDialog(this);
   labelDialog.nameEdit_->setText(treeWidgetItem->text(1));
   labelDialog.icon_ = treeWidgetItem->icon(1);
+  labelDialog.iconData_ = treeWidgetItem->data(1, Qt::UserRole).toByteArray();
   labelDialog.colorTextStr_ = treeWidgetItem->text(2);
   labelDialog.colorBgStr_ = treeWidgetItem->text(3);
   labelDialog.loadData();
@@ -298,6 +299,7 @@ void LabelsSettingsPage::editLabel()
   treeWidgetItem->setText(2, colorText);
   treeWidgetItem->setText(3, colorBg);
   treeWidgetItem->setIcon(1, labelDialog.icon_);
+  treeWidgetItem->setData(1, Qt::UserRole, labelDialog.iconData_);
   treeWidgetItem->setForeground(1, colorText.isEmpty() ? QBrush() : QBrush(QColor(colorText)));
   treeWidgetItem->setBackground(1, colorBg.isEmpty() ? QBrush() : QBrush(QColor(colorBg)));
   markModified(idLabelStr);
@@ -405,12 +407,7 @@ bool LabelsSettingsPage::apply(QSqlDatabase &db, QSqlQuery &q, QString &error)
       if (id >= 1 && id <= 6 && MainWindow::trNameLabels().at(id - 1) == nameLabel) {
         nameLabel = MainWindow::nameLabels().at(id - 1);
       }
-      const QPixmap icon = treeItems.at(0)->icon(1).pixmap(16, 16);
-      QByteArray iconData;
-      QBuffer buffer(&iconData);
-      buffer.open(QIODevice::WriteOnly);
-      icon.save(&buffer, "PNG");
-      buffer.close();
+      const QByteArray iconData = treeItems.at(0)->data(1, Qt::UserRole).toByteArray();
       const QString colorText = treeItems.at(0)->text(2);
       const QString colorBg = treeItems.at(0)->text(3);
       const int numLabel = treeItems.at(0)->text(4).toInt();
