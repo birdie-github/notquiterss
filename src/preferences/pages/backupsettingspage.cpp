@@ -13,7 +13,6 @@
 #include <QPushButton>
 #include <QRadioButton>
 #include <QSpinBox>
-#include <QSqlDatabase>
 #include <QVBoxLayout>
 
 BackupSettingsPage::BackupSettingsPage(QWidget *parent,
@@ -42,8 +41,7 @@ BackupSettingsPage::BackupSettingsPage(QWidget *parent,
       FileManager::openDirectory(DatabaseBackup::directory());
     });
     connect(now, &QPushButton::clicked, this, [this] {
-      DatabaseBackup::report(DatabaseBackup::create(QSqlDatabase::database(),
-          DatabaseBackup::Trigger::Manual, clean_->isChecked() ? 1 : 0), true, this);
+      DatabaseBackup::instance()->manual(this, clean_->isChecked() ? 1 : 0);
     });
   }, QMargins(0, 0, 0, 0));
 

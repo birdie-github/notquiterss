@@ -30,6 +30,7 @@
 #include "requestfeed.h"
 #include "parseobject.h"
 #include "articles/feedreadstate.h"
+#include "backup/databasebackup.h"
 #include "faviconobject.h"
 #include "articles/newstabwidget.h"
 
@@ -74,6 +75,8 @@ class UpdateObject : public FeedReadState
 public:
   explicit UpdateObject(QObject *parent = 0);
   ~UpdateObject();
+
+  DatabaseBackup::Result createBackup(DatabaseBackup::Trigger trigger, int cleanOverride);
 
   // Thread-safe: wake a rollback attempt without dispatching SQL-worker events.
   void retryCleanUpRollback();

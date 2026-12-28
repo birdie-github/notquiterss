@@ -1017,6 +1017,12 @@ void UpdateObject::slotMarkAllFeedsOld()
   slotRefreshInfoTray();
 }
 
+DatabaseBackup::Result UpdateObject::createBackup(DatabaseBackup::Trigger trigger, int cleanOverride)
+{
+  Q_ASSERT(QThread::currentThread() == thread());
+  return DatabaseBackup::create(db_, trigger, cleanOverride);
+}
+
 void UpdateObject::saveMemoryDatabase()
 {
   auto databaseAccess = Database::backgroundAccess();

@@ -3,6 +3,7 @@
 #define DATABASEBACKUP_H
 
 #include <QObject>
+#include <QPointer>
 #include <QSqlDatabase>
 #include <QTimer>
 #include <QDateTime>
@@ -24,10 +25,14 @@ public:
   static void subscriptionsChanged(const char *reason); // May be called from the import worker.
   void start();
   void stop();
-  void manual(QWidget *parent);
+  void manual(QWidget *parent, int cleanOverride = -1);
 private:
   explicit DatabaseBackup(QObject *parent);
   void scheduled();
+  void enqueue(Trigger trigger, int cleanOverride = -1);
+  QPointer<QWidget> manualParent_;
+  bool manualQueued_ = false;
+  bool subscriptionQueued_ = false;
   QTimer scheduleTimer_;
   QTimer subscriptionTimer_;
   bool stopped_ = false;

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "databasebackup.h"
+#include "database/database.h"
+#include "feeds/update/updatefeeds.h"
 #include "platform/filemanager.h"
 #include "app/mainapplication.h"
 #include "mainwindow/mainwindow.h"
@@ -256,7 +258,12 @@ DatabaseBackup::Result DatabaseBackup::create(QSqlDatabase db, Trigger trigger, 
     Handle target(raw, sqlite3_close);
     if (openRc != SQLITE_OK) return fail(raw ? sqlError(raw) : tr("Cannot open the backup database."));
     QString error;
-    if (!copySnapshot(source, raw, error)) return fail(error);
+    {
+      // Serialize the live read with the other parser. Filtering, hashing and
+      // retention operate on the private copy and need no live database lock.
+      auto access = Database::backgroundAccess();
+      if (!copySnapshot(source, raw, error)) return fail(error);
+    }
 
     if (clean && !filterCopy(raw, error)) return fail(error);
     if (!upgrade) {
@@ -264,13 +271,6 @@ DatabaseBackup::Result DatabaseBackup::create(QSqlDatabase db, Trigger trigger, 
       if (!error.isEmpty()) return fail(error);
     }
     target.reset(); // Close every handle before publishing/renaming on Windows.
-  }
-  // The GUI saves the article layout before handing shutdown to the worker.
-  if (!upgrade && QThread::currentThread() == qApp->thread() && !mainApp->isClosing()) {
-    if (auto *window = mainApp->mainWindow()) {
-      window->captureArticleLayout();
-      window->saveArticleLayout();
-    }
   }
   // Preserve the original settings before startup changes them. A profile may
   // have only settings, only a database, or neither on its first run.
@@ -412,11 +412,13 @@ DatabaseBackup::DatabaseBackup(QObject *parent) : QObject(parent)
   subscriptionTimer_.setInterval(1000);
   connect(&scheduleTimer_, &QTimer::timeout, this, &DatabaseBackup::scheduled);
   connect(&subscriptionTimer_, &QTimer::timeout, this, [this] {
-    if (!stopped_ && subscriptionPending.exchange(false)) {
-      const Result result = create(QSqlDatabase::database(), Trigger::Subscription);
-      if (!result.error.isEmpty()) subscriptionPending = true;
-      report(result, false);
+    if (stopped_ || !subscriptionPending) return;
+    if (subscriptionQueued_) {
+      subscriptionTimer_.start();
+      return;
     }
+    subscriptionQueued_ = true;
+    enqueue(Trigger::Subscription);
   });
 }
 void DatabaseBackup::start()
@@ -449,11 +451,49 @@ void DatabaseBackup::stop()
   scheduleTimer_.stop();
   subscriptionTimer_.stop();
 }
-void DatabaseBackup::manual(QWidget *parent)
+void DatabaseBackup::manual(QWidget *parent, int cleanOverride)
 {
   if (stopped_) return;
-  report(create(QSqlDatabase::database(), Trigger::Manual), true, parent);
+  if (manualQueued_) {
+    QMessageBox::information(parent, tr("Database Backup"), tr("A backup is already in progress."));
+    return;
+  }
+  mainApp->mainWindow()->showMessageStatusBar(tr("Backup requested."), 5000);
+  manualParent_ = parent;
+  manualQueued_ = true;
+  enqueue(Trigger::Manual, cleanOverride < 0 ? int(AppSettings::backupClean.get()) : cleanOverride);
 }
+
+void DatabaseBackup::enqueue(Trigger trigger, int cleanOverride)
+{
+  // The window owns the layout. The SQL worker owns the live connection and
+  // processes these requests before the quit signal from the same GUI thread.
+  auto *window = mainApp->mainWindow();
+  window->captureArticleLayout();
+  window->saveArticleLayout();
+  auto *worker = mainApp->updateFeeds()->updateObject_;
+  QMetaObject::invokeMethod(worker, [this, worker, trigger, cleanOverride] {
+    if (trigger == Trigger::Subscription) subscriptionPending = false;
+    const Result result = worker->createBackup(trigger, cleanOverride);
+    if (trigger == Trigger::Subscription && !result.error.isEmpty()) subscriptionPending = true;
+
+    QMetaObject::invokeMethod(this, [this, trigger, result] {
+      const bool manual = trigger == Trigger::Manual;
+      if (manual) manualQueued_ = false;
+      if (trigger == Trigger::Subscription) subscriptionQueued_ = false;
+      if (stopped_ || mainApp->isClosing()) {
+        if (!result.error.isEmpty()) {
+          Settings().setValue(exitErrorKey, result.error);
+          if (!Settings::syncSettings()) qWarning() << "Could not save the backup warning";
+        }
+        return;
+      }
+      QWidget *parent = manual ? manualParent_.data() : nullptr;
+      report(result, manual, parent && parent->isVisible() ? parent : nullptr);
+    }, Qt::QueuedConnection);
+  }, Qt::QueuedConnection);
+}
+
 void DatabaseBackup::subscriptionsChanged(const char *reason)
 {
   if (!AppSettings::backupEnabled.get() || !AppSettings::backupSubscriptions.get()) return;
@@ -476,6 +516,6 @@ void DatabaseBackup::scheduled()
     // A due but unchanged database (or a failing destination) should not cause
     // a full snapshot attempt every minute. Retry at most hourly.
     nextScheduleCheck_ = now.addSecs(3600);
-    report(create(QSqlDatabase::database(), Trigger::Schedule), false);
+    enqueue(Trigger::Schedule);
   }
 }
