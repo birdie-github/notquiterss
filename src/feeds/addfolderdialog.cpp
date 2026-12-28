@@ -16,6 +16,7 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
+#include "widgets/databaseui.h"
 #include "addfolderdialog.h"
 #include "feeds/feedselectiontree.h"
 
@@ -47,7 +48,30 @@ AddFolderDialog::AddFolderDialog(QWidget *parent, int curFolderId)
   buttonBox->addButton(QDialogButtonBox::Ok);
   buttonBox->addButton(QDialogButtonBox::Cancel);
   buttonBox->button(QDialogButtonBox::Ok)->setEnabled(false);
-  connect(buttonBox, &QDialogButtonBox::accepted, this, &QDialog::accept);
+  connect(buttonBox, &QDialogButtonBox::accepted, this, [this] {
+    auto access = DatabaseUi::tryAccess(this);
+    if (!access.owns_lock()) return;
+    const int parentId = FeedSelectionTree::currentFolderId(foldersTree_);
+    QSqlQuery q;
+    if (!q.prepare("INSERT INTO feeds(text, created, parentId, rowToParent) "
+                   "SELECT ?, ?, ?, count(*) FROM feeds WHERE parentId=?")) {
+      access.unlock();
+      QMessageBox::warning(this, windowTitle(), q.lastError().text());
+      return;
+    }
+    q.addBindValue(nameFeedEdit_->text());
+    q.addBindValue(QLocale::c().toString(QDateTime::currentDateTimeUtc(), "yyyy-MM-ddTHH:mm:ss"));
+    q.addBindValue(parentId);
+    q.addBindValue(parentId);
+    if (!q.exec()) {
+      access.unlock();
+      QMessageBox::warning(this, windowTitle(), q.lastError().text());
+      return;
+    }
+    folderId_ = q.lastInsertId().toInt();
+    access.unlock();
+    accept();
+  });
 
   connect(nameFeedEdit_, &QLineEdit::textChanged, this, &AddFolderDialog::nameFeedEditChanged);
 }

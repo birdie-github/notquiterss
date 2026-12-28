@@ -16,6 +16,7 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
+#include "widgets/databaseui.h"
 #include "mainwindow.h"
 #include "widgets/appicon.h"
 
@@ -25,7 +26,6 @@
 #include "feeds/feedselectiontree.h"
 #include "articles/cleanup/newsretention.h"
 #include "articles/rendering/articlecontent.h"
-#include "database/database.h"
 #include "backup/databasebackup.h"
 #include "feeds/feedcounters.h"
 #include "feeds/feeddeletion.h"
@@ -64,10 +64,23 @@ void MainWindow::addFeedFromUrl(const QString &url)
     curFolderId = feedsModel_->paridByIndex(curIndex);
   }
 
-  QStringList urls;
-  int position = 0;
+  processFeedQueue(url, curFolderId, {}, 0);
+}
+
+void MainWindow::processFeedQueue(const QString &url, int curFolderId, QStringList urls, int position)
+{
+  if (mainApp->isClosing()) return;
   do {
+    auto access = Database::tryAccess();
+    if (!access.owns_lock()) {
+      // Keep the remaining discovery choices if the previous feed started an update.
+      QTimer::singleShot(100, this, [this, url, curFolderId, urls, position] {
+        processFeedQueue(url, curFolderId, urls, position);
+      });
+      return;
+    }
     AddFeedWizard wizard(this, curFolderId);
+    access.unlock();
     if (urls.isEmpty()) {
       if (!url.isEmpty()) wizard.setUrlFeed(url);
     } else {
@@ -114,37 +127,14 @@ void MainWindow::addFolder()
     curFolderId = feedsModel_->paridByIndex(curIndex);
   }
 
-  QPointer<AddFolderDialog> addFolderDialog = new AddFolderDialog(this, curFolderId);
-
-  const int result = addFolderDialog->exec();
-  if (!addFolderDialog) return;
-  if (result == QDialog::Rejected) {
-    delete addFolderDialog;
-    return;
-  }
-
-  QString folderText = addFolderDialog->nameFeedEdit_->text();
-  const int parentId = FeedSelectionTree::currentFolderId(addFolderDialog->foldersTree_);
-
-  QSqlQuery q;
-
-  // Determine row number for folder
-  int rowToParent = 0;
-  q.exec(QString("SELECT count(id) FROM feeds WHERE parentId='%1'").
-         arg(parentId));
-  if (q.next()) rowToParent = q.value(0).toInt();
-
-  // Add feed to DB
-  q.prepare("INSERT INTO feeds(text, created, parentId, rowToParent) "
-            "VALUES (:text, :feedCreateTime, :parentId, :rowToParent)");
-  q.bindValue(":text", folderText);
-  q.bindValue(":feedCreateTime",
-              QLocale::c().toString(QDateTime::currentDateTimeUtc(), "yyyy-MM-ddTHH:mm:ss"));
-  q.bindValue(":parentId", parentId);
-  q.bindValue(":rowToParent", rowToParent);
-  q.exec();
-
-  delete addFolderDialog;
+  auto access = DatabaseUi::tryAccess(this);
+  if (!access.owns_lock()) return;
+  QPointer<AddFolderDialog> dialog = new AddFolderDialog(this, curFolderId);
+  access.unlock();
+  const int result = dialog->exec();
+  if (!dialog) return;
+  delete dialog.data();
+  if (result != QDialog::Accepted) return;
   DatabaseBackup::subscriptionsChanged("add folder");
 
   QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));

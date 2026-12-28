@@ -16,6 +16,7 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
+#include "widgets/databaseui.h"
 #include "feeds/update/feedxml.h"
 #include "widgets/appicon.h"
 #include "feeddiscovery.h"
@@ -24,7 +25,6 @@
 #include "feedselectiontree.h"
 #include "common/logfile.h"
 #include "database/credentialstore.h"
-#include "database/database.h"
 #include "database/transaction.h"
 #include "network/credentialscope.h"
 #include "network/feedurl.h"
@@ -38,6 +38,7 @@
 #include "preferences/settings.h"
 
 #include <QDebug>
+#include <QTimer>
 #include <QDomDocument>
 #include <QRegularExpression>
 
@@ -336,15 +337,18 @@ void AddFeedWizard::addFeed()
     return;
   }
 
+  auto access = Database::tryAccess();
+  if (!access.owns_lock()) return failed(DatabaseUi::busyMessage());
   QSqlQuery q;
-  int duplicateFoundId = -1;
-  q.prepare("SELECT id FROM feeds WHERE xmlUrl = :xmlUrl");
-  q.bindValue(":xmlUrl", feedUrlString_);
-  q.exec();
-  if (q.first())
-    duplicateFoundId = q.value(0).toInt();
+  if (!q.prepare("SELECT id FROM feeds WHERE xmlUrl = ?")) return failed(q.lastError().text());
+  q.addBindValue(feedUrlString_);
+  if (!q.exec()) return failed(q.lastError().text());
+  const bool duplicate = q.next();
+  if (q.lastError().isValid()) return failed(q.lastError().text());
+  q.finish();
+  access.unlock();
 
-  if (0 <= duplicateFoundId) {
+  if (duplicate) {
     textWarning->setText(tr("Duplicate feed"));
     warningWidget_->setVisible(true);
   } else {
@@ -362,6 +366,11 @@ void AddFeedWizard::addFeed()
 
 bool AddFeedWizard::insertFeed()
 {
+  auto access = Database::tryAccess();
+  if (!access.owns_lock()) {
+    failed(DatabaseUi::busyMessage());
+    return false;
+  }
   QSqlQuery q;
   if (!q.prepare("INSERT INTO feeds(xmlUrl, created, rowToParent, authentication, disableUpdate) "
                  "SELECT ?, ?, (SELECT count(*) FROM feeds WHERE parentId=0), ?, 1 "
@@ -483,6 +492,13 @@ void AddFeedWizard::getUrlDone(int result, int id, QString, QString error, QByte
 void AddFeedWizard::slotUpdateFeed(int feedId, bool, int newCount, const QString &status)
 {
   if (feedId_ <= 0 || feedId != feedId_) return;
+  auto access = Database::tryAccess();
+  if (!access.owns_lock()) {
+    QTimer::singleShot(50, this, [this, feedId, newCount, status] {
+      slotUpdateFeed(feedId, false, newCount, status);
+    });
+    return;
+  }
   qDebug() << "ParseDone: " << LogFile::urlForLog(QUrl(feedUrlString_));
   if (configuring_) button(QWizard::CustomButton1)->setEnabled(true);
   if (status != QLatin1String("0")) {
@@ -506,6 +522,7 @@ void AddFeedWizard::slotUpdateFeed(int feedId, bool, int newCount, const QString
     nameFeedEdit_->selectAll();
     nameFeedEdit_->setFocus();
   }
+  access.unlock();
   if (!finishOn) {
     button(QWizard::CancelButton)->setEnabled(true);
     next();
@@ -521,7 +538,9 @@ void AddFeedWizard::finish()
   feedParentId_ = FeedSelectionTree::currentFolderId(foldersTree_);
   const bool auth = authentication_->isChecked();
   QString error;
-  if (!DbTransaction::run(db, "Finish subscription", [&](QSqlQuery &q) {
+  auto access = Database::tryAccess();
+  if (!access.owns_lock()) error = DatabaseUi::busyMessage();
+  if (!access.owns_lock() || !DbTransaction::run(db, "Finish subscription", [&](QSqlQuery &q) {
     if (!FeedCounters::renumberSiblings(db, 0, feedId_, nullptr, &error)) return false;
     if (!q.prepare("SELECT htmlUrl, (SELECT count(*) FROM feeds WHERE parentId=? AND id!=?) "
                    "FROM feeds WHERE id=? AND xmlUrl=? AND disableUpdate=1")) return false;
@@ -548,6 +567,7 @@ void AddFeedWizard::finish()
     q.addBindValue(feedId_);
     return q.exec() && q.numRowsAffected() == 1;
   }, &error)) {
+    if (access.owns_lock()) access.unlock();
     // The one-page Finish path disabled navigation during discovery.
     if (currentId() == 0) {
       button(QWizard::CancelButton)->setEnabled(true);
@@ -556,6 +576,7 @@ void AddFeedWizard::finish()
     QMessageBox::warning(this, tr("Error"), error);
     return;
   }
+  access.unlock();
   QWizard::done(QDialog::Accepted);
 }
 
@@ -563,7 +584,10 @@ void AddFeedWizard::finish()
 void AddFeedWizard::newFolder()
 {
   const int selectedFolderId = FeedSelectionTree::currentFolderId(foldersTree_);
+  auto access = DatabaseUi::tryAccess(this);
+  if (!access.owns_lock()) return;
   QPointer<AddFolderDialog> addFolderDialog = new AddFolderDialog(this, selectedFolderId);
+  access.unlock();
 
   const int result = addFolderDialog->exec();
   if (!addFolderDialog) return;
@@ -572,29 +596,9 @@ void AddFeedWizard::newFolder()
     return;
   }
 
-  int folderId = 0;
-  QString folderText = addFolderDialog->nameFeedEdit_->text();
+  const int folderId = addFolderDialog->folderId_;
+  const QString folderText = addFolderDialog->nameFeedEdit_->text();
   const int parentId = FeedSelectionTree::currentFolderId(addFolderDialog->foldersTree_);
-
-  // Calculate row number to insert folder
-  int rowToParent = 0;
-  QSqlQuery q;
-  q.exec(QString("SELECT count(id) FROM feeds WHERE parentId='%1'").arg(parentId));
-  if (q.first())
-    rowToParent = q.value(0).toInt();
-
-  // Add folder
-  q.prepare("INSERT INTO feeds(text, created, parentId, rowToParent) "
-            "VALUES (:text, :feedCreateTime, :parentId, :rowToParent)");
-  q.bindValue(":text", folderText);
-  q.bindValue(":feedCreateTime",
-              QLocale::c().toString(QDateTime::currentDateTimeUtc(), "yyyy-MM-ddTHH:mm:ss"));
-  q.bindValue(":parentId", parentId);
-  q.bindValue(":rowToParent", rowToParent);
-  q.exec();
-
-  folderId = q.lastInsertId().toInt();
-  q.finish();
 
   const QList<QTreeWidgetItem *> treeItems =
       foldersTree_->findItems(QString::number(parentId),

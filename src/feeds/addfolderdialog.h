@@ -31,6 +31,7 @@ class AddFolderDialog : public Dialog
 public:
   explicit AddFolderDialog(QWidget *parent, int curFolderId = 0);
 
+  int folderId_ = 0;
   LineEdit *nameFeedEdit_;
   QTreeWidget *foldersTree_;
 

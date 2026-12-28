@@ -16,12 +16,12 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
+#include "widgets/databaseui.h"
 #include "mainwindow.h"
 #include "widgets/appicon.h"
 
 #include "app/aboutdialog.h"
 #include "articles/cleanup/cleanupwizard.h"
-#include "database/database.h"
 #include "backup/databasebackup.h"
 #include "downloads/downloadmanager.h"
 #include "articles/filters/filterrulesdialog.h"
@@ -724,7 +724,10 @@ void MainWindow::slotPlaySound(const QString &path)
 // ----------------------------------------------------------------------------
 void MainWindow::showNewsFiltersDlg(bool newFilter)
 {
+  auto access = DatabaseUi::tryAccess(this);
+  if (!access.owns_lock()) return;
   QPointer<NewsFiltersDialog> newsFiltersDialog = new NewsFiltersDialog(this);
+  access.unlock();
   if (newFilter) {
     newsFiltersDialog->filtersTree_->setCurrentItem(
           newsFiltersDialog->filtersTree_->topLevelItem(
@@ -743,9 +746,12 @@ void MainWindow::showFilterRulesDlg()
 
   int feedId = feedsView_->selectId_;
 
+  auto access = DatabaseUi::tryAccess(this);
+  if (!access.owns_lock()) return;
   QPointer<FilterRulesDialog> filterRulesDialog = new FilterRulesDialog(
         this, -1, feedId);
 
+  access.unlock();
   QModelIndex index = feedsModel_->indexById(feedId);
   QString text = feedsModel_->dataField(index, "text").toString();
   filterRulesDialog->filterName_->setText(QString("'%1'").arg(text));

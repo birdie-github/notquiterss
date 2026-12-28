@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "widgets/databaseui.h"
 #include "mainwindow.h"
 #include "widgets/appicon.h"
 #include "database/transaction.h"
@@ -58,7 +59,11 @@ void MainWindow::applyBulkFeedSettings(FeedPropertiesDialog *dialog)
     bulkFeedSettingsConfirmed_ = true;
   }
 
-  if (!FeedBulkSettings::apply(db_, ids, changes, error)) {
+  auto access = DatabaseUi::tryAccess(dialog);
+  if (!access.owns_lock()) return;
+  const bool saved = FeedBulkSettings::apply(db_, ids, changes, error);
+  access.unlock();
+  if (!saved) {
     QMessageBox::warning(dialog, tr("Could not apply feed settings"), error);
     return;
   }
@@ -80,20 +85,18 @@ void MainWindow::applyBulkFeedSettings(FeedPropertiesDialog *dialog)
   dialog->bulkApplySucceeded(ids.size());
 }
 
-void MainWindow::saveFolderProperties(FeedPropertiesDialog *dialog, int folderId)
+QString MainWindow::saveFolderProperties(FeedPropertiesDialog *dialog, int folderId)
 {
   const auto properties = dialog->getFeedProperties();
   const auto columns = dialog->columnSettings();
   const bool changeDisabled = dialog->folderDisableChanged();
-  if (changeDisabled && !db_.transaction()) {
-    QMessageBox::warning(this, tr("Could not save folder properties"), db_.lastError().text());
-    return;
-  }
+  if (changeDisabled && !db_.transaction())
+    return db_.lastError().text().isEmpty() ? tr("Could not start a transaction.") : db_.lastError().text();
   QSqlQuery q(db_);
   auto fail = [&](QString error) {
     q.finish();
     if (changeDisabled && !db_.rollback()) error += "\n" + db_.lastError().text();
-    QMessageBox::warning(this, tr("Could not save folder properties"), error);
+    return error.isEmpty() ? tr("The database operation failed.") : error;
   };
   const int preloadMode = properties.display.useGlobalPreload ? -1 : properties.display.preloadPages;
   q.prepare("UPDATE feeds SET text = ?, displayEmbeddedImages = ?, preloadImages = ?, layoutDirection = ?, "
@@ -107,8 +110,7 @@ void MainWindow::saveFolderProperties(FeedPropertiesDialog *dialog, int folderId
   q.addBindValue(columns.sortOrder);
   q.addBindValue(folderId);
   if (!q.exec() || q.numRowsAffected() != 1) {
-    fail(q.lastError().isValid() ? q.lastError().text() : tr("The folder no longer exists."));
-    return;
+    return fail(q.lastError().isValid() ? q.lastError().text() : tr("The folder no longer exists."));
   }
   q.finish();
 
@@ -119,23 +121,21 @@ void MainWindow::saveFolderProperties(FeedPropertiesDialog *dialog, int folderId
         "SELECT id FROM feeds WHERE parentId = ? "
         "UNION SELECT f.id FROM feeds f JOIN subtree s ON f.parentId = s.id) ";
     if (!q.prepare(subtree + "SELECT id FROM feeds WHERE id IN (SELECT id FROM subtree) AND xmlUrl != ''")) {
-      fail(q.lastError().text());
-      return;
+      return fail(q.lastError().text());
     }
     q.addBindValue(folderId);
-    if (!q.exec()) { fail(q.lastError().text()); return; }
+    if (!q.exec()) return fail(q.lastError().text());
     while (q.next()) affectedFeeds.append(q.value(0).toInt());
-    if (q.lastError().isValid()) { fail(q.lastError().text()); return; }
+    if (q.lastError().isValid()) return fail(q.lastError().text());
     q.finish();
     if (!q.prepare(subtree + "UPDATE feeds SET disableUpdate = ? WHERE id IN (SELECT id FROM subtree) AND xmlUrl != ''")) {
-      fail(q.lastError().text());
-      return;
+      return fail(q.lastError().text());
     }
     q.addBindValue(folderId);
     q.addBindValue(properties.general.disableUpdate ? 1 : 0);
-    if (!q.exec()) { fail(q.lastError().text()); return; }
+    if (!q.exec()) return fail(q.lastError().text());
     q.finish();
-    if (!db_.commit()) { fail(db_.lastError().text()); return; }
+    if (!db_.commit()) return fail(db_.lastError().text());
   }
 
   // Update the cached model only after all database writes succeed. Schedules
@@ -174,6 +174,7 @@ void MainWindow::saveFolderProperties(FeedPropertiesDialog *dialog, int folderId
   DatabaseBackup::subscriptionsChanged("save folder properties");
   if (changeDisabled)
     emit signalRefreshInfoTray();
+  return {};
 }
 
 void MainWindow::refreshFeedSettings(const QList<int> &ids, bool columns, bool images, bool direction)
@@ -247,7 +248,11 @@ void MainWindow::showBulkFeedSettings()
   properties.column.sortType = properties.columnDefault.sortType;
   dialog.setFeedProperties(properties);
   QString error;
-  if (!dialog.loadBulkTargets(db_, defaultIconFeeds_, error)) {
+  auto access = DatabaseUi::tryAccess(this);
+  if (!access.owns_lock()) return;
+  const bool loaded = dialog.loadBulkTargets(db_, defaultIconFeeds_, error);
+  access.unlock();
+  if (!loaded) {
     QMessageBox::warning(this, tr("Could not load feeds"), error);
     return;
   }
@@ -477,6 +482,8 @@ void MainWindow::showFeedPropertiesDlg()
   int feedId = feedsModel_->idByIndex(index);
   bool isFeed = (index.isValid() && feedsModel_->isFolder(index)) ? false : true;
 
+  auto access = DatabaseUi::tryAccess(this);
+  if (!access.owns_lock()) return;
   FeedPropertiesDialog *feedPropertiesDialog = new FeedPropertiesDialog(isFeed, this);
 
   FEED_PROPERTIES properties{};
@@ -631,6 +638,7 @@ void MainWindow::showFeedPropertiesDlg()
     }
   }
 
+  access.unlock();
   feedPropertiesDialog->setFeedProperties(properties);
   if (!isFeed) {
     const auto counts = feedsModel_->folderDisabledCounts(feedId);
@@ -685,15 +693,25 @@ void MainWindow::showFeedPropertiesDlg()
     statusTimer->start(1000);
   }
 
-  int result = feedPropertiesDialog->exec();
-  if (result == QDialog::Rejected) {
-    delete feedPropertiesDialog;
-    return;
+  // Reopen the same editor on contention so its unsaved values survive.
+  while (true) {
+    if (feedPropertiesDialog->exec() != QDialog::Accepted || mainApp->isClosing()) {
+      delete feedPropertiesDialog;
+      return;
+    }
+    access = DatabaseUi::tryAccess(this);
+    if (access.owns_lock()) break;
+    if (mainApp->isClosing()) {
+      delete feedPropertiesDialog;
+      return;
+    }
   }
 
   if (!isFeed) {
-    saveFolderProperties(feedPropertiesDialog, feedId);
+    const QString error = saveFolderProperties(feedPropertiesDialog, feedId);
+    access.unlock();
     delete feedPropertiesDialog;
+    if (!error.isEmpty()) QMessageBox::warning(this, tr("Could not save folder properties"), error);
     return;
   }
 
@@ -711,7 +729,7 @@ void MainWindow::showFeedPropertiesDlg()
   const int updateMode = properties.general.useGlobalUpdate ? -1 :
                          (properties.general.updateEnable ? 1 : 0);
   QString error;
-  if (!DbTransaction::run(db_, "Save feed properties", [&](QSqlQuery &q) {
+  const bool saved = DbTransaction::run(db_, "Save feed properties", [&](QSqlQuery &q) {
     if (!q.prepare("UPDATE feeds SET text = ?, xmlUrl = ?, displayOnStartup = ?, "
               "displayEmbeddedImages = ?, preloadImages = ?, displayNews = ?, layoutDirection = ?, "
               "label = ?, duplicateNewsMode = ?, addSingleNewsAnyDateOn = ?, avoidedOldSingleNewsDateOn = ?, avoidedOldSingleNewsDate = ?,"
@@ -771,7 +789,9 @@ void MainWindow::showFeedPropertiesDlg()
       }
     }
     return true;
-  }, &error)) {
+  }, &error);
+  access.unlock();
+  if (!saved) {
     QMessageBox::warning(this, tr("Could not save feed properties"), error);
     return;
   }

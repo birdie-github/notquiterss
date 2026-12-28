@@ -16,6 +16,7 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
+#include "widgets/databaseui.h"
 #include "common/tooltip.h"
 #include "newsfiltersdialog.h"
 
@@ -124,6 +125,8 @@ NewsFiltersDialog::NewsFiltersDialog(QWidget *parent)
       filtersTree_, moveUpButton, moveDownButton, nullptr,
       {editButton, deleteButton, runFilterButton},
       [this](QTreeWidgetItem *moved, QTreeWidgetItem *other) {
+        auto access = DatabaseUi::tryAccess(this);
+        if (!access.owns_lock()) return false;
         QSqlDatabase db = QSqlDatabase::database();
         QString error;
         if (!DbTransaction::run(db, "Reorder article filters", [&](QSqlQuery &q) {
@@ -135,6 +138,7 @@ NewsFiltersDialog::NewsFiltersDialog(QWidget *parent)
           }
           return true;
         }, &error)) {
+          access.unlock();
           QMessageBox::warning(this, tr("News Filters"),
                                tr("Could not reorder the filters.\n%1").arg(error));
           return false;
@@ -151,9 +155,12 @@ NewsFiltersDialog::NewsFiltersDialog(QWidget *parent)
 
 void NewsFiltersDialog::newFilter()
 {
+  auto access = DatabaseUi::tryAccess(this);
+  if (!access.owns_lock()) return;
   QPointer<FilterRulesDialog> filterRulesDialog = new FilterRulesDialog(
         parentWidget(), -1);
 
+  access.unlock();
   int result = filterRulesDialog->exec();
   // The parent may have been destroyed by tray Exit during the modal loop.
   if (!filterRulesDialog) return;
@@ -165,33 +172,7 @@ void NewsFiltersDialog::newFilter()
   int filterId = filterRulesDialog->filterId_;
   delete filterRulesDialog.data();
 
-  QSqlQuery q;
-  QString qStr = QString("SELECT name, feeds, enable, num FROM filters WHERE id=='%1'").
-      arg(filterId);
-  if (!q.exec(qStr) || !q.next()) {
-    QMessageBox::warning(this, tr("News Filters"),
-                         tr("The filter was saved but could not be reloaded.\n%1").arg(q.lastError().text()));
-    return;
-  }
-  {
-    const QString strNameFeeds = feedScopeText(q.value(1).toString());
-
-    QStringList treeItem;
-    treeItem << QString::number(filterId)
-             << q.value(0).toString()
-             << strNameFeeds
-             << q.value(3).toString();
-    QTreeWidgetItem *treeWidgetItem = new QTreeWidgetItem(treeItem);
-    if (q.value(2).toInt() == 1)
-      treeWidgetItem->setCheckState(1, Qt::Checked);
-    else
-      treeWidgetItem->setCheckState(1, Qt::Unchecked);
-    treeWidgetItem->setToolTip(2, ToolTip::wrap(strNameFeeds));
-    filtersTree_->addTopLevelItem(treeWidgetItem);
-  }
-
-  filtersTree_->setCurrentItem(
-        filtersTree_->topLevelItem(filtersTree_->topLevelItemCount()-1));
+  reloadFilter(filterId, true);
 }
 
 void NewsFiltersDialog::editFilter()
@@ -200,9 +181,12 @@ void NewsFiltersDialog::editFilter()
   if (!selected.isValid()) return;
   const int filterId = selected.sibling(selected.row(), 0).data().toInt();
 
+  auto access = DatabaseUi::tryAccess(this);
+  if (!access.owns_lock()) return;
   QPointer<FilterRulesDialog> filterRulesDialog = new FilterRulesDialog(
         parentWidget(), filterId);
 
+  access.unlock();
   int result = filterRulesDialog->exec();
   // The parent may have been destroyed by tray Exit during the modal loop.
   if (!filterRulesDialog) return;
@@ -213,24 +197,42 @@ void NewsFiltersDialog::editFilter()
 
   delete filterRulesDialog.data();
 
-  QSqlQuery q;
-  QString qStr = QString("SELECT name, feeds FROM filters WHERE id=='%1'").
-      arg(filterId);
-  if (!q.exec(qStr) || !q.next()) {
-    QMessageBox::warning(this, tr("News Filters"),
-                         tr("The filter was saved but could not be reloaded.\n%1").arg(q.lastError().text()));
+  reloadFilter(filterId, false);
+}
+
+void NewsFiltersDialog::reloadFilter(int filterId, bool added)
+{
+  auto access = Database::tryAccess();
+  if (!access.owns_lock()) {
+    QTimer::singleShot(50, this, [this, filterId, added] { reloadFilter(filterId, added); });
     return;
   }
+  QSqlQuery q;
+  if (!q.exec(QStringLiteral("SELECT name, feeds, enable, num FROM filters WHERE id=%1").arg(filterId)) ||
+      !q.next()) {
+    access.unlock();
+    if (q.lastError().isValid() || added)
+      QMessageBox::warning(this, tr("News Filters"),
+                           tr("The filter was saved but could not be reloaded.\n%1").arg(q.lastError().text()));
+    return;
+  }
+  const QString scope = feedScopeText(q.value(1).toString());
+  const QString id = QString::number(filterId);
+  const auto matches = filtersTree_->findItems(id, Qt::MatchExactly, 0);
+  if (matches.isEmpty() && !added) return;
+  auto *item = matches.isEmpty() ? new QTreeWidgetItem() : matches.first();
   {
-    const QString strNameFeeds = feedScopeText(q.value(1).toString());
-
     const QSignalBlocker blocker(filtersTree_);
-    if (!selected.isValid()) return;
-    auto *item = filtersTree_->topLevelItem(selected.row());
-    if (!item || item->text(0).toInt() != filterId) return;
+    item->setText(0, id);
     item->setText(1, q.value(0).toString());
-    item->setText(2, strNameFeeds);
-    item->setToolTip(2, ToolTip::wrap(strNameFeeds));
+    item->setText(2, scope);
+    item->setText(3, q.value(3).toString());
+    item->setCheckState(1, q.value(2).toBool() ? Qt::Checked : Qt::Unchecked);
+    item->setToolTip(2, ToolTip::wrap(scope));
+  }
+  if (matches.isEmpty()) {
+    filtersTree_->addTopLevelItem(item);
+    filtersTree_->setCurrentItem(item);
   }
 }
 
@@ -254,6 +256,8 @@ void NewsFiltersDialog::deleteFilter()
 
   if (!selected.isValid()) return;
 
+  auto access = DatabaseUi::tryAccess(this);
+  if (!access.owns_lock()) return;
   QSqlDatabase db = QSqlDatabase::database();
   QString error;
   if (!DbTransaction::run(db, "Delete article filter", [&](QSqlQuery &q) {
@@ -262,6 +266,7 @@ void NewsFiltersDialog::deleteFilter()
         && q.exec(QStringLiteral("DELETE FROM filters WHERE id=%1").arg(filterId))
         && q.numRowsAffected() == 1;
   }, &error)) {
+    access.unlock();
     QMessageBox::warning(this, tr("Delete Filter"),
                          tr("Could not delete the filter.\n%1").arg(error));
     return;
@@ -275,6 +280,8 @@ void NewsFiltersDialog::applyFilter()
   auto *item = filtersTree_->currentItem();
   if (!item) return;
   const int filterId = item->text(0).toInt();
+  auto access = DatabaseUi::tryAccess(this);
+  if (!access.owns_lock()) return;
   QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
   QSqlQuery q;
   QString qStr = QString("SELECT feeds FROM filters WHERE id='%1'").
@@ -287,6 +294,7 @@ void NewsFiltersDialog::applyFilter()
     // Folder IDs in older selections are harmless and are not execution targets.
     if (!q.prepare("SELECT id FROM feeds WHERE xmlUrl!='' "
                    "AND (?='*' OR instr(?, ',' || id || ',')>0)")) {
+      access.unlock();
       QApplication::restoreOverrideCursor();
       QMessageBox::warning(this, tr("Could not load feeds"), q.lastError().text());
       return;
@@ -294,6 +302,7 @@ void NewsFiltersDialog::applyFilter()
     q.addBindValue(scope);
     q.addBindValue(scope);
     if (!q.exec()) {
+      access.unlock();
       QApplication::restoreOverrideCursor();
       QMessageBox::warning(this, tr("Could not load feeds"), q.lastError().text());
       return;
@@ -301,6 +310,7 @@ void NewsFiltersDialog::applyFilter()
     QList<int> feedIds;
     while (q.next()) feedIds.append(q.value(0).toInt());
     if (q.lastError().isValid()) {
+      access.unlock();
       QApplication::restoreOverrideCursor();
       QMessageBox::warning(this, tr("Could not load feeds"), q.lastError().text());
       return;
@@ -322,11 +332,12 @@ void NewsFiltersDialog::slotItemChanged(QTreeWidgetItem *item, int column)
     QSqlQuery q;
     QString qStr = QString("UPDATE filters SET enable='%1' WHERE id=='%2'").
         arg(enable).arg(item->text(0).toInt());
-    if (q.exec(qStr) && q.numRowsAffected() == 1) return;
+    auto access = Database::tryAccess();
+    if (access.owns_lock() && q.exec(qStr) && q.numRowsAffected() == 1) return;
 
     const QSignalBlocker blocker(filtersTree_);
     item->setCheckState(1, enable ? Qt::Unchecked : Qt::Checked);
-    const QString error = q.lastError().text();
+    const QString error = access.owns_lock() ? q.lastError().text() : DatabaseUi::busyMessage();
     QTimer::singleShot(0, this, [this, error] {
       QMessageBox::warning(this, tr("News Filters"),
                            tr("Could not change the filter state.\n%1").arg(error));

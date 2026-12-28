@@ -40,6 +40,7 @@ private slots:
   void applyFilter();
 
 private:
+  void reloadFilter(int filterId, bool added);
   QString feedScopeText(const QString &scope) const;
 
 };

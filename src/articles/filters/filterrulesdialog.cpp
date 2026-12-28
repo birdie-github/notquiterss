@@ -16,6 +16,7 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
+#include "widgets/databaseui.h"
 #include "filterrulesdialog.h"
 #include "widgets/appicon.h"
 #include "database/transaction.h"
@@ -122,6 +123,26 @@ FilterRulesDialog::FilterRulesDialog(QWidget *parent, int filterId, int feedId)
   actionsScrollArea_ = new QScrollArea(this);
   actionsScrollArea_->setWidgetResizable(true);
   actionsScrollArea_->setFocusPolicy(Qt::NoFocus);
+
+  // Snapshot labels with the rule so adding an action needs no further SQL.
+  QSqlQuery q;
+  if (!q.exec("SELECT id, name, image FROM labels ORDER BY num"))
+    loadFailed(q.lastError().text());
+  while (q.next()) {
+    int idLabel = q.value(0).toInt();
+    QString nameLabel = q.value(1).toString();
+    if (idLabel >= 1 && idLabel <= 6 && (MainWindow::nameLabels().at(idLabel-1) == nameLabel)) {
+      nameLabel = MainWindow::trNameLabels().at(idLabel-1);
+    }
+    QByteArray byteArray = q.value(2).toByteArray();
+    QPixmap imageLabel;
+    if (!byteArray.isNull())
+      imageLabel.loadFromData(byteArray);
+
+    labels_.append(Label{QIcon(imageLabel), nameLabel, idLabel});
+  }
+
+  if (q.lastError().isValid()) loadFailed(q.lastError().text());
 
   actionsLayout_ = new QVBoxLayout();
   actionsLayout_->setContentsMargins(1, 1, 1, 1);
@@ -351,6 +372,8 @@ void FilterRulesDialog::acceptDialog()
   // '*' is an explicit dynamic scope; an empty selection still means no feeds.
   if (allFeeds_->isChecked()) strIdFeeds = "*";
 
+  auto access = DatabaseUi::tryAccess(this);
+  if (!access.owns_lock()) return;
   QSqlDatabase db = QSqlDatabase::database();
   int targetFilterId = filterId_;
   QString errorText;
@@ -447,11 +470,13 @@ void FilterRulesDialog::acceptDialog()
     q.finish();
     return true;
   }, &errorText)) {
+    access.unlock();
     QMessageBox::warning(
         this, tr("Save Filter"),
         tr("Could not save the article filter:\n%1").arg(errorText));
     return;
   }
+  access.unlock();
   filterId_ = targetFilterId;
   accept();
 }
@@ -502,24 +527,8 @@ ItemAction *FilterRulesDialog::addAction()
 {
   ItemAction *itemAction = new ItemAction(this);
 
-  QSqlQuery q;
-  if (!q.exec("SELECT id, name, image FROM labels ORDER BY num"))
-    loadFailed(q.lastError().text());
-  while (q.next()) {
-    int idLabel = q.value(0).toInt();
-    QString nameLabel = q.value(1).toString();
-    if (idLabel >= 1 && idLabel <= 6 && (MainWindow::nameLabels().at(idLabel-1) == nameLabel)) {
-      nameLabel = MainWindow::trNameLabels().at(idLabel-1);
-    }
-    QByteArray byteArray = q.value(2).toByteArray();
-    QPixmap imageLabel;
-    if (!byteArray.isNull())
-      imageLabel.loadFromData(byteArray);
-
-    itemAction->comboBox2_->addItem(QIcon(imageLabel), nameLabel, idLabel);
-  }
-
-  if (q.lastError().isValid()) loadFailed(q.lastError().text());
+  for (const auto &label : std::as_const(labels_))
+    itemAction->comboBox2_->addItem(label.icon, label.name, label.id);
 
   actionsLayout_->insertWidget(actionsLayout_->count() - 2, itemAction);
   connect(itemAction, &ItemAction::signalPlaySound,

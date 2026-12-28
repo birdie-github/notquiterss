@@ -22,6 +22,7 @@
 #include "widgets/dialog.h"
 #include "itemcondition.h"
 #include "itemaction.h"
+#include <QIcon>
 
 class FilterRulesDialog : public Dialog
 {
@@ -46,6 +47,8 @@ private slots:
   void selectMatch(int index);
 
 private:
+  struct Label { QIcon icon; QString name; int id; };
+  QList<Label> labels_;
   void setData();
   void loadFailed(const QString &detail);
   bool loadFailed_ = false;
