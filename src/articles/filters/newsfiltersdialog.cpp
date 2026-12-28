@@ -74,7 +74,7 @@ NewsFiltersDialog::NewsFiltersDialog(QWidget *parent)
       treeWidgetItem->setCheckState(1, Qt::Checked);
     else
       treeWidgetItem->setCheckState(1, Qt::Unchecked);
-    treeWidgetItem->setToolTip(2, ToolTip::wrap(strNameFeeds));
+    treeWidgetItem->setToolTip(2, ToolTip::wrapAsHtml(strNameFeeds));
     filtersTree_->addTopLevelItem(treeWidgetItem);
   }
   QString listError;
@@ -250,7 +250,7 @@ void NewsFiltersDialog::reloadFilter(int filterId, bool added)
     item->setText(2, scope);
     item->setText(3, q.value(3).toString());
     item->setCheckState(1, q.value(2).toBool() ? Qt::Checked : Qt::Unchecked);
-    item->setToolTip(2, ToolTip::wrap(scope));
+    item->setToolTip(2, ToolTip::wrapAsHtml(scope));
   }
   if (matches.isEmpty()) {
     filtersTree_->addTopLevelItem(item);

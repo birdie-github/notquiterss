@@ -100,11 +100,11 @@ QVariant NewsModel::data(const QModelIndex &index, int role) const
     if (columns_.feedId == index.column()) {
       int feedId = cell(columns_.feedId).toInt();
       QModelIndex feedIndex = mainWindow->feedsModel_->indexById(feedId);
-      return ToolTip::wrap(mainWindow->feedsModel_->dataField(feedIndex, "text").toString());
+      return ToolTip::wrapAsHtml(mainWindow->feedsModel_->dataField(feedIndex, "text").toString());
     } else if (columns_.title == index.column()) {
       QString title = QSqlTableModel::data(index, Qt::EditRole).toString();
       if ((view_->header()->sectionSize(index.column()) - 14) < view_->header()->fontMetrics().horizontalAdvance(title))
-        return ToolTip::wrap(title);
+        return ToolTip::wrapAsHtml(title);
     }
     return QString("");
   } else if (role == Qt::DisplayRole) {

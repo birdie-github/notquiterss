@@ -37,6 +37,7 @@ private slots:
   }
   void wrappedTooltip()
   {
+    QVERIFY(ToolTip::wrapAsHtml(QString()).isEmpty());
     const QString token(80, QLatin1Char('x'));
     QCOMPARE(ToolTip::wrap(token + " tail"), token + "\ntail");
     QCOMPARE(ToolTip::wrapAsHtml(token + " a&b\n\n  <tag>"),

@@ -18,6 +18,7 @@
 * ============================================================ */
 #include "feeds/update/feeddate.h"
 #include "widgets/appicon.h"
+#include "common/tooltip.h"
 #include "database/transaction.h"
 #include "database/database.h"
 #include "common/common.h"
@@ -2163,7 +2164,8 @@ void NewsTabWidget::setTextTab(const QString &text)
         text, Qt::ElideRight, newsTitleLabel_->width() - 16 - 3 - padding
         - margins.left() - margins.right());
   newsTextTitle_->setText(textTab);
-  newsTitleLabel_->setToolTip(text);
+  tabTitle_ = text;
+  newsTitleLabel_->setToolTip(ToolTip::wrapAsHtml(text));
 
   emit signalSetTextTab(text, this);
 }

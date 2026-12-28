@@ -58,6 +58,7 @@ inline QString wrap(const QString &text)
 
 inline QString wrapAsHtml(const QString &text)
 {
+  if (text.isEmpty()) return {};
   return QStringLiteral("<qt>") +
       wrap(text).toHtmlEscaped().replace(QLatin1Char('\n'), QStringLiteral("<br>")) +
       QStringLiteral("</qt>");

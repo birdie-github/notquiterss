@@ -18,6 +18,7 @@
 * ============================================================ */
 #include "notificationswidget.h"
 #include "widgets/appicon.h"
+#include "common/tooltip.h"
 #include <QPointer>
 #include <QScreen>
 
@@ -305,7 +306,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
         else
           newsItem->setColorText(textColor, linkColor);
         newsItem->iconLabel_->setPixmap(icon);
-        newsItem->iconLabel_->setToolTip(titleFeed);
+        newsItem->iconLabel_->setToolTip(ToolTip::wrapAsHtml(titleFeed));
         newsItem->readButton_->setVisible(showButtonMarkReadNotify);
         newsItem->iconLabel_->setVisible(showIconFeedNotify);
         newsItem->openExternalBrowserButton_->setVisible(showButtonExBrowserNotify);

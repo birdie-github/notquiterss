@@ -23,6 +23,7 @@ FeedItem::FeedItem(int width, QWidget * parent)
 {
   iconLabel_ = new QLabel(this);
   titleLabel_ = new QLabel(this);
+  titleLabel_->setTextFormat(Qt::PlainText);
   titleLabel_->setFixedWidth(width + 21*1);
 
   QWidget *mainWidget = new QWidget(this);

@@ -18,6 +18,7 @@
 * ============================================================ */
 #include "notificationsnewsitem.h"
 #include "widgets/appicon.h"
+#include "common/tooltip.h"
 
 NewsItem::NewsItem(int idFeed, int idNews, int width, QWidget * parent)
   : QWidget(parent)
@@ -31,6 +32,7 @@ NewsItem::NewsItem(int idFeed, int idNews, int width, QWidget * parent)
   iconLabel_->setFixedWidth(19);
 
   textLabel_ = new QLabel(this);
+  textLabel_->setTextFormat(Qt::PlainText);
   textLabel_->setFixedWidth(width);
   textLabel_->setStyleSheet("QLabel:hover {color: #1155CC;}");
 
@@ -75,7 +77,7 @@ void NewsItem::setText(const QString &text)
   QString titleStr = textLabel_->fontMetrics().elidedText(
         text, Qt::ElideRight, textLabel_->sizeHint().width());
   textLabel_->setText(titleStr);
-  textLabel_->setToolTip(text);
+  textLabel_->setToolTip(ToolTip::wrapAsHtml(text));
 }
 
 void NewsItem::setFontText(const QFont & font)

@@ -95,6 +95,7 @@ public:
   void applyPendingArticleSearch();
   int findUnreadNews(bool next, int start, int stop) const;
 
+  const QString &tabTitle() const { return tabTitle_; }
   void setTextTab(const QString &text);
   void updateActionStates();
   void appendSearchFilter(QString &filterStr);
@@ -220,6 +221,7 @@ private:
   QTimer *articleSearchTimer_;
   int filteredOutNewsId_ = -1;
 
+  QString tabTitle_;
   QString linkNewsString_;
 
   QWidget *newsPanelWidget_;

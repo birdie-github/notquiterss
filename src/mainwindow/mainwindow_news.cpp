@@ -482,7 +482,7 @@ void MainWindow::slotTabCurrentChanged(int index)
     statusBarController_->setCountsVisible(widget->type_ != NewsTabWidget::TabTypeDel, true);
   }
 
-  setTextTitle(widget->newsTitleLabel_->toolTip(), widget);
+  setTextTitle(widget->tabTitle(), widget);
   currentNewsTab->updateActionStates();
 }
 

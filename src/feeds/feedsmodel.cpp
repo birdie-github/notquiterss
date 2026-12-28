@@ -281,13 +281,14 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
     return userData->warning;
   } else if (role == Qt::ToolTipRole) {
     if (indexColumnOf("text") == index.column()) {
-      QString title = index.data(Qt::EditRole).toString();
+      const QString title = index.data(Qt::EditRole).toString();
       if (isFolder(index)) {
-        title = ToolTip::wrap(title);
         const auto counts = folderDisabledCounts(idByIndex(index));
+        const QString total = QString::number(counts.first);
         if (counts.first > 0 && counts.first == counts.second)
-          return tr("%1\nAll %2 feeds in this folder are disabled.").arg(title).arg(counts.first);
-        return tr("%1\n%2 of %3 feeds disabled.").arg(title).arg(counts.second).arg(counts.first);
+          return ToolTip::wrapAsHtml(tr("%1\nAll %2 feeds in this folder are disabled.").arg(title, total));
+        return ToolTip::wrapAsHtml(tr("%1\n%2 of %3 feeds disabled.")
+                                   .arg(title, QString::number(counts.second), total));
       }
       const QString failure = FeedHealth::tooltip(title,
           indexSibling(index, "status").data(Qt::EditRole).toString(),
@@ -308,7 +309,7 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
       QFontMetrics fontMetrics(font);
 
       if (width < fontMetrics.horizontalAdvance(title))
-        return ToolTip::wrap(title);
+        return ToolTip::wrapAsHtml(title);
     }
     return QString("");
   }
