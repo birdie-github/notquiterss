@@ -69,6 +69,7 @@ class FeedPropertiesDialog;
 class StatusBarController;
 class TrayIconController;
 class SoundPlayer;
+class DownloadManager;
 
 class MainWindow : public QMainWindow
 {
@@ -760,6 +761,7 @@ private:
   bool openArticleOnFeedSelection_;
 
   SoundPlayer *soundPlayer_;
+  DownloadManager *const downloadManager_;
 
   bool soundNewNews_;
   QString soundNotifyPath_;

@@ -65,16 +65,27 @@ DownloadManager::DownloadManager(QWidget *parent)
   setLayout(mainLayout);
 
   connect(listClaerAct_, &QAction::triggered, this, &DownloadManager::clearList);
-  connect(this, &DownloadManager::signalItemCreated, this, &DownloadManager::itemCreated);
   connect(&updateInfoTimer_, &QTimer::timeout, this, &DownloadManager::updateInfo);
   updateInfoTimer_.setInterval(2000);
 
   hide();
 }
 
-DownloadManager::~DownloadManager()
+void DownloadManager::shutdown()
 {
-
+  updateInfoTimer_.stop();
+  // Replies waiting for headers or a destination are direct children.
+  // Disconnect first because abort() can emit finished() synchronously.
+  const auto pending = findChildren<QNetworkReply *>(QString(), Qt::FindDirectChildrenOnly);
+  for (auto *reply : pending) {
+    disconnect(reply, nullptr, this, nullptr);
+    if (!reply->isFinished()) reply->abort();
+    reply->deleteLater();
+  }
+  for (int i = 0; i < listWidget_->count(); ++i) {
+    auto *item = qobject_cast<DownloadItem *>(listWidget_->itemWidget(listWidget_->item(i)));
+    if (item) item->stop();
+  }
 }
 
 void DownloadManager::download(const QNetworkRequest &request)
@@ -92,7 +103,7 @@ void DownloadManager::requestDownload(QNetworkRequest request, const QUrl &origi
   request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
   QNetworkReply *reply = mainApp->networkManager()->get(request);
   reply->setReadBufferSize(256 * 1024);
-  reply->setProperty("downloadReply", true);
+  reply->setParent(this); // DownloadItem takes ownership when saving starts.
   // Wait for response headers. Leave the network callback before opening a
   // modal dialog and handle replies that finish without sending metadata.
   const auto ready = [this, reply, original, redirects]() {
@@ -181,11 +192,7 @@ QDir DownloadManager::saveDirectory(const QString &lastUsed)
 
 void DownloadManager::chooseDestination(QNetworkReply *reply, const QUrl &original, int redirects)
 {
-  if (mainApp->isClosing()) {
-    reply->abort();
-    reply->deleteLater();
-    return;
-  }
+  if (mainApp->isClosing()) return; // shutdown() already took care of pending replies.
   const auto fail = [this, reply](const QString &message) {
     reply->abort();
     reply->deleteLater();
@@ -224,8 +231,8 @@ void DownloadManager::chooseDestination(QNetworkReply *reply, const QUrl &origin
   const QPointer<QNetworkReply> replyGuard(reply);
   const QString fileName = QFileDialog::getSaveFileName(mainApp->mainWindow(), tr("Save As..."),
                                                         suggested, filter);
-  if (!replyGuard) return;
-  if (!managerGuard || mainApp->isClosing() || fileName.isEmpty()) {
+  if (!replyGuard || mainApp->isClosing()) return;
+  if (!managerGuard || fileName.isEmpty()) {
     reply->abort();
     reply->deleteLater();
     return;
@@ -247,49 +254,39 @@ void DownloadManager::chooseDestination(QNetworkReply *reply, const QUrl &origin
 
   reply->setReadBufferSize(0);
   QListWidgetItem *item = new QListWidgetItem(listWidget_);
-  DownloadItem *downItem = new DownloadItem(item, reply, fileName, false, original);
-  emit signalItemCreated(item, downItem);
-}
-
-void DownloadManager::itemCreated(QListWidgetItem* item, DownloadItem* downItem)
-{
-  connect(downItem, &DownloadItem::deleteItem, this, &DownloadManager::deleteItem);
-  connect(downItem, &DownloadItem::downloadFinished, this, &DownloadManager::updateInfo);
-
+  auto *downItem = new DownloadItem(reply, fileName, false, original);
   listWidget_->setItemWidget(item, downItem);
   item->setSizeHint(downItem->sizeHint());
+  const QPersistentModelIndex index = listWidget_->model()->index(listWidget_->row(item), 0);
+  connect(downItem, &DownloadItem::removeRequested, this, [this, index, downItem] {
+    if (index.isValid() && !downItem->isDownloading())
+      delete listWidget_->takeItem(index.row());
+  });
+  connect(downItem, &DownloadItem::downloadFinished, this, [this, index, downItem] {
+    if (mainApp->isClosing() || !index.isValid()) return;
+    listWidget_->item(index.row())->setSizeHint(downItem->sizeHint());
+    updateInfo();
+  });
+
   downItem->show();
-
-  emit signalShowDownloads(false);
   downItem->startDownloading();
+  emit signalShowDownloads(false);
   updateInfo();
-}
-
-void DownloadManager::deleteItem(DownloadItem* item)
-{
-  if (item && !item->isDownloading()) {
-    delete item;
-  }
 }
 
 void DownloadManager::clearList()
 {
-  QList<DownloadItem*> items;
-  for (int i = 0; i < listWidget_->count(); i++) {
-    DownloadItem* downItem = qobject_cast<DownloadItem*>(listWidget_->itemWidget(listWidget_->item(i)));
-    if (!downItem) {
-      continue;
-    }
-    if (downItem->isDownloading()) {
-      continue;
-    }
-    items.append(downItem);
+  // Removing a row releases its widget through the view. Only the detached
+  // list item belongs to us, and active transfers keep their rows.
+  for (int i = listWidget_->count() - 1; i >= 0; --i) {
+    auto *item = qobject_cast<DownloadItem *>(listWidget_->itemWidget(listWidget_->item(i)));
+    if (item && !item->isDownloading()) delete listWidget_->takeItem(i);
   }
-  qDeleteAll(items);
 }
 
 void DownloadManager::updateInfo()
 {
+  if (mainApp->isClosing()) return;
   QVector<QTime> remTimes;
   for (int i = 0; i < listWidget_->count(); i++) {
     DownloadItem* downItem = qobject_cast<DownloadItem*>(listWidget_->itemWidget(listWidget_->item(i)));

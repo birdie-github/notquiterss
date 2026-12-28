@@ -39,12 +39,10 @@
 #include "network/networkpolicy.h"
 #include "platform/filemanager.h"
 
-DownloadItem::DownloadItem(QListWidgetItem *item,
-                           QNetworkReply *reply,
+DownloadItem::DownloadItem(QNetworkReply *reply,
                            const QString &fileName,
                            bool openAfterDownload, const QUrl &original)
   : QWidget()
-  , item_(item)
   , reply_(reply)
   , fileName_(fileName)
   , outputFile_(new QSaveFile(fileName))
@@ -106,7 +104,6 @@ DownloadItem::DownloadItem(QListWidgetItem *item,
 DownloadItem::~DownloadItem()
 {
   discardReply();
-  delete item_;
 }
 
 void DownloadItem::discardReply()
@@ -220,7 +217,6 @@ void DownloadItem::finished()
   downloadInfo_->setText(QString("%1 - %2 - %3").arg(fileSizeToString(received_), downloadUrl_.host(),
                                                    QTime::currentTime().toString()));
   progressFrame_->hide();
-  item_->setSizeHint(sizeHint());
   if (openAfterFinish_) openFile();
   emit downloadFinished(true);
 }
@@ -309,7 +305,6 @@ void DownloadItem::stop()
   outputFile_.reset();
   downloadInfo_->setText(tr("Cancelled - %1").arg(host));
   progressFrame_->hide();
-  item_->setSizeHint(sizeHint());
 
   emit downloadFinished(false);
 }
@@ -330,7 +325,7 @@ void DownloadItem::customContextMenuRequested(const QPoint &pos)
   menu.addAction(tr("Copy Download Link"), this, &DownloadItem::copyDownloadLink);
   menu.addSeparator();
   menu.addAction(tr("Cancel Download"), this, [this] { stop(); })->setEnabled(downloading_);
-  menu.addAction(tr("Remove"), this, &DownloadItem::clear)->setEnabled(!downloading_);
+  menu.addAction(tr("Remove"), this, &DownloadItem::removeRequested)->setEnabled(!downloading_);
 
   if (downloading_ || downloadInfo_->text().startsWith(tr("Cancelled")) || downloadInfo_->text().startsWith(tr("Error"))) {
     menu.actions().at(0)->setEnabled(false);
@@ -343,11 +338,6 @@ void DownloadItem::copyDownloadLink()
   QApplication::clipboard()->setText(downloadUrl_.toString());
 }
 
-void DownloadItem::clear()
-{
-  emit deleteItem(this);
-}
-
 void DownloadItem::openFile()
 {
   if (downloading_ || downloadStopped_) {
@@ -358,7 +348,7 @@ void DownloadItem::openFile()
     qInfo() << "Opening" << info.absoluteFilePath() << "using system file handler";
     QDesktopServices::openUrl(QUrl::fromLocalFile(info.absoluteFilePath()));
   } else {
-    QMessageBox::warning(item_->listWidget()->parentWidget(),
+    QMessageBox::warning(this,
                          tr("Not found"),
                          tr("The file was not found:\n%1").arg(info.absoluteFilePath()));
   }

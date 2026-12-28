@@ -164,7 +164,7 @@ NewsTabWidget::NewsTabWidget(QWidget *parent, TabType type, int feedId, int feed
   layout->setContentsMargins(0, 0, 0, 0);
   layout->setSpacing(0);
   if (type_ == TabTypeDownloads)
-    layout->addWidget(mainApp->downloadManager());
+    layout->addWidget(mainWindow_->downloadManager_);
   else
     layout->addWidget(newsTabWidgetSplitter_);
   setLayout(layout);
@@ -204,14 +204,6 @@ NewsTabWidget::NewsTabWidget(QWidget *parent, TabType type, int feedId, int feed
             this, [this](const QModelIndex &, int, int) { updateActionStates(); });
     connect(articleView_, &ArticleView::articleContentChanged,
             this, &NewsTabWidget::updateActionStates);
-  }
-}
-
-NewsTabWidget::~NewsTabWidget()
-{
-  if (type_ == TabTypeDownloads) {
-    mainApp->downloadManager()->hide();
-    mainApp->downloadManager()->setParent(mainWindow_);
   }
 }
 
@@ -1981,8 +1973,8 @@ void NewsTabWidget::showArticleContextMenu(const QPoint &p)
       });
     }
     if (!email) {
-      menu.addAction(tr("Save Link As..."), [link]() {
-        mainApp->downloadManager()->download(QNetworkRequest(link));
+      menu.addAction(tr("Save Link As..."), this, [this, link]() {
+        mainWindow_->downloadManager_->download(QNetworkRequest(link));
       });
     }
     menu.addSeparator();

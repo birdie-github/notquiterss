@@ -43,17 +43,16 @@
 #include <QElapsedTimer>
 #include <QNetworkReply>
 
-class QListWidgetItem;
-
 class DownloadItem : public QWidget
 {
   Q_OBJECT
 public:
-  explicit DownloadItem(QListWidgetItem *item, QNetworkReply *reply,
+  explicit DownloadItem(QNetworkReply *reply,
                         const QString &fileName, bool openAfterDownload, const QUrl &original);
   ~DownloadItem();
 
   void startDownloading();
+  void stop();
   const QString &fileName() const { return fileName_; }
   bool isDownloading() { return downloading_; }
   QTime remainingTime() { return remTime_; }
@@ -61,7 +60,7 @@ public:
   static QString currentSpeedToString(double speed);
 
 signals:
-  void deleteItem(DownloadItem*);
+  void removeRequested();
   void downloadFinished(bool success);
 
 protected:
@@ -71,13 +70,11 @@ private slots:
   void finished();
   void updateInfo();
   void downloadProgress(qint64 received, qint64 total);
-  void stop();
   void openFile();
   void openFolder();
   void readyRead();
   void error();
   void customContextMenuRequested(const QPoint &pos);
-  void clear();
 
   void copyDownloadLink();
 
@@ -86,7 +83,6 @@ private:
   void discardReply();
   void fail(const QString &message);
 
-  QListWidgetItem *item_;
   QNetworkReply *reply_;
   QString fileName_;
   QElapsedTimer downloadTimer_;

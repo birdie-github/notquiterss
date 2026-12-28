@@ -349,6 +349,12 @@ void MainWindow::slotCloseTab(int index)
 
     setFeedRead(widget->type_, widget->feedId_, FeedReadClosingTab, widget);
 
+    // Detach before removing the tab. Its deferred destruction must not
+    // take the manager back from a newly opened Downloads tab.
+    if (widget->type_ == NewsTabWidget::TabTypeDownloads) {
+      downloadManager_->hide();
+      downloadManager_->setParent(this);
+    }
     stackedWidget_->removeWidget(widget);
     tabBar_->removeTab(index);
     widget->disconnectObjects();
@@ -440,7 +446,7 @@ void MainWindow::slotTabCurrentChanged(int index)
     statusBarController_->setCountsVisible(widget->feedId_, widget->feedId_);
   } else if (widget->type_ == NewsTabWidget::TabTypeDownloads) {
     statusBarController_->setCountsVisible(false, false);
-    mainApp->downloadManager()->show();
+    downloadManager_->show();
     currentNewsTab = widget;
     currentNewsTab->retranslateStrings();
   } else {

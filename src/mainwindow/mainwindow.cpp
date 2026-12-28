@@ -167,6 +167,7 @@ MainWindow::MainWindow(QWidget *parent)
   , newsFilterAction_(nullptr)
   , newsView_(nullptr)
   , soundPlayer_(new SoundPlayer(this))
+  , downloadManager_(new DownloadManager(this))
   , updateAppDialog_(nullptr)
   , feedIdOld_(-2)
   , isStartImportFeed_(false)
@@ -255,9 +256,9 @@ MainWindow::MainWindow(QWidget *parent)
 
   QTimer::singleShot(5000, this, &MainWindow::slotUpdateAppCheck);
 
-  connect(mainApp->downloadManager(), &DownloadManager::signalShowDownloads,
+  connect(downloadManager_, &DownloadManager::signalShowDownloads,
           this, &MainWindow::showDownloadManager);
-  connect(mainApp->downloadManager(), &DownloadManager::signalUpdateInfo,
+  connect(downloadManager_, &DownloadManager::signalUpdateInfo,
           this, &MainWindow::updateInfoDownloads);
 
   connect(&timerTrayOpenNotify, &QTimer::timeout, this, &MainWindow::slotTrayOpenNotifyTimer);
@@ -310,6 +311,7 @@ void MainWindow::quitApp()
 {
   if (mainApp->isClosing()) return;
   mainApp->beginShutdown();
+  downloadManager_->shutdown();
   returnFocusAfterLinkTimer_.stop();
   if (updateFeedsTimer_) updateFeedsTimer_->stop();
   updateNewsTimer_.stop();
@@ -913,6 +915,7 @@ void MainWindow::setTextTitle(const QString &text, NewsTabWidget *widget)
 // ----------------------------------------------------------------------------
 void MainWindow::showDownloadManager(bool activate)
 {
+  if (mainApp->isClosing()) return;
   int indexTab = -1;
   NewsTabWidget *widget;
   for (int i = 0; i < stackedWidget_->count(); i++) {
@@ -936,7 +939,7 @@ void MainWindow::showDownloadManager(bool activate)
     currentNewsTab = widget;
     currentNewsTab->setTextTab(tr("Downloads"));
     statusBarController_->setCountsVisible(false, false);
-    mainApp->downloadManager()->show();
+    downloadManager_->show();
     emit signalSetCurrentTab(indexTab);
   } else {
     widget->setTextTab(tr("Downloads"));

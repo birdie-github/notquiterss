@@ -22,31 +22,24 @@
 #include <QtWidgets>
 #include <QNetworkAccessManager>
 
-class DownloadItem;
-
 class DownloadManager : public QWidget
 {
   Q_OBJECT
 
 public:
-  explicit DownloadManager(QWidget *parent = 0);
-  ~DownloadManager();
+  explicit DownloadManager(QWidget *parent);
+  void shutdown();
 
   static QDir saveDirectory(const QString &lastUsed);
   void download(const QNetworkRequest &request);
   void retranslateStrings();
 
-public slots:
-
 signals:
-  void signalItemCreated(QListWidgetItem* item, DownloadItem* downItem);
   void signalShowDownloads(bool activate);
   void signalUpdateInfo(const QString &text);
 
 private slots:
-  void itemCreated(QListWidgetItem* item, DownloadItem* downItem);
   void clearList();
-  void deleteItem(DownloadItem* item);
   void updateInfo();
 
 private:

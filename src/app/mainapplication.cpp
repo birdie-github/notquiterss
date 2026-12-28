@@ -126,7 +126,6 @@ MainApplication::MainApplication(int &argc, char **argv)
   , mainWindow_(0)
   , networkManager_(0)
   , cookieJar_(0)
-  , downloadManager_(0)
 {
   setApplicationName(ProjectMetadata::name());
   setApplicationDisplayName(ProjectMetadata::displayName());
@@ -919,14 +918,6 @@ void MainApplication::runUserFilter(int feedId, int filterId)
 void MainApplication::sqlQueryExec(const QString &query)
 {
   emit signalSqlQueryExec(query);
-}
-
-DownloadManager *MainApplication::downloadManager()
-{
-  if (!downloadManager_) {
-    downloadManager_ = new DownloadManager();
-  }
-  return downloadManager_;
 }
 
 void MainApplication::proxyLoadSettings()

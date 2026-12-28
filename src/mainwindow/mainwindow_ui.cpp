@@ -1220,7 +1220,7 @@ void MainWindow::retranslateStrings()
     currentNewsTab->retranslateStrings();
   }
   findFeeds_->retranslateStrings();
-  mainApp->downloadManager()->retranslateStrings();
+  downloadManager_->retranslateStrings();
 
   if ((mainApp->language() == "ar") || (mainApp->language() == "fa")) {
     QApplication::setLayoutDirection(Qt::RightToLeft);

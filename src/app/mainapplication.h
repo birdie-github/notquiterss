@@ -30,7 +30,6 @@
 #include <QNetworkProxy>
 
 #include "network/cookiejar.h"
-#include "downloads/downloadmanager.h"
 #include "mainwindow/mainwindow.h"
 
 class NetworkManager;
@@ -73,7 +72,6 @@ public:
   CookieJar *cookieJar();
   UpdateFeeds *updateFeeds();
   void runUserFilter(int feedId, int filterId);
-  DownloadManager *downloadManager();
   bool openExternalUrl(const QUrl &url);
 #ifdef NQRSS_ENABLE_DONATE_BUTTON
   void openDonationPage(QWidget *parent);
@@ -143,7 +141,6 @@ private:
   NetworkManager *networkManager_;
   CookieJar *cookieJar_;
   UpdateFeeds *updateFeeds_;
-  DownloadManager *downloadManager_;
   QWidget *closingWidget_;
 
   QNetworkProxy networkProxy_;
