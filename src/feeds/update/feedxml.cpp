@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "feedxml.h"
 
+#include <QCoreApplication>
 #include <QDebug>
 #include <QRegularExpression>
 #include <QTextCodec>
@@ -9,9 +10,36 @@
 #include <QXmlStreamWriter>
 
 namespace {
-template<typename Input>
-bool parseComplete(QDomDocument &doc, const Input &input, QString &error, int &line, int &column)
+constexpr int MaxDepth = 128;
+constexpr int MaxElements = 250000;
+
+bool parseComplete(QDomDocument &doc, const QString &input, QString &error, int &line, int &column,
+                   bool &limitExceeded)
 {
+  // Check before allocating even a partial DOM. Its destruction can recurse.
+  QXmlStreamReader reader(input);
+  reader.setNamespaceProcessing(false);
+  int depth = 0, elements = 0;
+  while (!reader.atEnd()) {
+    reader.readNext();
+    if (reader.isStartElement()) {
+      if (++depth > MaxDepth || ++elements > MaxElements) {
+        limitExceeded = true;
+        reader.raiseError(depth > MaxDepth
+            ? QCoreApplication::translate("FeedXml", "XML nesting exceeds %1 levels.").arg(MaxDepth)
+            : QCoreApplication::translate("FeedXml", "XML contains more than %1 elements.").arg(MaxElements));
+      }
+    } else if (reader.isEndElement()) {
+      --depth;
+    }
+  }
+  if (reader.hasError()) {
+    error = reader.errorString();
+    line = int(reader.lineNumber());
+    column = int(reader.columnNumber());
+    return false;
+  }
+
 #if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
   const auto result = doc.setContent(input, QDomDocument::ParseOption::Default);
   if (!result) {
@@ -28,9 +56,11 @@ bool parseComplete(QDomDocument &doc, const Input &input, QString &error, int &l
   return true;
 }
 
-bool parseFeed(QDomDocument &doc, const QString &input, QString &error, int &line, int &column)
+bool parseFeed(QDomDocument &doc, const QString &input, QString &error, int &line, int &column,
+               bool &limitExceeded)
 {
-  if (parseComplete(doc, input, error, line, column)) return true;
+  if (parseComplete(doc, input, error, line, column, limitExceeded)) return true;
+  if (limitExceeded) return false;
 
   QXmlStreamReader reader(input);
   // Match the existing DOM mode, including qualified RSS extension names.
@@ -58,19 +88,10 @@ bool parseFeed(QDomDocument &doc, const QString &input, QString &error, int &lin
     }
     if (reader.isEndElement() && --depth == 0) {
       if (writer.hasError()) return false;
-      QDomDocument recovered;
-      QString recoveryError;
-      int recoveryLine = 0;
-      int recoveryColumn = 0;
-      if (!parseComplete(recovered, prefix, recoveryError, recoveryLine, recoveryColumn))
-        return false;
-      doc = recovered;
-      error.clear();
-      line = column = 0;
-      return true;
+      return parseComplete(doc, prefix, error, line, column, limitExceeded);
     }
   }
-  // Preserve the original DOM error if there was no complete, valid feed root.
+  // Preserve the original XML error if there was no complete, valid feed root.
   return false;
 }
 }
@@ -151,14 +172,23 @@ bool FeedXml::parse(QDomDocument &doc, const QByteArray &input, QString &error, 
 
 bool FeedXml::parse(QDomDocument &doc, const QString &input, QString &error, int &line, int &column)
 {
-  if (parseFeed(doc, input, error, line, column)) return true;
+  bool limitExceeded = false;
+  if (parseFeed(doc, input, error, line, column, limitExceeded)) return true;
+  if (limitExceeded) return false;
 
   // Preserve the original diagnostic if neither limited repair succeeds.
   auto retry = [&](const QString &candidate) {
     QDomDocument recovered;
     QString detail;
     int row = 0, col = 0;
-    if (!parseFeed(recovered, candidate, detail, row, col)) return false;
+    if (!parseFeed(recovered, candidate, detail, row, col, limitExceeded)) {
+      if (limitExceeded) {
+        error = detail;
+        line = row;
+        column = col;
+      }
+      return false;
+    }
     doc = recovered;
     error.clear();
     line = column = 0;
@@ -168,7 +198,7 @@ bool FeedXml::parse(QDomDocument &doc, const QString &input, QString &error, int
   // decoded characters only, never the bytes of a multibyte encoding.
   const QString escaped = repair(input.trimmed(), false);
   if (escaped != input && retry(escaped)) return true;
-  if (!escaped.contains(QLatin1String("<br>"))) return false;
+  if (limitExceeded || !escaped.contains(QLatin1String("<br>"))) return false;
   const QString fixed = repair(escaped, true);
   return fixed != escaped && retry(fixed);
 }

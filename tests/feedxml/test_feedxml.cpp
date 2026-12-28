@@ -246,6 +246,29 @@ private slots:
     QVERIFY(doc.toString().contains("<?test & <br>?>"));
   }
 
+  void structuralLimits()
+  {
+    QDomDocument doc;
+    QString error;
+    int line = 0, column = 0;
+    const auto nested = [](int levels) {
+      return QStringLiteral("<x>").repeated(levels) + QStringLiteral("</x>").repeated(levels);
+    };
+    const QString boundary = "<feed>" + nested(127) + "</feed>";
+    QVERIFY2(FeedXml::parse(doc, boundary, error, line, column), qPrintable(error));
+    QVERIFY2(FeedXml::parse(doc, boundary + "junk", error, line, column), qPrintable(error));
+    const QString deep = nested(128) + "</feed>";
+    for (const QString &input : QStringList{"<feed>" + deep, "<feed>" + deep + "junk",
+                                           "<feed>R&D " + deep, "<feed><br>" + deep}) {
+      QVERIFY(!FeedXml::parse(doc, input, error, line, column));
+      QVERIFY2(error.contains("128"), qPrintable(error));
+      QVERIFY(line > 0);
+    }
+    const QString wide = "<rss>" + QStringLiteral("<x/>").repeated(250000) + "</rss>";
+    QVERIFY(!FeedXml::parse(doc, wide, error, line, column));
+    QVERIFY2(error.contains("250000"), qPrintable(error));
+  }
+
   void malformedRootIsNotRecovered_data()
   {
     QTest::addColumn<QByteArray>("input");
