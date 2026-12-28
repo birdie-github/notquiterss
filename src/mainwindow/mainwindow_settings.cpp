@@ -48,7 +48,7 @@ void saveResourceOverride(Settings &settings, const QString &key, const QString 
   if (QDir::cleanPath(mainApp->absolutePath(path)) == QDir::cleanPath(defaultPath))
     settings.remove(key);
   else
-    settings.setValue(key, path);
+    settings.setValue(key, mainApp->portablePath(path));
 }
 
 QSize virtualDesktopSize()

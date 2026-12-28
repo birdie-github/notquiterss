@@ -47,10 +47,10 @@
 #include <QThread>
 #include <QDrag>
 #include <QScopedValueRollback>
-#ifdef Q_OS_LINUX
-#include <QCryptographicHash>
 #include <QDir>
 #include <QFileInfo>
+#ifdef Q_OS_LINUX
+#include <QCryptographicHash>
 #endif
 #ifndef QT_NO_SESSIONMANAGER
 #include <QSessionManager>
@@ -697,6 +697,17 @@ QString MainApplication::absolutePath(const QString &path) const
 {
   if (path.isEmpty() || !isPortable() || QDir::isAbsolutePath(path)) return path;
   return dataDir() % "/" % path;
+}
+
+QString MainApplication::portablePath(const QString &path) const
+{
+  if (path.isEmpty() || !isPortable() || QDir::isRelativePath(path)) return path;
+
+  // External files must keep pointing to their original location after a move.
+  const QString relative = QDir(dataDir()).relativeFilePath(QDir::cleanPath(path));
+  if (QDir::isAbsolutePath(relative) || relative == ".." || relative.startsWith("../"))
+    return path;
+  return relative;
 }
 
 QString MainApplication::dbFileName() const

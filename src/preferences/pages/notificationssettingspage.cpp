@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "notificationssettingspage.h"
 
+#include "app/mainapplication.h"
 #include "preferences/optionsdialog.h"
 #include "preferences/optionspagebuilder.h"
 #include "widgets/lineedit.h"
@@ -110,8 +111,8 @@ NotificationsSettingsPage::NotificationsSettingsPage(QWidget *parent,
 
 void NotificationsSettingsPage::selectionSoundNotifier()
 {
-  const QFileInfo file(editSoundNotifier_->text());
-  const QString path = file.isFile() ? editSoundNotifier_->text() : file.path();
+  const QFileInfo file(mainApp->absolutePath(editSoundNotifier_->text()));
+  const QString path = file.isFile() ? file.filePath() : file.path();
 
   const QString fileName = QFileDialog::getOpenFileName(
       this, OptionsDialog::tr("Open File..."), path,

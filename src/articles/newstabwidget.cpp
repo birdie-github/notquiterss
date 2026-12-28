@@ -444,7 +444,7 @@ void NewsTabWidget::refreshAppearance(bool reloadArticle)
   Settings settings;
   const QString styleSheetNews = settings.value(
         "Settings/styleSheetNews", mainApp->styleSheetNewsDefaultFile()).toString();
-  QFile file(styleSheetNews);
+  QFile file(mainApp->absolutePath(styleSheetNews));
   const QByteArray styleData = file.open(QFile::ReadOnly)
       ? file.readAll() : Common::readAllFileByteContents(":/style/newsStyle");
   cssString_ = QString::fromUtf8(styleData).

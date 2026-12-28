@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "itemaction.h"
+#include "app/mainapplication.h"
 #include "widgets/appicon.h"
 #include "widgets/dialog.h"
 
@@ -106,11 +107,8 @@ void ItemAction::currentIndexChanged(int index)
 
 void ItemAction::selectionSound()
 {
-  QString path;
-
-  QFileInfo file(soundPathEdit_->text());
-  if (file.isFile()) path = soundPathEdit_->text();
-  else path = file.path();
+  const QFileInfo file(mainApp->absolutePath(soundPathEdit_->text()));
+  const QString path = file.isFile() ? file.filePath() : file.path();
 
   QString fileName = QFileDialog::getOpenFileName(this,
                                                   tr("Open File..."),

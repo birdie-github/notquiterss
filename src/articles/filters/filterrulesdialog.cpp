@@ -447,7 +447,7 @@ void FilterRulesDialog::acceptDialog()
       if (action == 3)
         q.addBindValue(itemAction->comboBox2_->itemData(itemAction->comboBox2_->currentIndex()));
       else if (action == 4)
-        q.addBindValue(itemAction->soundPathEdit_->text());
+        q.addBindValue(mainApp->portablePath(itemAction->soundPathEdit_->text()));
       else if (action == 5)
         q.addBindValue(itemAction->colorButton_->toolTip());
       else

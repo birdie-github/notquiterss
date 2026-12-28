@@ -6,7 +6,6 @@
 #include "app/mainapplication.h"
 #include "preferences/optionsdialog.h"
 #include "preferences/optionspagebuilder.h"
-#include "projectmetadata.h"
 #include "widgets/lineedit.h"
 
 #include <QCalendarWidget>
@@ -15,6 +14,7 @@
 #include <QDate>
 #include <QElapsedTimer>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QGroupBox>
 #include <QHelpEvent>
 #include <QHBoxLayout>
@@ -386,7 +386,8 @@ int FeedsSettingsPage::getOpeningFeed() const
 
 void FeedsSettingsPage::selectionUserStyleNews()
 {
-  const QString path = mainApp->resourcesDir() + QLatin1Char('/') + ProjectMetadata::styles();
+  const QFileInfo file(mainApp->absolutePath(styleSheetNewsEdit_->text()));
+  const QString path = file.isFile() ? file.filePath() : QFileInfo(mainApp->styleSheetNewsDefaultFile()).path();
   const QString fileName = QFileDialog::getOpenFileName(
       this, OptionsDialog::tr("Select Style Sheet File"), path, QStringLiteral("*.css"));
   if (!fileName.isEmpty()) styleSheetNewsEdit_->setText(fileName);

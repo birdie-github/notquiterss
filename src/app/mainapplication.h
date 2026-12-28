@@ -58,6 +58,7 @@ public:
   QString resourcesDir() const;
   QString dataDir() const;
   QString absolutePath(const QString &path) const;
+  QString portablePath(const QString &path) const;
   QString dbFileName() const;
   QString soundNotifyDefaultFile() const;
   QString styleSheetNewsDefaultFile() const;
