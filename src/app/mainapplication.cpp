@@ -419,25 +419,27 @@ bool MainApplication::confirmPrerelease()
 
 bool MainApplication::connectDatabase()
 {
+  QString title;
+  QString message;
   QString replacementError;
   if (!PendingDatabase::install(dbFileName(), replacementError)) {
-    const QString message = tr("Cannot finish the pending database replacement. "
-                               "The application has not started.\n\n%1\n\n"
-                               "The pending file has been retained at:\n%2")
-                                .arg(replacementError, dbFileName() + ".bak");
+    title = tr("Database replacement failed");
+    message = tr("Cannot finish the pending database replacement. "
+                 "The application has not started.\n\n%1\n\n"
+                 "The pending file has been retained at:\n%2")
+                  .arg(replacementError, dbFileName() + ".bak");
     qCritical().noquote() << message;
-    QMessageBox dialog(QMessageBox::Critical, tr("Database replacement failed"),
-                       message, QMessageBox::Ok);
-    dialog.setTextFormat(Qt::PlainText);
-    dialog.exec();
-    return false;
+  } else {
+    dbFileExists_ = QFile::exists(dbFileName());
+    if (Database::initialization(message)) return true;
+    title = Database::tr("Error");
   }
 
-  if (QFile(dbFileName()).exists()) {
-    dbFileExists_ = true;
-  }
-
-  return Database::initialization();
+  if (showSplashScreen_) splashScreen_->hide();
+  QMessageBox dialog(QMessageBox::Critical, title, message, QMessageBox::Ok);
+  dialog.setTextFormat(Qt::PlainText);
+  dialog.exec();
+  return false;
 }
 
 bool MainApplication::finishModalOperations()

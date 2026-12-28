@@ -34,7 +34,7 @@ public:
   static AccessLock backgroundAccess();
 
   static int version();
-  static bool initialization();
+  static bool initialization(QString &error);
   static void shutdown();
   static bool createdNewDatabase();
   static bool memoryDatabaseUnchanged();
@@ -50,7 +50,7 @@ private:
   static bool createDatabase(QSqlDatabase &db, QString &error);
   static bool createTables(QSqlDatabase &db, QString &error);
   static bool maintainIndexes(QSqlDatabase &db, QString &error);
-  static bool prepareDatabase();
+  static bool prepareDatabase(QString &message);
   static bool upgradeDatabase(QSqlDatabase &db, QString &error);
   static bool createLabels(QSqlDatabase &db, QString &error);
   static bool createDefaultFeeds(QSqlDatabase &db, QString &error);

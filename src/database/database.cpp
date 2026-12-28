@@ -268,14 +268,13 @@ bool Database::createdNewDatabase()
   return createdNewDb;
 }
 
-bool Database::initialization()
+bool Database::initialization(QString &error)
 {
   if (mainApp->storeDBMemory()) {
     if (!sqlite3_vfs_find("memdb")) {
       qCritical() << "The linked SQLite library does not provide the memdb VFS.";
-      QMessageBox::critical(nullptr, tr("Error"),
-                            tr("This SQLite build cannot share an in-memory database. "
-                               "Install SQLite 3.36.0 or newer with memdb support."));
+      error = tr("This SQLite build cannot share an in-memory database. "
+                 "Install SQLite 3.36.0 or newer with memdb support.");
       return false;
     }
     // A leading slash shares this RAM store across private-cache connections.
@@ -291,25 +290,21 @@ bool Database::initialization()
     // snapshot after another connection commits fails immediately with SQLITE_BUSY.
     liveDatabaseOptions = "QSQLITE_IMMEDIATE_TRANSACTIONS";
   }
-  if (!prepareDatabase()) return false;
+  if (!prepareDatabase(error)) return false;
 
   SQLiteDriver *driver = new SQLiteDriver();
   QSqlDatabase db = QSqlDatabase::addDatabase(driver);
   db.setDatabaseName(liveDatabaseName);
   db.setConnectOptions(liveDatabaseOptions);
   if (db.open()) {
-    QString pragmaError;
-    if (!setPragma(db, &pragmaError)) {
-      QMessageBox::critical(nullptr, tr("Error"), pragmaError);
+    if (!setPragma(db, &error)) {
       db.close();
       return false;
     }
 
     if (mainApp->storeDBMemory()) {
-      QString error;
       if (!sqliteDBMemFile(db, error, false)) {
-        QMessageBox::critical(nullptr, tr("Error"),
-                              tr("Cannot load the database into memory.\n%1").arg(error));
+        error = tr("Cannot load the database into memory.\n%1").arg(error);
         db.close();
         return false;
       }
@@ -329,7 +324,7 @@ bool Database::initialization()
     return true;
   }
   qCritical() << "Cannot open live database:" << db.lastError();
-  QMessageBox::critical(nullptr, tr("Error"), db.lastError().text());
+  error = db.lastError().text();
   return false;
 }
 
@@ -401,7 +396,7 @@ void Database::shutdown()
   QSqlDatabase::removeDatabase(QSqlDatabase::defaultConnection);
 }
 
-bool Database::prepareDatabase()
+bool Database::prepareDatabase(QString &message)
 {
   createdNewDb = false;
   bool prepared = false;
@@ -468,10 +463,9 @@ bool Database::prepareDatabase()
   QSqlDatabase::removeDatabase("initialization");
   if (prepared) return true;
 
-  const QString message = error.isEmpty() ? tr("Cannot prepare the database.")
-                                          : tr("Cannot prepare the database.\n%1").arg(error);
+  message = error.isEmpty() ? tr("Cannot prepare the database.")
+                            : tr("Cannot prepare the database.\n%1").arg(error);
   qCritical().noquote() << message;
-  QMessageBox::critical(mainApp->mainWindow(), tr("Error"), message);
   return false;
 }
 
