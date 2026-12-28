@@ -20,7 +20,6 @@
 #include "database/transaction.h"
 #include "database/credentialstore.h"
 #include "network/credentialscope.h"
-#include "network/feedurl.h"
 #include <utility>
 #include "backup/databasebackup.h"
 #include "feeds/opml/opmlinput.h"
@@ -632,118 +631,10 @@ void UpdateObject::slotImportFeeds(const QString &xmlData, bool upgradeHttp)
   }
 
   auto databaseAccess = Database::backgroundAccess();
-  int outlineCount = 0;
-  int importedFolders = 0;
-  int skippedFeeds = 0;
-  QSqlQuery existing(db_);
-  QList<int> idsList;
-  QList<QString> urlsList;
-  QXmlStreamReader xml(xmlData);
-
-  QHash<QString, int> knownUrls;
-  if (!existing.exec("SELECT id, xmlUrl FROM feeds WHERE xmlUrl != ''")) {
-    reportFailure(tr("Could not check existing subscriptions."));
-    return;
-  }
-  while (existing.next()) knownUrls.insert(FeedUrl::identity(FeedUrl::normalize(existing.value(1).toString())), existing.value(0).toInt());
-  if (existing.lastError().isValid()) {
-    reportFailure(tr("Could not check existing subscriptions."));
-    return;
-  }
-  existing.finish();
-
+  OpmlInput::ImportResult result;
   QString error;
   if (!DbTransaction::run(db_, "Import OPML", [&](QSqlQuery &q) {
-    // Store hierarchy of "outline" tags. Next nested outline is pushed to stack.
-    // When it closes, pop it out from stack. Top of stack is the root outline.
-    QStack<int> parentIdsStack;
-    parentIdsStack.push(0);
-    while (!xml.atEnd()) {
-      xml.readNext();
-      if (xml.isStartElement()) {
-        // Search for "outline" only
-        if (xml.name() == QLatin1String("outline")) {
-          qDebug() << outlineCount << "+:" << xml.prefix().toString()
-                   << ":" << xml.name().toString();
-
-          QString textString(xml.attributes().value("text").toString());
-          QString titleString(xml.attributes().value("title").toString());
-          QString xmlUrlString(xml.attributes().value("xmlUrl").toString());
-          if (textString.isEmpty()) textString = titleString;
-
-          //Folder finded
-          if (xmlUrlString.isEmpty()) {
-            int rowToParent = 0;
-            if (!q.exec(QString("SELECT count(id) FROM feeds WHERE parentId='%1'").
-                        arg(parentIdsStack.top()))) return false;
-            if (!q.next()) return false;
-            rowToParent = q.value(0).toInt();
-
-            if (!q.prepare("INSERT INTO feeds(text, title, xmlUrl, created, f_Expanded, parentId, rowToParent) "
-                      "VALUES (:text, :title, :xmlUrl, :feedCreateTime, 0, :parentId, :rowToParent)")) return false;
-            q.bindValue(":text", textString);
-            q.bindValue(":title", textString);
-            q.bindValue(":xmlUrl", "");
-            q.bindValue(":feedCreateTime",
-                        QDateTime::currentDateTimeUtc().toString(Qt::ISODate));
-            q.bindValue(":parentId", parentIdsStack.top());
-            q.bindValue(":rowToParent", rowToParent);
-            if (!q.exec()) return false;
-            parentIdsStack.push(q.lastInsertId().toInt());
-            ++importedFolders;
-          }
-          // Feed finded
-          else {
-            QUrl url = FeedUrl::normalize(xmlUrlString);
-            if (upgradeHttp) url = FeedUrl::upgrade(url);
-            xmlUrlString = url.toString();
-            // Compare normalized identities, including HTTP/HTTPS equivalents,
-            // without modifying any existing subscription.
-            const QString identity = FeedUrl::identity(url);
-            const bool isFeedDuplicated = knownUrls.contains(identity);
-            if (isFeedDuplicated) {
-              ++skippedFeeds;
-              qDebug() << "duplicate feed:" << LogFile::urlForLog(QUrl(xmlUrlString)) << textString;
-            } else {
-              int rowToParent = 0;
-              if (!q.exec(QString("SELECT count(id) FROM feeds WHERE parentId='%1'").
-                          arg(parentIdsStack.top()))) return false;
-              if (!q.next()) return false;
-              rowToParent = q.value(0).toInt();
-
-              if (!q.prepare("INSERT INTO feeds(text, title, description, xmlUrl, htmlUrl, created, parentId, rowToParent) "
-                        "VALUES(?, ?, ?, ?, ?, ?, ?, ?)")) return false;
-              q.addBindValue(textString);
-              q.addBindValue(xml.attributes().value("title").toString());
-              q.addBindValue(xml.attributes().value("description").toString());
-              q.addBindValue(xmlUrlString);
-              q.addBindValue(xml.attributes().value("htmlUrl").toString());
-              q.addBindValue(QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs));
-              q.addBindValue(parentIdsStack.top());
-              q.addBindValue(rowToParent);
-              if (!q.exec()) return false;
-
-              knownUrls.insert(identity, q.lastInsertId().toInt());
-              idsList.append(q.lastInsertId().toInt());
-              urlsList.append(xmlUrlString);
-            }
-            parentIdsStack.push(knownUrls.value(identity));
-          }
-        }
-      } else if (xml.isEndElement()) {
-        if (xml.name() == QLatin1String("outline")) {
-          parentIdsStack.pop();
-          ++outlineCount;
-        }
-      }
-      qDebug() << parentIdsStack;
-    }
-    if (xml.error()) {
-      error = QString("Import error: Line = %1, Column = %2; Error = %3").
-          arg(xml.lineNumber()).arg(xml.columnNumber()).arg(xml.errorString());
-      return false;
-    }
-    return true;
+    return OpmlInput::insertOutlines(q, xmlData, upgradeHttp, result, error);
   }, &error)) {
     reportFailure(tr("Import failed: %1").arg(error));
     return;
@@ -751,7 +642,7 @@ void UpdateObject::slotImportFeeds(const QString &xmlData, bool upgradeHttp)
   DatabaseBackup::subscriptionsChanged("import OPML");
   emit signalMessageStatusBar(
       tr("Import complete: %1 feeds and %2 folders imported; %3 duplicate feeds skipped.")
-          .arg(idsList.count()).arg(importedFolders).arg(skippedFeeds), 5000);
+          .arg(result.feeds.size()).arg(result.folders).arg(result.duplicates), 5000);
 
   // This connection is blocking: the UI must be able to acquire access while
   // rebuilding its feed model. The import transaction and query are finished.
@@ -760,8 +651,8 @@ void UpdateObject::slotImportFeeds(const QString &xmlData, bool upgradeHttp)
   emit signalUpdateFeedsModel();
 
   bool updatesQueued = false;
-  for (int i = 0; i < idsList.count(); i++) {
-    if (addFeedInQueue(idsList.at(i), urlsList.at(i), QDateTime(), 0))
+  for (const auto &feed : std::as_const(result.feeds)) {
+    if (addFeedInQueue(feed.id, feed.url, QDateTime(), 0))
       updatesQueued = true;
   }
   emit importFinished(updatesQueued);

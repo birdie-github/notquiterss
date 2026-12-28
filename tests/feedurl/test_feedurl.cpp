@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <QtTest>
+#include <QSqlDatabase>
+#include <QSqlError>
+#include <QSqlQuery>
+#include <QScopeGuard>
 #include "network/feedurl.h"
 #include "network/networkpolicy.h"
 #include "feeds/opml/opmlinput.h"
@@ -130,6 +134,63 @@ private slots:
       utf16.append(char(ch.unicode() >> 8));
     }
     QCOMPARE(OpmlInput::prepare(utf16), valid);
+  }
+
+  void nestedOpmlFeeds()
+  {
+    const QString connection = QStringLiteral("opml-import-test");
+    const auto cleanup = qScopeGuard([&] { QSqlDatabase::removeDatabase(connection); });
+    auto db = QSqlDatabase::addDatabase("QSQLITE", connection);
+    db.setDatabaseName(":memory:");
+    QVERIFY2(db.open(), qPrintable(db.lastError().text()));
+    QSqlQuery q(db);
+    QVERIFY(q.exec("CREATE TABLE feeds(id INTEGER PRIMARY KEY, text, title, description, "
+                   "xmlUrl, htmlUrl, created, f_Expanded, parentId, rowToParent)"));
+    QVERIFY(q.exec("INSERT INTO feeds(text, xmlUrl, parentId, rowToParent) "
+                   "VALUES('Existing','https://example.org/old',0,0)"));
+
+    const QString data = QStringLiteral(
+        "<opml><body>"
+        "<outline text='A' xmlUrl='https://example.org/a'>"
+          "<outline text='B' xmlUrl='https://example.org/b'/>"
+          "<outline text='Folder'>"
+            "<outline xmlUrl='http://example.org/old'>"
+              "<outline title='C' xmlUrl='http://example.org/c'/>"
+            "</outline>"
+            "<outline xmlUrl='https://example.org/a'>"
+              "<outline text='D' xmlUrl='https://example.org/d'/>"
+            "</outline>"
+            "<outline text='E' xmlUrl='https://example.org/e'/>"
+          "</outline>"
+        "</outline>"
+        "<outline text='F' xmlUrl='https://example.org/f'/>"
+        "</body></opml>");
+    int httpCount = 0;
+    QString error;
+    QVERIFY2(OpmlInput::inspect(data, httpCount, error), qPrintable(error));
+    OpmlInput::ImportResult result;
+    QVERIFY(db.transaction());
+    QVERIFY2(OpmlInput::insertOutlines(q, data, true, result, error),
+             qPrintable(error + q.lastError().text()));
+    QVERIFY(db.commit());
+    QCOMPARE(result.folders, 1);
+    QCOMPARE(result.duplicates, 2);
+    QCOMPARE(result.feeds.size(), 6);
+    QCOMPARE(result.feeds.at(2).url, QString("https://example.org/c"));
+    QVERIFY(q.exec("SELECT id FROM feeds WHERE xmlUrl='https://example.org/c'"));
+    QVERIFY(q.next());
+    QCOMPARE(result.feeds.at(2).id, q.value(0).toInt());
+    q.finish();
+
+    // Include every row so a child hidden under any feed fails the comparison.
+    QVERIFY(q.exec("SELECT f.text, coalesce(p.text, 'root'), f.rowToParent FROM feeds f "
+                   "LEFT JOIN feeds p ON p.id=f.parentId ORDER BY f.parentId, f.rowToParent"));
+    QStringList rows;
+    while (q.next())
+      rows << QString("%1/%2:%3").arg(q.value(1).toString(), q.value(0).toString(),
+                                      q.value(2).toString());
+    QCOMPARE(rows, QStringList({"root/Existing:0", "root/A:1", "root/B:2", "root/Folder:3",
+                                "root/F:4", "Folder/C:0", "Folder/D:1", "Folder/E:2"}));
   }
 
   void opmlPreflight()
