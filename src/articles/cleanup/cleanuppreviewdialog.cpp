@@ -207,7 +207,7 @@ bool evaluate(QSqlDatabase db, const ShutdownCleanUpConfig &config,
       if (!isEligible(article)) continue;
 
       switch (NewsRetention::evaluateArticle(
-          config, true, countAllNews, countDelNews,
+          config, countAllNews, countDelNews,
           article.received, article.published, currentDateTime)) {
       case NewsRetention::Disposition::Remove:
         removedForFeed.append(article.id);

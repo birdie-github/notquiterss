@@ -83,7 +83,18 @@ inline QString eligibilitySql(const Policy &policy)
   return clauses.join(QLatin1String(" AND "));
 }
 
-inline Disposition evaluateArticle(const Policy &policy, bool isShutdown,
+// Only automatic retention filters future downloads, so the wizard must
+// leave the Deleted bin and duplicate records alone during the age scan.
+inline QString publicationCandidatesSql(const QString &eligible, bool isShutdown)
+{
+  QString where = isShutdown ? QStringLiteral("deleted<2") : QStringLiteral("deleted==0");
+  if (!eligible.isEmpty()) where += QStringLiteral(" AND ") + eligible;
+  if (isShutdown) where = QStringLiteral("deleted>=2 OR (") + where + QLatin1Char(')');
+  return QStringLiteral("SELECT id, published FROM news WHERE feedId=? AND (") +
+      where + QLatin1Char(')');
+}
+
+inline Disposition evaluateArticle(const Policy &policy,
                                    int countAllNews, int &countDelNews,
                                    const QString &received, const QString &published,
                                    const QDateTime &now)
@@ -93,12 +104,9 @@ inline Disposition evaluateArticle(const Policy &policy, bool isShutdown,
     return Disposition::Remove;
   }
 
-  const QDateTime dateTime = QDateTime::fromString(received, Qt::ISODate);
-  // Dated entries were handled above using publication age. Undated
-  // entries retain receipt-age cleanup and their duplicate identities.
-  const bool useReceiptAge = !isShutdown || !publicationDate(published).isValid();
-  if (policy.dayCleanUpOn && useReceiptAge &&
-      (dateTime.daysTo(now) > policy.maxDayCleanUp)) {
+  // Both modes have already handled dated articles before applying the count limit.
+  if (policy.dayCleanUpOn && !publicationDate(published).isValid() &&
+      QDateTime::fromString(received, Qt::ISODate).daysTo(now) > policy.maxDayCleanUp) {
     ++countDelNews;
     return Disposition::Remove;
   }

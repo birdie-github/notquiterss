@@ -135,6 +135,10 @@ QWizardPage *CleanUpWizard::createCleanUpOptionsPage()
       OptionsPageBuilder::bindEnabled(box, {spin});
     };
     addToggleSpin(0, dayCleanUpOn_, tr("Maximum article age to keep (days):"), maxDayCleanUp_);
+    const QString ageTip = tr("Age is measured from the publication date. If that date is missing or invalid, "
+                              "the date the article was received is used instead.");
+    dayCleanUpOn_->setToolTip(ageTip);
+    maxDayCleanUp_->setToolTip(ageTip);
     addToggleSpin(1, newsCleanUpOn_, tr("Maximum number of articles to keep:"), maxNewsCleanUp_);
     g.check(2, 0, readCleanUp_, tr("Delete read articles"));
     g.check(3, 0, neverUnreadCleanUp_, tr("Never delete unread articles"));

@@ -1183,9 +1183,7 @@ bool UpdateObject::cleanUpArticles(bool isShutdown, const QStringList &feedsIdLi
     return true;
   };
 
-  // Only the automatic maximum-age policy also filters incoming entries.
-  // The manual wizard must not purge identities using its independent limits.
-  const QDateTime retentionCutoff = isShutdown && cleanupOn && policy.dayCleanUpOn
+  const QDateTime retentionCutoff = cleanupOn && policy.dayCleanUpOn
       ? NewsRetention::cutoff(policy.maxDayCleanUp) : QDateTime();
 
   if (isShutdown) {
@@ -1210,10 +1208,7 @@ bool UpdateObject::cleanUpArticles(bool isShutdown, const QStringList &feedsIdLi
       int countAllNews = 0;
 
       if (retentionCutoff.isValid()) {
-        const QString eligible = eligibleClause.isEmpty()
-            ? QStringLiteral("deleted>=2 OR deleted<2")
-            : QStringLiteral("deleted>=2 OR (deleted<2 AND %1)").arg(eligibleClause);
-        if (!q.prepare("SELECT id, published FROM news WHERE feedId=? AND (" + eligible + ")"))
+        if (!q.prepare(NewsRetention::publicationCandidatesSql(eligibleClause, isShutdown)))
           return queryError(q);
         q.addBindValue(feedId);
         QList<int> expiredIds;
@@ -1224,7 +1219,7 @@ bool UpdateObject::cleanUpArticles(bool isShutdown, const QStringList &feedsIdLi
         }
         if (q.lastError().isValid()) return queryError(q);
         q.finish();
-        if (!removeArticles(expiredIds, feedId, true, false)) return false;
+        if (!removeArticles(expiredIds, feedId, isShutdown || fullCleanUp, false)) return false;
       }
 
       qStr = QString("SELECT count(*) FROM news WHERE feedId=='%1' AND deleted==0").arg(feedId);
@@ -1247,7 +1242,7 @@ bool UpdateObject::cleanUpArticles(bool isShutdown, const QStringList &feedsIdLi
       while (q.next()) {
         const int newsId = q.value(0).toInt();
         switch (NewsRetention::evaluateArticle(
-            policy, isShutdown, countAllNews, countDelNews,
+            policy, countAllNews, countDelNews,
             q.value(1).toString(), q.value(2).toString(), currentDateTime)) {
         case NewsRetention::Disposition::Remove:
           removeIds.append(newsId);
