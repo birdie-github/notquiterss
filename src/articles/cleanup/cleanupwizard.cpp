@@ -272,22 +272,10 @@ void CleanUpWizard::waitForRollback(const QString &error)
 
 void CleanUpWizard::finishCleanUp(int countDeleted, const QString &warning)
 {
-  int feedId = -1;
   MainWindow *mainWindow = mainApp->mainWindow();
-
-  if (mainWindow->currentNewsTab) {
-    for (QTreeWidgetItemIterator it(feedsTree_); *it; ++it) {
-      auto *item = *it;
-      if (item->parent() && item->checkState(0) != Qt::Unchecked &&
-          item->text(1).toInt() == mainWindow->currentNewsTab->feedId_) {
-        feedId = mainWindow->currentNewsTab->feedId_;
-        break;
-      }
-    }
-  }
-  if (feedId != -1)
-    mainWindow->slotUpdateNews(NewsTabWidget::RefreshAll);
-  mainWindow->slotUpdateStatus(feedId, false);
+  // Categories can contain articles from any of the selected feeds.
+  mainWindow->slotUpdateNews(NewsTabWidget::RefreshAll);
+  mainWindow->slotUpdateStatus(mainWindow->currentNewsTab ? mainWindow->currentNewsTab->feedId_ : -1, false);
 
   mainWindow->feedsModelReload();
   mainWindow->recountCategoryCounts();
