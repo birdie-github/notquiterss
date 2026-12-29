@@ -47,8 +47,8 @@ public:
   QString formatDate_;
   QString formatTime_;
   bool simplifiedDateTime_;
-  QString newNewsTextColor_;
-  QString unreadNewsTextColor_;
+  QVariant newNewsTextColor_;
+  QVariant unreadNewsTextColor_;
 
 protected:
   virtual QString selectStatement() const;

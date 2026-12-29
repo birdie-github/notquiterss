@@ -41,6 +41,7 @@
 #include <QToolTip>
 
 #include <QScreen>
+#include <QStyleHints>
 #include <QVersionNumber>
 #include <QDesktopServices>
 #include <QProcess>
@@ -210,11 +211,10 @@ MainApplication::MainApplication(int &argc, char **argv)
 
   stepTimer.restart();
 
-  // Keep the real platform style/palette as the source for System. Fixed themes
+  // Keep the real platform style as the source for System. Fixed themes
   // use Fusion so their palette is authoritative instead of being mixed with
   // platform-specific light/dark rendering.
   systemStyleName_ = style()->objectName();
-  systemPalette_ = palette();
   const qint64 platformNs = stepTimer.nsecsElapsed();
   setStyleApplication();
   const qint64 themeEndNs = stepTimer.nsecsElapsed();
@@ -232,6 +232,10 @@ MainApplication::MainApplication(int &argc, char **argv)
   const qint64 dbMs = stepTimer.restart();
 
   mainWindow_ = new MainWindow();
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+  connect(styleHints(), &QStyleHints::colorSchemeChanged,
+          this, &MainApplication::scheduleSystemThemeRefresh);
+#endif
   startupStyles_.clear();
   const qint64 mainWindowMs = stepTimer.restart();
   setProgressSplashScreen(60);
@@ -339,9 +343,11 @@ MainApplication *MainApplication::getInstance()
   return static_cast<MainApplication*>(QCoreApplication::instance());
 }
 
-#ifdef Q_OS_MACOS
 bool MainApplication::event(QEvent *event)
 {
+  if (event->type() == QEvent::ApplicationPaletteChange)
+    scheduleSystemThemeRefresh();
+#ifdef Q_OS_MACOS
   if (event->type() == QEvent::FileOpen) {
     const QUrl url = static_cast<QFileOpenEvent *>(event)->url();
     if (url.isValid() && url.scheme() == QLatin1String("feed")) {
@@ -352,9 +358,26 @@ bool MainApplication::event(QEvent *event)
       return true;
     }
   }
+#endif
   return QtSingleApplication::event(event);
 }
-#endif
+
+void MainApplication::scheduleSystemThemeRefresh()
+{
+  if (!mainWindow_ || isClosing() || !applicationStyle_.followsSystem() ||
+      systemThemeRefreshPending_) return;
+
+  // colorSchemeChanged precedes the new palette. Coalesce both notifications
+  // and keep the guard set while repolishing widgets and rebuilding the views.
+  systemThemeRefreshPending_ = true;
+  QTimer::singleShot(0, mainWindow_, [this] {
+    if (!isClosing() && applicationStyle_.followsSystem()) {
+      setStyleSheet(styleSheet());
+      emit systemThemeRefreshed();
+    }
+    systemThemeRefreshPending_ = false;
+  });
+}
 
 void MainApplication::receiveMessage(const QString &message)
 {
@@ -784,8 +807,8 @@ void MainApplication::applyApplicationStyle(const QString &id)
     qWarning() << "Application style unavailable; using System:" << wantedId;
 
   const bool wasSystem = applicationStyle_.followsSystem();
-  if (wasSystem) systemPalette_ = palette();
-
+  // The caller already refreshes the views after an explicit theme switch.
+  QScopedValueRollback<bool> blockRefresh(systemThemeRefreshPending_, true);
   applicationStyle_ = selected;
   const qint64 discoveryNs = timer.nsecsElapsed();
   // Remove the previous QSS before changing styles/palettes so stale selectors
@@ -795,13 +818,13 @@ void MainApplication::applyApplicationStyle(const QString &id)
 
   if (selected.followsSystem()) {
     if (!wasSystem) {
-      // Recreate the platform style after a fixed theme used Fusion. Keep the
-      // cached platform palette as the authoritative System palette.
+      // Restore the native style before resolving colors against the current
+      // platform theme, which may have changed while Fusion was active.
       if (QStyle *platformStyle = QStyleFactory::create(systemStyleName_))
         setStyle(platformStyle);
       else
         qWarning() << "Unable to restore platform style:" << systemStyleName_;
-      setPalette(systemPalette_);
+      setPalette(QPalette()); // No explicit roles, so future OS changes apply too.
     }
   } else {
     // Native styles can use OS theme state for subcontrols (checkbox borders,

@@ -190,10 +190,10 @@ QVariant NewsModel::data(const QModelIndex &index, int role) const
     }
 
     if (1 == cell(columns_.isNew).toInt())
-      return QColor(newNewsTextColor_);
+      return newNewsTextColor_;
 
     if (0 == cell(columns_.read).toInt())
-      return QColor(unreadNewsTextColor_);
+      return unreadNewsTextColor_;
 
     return QVariant();
   }

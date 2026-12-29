@@ -95,6 +95,7 @@ public slots:
   void quitApplication();
 
 signals:
+  void systemThemeRefreshed();
   void signalRunUserFilter(int feedId, int filterId);
   void signalSqlQueryExec(const QString &query);
 
@@ -103,9 +104,8 @@ private:
   void commitData(QSessionManager &manager);
   bool committingSession_ = false;
 #endif
-#ifdef Q_OS_MACOS
   bool event(QEvent *event) override;
-#endif
+  void scheduleSystemThemeRefresh();
   void dispatchCommands();
   QStringList pendingCommands_;
   QTimer commandTimer_;
@@ -133,7 +133,7 @@ private:
   ApplicationStyle applicationStyle_;
   QList<ApplicationStyle> startupStyles_;
   QString systemStyleName_;
-  QPalette systemPalette_;
+  bool systemThemeRefreshPending_ = false;
   bool showSplashScreen_ = false;
   bool updateFeedsStartUp_ = false;
 

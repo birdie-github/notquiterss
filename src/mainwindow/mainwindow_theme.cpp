@@ -316,14 +316,22 @@ void MainWindow::applyNewsViewStyle(NewsView *view, NewsModel *model) const
   model->formatDate_ = formatDate_;
   model->formatTime_ = formatTime_;
   model->simplifiedDateTime_ = simplifiedDateTime_;
-  model->newNewsTextColor_ = newNewsTextColor_;
-  model->unreadNewsTextColor_ = unreadNewsTextColor_;
   view->setFont(QFont(newsListFontFamily_, newsListFontSize_));
   view->setAlternatingRowColors(alternatingRowColorsNews_);
 
   ListAppearance colors;
   if (!mainApp->applicationStyle().followsSystem()) colors.hover = ListAppearance::Cells;
   colors.text = customColor(&MainWindow::newsListTextColor_);
+  // Leave default System text to the view so foreground and background
+  // change together. A custom ordinary text color must stay independent
+  // of the new/unread colors, even when those still use their defaults.
+  const auto foreground = [&](QString MainWindow::*member) -> QVariant {
+    if (mainApp->applicationStyle().followsSystem() && colors.text.isEmpty() &&
+        customColor(member).isEmpty()) return {};
+    return QColor(this->*member);
+  };
+  model->newNewsTextColor_ = foreground(&MainWindow::newNewsTextColor_);
+  model->unreadNewsTextColor_ = foreground(&MainWindow::unreadNewsTextColor_);
   colors.background = newsListBackgroundColor_;
   colors.alternate = customColor(&MainWindow::alternatingRowColors_);
   colors.selectedText = customColor(&MainWindow::focusedNewsTextColor_);

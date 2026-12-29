@@ -276,6 +276,9 @@ MainWindow::MainWindow(QWidget *parent)
   connect(feedsModel_, &QAbstractItemModel::modelReset,
           this, &MainWindow::updateFeedActionText, Qt::QueuedConnection);
 
+  connect(mainApp, &MainApplication::systemThemeRefreshed, this, [this] {
+    applyThemeColors(false);
+  });
   installEventFilter(this);
 }
 
@@ -453,14 +456,6 @@ void MainWindow::changeEvent(QEvent *event)
     }
   } else if (event->type() == QEvent::LanguageChange) {
     retranslateStrings();
-  } else if ((event->type() == QEvent::PaletteChange ||
-              event->type() == QEvent::ApplicationPaletteChange) &&
-             mainApp->applicationStyle().followsSystem()) {
-    // Automatic follows the palette supplied by Qt's platform integration.
-    // Recompute only theme-derived colors; explicit user overrides remain.
-    QTimer::singleShot(0, this, [this]() {
-      if (mainApp->applicationStyle().followsSystem()) applyThemeColors(false);
-    });
   }
   QMainWindow::changeEvent(event);
 }
