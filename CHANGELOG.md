@@ -2,9 +2,17 @@ Version 1.0.0-rc0 (2026-12-29)
 
 This is the first release candidate for 1.0.0. The window title now shows the full version, so you can tell which build you're testing.
 
+Major features:
+* **Improved icon rendering**. I highly recommend trying the Modern Style under Options -> Appearance -> Icon Style.
+* **Improved feed detection**. If you don't want to provide the application with the correct feed URL, feeds are now discovered for the site root more reliably and quickly.
+* **A Windows installer**. No more hassle with unpacking a 7z archive. Just run it to update the application (old, unused files will be automatically removed).
+* **More energy efficient**. Previously, the program woke your system every second; now, it is down to 10 seconds.
+* **Major theming refactoring and fixes**. Contrast has been improved throughout the application and rows are now properly highlighted.
+* **Global shortcut support**. See below for details.
+* **Over 70 bugs have been fixed**.
+
 ### If you're upgrading
 
-* **Back up your feeds and settings.** Choose **Back up and continue** on first launch to make a full copy of your existing data, even if automatic backups are off.
 * **Preview cleanup before deleting articles.** The wizard now uses the publication date, so an old story downloaded today may qualify for removal straight away. If that date is missing or invalid, the wizard uses the download date.
 * **Check your saved cleanup choices.** The wizard now leaves articles in **Deleted** alone by default, but it remembers your previous choice. **Clean up 'Deleted'** now affects only the feeds you select in the wizard. Cleanup on exit still applies across feeds.
 * **Update checks still offer stable releases only.** Download later candidates manually. Automatic checks will tell you when the final 1.0.0 release is available.
