@@ -303,7 +303,7 @@ QString MainWindow::customColor(QString MainWindow::*member) const
 void MainWindow::applyFeedViewStyle(QTreeView *view) const
 {
   ListAppearance colors;
-  colors.tintHoveredRows = !mainApp->applicationStyle().followsSystem();
+  if (!mainApp->applicationStyle().followsSystem()) colors.hover = ListAppearance::Tree;
   colors.text = customColor(&MainWindow::feedsListTextColor_);
   colors.background = feedsListBackgroundColor_;
   colors.selectedText = customColor(&MainWindow::focusedFeedTextColor_);
@@ -322,7 +322,7 @@ void MainWindow::applyNewsViewStyle(NewsView *view, NewsModel *model) const
   view->setAlternatingRowColors(alternatingRowColorsNews_);
 
   ListAppearance colors;
-  colors.tintHoveredRows = !mainApp->applicationStyle().followsSystem();
+  if (!mainApp->applicationStyle().followsSystem()) colors.hover = ListAppearance::Cells;
   colors.text = customColor(&MainWindow::newsListTextColor_);
   colors.background = newsListBackgroundColor_;
   colors.alternate = customColor(&MainWindow::alternatingRowColors_);
@@ -352,7 +352,8 @@ void MainWindow::refreshApplicationAppearance()
         QString("QStatusBar::item {border-right: 1px solid %1; margin: 1px;}").arg(divider));
 #endif
 
-  categoriesTree_->viewport()->update();
+  ListAppearance::applyHover(categoriesTree_, mainApp->applicationStyle().followsSystem()
+                             ? ListAppearance::Native : ListAppearance::Tree);
 
   mainSplitter_->setStyleSheet(
         QString("QSplitter::handle {background: qlineargradient("

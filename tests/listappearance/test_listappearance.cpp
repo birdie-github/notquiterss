@@ -82,7 +82,7 @@ private slots:
     colors.background = "#ffffff";
     colors.alternate = "#eeeeee";
     colors.selectedBackground = "#123456";
-    colors.tintHoveredRows = true;
+    colors.hover = ListAppearance::Cells;
     colors.apply(&view);
     view.show();
     view.setCurrentIndex(model.index(3, 0));
@@ -123,10 +123,69 @@ private slots:
       QVERIFY(qGray(hover(0).rgb()) >= qGray(QColor(colors.background).rgb()) + 15);
       view.setAlternatingRowColors(true);
     }
-    colors.tintHoveredRows = false;
+    colors.hover = ListAppearance::Native;
     colors.apply(&view);
     QCOMPARE(hover(2), label);
     QCOMPARE(hover(0), QColor(Qt::black));
+  }
+
+  void treeHover()
+  {
+    QStandardItemModel model(2, 2);
+    auto *folder = new QStandardItem;
+    model.setItem(0, 0, folder);
+    folder->appendRow({new QStandardItem, new QStandardItem});
+    QTreeView view;
+    view.setObjectName("feedsView_");
+    view.setModel(&model);
+    view.setItemDelegate(new FeedTreeDelegate(&view));
+    view.setHeaderHidden(true);
+    view.setSelectionBehavior(QTreeView::SelectRows);
+    view.expandAll();
+    ListAppearance colors;
+    colors.background = "#464546";
+    colors.selectedBackground = "#123456";
+    colors.hover = ListAppearance::Tree;
+    colors.apply(&view);
+    view.show();
+    view.setCurrentIndex(model.index(1, 0));
+    const QPoint point = view.visualRect(folder->child(0)->index()).center();
+    QTest::mouseMove(view.viewport(), point);
+    auto image = view.viewport()->grab().toImage();
+    const auto pixel = [&](int x) {
+      return image.pixelColor(QPoint(x, point.y()) * image.devicePixelRatio());
+    };
+    QVERIFY(pixel(point.x()) != QColor(colors.background));
+    QCOMPARE(pixel(5), pixel(point.x()));
+    QCOMPARE(pixel(view.indentation() + 5), pixel(point.x()));
+    QCOMPARE(pixel(150), pixel(point.x()));
+
+    // Hovering a folder must leave the expansion indicator visible.
+    const QPoint parent = view.visualRect(folder->index()).center();
+    QTest::mouseMove(view.viewport(), parent);
+    image = view.viewport()->grab().toImage();
+    const auto branch = [&](int x) {
+      return image.pixelColor(QPoint(x, parent.y()) * image.devicePixelRatio());
+    };
+    QCOMPARE(branch(1), branch(parent.x()));
+    bool arrow = false;
+    for (int x = 2; x < view.indentation(); ++x)
+      arrow |= branch(x) != branch(1);
+    QVERIFY(arrow);
+
+    view.setCurrentIndex(folder->index());
+    image = view.viewport()->grab().toImage();
+    QCOMPARE(branch(1), QColor(colors.selectedBackground));
+    QCOMPARE(branch(parent.x()), QColor(colors.selectedBackground));
+
+    QTest::mouseMove(view.viewport(), point);
+    for (auto mode : {ListAppearance::Native, ListAppearance::Tree}) {
+      colors.hover = mode;
+      colors.apply(&view);
+      image = view.viewport()->grab().toImage();
+      QCOMPARE(pixel(5), pixel(point.x()));
+      QCOMPARE(pixel(5) == QColor(colors.background), mode == ListAppearance::Native);
+    }
   }
 
   void selection()

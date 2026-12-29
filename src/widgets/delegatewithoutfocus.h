@@ -21,14 +21,17 @@
 
 #include <QStyledItemDelegate>
 
+#include "listappearance.h"
+
 class DelegateWithoutFocus: public QStyledItemDelegate
 {
 public:
   DelegateWithoutFocus(QObject *parent);
-  void setTintHoveredRows(bool enabled) { tintHoveredRows_ = enabled; }
+  void setHover(QTreeView *view, ListAppearance::Hover hover);
 
 private:
-  bool tintHoveredRows_ = false;
+  QStyle *treeStyle_ = nullptr;
+  ListAppearance::Hover hover_ = ListAppearance::Native;
 
 protected:
   void initStyleOption(QStyleOptionViewItem *option, const QModelIndex &index) const override;

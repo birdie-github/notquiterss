@@ -13,8 +13,10 @@ struct ListAppearance
   QString alternate;
   QString selectedText;
   QString selectedBackground;
-  bool tintHoveredRows = false;
+  enum Hover { Native, Cells, Tree };
+  Hover hover = Native;
   bool forceSelection = false;
 
+  static void applyHover(QTreeView *view, Hover hover);
   void apply(QTreeView *view) const;
 };
