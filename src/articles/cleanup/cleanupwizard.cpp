@@ -26,6 +26,7 @@
 #include "feeds/update/updatefeeds.h"
 
 #include <QDebug>
+#include <QScreen>
 #include <QSet>
 #include <optional>
 
@@ -50,7 +51,16 @@ CleanUpWizard::CleanUpWizard(QWidget *parent)
   finishButtonText_ = buttonText(QWizard::FinishButton);
 
   Settings settings;
-  restoreGeometry(settings.value("CleanUpWizard/geometry").toByteArray());
+  if (!restoreGeometry(settings.value("CleanUpWizard/geometry").toByteArray())) {
+    // Show more of the feed tree on tall screens, leaving room for the frame.
+    QSize initial(560, 600);
+    if (const QScreen *display = screen()) {
+      const QSize available = display->availableGeometry().size();
+      initial.setHeight(qBound(600, available.height() * 3 / 4, 960));
+      initial = initial.boundedTo(available - QSize(64, 64));
+    }
+    resize(initial);
+  }
 
   connect(button(QWizard::FinishButton), &QAbstractButton::clicked,
           this, &CleanUpWizard::finishButtonClicked);
