@@ -75,8 +75,17 @@ void MainWindow::showNotification(bool bShowRecentNews)
 
   // Keep the entire batch (including its sound) until the visible popup closes.
   if (notificationWidget) return;
+  if ((bShowRecentNews ? recentNews : newNews).idFeedList_.isEmpty()) return;
+  const auto operation = bShowRecentNews ? DeferredDatabaseUi::RecentNotification
+                                         : DeferredDatabaseUi::Notification;
+  deferredDatabaseUi_.erase(operation);
+  auto access = Database::tryAccess();
+  if (!access.owns_lock()) {
+    // Leave the pending batch intact until the popup can read its articles.
+    deferDatabaseUi(operation, [this, bShowRecentNews] { showNotification(bShowRecentNews); });
+    return;
+  }
   const NewNewsData curNews = bShowRecentNews ? recentNews : std::exchange(newNews, NewNewsData{});
-  if (curNews.idFeedList_.isEmpty()) return;
   if (!showNotifyOn_ || (showNotifyInactiveApp_ && isActiveWindow())) return;
 
 #if defined(Q_OS_WIN)
@@ -100,6 +109,7 @@ void MainWindow::showNotification(bool bShowRecentNews)
 
   auto widget = std::make_unique<NotificationWidget>(curNews.idFeedList_, curNews.cntNewsList_,
                                                     idColorList_, colorList_, this);
+  access.unlock();
   if (widget->idNewsList().isEmpty()) return;
 
   notificationWidget = std::move(widget);
@@ -107,8 +117,6 @@ void MainWindow::showNotification(bool bShowRecentNews)
   connect(popup, &NotificationWidget::signalShow, this, [this] { showWindows(); });
   connect(popup, &NotificationWidget::signalClose, this, &MainWindow::dismissNotification);
   connect(popup, &NotificationWidget::signalOpenNews, this, &MainWindow::slotOpenNew);
-  connect(popup, &NotificationWidget::signalMarkRead,
-          this, &MainWindow::slotMarkReadNewsInNotification);
   connect(popup, &NotificationWidget::signalMarkAllRead,
           this, &MainWindow::slotMarkAllReadNewsInNotification);
 
@@ -179,50 +187,32 @@ void MainWindow::slotOpenNew(int feedId, int newsId)
     currentNewsTab->newsView_->setFocus();
 }
 
-void MainWindow::slotMarkReadNewsInNotification(int feedId, int newsId, int read)
+bool MainWindow::markReadInNotification(int feedId, int newsId, int read)
 {
-  QSqlQuery q;
-  bool showNews = false;
-  if (currentNewsTab->type_ < NewsTabWidget::TabTypeDownloads) {
-    int cnt = newsModel_->rowCount();
-    for (int i = 0; i < cnt; ++i) {
-      if (newsId == newsModel_->index(i, newsModel_->fieldIndex("id")).data().toInt()) {
-        if (read == 1) {
-          if (newsModel_->index(i, newsModel_->fieldIndex("new")).data(Qt::EditRole).toInt() == 1) {
-            newsModel_->setData(
-                  newsModel_->index(i, newsModel_->fieldIndex("new")),
-                  0);
-            q.exec(QString("UPDATE news SET new=0 WHERE id=='%1'").arg(newsId));
-          }
-          if (newsModel_->index(i, newsModel_->fieldIndex("read")).data(Qt::EditRole).toInt() == 0) {
-            newsModel_->setData(
-                  newsModel_->index(i, newsModel_->fieldIndex("read")),
-                  1);
-            q.exec(QString("UPDATE news SET read=1 WHERE id=='%1'").arg(newsId));
-          }
-        } else {
-          if (newsModel_->index(i, newsModel_->fieldIndex("read")).data(Qt::EditRole).toInt() != 0) {
-            newsModel_->setData(
-                  newsModel_->index(i, newsModel_->fieldIndex("read")),
-                  0);
-            q.exec(QString("UPDATE news SET read=0 WHERE id=='%1'").arg(newsId));
-          }
-        }
+  if (mainApp->isClosing()) return false;
+  auto access = Database::tryAccess();
+  if (!access.owns_lock()) return false;
 
-        newsView_->viewport()->update();
-        showNews = true;
-        break;
-      }
+  QSqlQuery q(db_);
+  if (!q.exec(QStringLiteral("UPDATE news SET new=0, read=%1 WHERE id=%2 AND deleted=0")
+              .arg(read).arg(newsId)) || q.numRowsAffected() <= 0) {
+    qWarning() << "Cannot update notification article" << newsId << q.lastError();
+    return false;
+  }
+
+  if (currentNewsTab && currentNewsTab->supportsArticles()) {
+    const int idCol = newsModel_->fieldIndex("id");
+    for (int i = 0; i < newsModel_->rowCount(); ++i) {
+      if (newsModel_->index(i, idCol).data().toInt() != newsId) continue;
+      newsModel_->setData(newsModel_->index(i, newsModel_->fieldIndex("new")), 0);
+      newsModel_->setData(newsModel_->index(i, newsModel_->fieldIndex("read")), read);
+      newsView_->viewport()->update();
+      break;
     }
   }
-
-  if (!showNews) {
-    q.exec(QString("UPDATE news SET new=0, read='%1' WHERE id=='%2'").
-           arg(read).arg(newsId));
-  }
-
   slotUpdateStatus(feedId);
   recountCategoryCounts();
+  return true;
 }
 
 bool MainWindow::isNewsDeleteProtected(int newsId) const
@@ -264,6 +254,9 @@ bool MainWindow::isNewsDeleteProtected(int newsId) const
 
 MainWindow::NotificationDeleteResult MainWindow::deleteNewsInNotification(int feedId, int newsId)
 {
+  if (mainApp->isClosing()) return NotificationDeleteResult::Failed;
+  auto access = Database::tryAccess();
+  if (!access.owns_lock()) return NotificationDeleteResult::Failed;
   if (isNewsDeleteProtected(newsId))
     return NotificationDeleteResult::Protected;
 
@@ -294,7 +287,7 @@ MainWindow::NotificationDeleteResult MainWindow::deleteNewsInNotification(int fe
         : NotificationDeleteResult::Failed;
   }
 
-  if (currentNewsTab->type_ < NewsTabWidget::TabTypeDownloads) {
+  if (currentNewsTab && currentNewsTab->supportsArticles()) {
     const int idCol = newsModel_->fieldIndex(QStringLiteral("id"));
     for (int i = 0; i < newsModel_->rowCount(); ++i) {
       if (newsId == newsModel_->index(i, idCol).data().toInt()) {
@@ -323,12 +316,13 @@ MainWindow::NotificationDeleteResult MainWindow::deleteNewsInNotification(int fe
 
 void MainWindow::slotMarkAllReadNewsInNotification()
 {
+  if (mainApp->isClosing()) return;
   if (NotificationWidget *notificationWidget = qobject_cast<NotificationWidget*>(sender())) {
     QList<int> idFeedList = notificationWidget->idFeedList();
     QList<int> idNewsList = notificationWidget->idNewsList();
     const QSet<int> idNewsSet(idNewsList.begin(), idNewsList.end());
 
-    if (currentNewsTab->type_ < NewsTabWidget::TabTypeDownloads && !idNewsSet.isEmpty()) {
+    if (currentNewsTab && currentNewsTab->supportsArticles() && !idNewsSet.isEmpty()) {
       const int idCol = newsModel_->fieldIndex(QStringLiteral("id"));
       const int newCol = newsModel_->fieldIndex(QStringLiteral("new"));
       const int readCol = newsModel_->fieldIndex(QStringLiteral("read"));

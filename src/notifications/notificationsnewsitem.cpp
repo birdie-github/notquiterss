@@ -139,8 +139,7 @@ void NewsItem::setRead(bool read)
 
 void NewsItem::markRead()
 {
-  setRead(!read_);
-  emit signalMarkRead(feedId_, newsId_, read_);
+  emit signalMarkRead(feedId_, newsId_, !read_);
 }
 
 void NewsItem::deleteNews()

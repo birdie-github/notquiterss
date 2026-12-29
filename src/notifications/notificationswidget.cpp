@@ -308,7 +308,9 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
             q.value(2).toInt(), q.value(3).toString()));
         pageLayout_->addWidget(newsItem);
 
-        connect(newsItem, &NewsItem::signalMarkRead, this, &NotificationWidget::slotMarkRead);
+        connect(newsItem, &NewsItem::signalMarkRead, this, [this, newsItem](int feed, int id, int read) {
+          markRead(newsItem, feed, id, read);
+        });
         connect(newsItem, &NewsItem::signalTitleClicked, this, &NotificationWidget::slotOpenNew);
         QString link = q.value(4).toString().trimmed();
         if (link.isEmpty()) link = q.value(5).toString().trimmed();
@@ -319,8 +321,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
           QPointer<NewsItem> item(newsItem);
           auto *window = mainApp->mainWindow();
           if (closing_ || !window || !window->openArticleUrl(url) || !item) return;
-          item->setRead(true);
-          slotMarkRead(idFeed, idNews, 1);
+          markRead(item, idFeed, idNews, 1);
         });
         connect(newsItem, &NewsItem::signalDeleteNews, this, &NotificationWidget::slotDeleteNews);
       }
@@ -505,14 +506,15 @@ void NotificationWidget::requestClose()
   emit signalClose();
 }
 
-void NotificationWidget::slotMarkRead(int feedId, int newsId, int read)
+void NotificationWidget::markRead(NewsItem *item, int feedId, int newsId, int read)
 {
-  if (closing_) return;
+  if (closing_ || mainApp->isClosing()) return;
+  auto *window = mainApp->mainWindow();
+  if (!window || !window->markReadInNotification(feedId, newsId, read)) return;
+  item->setRead(read);
   if (read) pendingNews_.remove(newsId);
   else pendingNews_.insert(newsId);
-  QPointer<NotificationWidget> guard(this);
-  emit signalMarkRead(feedId, newsId, read);
-  if (guard && pendingNews_.isEmpty()) requestClose();
+  if (pendingNews_.isEmpty()) requestClose();
 }
 
 void NotificationWidget::slotDeleteNews(int feedId, int newsId)

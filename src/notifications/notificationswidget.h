@@ -45,7 +45,6 @@ signals:
   void signalShow();
   void signalClose();
   void signalOpenNews(int feedId, int newsId);
-  void signalMarkRead(int feedId, int newsId, int read);
   void signalMarkAllRead();
 
 protected:
@@ -62,11 +61,11 @@ protected:
 private slots:
   void nextPage();
   void previousPage();
-  void slotMarkRead(int feedId, int newsId, int read);
   void slotDeleteNews(int feedId, int newsId);
   void slotOpenNew(int feedId, int newsId);
 
 private:
+  void markRead(class NewsItem *item, int feedId, int newsId, int read);
   void requestClose();
   void addPage(bool next = true);
 

@@ -111,6 +111,7 @@ public:
   };
 
   void recountCategoryCounts();
+  bool markReadInNotification(int feedId, int newsId, int read);
   bool isNewsDeleteProtected(int newsId) const;
   NotificationDeleteResult deleteNewsInNotification(int feedId, int newsId);
 
@@ -417,7 +418,6 @@ private slots:
   void dismissNotification();
   void queueNotification(int feedId, int newCount);
   void slotOpenNew(int feedId, int newsId);
-  void slotMarkReadNewsInNotification(int feedId, int newsId, int read);
   void slotMarkAllReadNewsInNotification();
 
   void slotFindFeeds(QString);
@@ -515,7 +515,7 @@ private:
   QTimer returnFocusAfterLinkTimer_;
 
   enum class DeferredDatabaseUi { FeedSelection, TabSelection, FeedsReload, NewsRefresh, UnreadNavigation, NewsFilter,
-                                  LabelsReload, NotificationFeedsReload };
+                                  LabelsReload, NotificationFeedsReload, Notification, RecentNotification };
   void deferDatabaseUi(DeferredDatabaseUi operation, std::function<void()> retry);
   void retryDatabaseUi();
   QTimer databaseUiTimer_;
