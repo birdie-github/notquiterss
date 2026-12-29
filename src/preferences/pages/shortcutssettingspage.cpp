@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "shortcutssettingspage.h"
 #include "widgets/appicon.h"
+#include "widgets/textcolors.h"
 
 #include "preferences/optionsdialog.h"
 #include "preferences/optionspagebuilder.h"
@@ -196,7 +197,7 @@ bool ShortcutsSettingsPage::eventFilter(QObject *obj, QEvent *event)
                                         shortcutModel_->item(item->row(), 0)->text() +
                                         QStringLiteral("'"));
             }
-            item->setData(QColor(Qt::red), Qt::ForegroundRole);
+            item->setData(TextColors::error(shortcutTree_->palette()), Qt::ForegroundRole);
           }
         } else {
           warningShortcut_->clear();
@@ -249,7 +250,7 @@ void ShortcutsSettingsPage::load()
       const QList<QStandardItem *> dupes = shortcutModel_->findItems(str, Qt::MatchFixedString, 2);
       if (dupes.count() > 1) {
         for (QStandardItem *dupe : dupes) {
-          dupe->setData(QColor(Qt::red), Qt::ForegroundRole);
+          dupe->setData(TextColors::error(shortcutTree_->palette()), Qt::ForegroundRole);
         }
       }
     }
@@ -472,7 +473,7 @@ void ShortcutsSettingsPage::slotResetShortcut()
                                   QStringLiteral("'"));
       }
       if (treeItems.count() > 1) {
-        item->setData(QColor(Qt::red), Qt::ForegroundRole);
+        item->setData(TextColors::error(shortcutTree_->palette()), Qt::ForegroundRole);
       }
     }
   }

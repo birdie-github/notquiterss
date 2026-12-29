@@ -19,6 +19,7 @@
 /*This file is prepared for Doxygen automatic documentation generation.*/
 #include "network/feedurl.h"
 #include "widgets/appicon.h"
+#include "widgets/textcolors.h"
 #include "feedpropertiesdialog.h"
 #include "articles/rendering/articlecontent.h"
 #include "app/mainapplication.h"
@@ -768,7 +769,7 @@ void FeedPropertiesDialog::colorFaviconLogLine(FaviconLogResult result)
 {
   const bool darkBackground = qGray(faviconLog_->palette().color(QPalette::Base).rgb()) < 128;
   const QColor updated = darkBackground ? QColor("#77dd88") : QColor("#176b32");
-  const QColor failed = darkBackground ? QColor("#ff8585") : QColor("#ad2020");
+  const QColor failed = TextColors::error(faviconLog_->palette());
   QTextCharFormat format;
   format.setForeground(result == FaviconLogResult::Updated ? updated : failed);
 

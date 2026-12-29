@@ -169,6 +169,7 @@ HEADERS += \
     src/feeds/update/feeddate.h \
     src/widgets/databaseui.h \
     src/widgets/appicon.h \
+    src/widgets/textcolors.h \
     src/widgets/listappearance.h \
     src/widgets/delegatewithoutfocus.h \
     src/widgets/dialog.h \
