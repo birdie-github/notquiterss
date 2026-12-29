@@ -127,25 +127,25 @@ private:
   ShutdownPhase shutdownPhase_ = ShutdownPhase::Running;
   int startupExitCode_ = 0;
 
-  bool storeDBMemory_;
-  bool dbFileExists_;
-  bool isSaveDataLastFeed_;
+  bool storeDBMemory_ = false;
+  bool dbFileExists_ = false;
+  bool isSaveDataLastFeed_ = false;
   ApplicationStyle applicationStyle_;
   QList<ApplicationStyle> startupStyles_;
   QString systemStyleName_;
   QPalette systemPalette_;
-  bool showSplashScreen_;
-  bool updateFeedsStartUp_;
+  bool showSplashScreen_ = false;
+  bool updateFeedsStartUp_ = false;
 
-  QTranslator *translator_;
-  QTranslator *qt_translator_;
+  QTranslator *translator_ = nullptr;
+  QTranslator *qt_translator_ = nullptr;
   QString langFileName_;
-  SplashScreen *splashScreen_;
-  MainWindow *mainWindow_;
-  NetworkManager *networkManager_;
-  CookieJar *cookieJar_;
-  UpdateFeeds *updateFeeds_;
-  QWidget *closingWidget_;
+  SplashScreen *splashScreen_ = nullptr;
+  MainWindow *mainWindow_ = nullptr;
+  NetworkManager *networkManager_ = nullptr;
+  CookieJar *cookieJar_ = nullptr;
+  UpdateFeeds *updateFeeds_ = nullptr;
+  QWidget *closingWidget_ = nullptr;
 
   QNetworkProxy networkProxy_;
 

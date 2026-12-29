@@ -153,12 +153,6 @@ MainApplication::MainApplication(int &argc, char **argv)
 #else
   : QtSingleApplication(argc, argv)
 #endif
-  , dbFileExists_(false)
-  , translator_(0)
-  , qt_translator_(0)
-  , mainWindow_(0)
-  , networkManager_(0)
-  , cookieJar_(0)
 {
   setApplicationName(ProjectMetadata::name());
   setApplicationDisplayName(ProjectMetadata::displayName());
