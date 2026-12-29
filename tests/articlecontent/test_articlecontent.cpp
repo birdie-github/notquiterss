@@ -25,6 +25,17 @@ private slots:
       QVERIFY2(!ArticleContent::isExternalLink(QUrl(link)), link);
   }
 
+  void inlineColorsFollowReaderTheme()
+  {
+    QSet<QUrl> images;
+    const QString html = ArticleContent::sanitize(
+        "<span style=\"color:#000; font-weight:bold; background-color:#fff\">Text</span>",
+        QUrl(), QString(), false, &images);
+    QVERIFY(html.contains("Text"));
+    QVERIFY(html.contains("font-weight:bold"));
+    QVERIFY(!html.contains("color:", Qt::CaseInsensitive));
+  }
+
   void suggestedFilenames()
   {
     const QString controls = QStringLiteral("\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e"

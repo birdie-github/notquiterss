@@ -105,7 +105,7 @@ bool dataImage(const QUrl &url) {
   return value.size() <= 8 * 1024 * 1024 && image.match(value).hasMatch();
 }
 QString safeStyle(const QString &style) {
-  static const QSet<QString> properties = {"color", "background-color", "font-weight", "font-style",
+  static const QSet<QString> properties = {"font-weight", "font-style",
     "text-decoration", "text-align", "vertical-align", "white-space", "direction"};
   static const QRegularExpression value("^[a-zA-Z0-9# .,%()-]+$");
   QString result;
