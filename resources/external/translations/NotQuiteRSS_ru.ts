@@ -88,8 +88,8 @@
         <translation>Информация</translation>
     </message>
     <message>
-        <source>Thank you to everyone who has supported NotQuiteRSS with a donation.</source>
-        <translation>Спасибо всем, кто поддержал NotQuiteRSS пожертвованием.</translation>
+        <source>Thank you to everyone who has supported %1 with a donation.</source>
+        <translation>Спасибо всем, кто поддержал %1 пожертвованием.</translation>
     </message>
     <message>
         <source>Supporters</source>

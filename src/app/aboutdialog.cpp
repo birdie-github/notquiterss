@@ -174,9 +174,10 @@ AboutDialog::AboutDialog(QWidget *parent) :
     return edit;
   };
 
-  addReadOnlyTextTab(tr("Authors"))->setText(Common::readAllFileContents(":/file/AUTHORS"));
+  addReadOnlyTextTab(tr("Authors"))->setPlainText(Common::readAllFileContents(":/file/AUTHORS"));
 
-  QString supportersText = tr("Thank you to everyone who has supported NotQuiteRSS with a donation.");
+  QString supportersText = tr("Thank you to everyone who has supported %1 with a donation.")
+      .arg(QGuiApplication::applicationDisplayName());
   supportersText += QStringLiteral("\n");
   const auto supporterNames = Common::readAllFileContents(":/file/SUPPORTERS").split('\n');
   for (const QString &line : supporterNames) {

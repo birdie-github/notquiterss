@@ -88,8 +88,8 @@
         <translation>信息</translation>
     </message>
     <message>
-        <source>Thank you to everyone who has supported NotQuiteRSS with a donation.</source>
-        <translation>感谢所有通过捐赠支持 NotQuiteRSS 的人。</translation>
+        <source>Thank you to everyone who has supported %1 with a donation.</source>
+        <translation>感谢所有通过捐赠支持 %1 的人。</translation>
     </message>
     <message>
         <source>Supporters</source>
