@@ -37,6 +37,7 @@
 #include "feeds/update/updatefeeds.h"
 #include <QDir>
 #include <QElapsedTimer>
+#include <QFileInfo>
 #include <QScreen>
 #include <QSqlError>
 #include <utility>
@@ -674,8 +675,9 @@ void MainWindow::initOptionPage(int page)
     } else {
       p->avoidedOldNewsDate_->setSelectedDate(QDate::currentDate());
     }
+    const QString defaultStyle = mainApp->styleSheetNewsDefaultFile();
     const QString styleSheetNews = settings.value("Settings/styleSheetNews",
-                                                  mainApp->styleSheetNewsDefaultFile()).toString();
+        QFileInfo(defaultStyle).isFile() ? defaultStyle : QString()).toString();
     p->styleSheetNewsEdit_->setText(styleSheetNews);
     break;
   }

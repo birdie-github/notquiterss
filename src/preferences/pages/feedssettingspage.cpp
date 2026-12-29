@@ -13,6 +13,7 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDate>
+#include <QDir>
 #include <QElapsedTimer>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -187,6 +188,7 @@ FeedsSettingsPage::FeedsSettingsPage(QSqlDatabase db,
       b.label(styleLabel);
       b.grid(QMargins(15, 0, 5, 10), -1, [this](OptionsGridBuilder &g) {
         styleSheetNewsEdit_ = new LineEdit();
+        styleSheetNewsEdit_->setPlaceholderText(OptionsDialog::tr("Built-in stylesheet"));
         auto *styleSheetNewsButton = new QPushButton(OptionsDialog::tr("Browse..."));
         connect(styleSheetNewsButton, &QAbstractButton::clicked,
                 this, &FeedsSettingsPage::selectionUserStyleNews);
@@ -390,7 +392,7 @@ int FeedsSettingsPage::getOpeningFeed() const
 void FeedsSettingsPage::selectionUserStyleNews()
 {
   const QFileInfo file(mainApp->absolutePath(styleSheetNewsEdit_->text()));
-  const QString path = file.isFile() ? file.filePath() : QFileInfo(mainApp->styleSheetNewsDefaultFile()).path();
+  const QString path = file.isFile() ? file.filePath() : QDir::homePath();
   const QString fileName = QFileDialog::getOpenFileName(
       this, OptionsDialog::tr("Select Style Sheet File"), path, QStringLiteral("*.css"));
   if (!fileName.isEmpty()) styleSheetNewsEdit_->setText(fileName);
