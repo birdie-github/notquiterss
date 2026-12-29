@@ -353,7 +353,6 @@ signals:
 private slots:
   void showMainMenu();
   void slotVisibledFeedsWidget();
-  void updateIconToolBarNull(bool feedsWidgetVisible);
   void setFeedRead(int type, int feedId, FeedReedType feedReadType,
                    NewsTabWidget *widgetTab = 0, int idException = -1);
   void markFeedRead();

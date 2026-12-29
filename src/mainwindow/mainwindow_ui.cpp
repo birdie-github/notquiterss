@@ -76,6 +76,30 @@ namespace {
   QT_TRANSLATE_NOOP("QWizard", "&Next >"),
 };
 
+// Paint directly in logical coordinates so the narrow chevron follows
+// palette, layout direction and screen scale changes without an icon cache.
+class FeedPaneToggle final : public QPushButton
+{
+public:
+  FeedPaneToggle(QWidget *pane, QWidget *parent) : QPushButton(parent), pane_(pane) {}
+
+protected:
+  void paintEvent(QPaintEvent *event) override
+  {
+    QPushButton::paintEvent(event);
+    QPainter painter(this);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.translate(width() / 2.0, height() / 2.0);
+    if (pane_->isHidden() != isRightToLeft()) painter.scale(-1, 1);
+    painter.setPen(QPen(palette().windowText(), 1.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    const QPointF arrow[] = {{1.5, -3}, {-1.5, 0}, {1.5, 3}};
+    painter.drawPolyline(arrow, 3);
+  }
+
+private:
+  QWidget *pane_;
+};
+
 QSize virtualDesktopSize()
 {
   QScreen *screen = QGuiApplication::primaryScreen();
@@ -222,9 +246,8 @@ void MainWindow::createFeedsWidget()
 // ---------------------------------------------------------------------------
 void MainWindow::createToolBarNull()
 {
-  pushButtonNull_ = new QPushButton(this);
+  pushButtonNull_ = new FeedPaneToggle(feedsWidget_, this);
   pushButtonNull_->setObjectName("pushButtonNull");
-  pushButtonNull_->setIcon(AppIcon::icon(":/icons/feed-pane-toggle-right"));
   pushButtonNull_->setFixedWidth(6);
   pushButtonNull_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
   pushButtonNull_->setFocusPolicy(Qt::NoFocus);

@@ -43,8 +43,6 @@
         <file alias="feed-export">resources/embedded/icons/feed-export.svg</file>
         <file alias="feed-homepage-open">resources/embedded/icons/feed-homepage-open.svg</file>
         <file alias="feed-import">resources/embedded/icons/feed-import.svg</file>
-        <file alias="feed-pane-toggle-left">resources/embedded/icons/feed-pane-toggle-left.svg</file>
-        <file alias="feed-pane-toggle-right">resources/embedded/icons/feed-pane-toggle-right.svg</file>
         <file alias="feed-properties">resources/embedded/icons/feed-properties.svg</file>
         <file alias="feed-search">resources/embedded/icons/feed-search.svg</file>
         <file alias="feed-stop-update">resources/embedded/icons/feed-stop-update.svg</file>
@@ -138,8 +136,6 @@
         <file alias="feed-export">resources/embedded/icons/feed-export.png</file>
         <file alias="feed-homepage-open">resources/embedded/icons/feed-homepage-open.png</file>
         <file alias="feed-import">resources/embedded/icons/feed-import.png</file>
-        <file alias="feed-pane-toggle-left">resources/embedded/icons/feed-pane-toggle-left.png</file>
-        <file alias="feed-pane-toggle-right">resources/embedded/icons/feed-pane-toggle-right.png</file>
         <file alias="feed-properties">resources/embedded/icons/feed-properties.png</file>
         <file alias="feed-search">resources/embedded/icons/feed-search.png</file>
         <file alias="feed-update">resources/embedded/icons/feed-update.png</file>

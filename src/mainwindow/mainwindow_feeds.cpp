@@ -831,15 +831,7 @@ void MainWindow::slotVisibledFeedsWidget()
   }
 
   feedsWidget_->setVisible(feedsWidgetVisibleAct_->isChecked());
-  updateIconToolBarNull(feedsWidgetVisibleAct_->isChecked());
-}
-// ----------------------------------------------------------------------------
-void MainWindow::updateIconToolBarNull(bool feedsWidgetVisible)
-{
-  if (feedsWidgetVisible)
-    pushButtonNull_->setIcon(AppIcon::icon(":/icons/feed-pane-toggle-right"));
-  else
-    pushButtonNull_->setIcon(AppIcon::icon(":/icons/feed-pane-toggle-left"));
+  pushButtonNull_->update();
 }
 
 /** @brief Update status of current feed or feed of current tab
