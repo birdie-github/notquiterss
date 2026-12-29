@@ -1,4 +1,4 @@
-QMenu, #AboutDialog QTextEdit {
+QMenu, QComboBox QAbstractItemView, #AboutDialog QTextEdit {
     border: 1px solid palette(dark);
 }
 
@@ -64,26 +64,61 @@ QTabBar QWidget {
     background: transparent;
 }
 
-QLineEdit {
+QLineEdit, QAbstractSpinBox[frame="true"] {
     border: 1px solid var(--control_border);
     background-color: var(--input_bg);
     color: var(--text);
     border-radius: 3px;
 }
 
-QLineEdit:hover {
+QLineEdit:hover, QAbstractSpinBox[frame="true"]:hover {
     border: 1px solid var(--control_hover_border);
 }
 
-QLineEdit:focus {
+QLineEdit:focus, QAbstractSpinBox[frame="true"]:focus {
     border: 1px solid var(--accent);
     color: var(--text);
 }
 
-QLineEdit:disabled {
+QLineEdit:disabled, QAbstractSpinBox[frame="true"]:disabled {
     border: 1px solid var(--control_disabled_border);
     background-color: var(--control_disabled_bg);
     color: var(--control_disabled_text);
+}
+
+/* A stylesheet frame replaces Fusion's spin buttons, including their arrows.
+   Keep Qt's button geometry so it follows the font and layout direction. */
+QAbstractSpinBox[frame="true"] {
+    padding: 1px;
+}
+
+QAbstractSpinBox::up-button, QAbstractSpinBox::down-button {
+    border: none;
+    background: palette(button);
+}
+
+QAbstractSpinBox::up-button:hover:!off, QAbstractSpinBox::down-button:hover:!off {
+    background: var(--control_hover_border);
+}
+
+QAbstractSpinBox::up-button:pressed, QAbstractSpinBox::down-button:pressed {
+    background: var(--accent);
+}
+
+QAbstractSpinBox::up-arrow {
+    image: url(:/style/spin-up.png);
+}
+
+QAbstractSpinBox::down-arrow {
+    image: url(:/style/spin-down.png);
+}
+
+QAbstractSpinBox::up-arrow:off, QAbstractSpinBox::up-arrow:disabled {
+    image: url(:/style/spin-up-disabled.png);
+}
+
+QAbstractSpinBox::down-arrow:off, QAbstractSpinBox::down-arrow:disabled {
+    image: url(:/style/spin-down-disabled.png);
 }
 
 QPushButton {

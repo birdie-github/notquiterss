@@ -193,6 +193,10 @@
         <file alias="zoom-out">resources/embedded/icons/zoom-out.png</file>
     </qresource>
     <qresource prefix="/style">
+        <file alias="spin-down-disabled.png">resources/embedded/styles/spin-down-disabled.png</file>
+        <file alias="spin-down.png">resources/embedded/styles/spin-down.png</file>
+        <file alias="spin-up-disabled.png">resources/embedded/styles/spin-up-disabled.png</file>
+        <file alias="spin-up.png">resources/embedded/styles/spin-up.png</file>
         <file alias="system">resources/embedded/styles/system.qss</file>
         <file alias="newsStyle">resources/embedded/styles/news.css</file>
         <file alias="fixedIndicators">resources/embedded/styles/fixed-indicators.css</file>
