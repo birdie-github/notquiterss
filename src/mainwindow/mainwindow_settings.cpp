@@ -411,8 +411,16 @@ void MainWindow::loadSettings()
 
 
   Settings stateSettings;
-  resize(800, 600);
-  restoreGeometry(stateSettings.value("GeometryState").toByteArray());
+  if (!restoreGeometry(stateSettings.value("GeometryState").toByteArray())) {
+    // Use one screen's work area in logical pixels. On smaller desktops
+    // leave room for the window frame without imposing a minimum size.
+    QSize initial(960, 680);
+    if (const QScreen *display = screen()) {
+      const QSize available = display->availableGeometry().size();
+      initial = (available * 0.8).expandedTo(initial).boundedTo(available - QSize(64, 64));
+    }
+    resize(initial);
+  }
   restoreState(stateSettings.value("ToolBarsState").toByteArray());
 
   if (!mainToolbarToggle_->isChecked())
@@ -422,7 +430,10 @@ void MainWindow::loadSettings()
   if (!statusBarToggle_->isChecked())
     statusBar()->hide();
 
-  mainSplitter_->restoreState(stateSettings.value("MainSplitterState").toByteArray());
+  if (!mainSplitter_->restoreState(stateSettings.value("MainSplitterState").toByteArray())) {
+    const int feedWidth = qBound(220, width() / 4, 360);
+    mainSplitter_->setSizes({feedWidth, width() - feedWidth});
+  }
   feedsWidgetVisibleAct_->setChecked(stateSettings.value("FeedsWidgetVisible", true).toBool());
   slotVisibledFeedsWidget();
 

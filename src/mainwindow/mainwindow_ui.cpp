@@ -379,11 +379,6 @@ void MainWindow::createCentralWidget()
   mainSplitter_->addWidget(stackedWidget_);
   mainSplitter_->setStretchFactor(1, 1);
 
-#define FEEDS_WIDTH 180
-  QList <int> sizes;
-  sizes << FEEDS_WIDTH << virtualDesktopSize().width();
-  mainSplitter_->setSizes(sizes);
-
   QHBoxLayout *mainLayout1 = new QHBoxLayout();
   mainLayout1->addWidget(pushButtonNull_);
   mainLayout1->addWidget(mainSplitter_, 1);
