@@ -516,6 +516,11 @@ bool MainApplication::connectDatabase()
 
 bool MainApplication::finishModalOperations()
 {
+#ifndef QT_NO_SESSIONMANAGER
+  // Let the user answer any session-save warning before shutdown resumes.
+  if (committingSession_) return false;
+#endif
+
   // Keep every owner alive until modal callers have resumed and destroyed
   // their local dialogs. Closing the innermost window preserves cancellation
   // semantics (e.g. No/Cancel in QMessageBox), unlike forcing done(0).
