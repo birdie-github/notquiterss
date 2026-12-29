@@ -38,6 +38,8 @@ public:
   static constexpr int FirstProbe = -2;
 
   static constexpr int BrowserVerification = -8;
+  static constexpr int RateLimited = -9;
+  static constexpr int ProbeRedirect = -10;
 
   void disconnectObjects();
 

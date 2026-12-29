@@ -3,6 +3,7 @@
 #include "feeddiscovery.h"
 #include "network/feedurl.h"
 #include "feeds/update/feedxml.h"
+#include "feeds/update/requestfeed.h"
 #include "network/credentialscope.h"
 #include "network/networkpolicy.h"
 #include <utility>
@@ -12,6 +13,7 @@
 
 namespace {
 constexpr int probePauseSeconds = 2;
+constexpr int maxDirectoryLinks = 8;
 
 QString takeText(xmlChar *value)
 {
@@ -45,6 +47,20 @@ struct Links {
   QSet<QString> advertised;
   QHash<QString, QString> names;
   bool truncated = false;
+  bool advertisedOnly = false;
+
+  void read(const QByteArray &html, const QString &charset, int limit)
+  {
+    truncated = html.size() > limit;
+    const QByteArray encoding = charset.trimmed().toLatin1();
+    htmlDocPtr doc = htmlReadMemory(html.constData(), int(qMin<qint64>(html.size(), limit)),
+        nullptr, encoding.isEmpty() ? nullptr : encoding.constData(),
+        HTML_PARSE_NONET | HTML_PARSE_NOERROR | HTML_PARSE_NOWARNING | HTML_PARSE_RECOVER);
+    if (doc) {
+      walk(xmlDocGetRootElement(doc));
+      xmlFreeDoc(doc);
+    } else truncated = true;
+  }
 
   void walk(xmlNode *node, bool *anchorHint = nullptr, QString *altLabel = nullptr)
   {
@@ -59,7 +75,7 @@ struct Links {
       }
       if (node->type != XML_ELEMENT_NODE) continue;
       if (base.isEmpty() && named(node, "base")) base = attr(node, "href");
-      const bool anchor = named(node, "a");
+      const bool anchor = !advertisedOnly && named(node, "a");
       bool match = false;
       if (anchor) {
         match = feedHint(attr(node, "href")) || feedHint(attr(node, "title")) ||
@@ -132,13 +148,14 @@ private:
 };
 
 FeedDiscovery::FeedDiscovery(const QByteArray &html, const QString &charset, const QUrl &page, const QUrl &enteredUrl,
-                             int scanId, const QSet<QString> &subscriptions, QWidget *parent)
+                             int scanId, const QSet<QString> &subscriptions, bool blockedPage, QWidget *parent)
   : QDialog(parent), subscriptions_(subscriptions), scanId_(scanId)
 {
   setWindowTitle(tr("Discover Feeds"));
   resize(680, 340);
   auto *layout = new QVBoxLayout(this);
   status_ = new QLabel(tr("Looking for feeds…"));
+  status_->setWordWrap(true);
   layout->addWidget(status_);
   probeUrl_ = new ProbeUrlLabel(this);
   layout->addWidget(probeUrl_);
@@ -158,18 +175,12 @@ FeedDiscovery::FeedDiscovery(const QByteArray &html, const QString &charset, con
   connect(buttons_, &QDialogButtonBox::rejected, this, &QDialog::reject);
   layout->addWidget(buttons_);
 
-  constexpr int htmlLimit = 2 * 1024 * 1024;
-  incomplete_ = html.size() > htmlLimit;
-  const QByteArray encoding = charset.trimmed().toLatin1();
-  htmlDocPtr doc = htmlReadMemory(html.constData(), int(qMin<qint64>(html.size(), htmlLimit)),
-      nullptr, encoding.isEmpty() ? nullptr : encoding.constData(),
-      HTML_PARSE_NONET | HTML_PARSE_NOERROR | HTML_PARSE_NOWARNING | HTML_PARSE_RECOVER);
+  verification_ = blockedPage;
+  incomplete_ = blockedPage;
   Links links;
-  if (doc) {
-    links.walk(xmlDocGetRootElement(doc));
-    xmlFreeDoc(doc);
-  } else incomplete_ = true;
+  if (!blockedPage) links.read(html, charset, 2 * 1024 * 1024);
   incomplete_ |= links.truncated;
+  tried_.insert(page);
   QUrl base = page.resolved(QUrl(links.base));
   if (!NetworkPolicy::isHttpUrl(base)) base = page;
   auto enqueue = [&](QUrl url, bool advertised = false, const QString &name = QString()) {
@@ -188,7 +199,7 @@ FeedDiscovery::FeedDiscovery(const QByteArray &html, const QString &charset, con
 
   static const QStringList fallbackPaths = {
       // Standard Root Slugs & Extensions
-      "/feed", "/feeds", "/rss", "/atom", "/feed/", "/feeds/", "/rss/", "/atom/",
+      "/rss", "/feed", "/feeds", "/atom", "/feed/", "/feeds/", "/rss/", "/atom/",
       "/feed.xml", "/feeds.xml", "/rss.xml", "/atom.xml", "/index.xml",
       "/index.rss", "/index.atom",
       "/rdf", "/feed.rdf", "/index.rdf", "/rss.rdf", "/rss.rss",
@@ -206,8 +217,16 @@ FeedDiscovery::FeedDiscovery(const QByteArray &html, const QString &charset, con
       "/category/feed", "/tag/feed"
   };
 
-  for (const QString &path : fallbackPaths)
-    enqueue(page.resolved(QUrl(path)));
+  // A protected homepage can still have public feeds or an RSS directory.
+  static const QStringList limitedPaths = {
+      "/rss", "/feed", "/feeds", "/atom", "/rss.xml", "/feed.xml", "/atom.xml"
+  };
+  for (const QString &path : (blockedPage ? limitedPaths : fallbackPaths)) {
+    const QUrl url = page.resolved(QUrl(path));
+    if (pending_.contains(url)) continue;
+    enqueue(url);
+    guesses_.insert(url);
+  }
 
   // Automatic probes contact only the page origin. Ask before contacting
   // additional origins advertised in untrusted HTML.
@@ -256,19 +275,78 @@ void FeedDiscovery::next()
 {
   if (finished_) return;
   if (pending_.isEmpty()) { finishScan(); return; }
-  const QString url = pending_.takeFirst().toString();
+  const QUrl candidate = pending_.takeFirst();
+  tried_.insert(candidate);
+  const QString url = candidate.toString();
   status_->setText(tr("Checking feed URL %1 of %2").arg(++probed_).arg(total_));
   probeUrl_->setUrl(url);
   probeUrl_->show();
   emit requestUrl(scanId_, url, {}, {});
 }
 
+// Follow only explicit same-origin feed advertisements, one level deep.
+// Never expand arbitrary anchors or let a directory grow the scan indefinitely.
+void FeedDiscovery::checkDirectory(const QByteArray &data, const QString &charset, const QUrl &page)
+{
+  Links links;
+  links.advertisedOnly = true;
+  links.read(data, charset, 256 * 1024);
+  const QUrl base = page.resolved(QUrl(links.base));
+  int position = 0;
+  for (const QString &href : std::as_const(links.hrefs)) {
+    QUrl url = base.resolved(QUrl(href));
+    url.setFragment(QString());
+    if (!NetworkPolicy::isHttpUrl(url) || !url.userInfo().isEmpty() ||
+        CredentialScope::origin(url) != CredentialScope::origin(page) ||
+        url == page || tried_.contains(url) || advertised_.contains(url)) continue;
+    if (directoryNames_.size() >= maxDirectoryLinks) { incomplete_ = true; break; }
+    if (!pending_.removeOne(url)) ++total_;
+    guesses_.remove(url);
+    advertised_.insert(url);
+    directoryNames_.insert(url, links.names.value(href));
+    pending_.insert(position++, url);
+  }
+}
+
+void FeedDiscovery::offerRedirect(const QUrl &url, const QUrl &target)
+{
+  // A bare domain may publish its directory on www. Only offer the same
+  // HTTPS path with no extra parameters, once per scan.
+  QUrl www = url;
+  www.setHost("www." + url.host());
+  if (url.scheme() != "https" || target != www || tried_.contains(www)) return;
+  offeredRedirect_ = true;
+  const auto answer = QMessageBox::question(this, tr("Discover Feeds"),
+      tr("Also check feed links on these sites?\n\n%1").arg(CredentialScope::origin(www).toString()),
+      QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+  if (answer == QMessageBox::Yes && !finished_ && isVisible()) {
+    pending_.prepend(www);
+    ++total_;
+  }
+}
+
 void FeedDiscovery::received(int result, int id, QString requested, QString diagnostic, QByteArray data,
-                             QDateTime, QString codecName, QUrl effective)
+                             QDateTime, QString codecName, QUrl effective, QString mimeType, QString verificationKey)
 {
   if (finished_ || id != scanId_) return;
   const QUrl url(requested);
   const bool advertised = advertised_.remove(url);
+  const QString directoryName = directoryNames_.value(url);
+  const bool guessed = guesses_.remove(url);
+  if (result == RequestFeed::RateLimited) {
+    rateLimited_ = true;
+    pending_.clear();
+  } else if (result == RequestFeed::BrowserVerification) {
+    verification_ = true;
+    // Count only distinct guesses on the original site, never advertisements.
+    if (guessed && !verificationKey.isEmpty() && ++challenges_[verificationKey] >= 3) {
+      for (const QUrl &guess : std::as_const(guesses_))
+        if (pending_.removeOne(guess)) --total_;
+    }
+  } else if (result == RequestFeed::ProbeRedirect && guessed && verification_ && !offeredRedirect_) {
+    offerRedirect(url, effective);
+    if (finished_ || !isVisible()) return;
+  }
   if (result < 0 && result != -5) incomplete_ = true;
   QDomDocument doc;
   QString error;
@@ -278,11 +356,16 @@ void FeedDiscovery::received(int result, int id, QString requested, QString diag
     QDomElement container = doc.documentElement();
     if (container.tagName() != "feed") container = container.firstChildElement("channel");
     QString title = container.firstChildElement("title").text().simplified();
+    // Separate feeds sometimes share the site's generic channel title.
+    if (!directoryName.isEmpty()) title = directoryName;
     addResult(effective, title.isEmpty() ? names_.value(url) : title);
+  } else if (result >= 0 && !advertised && directoryNames_.size() < maxDirectoryLinks &&
+             (mimeType == "text/html" || mimeType == "application/xhtml+xml")) {
+    checkDirectory(data, codecName, effective);
   } else if (advertised) {
     incomplete_ = true;
     if (diagnostic.isEmpty()) diagnostic = result < 0 ? tr("Request failed") : tr("Response was not a supported feed");
-    addResult(url, names_.value(url), diagnostic);
+    addResult(url, directoryNames_.value(url, names_.value(url)), diagnostic);
   }
   if (pending_.isEmpty()) {
     finishScan();
@@ -325,11 +408,20 @@ void FeedDiscovery::finishScan()
   finished_ = true;
   probeUrl_->hide();
   for (const QUrl &url : std::as_const(advertised_))
-    addResult(url, names_.value(url), tr("Verification did not finish"));
+    addResult(url, directoryNames_.value(url, names_.value(url)), tr("Verification did not finish"));
   list_->resizeColumnToContents(0);
   list_->setColumnWidth(0, qMin(list_->columnWidth(0), list_->viewport()->width() / 2));
-  status_->setText(incomplete_ ? (list_->topLevelItemCount() ? tr("Scan incomplete. Unverified feeds can be retried.") : tr("Scan incomplete. No feeds were verified.")) :
-                   list_->topLevelItemCount() ? tr("Select feeds to add.") : tr("No feeds found."));
+  if (rateLimited_)
+    status_->setText(tr("The site is limiting requests. Scan stopped. Try again later."));
+  else if (verification_)
+    status_->setText(list_->topLevelItemCount()
+        ? tr("Some pages require browser verification. You can still select feeds below.")
+        : tr("This site requires browser verification. Try a direct RSS or Atom feed URL."));
+  else if (incomplete_)
+    status_->setText(list_->topLevelItemCount() ? tr("Scan incomplete. Unverified feeds can be retried.")
+                                                : tr("Scan incomplete. No feeds were verified."));
+  else
+    status_->setText(list_->topLevelItemCount() ? tr("Select feeds to add.") : tr("No feeds found."));
   buttons_->button(QDialogButtonBox::Ok)->setEnabled(!selection().isEmpty());
   if (!incomplete_ && list_->topLevelItemCount() == 1 && !list_->topLevelItem(0)->isDisabled()) {
     list_->topLevelItem(0)->setCheckState(0, Qt::Checked);

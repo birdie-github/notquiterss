@@ -449,13 +449,15 @@ void AddFeedWizard::getUrlDone(int result, int id, QString, QString error, QByte
                                QDateTime dtReply, QString codecName, QUrl effective, QString mimeType)
 {
   if (id != 0) return; // Probe completions belong to the discovery dialog.
-  if (result < 0 || data.isEmpty()) {
+  const bool blockedPage = result == RequestFeed::BrowserVerification && !configuring_ &&
+      NetworkPolicy::isHttpUrl(effective);
+  if (!blockedPage && (result < 0 || data.isEmpty())) {
     failed(error.isEmpty() ? tr("Request failed") : error);
     return;
   }
   QDomDocument doc;
   int line, column;
-  if (FeedXml::parse(doc, FeedXml::decode(data, codecName), error, line, column) &&
+  if (!blockedPage && FeedXml::parse(doc, FeedXml::decode(data, codecName), error, line, column) &&
       FeedXml::isFeed(doc)) {
     if (!insertFeed()) return;
     if (configuring_) button(QWizard::CustomButton1)->setEnabled(false);
@@ -465,7 +467,7 @@ void AddFeedWizard::getUrlDone(int result, int id, QString, QString error, QByte
 
   const QByteArray prefix = data.left(512).trimmed().toLower();
   if (configuring_ || !NetworkPolicy::isHttpUrl(effective) ||
-      !(mimeType == "text/html" || mimeType == "application/xhtml+xml" ||
+      !(blockedPage || mimeType == "text/html" || mimeType == "application/xhtml+xml" ||
         prefix.startsWith("<!doctype html") || prefix.startsWith("<html"))) {
     failed(tr("The server returned content that is not a valid RSS or Atom feed."));
     return;
@@ -485,7 +487,7 @@ void AddFeedWizard::getUrlDone(int result, int id, QString, QString error, QByte
 
   // Discovery has its own progress display. The initial page request is done.
   progressBar_->hide();
-  FeedDiscovery discovery(data, codecName, effective, QUrl(feedUrlString_), scanId_--, subscriptions, this);
+  FeedDiscovery discovery(data, codecName, effective, QUrl(feedUrlString_), scanId_--, subscriptions, blockedPage, this);
   auto *worker = updateFeeds_->requestFeed_;
   connect(&discovery, &FeedDiscovery::stopRequests, worker, &RequestFeed::stopRequest);
   connect(&discovery, &FeedDiscovery::requestUrl, worker, &RequestFeed::requestUrl);

@@ -19,11 +19,11 @@ class FeedDiscovery final : public QDialog
   Q_OBJECT
 public:
   FeedDiscovery(const QByteArray &html, const QString &charset, const QUrl &page, const QUrl &enteredUrl, int scanId,
-                const QSet<QString> &subscriptions, QWidget *parent);
+                const QSet<QString> &subscriptions, bool blockedPage, QWidget *parent);
   QStringList selection() const;
 
   void received(int result, int id, QString requested, QString error, QByteArray data,
-                QDateTime date, QString charset, QUrl effective);
+                QDateTime date, QString charset, QUrl effective, QString mimeType, QString verificationKey);
 signals:
   void stopRequests();
   void requestUrl(int id, QString url, QDateTime date, QString credentials);
@@ -31,6 +31,8 @@ signals:
 private:
   void next();
   void finishScan();
+  void offerRedirect(const QUrl &url, const QUrl &target);
+  void checkDirectory(const QByteArray &data, const QString &charset, const QUrl &page);
   void addResult(const QUrl &url, QString title, const QString &detail = {});
   const QSet<QString> subscriptions_;
   QSet<QUrl> advertised_;
@@ -38,6 +40,13 @@ private:
   const int scanId_;
   QList<QUrl> pending_;
   QSet<QUrl> found_;
+  QSet<QUrl> tried_;
+  QSet<QUrl> guesses_;
+  QHash<QString, int> challenges_;
+  QHash<QUrl, QString> directoryNames_;
+  bool verification_ = false;
+  bool rateLimited_ = false;
+  bool offeredRedirect_ = false;
   QTreeWidget *list_;
   QDialogButtonBox *buttons_;
   QPushButton *selectAllButton_ = nullptr;

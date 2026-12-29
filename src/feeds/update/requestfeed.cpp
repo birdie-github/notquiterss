@@ -282,6 +282,8 @@ void RequestFeed::finished(QNetworkReply *reply)
                          .arg(FeedResponseLimit / (1024 * 1024)));
     } else if (reply->error() == QNetworkReply::OperationCanceledError) {
       emit getUrlDone(-7, feedId, feedUrl);
+    } else if (feedId <= 0 && reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 429) {
+      emit getUrlDone(RateLimited, feedId, feedUrl, tr("Too many requests. Try again later."));
     } else if (!challengeKey.isEmpty()) {
       // Finish once. Never pass challenge markup or tokens to feed parsing.
       const bool known = challengeKey == "Cloudflare" || challengeKey == "Anubis";
@@ -297,8 +299,13 @@ void RequestFeed::finished(QNetworkReply *reply)
                "Alternatively, ask the website operator to exempt RSS/Atom feeds.")
               .arg(challengeKey, QCoreApplication::applicationName())
           : tr("This site requires browser verification. Try a direct RSS or Atom feed URL.");
+      // Only a successful generic HTML response can seed a limited directory
+      // search. Preserve explicit provider blocks and HTTP errors in the wizard.
+      const bool searchable = !known && feedId == 0 &&
+          reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 200;
       emit getUrlDone(BrowserVerification, feedId, feedUrl, diagnostic, {}, {}, {},
-                      replyUrl.adjusted(QUrl::RemoveUserInfo | QUrl::RemoveFragment), {}, challengeKey);
+                      searchable ? replyUrl.adjusted(QUrl::RemoveUserInfo | QUrl::RemoveFragment) : QUrl(),
+                      {}, challengeKey);
     } else if (reply->error() != QNetworkReply::NoError) {
       qDebug() << "  error retrieving RSS feed:" << reply->error() << reply->errorString();
       const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
@@ -342,10 +349,13 @@ void RequestFeed::finished(QNetworkReply *reply)
       QUrl redirectionTarget = reply->attribute(QNetworkRequest::RedirectionTargetAttribute).toUrl();
       if (!redirectionTarget.isEmpty()) {
         redirectionTarget = CredentialScope::redirectTarget(replyUrl, redirectionTarget);
-        if (!NetworkPolicy::isSafeRedirect(replyUrl, redirectionTarget) ||
-            (feedId <= FirstProbe &&
-             CredentialScope::origin(redirectionTarget) != CredentialScope::origin(QUrl(feedUrl)))) {
+        if (!NetworkPolicy::isSafeRedirect(replyUrl, redirectionTarget)) {
           emit getUrlDone(-4, feedId, feedUrl, tr("Unsupported or unsafe redirect URL."));
+        } else if (feedId <= FirstProbe &&
+                   CredentialScope::origin(redirectionTarget) != CredentialScope::origin(QUrl(feedUrl))) {
+          // Never follow a probe to a new origin automatically.
+          emit getUrlDone(ProbeRedirect, feedId, feedUrl, tr("Redirect to another site."),
+                          {}, {}, {}, redirectionTarget.adjusted(QUrl::RemoveUserInfo | QUrl::RemoveFragment));
         } else if (count < (numberRepeats_ + 3)) {
           if (headOk && (reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 302)) {
             emit signalGet(replyUrl, feedId, feedUrl, feedDate);
