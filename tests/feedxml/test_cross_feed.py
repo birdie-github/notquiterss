@@ -13,7 +13,7 @@ def sql(path, start):
     return ''.join(re.findall(r'"([^"]*)"', re.match(r'(?:"[^"]*"\s*)+', block).group()))
 
 
-INDEX = sql('src/database/database.cpp', 'CREATE INDEX IF NOT EXISTS idx_news_read_link')
+INDEX = sql('src/database/database.cpp', 'CREATE INDEX IF NOT EXISTS idx_news_link')
 LOOKUP = sql('src/feeds/update/parseobject.cpp', 'SELECT f.xmlUrl, f.htmlUrl FROM news n')
 
 
@@ -49,9 +49,25 @@ class CrossFeedTest(unittest.TestCase):
         self.db.execute("UPDATE news SET deleted=0, link_href=''")
         self.assertIsNone(matches(''))
 
+    def test_index_upgrade(self):
+        self.db.execute('DROP INDEX idx_news_link')
+        self.db.execute("CREATE INDEX idx_news_read_link ON news(link_href, feedId) "
+                        "WHERE read>0 AND deleted=0 AND link_href<>''")
+        self.db.execute("INSERT INTO news VALUES(1,'Trash','https://a.test/old',2,1)")
+        self.db.execute("INSERT INTO news VALUES(1,'Empty','',2,0)")
+        for _ in range(2):
+            self.db.execute(sql('src/database/database.cpp', 'DROP INDEX IF EXISTS idx_news_read_link'))
+            self.db.execute(INDEX)
+        indexes = {row[1] for row in self.db.execute('PRAGMA index_list(news)')}
+        self.assertEqual(indexes, {'idx_news_link'})
+        # Force an index scan to verify that unread and deleted links are indexed.
+        rows = self.db.execute("SELECT count(*) FROM news INDEXED BY idx_news_link WHERE link_href<>''")
+        self.assertEqual(rows.fetchone(), (2,))
+        self.assertEqual(self.db.execute('PRAGMA integrity_check').fetchone(), ('ok',))
+
     def test_index(self):
         plan = self.db.execute('EXPLAIN QUERY PLAN ' + LOOKUP, ('https://a.test/News', 2))
-        self.assertTrue(any('idx_news_read_link' in row[-1] for row in plan))
+        self.assertTrue(any('idx_news_link' in row[-1] for row in plan))
 
 
 if __name__ == '__main__':
