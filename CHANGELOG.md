@@ -2,7 +2,7 @@ Version 1.0.0-rc0 (2026-12-29)
 
 This is the first release candidate for 1.0.0. The window title now shows the full version, so you can tell which build you're testing.
 
-Major features:
+## Major features:
 * **Improved icon rendering**. I highly recommend trying the Modern Style under Options -> Appearance -> Icon Style.
 * **Improved feed detection**. If you don't want to provide the application with the correct feed URL, feeds are now discovered for the site root more reliably and quickly.
 * **A Windows installer**. No more hassle with unpacking a 7z archive. Just run it to update the application (old, unused files will be automatically removed).
