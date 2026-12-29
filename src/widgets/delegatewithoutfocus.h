@@ -25,6 +25,10 @@ class DelegateWithoutFocus: public QStyledItemDelegate
 {
 public:
   DelegateWithoutFocus(QObject *parent);
+  void setTintHoveredRows(bool enabled) { tintHoveredRows_ = enabled; }
+
+private:
+  bool tintHoveredRows_ = false;
 
 protected:
   void initStyleOption(QStyleOptionViewItem *option, const QModelIndex &index) const override;

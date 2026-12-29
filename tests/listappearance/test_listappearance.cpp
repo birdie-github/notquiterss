@@ -66,6 +66,56 @@ private slots:
     QCOMPARE(option.backgroundBrush.style(), Qt::NoBrush);
   }
 
+  void hover()
+  {
+    QStandardItemModel model(4, 2);
+    QTreeView view;
+    view.setObjectName("newsView_");
+    view.setModel(&model);
+    view.setHeaderHidden(true);
+    view.setAlternatingRowColors(true);
+    view.setSelectionBehavior(QTreeView::SelectRows);
+    view.setItemDelegate(new DelegateWithoutFocus(&view));
+    const QColor label("#fa9933");
+    model.setData(model.index(2, 0), label, Qt::BackgroundRole);
+    ListAppearance colors;
+    colors.background = "#ffffff";
+    colors.alternate = "#eeeeee";
+    colors.selectedBackground = "#123456";
+    colors.tintHoveredRows = true;
+    colors.apply(&view);
+    view.show();
+    view.setCurrentIndex(model.index(3, 0));
+    QVERIFY(view.viewport()->testAttribute(Qt::WA_Hover));
+
+    const auto hover = [&](int row, int column = 0) {
+      const QPoint point = view.visualRect(model.index(row, column)).center();
+      QTest::mouseMove(view.viewport(), point);
+      const auto image = view.viewport()->grab().toImage();
+      return image.pixelColor(point * image.devicePixelRatio());
+    };
+    const QColor regular = hover(0);
+    QVERIFY(regular.red() < 255);
+    QCOMPARE(hover(0, 1), regular);
+    const QColor alternate = hover(1);
+    QVERIFY(alternate.red() < 238);
+    QVERIFY(alternate != regular);
+    const QColor tintedLabel = hover(2);
+    QVERIFY(tintedLabel != label && tintedLabel.red() > tintedLabel.green());
+    QCOMPARE(hover(3), QColor("#123456"));
+
+    colors.background = "#000000";
+    colors.alternate = "#101010";
+    colors.apply(&view);
+    const QColor dark = hover(0);
+    QVERIFY(dark.red() > 0);
+    QVERIFY(dark != QColor(colors.alternate));
+    colors.tintHoveredRows = false;
+    colors.apply(&view);
+    QCOMPARE(hover(2), label);
+    QCOMPARE(hover(0), QColor(Qt::black));
+  }
+
   void selection()
   {
     QStandardItemModel model(4, 2);

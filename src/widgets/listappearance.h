@@ -13,6 +13,7 @@ struct ListAppearance
   QString alternate;
   QString selectedText;
   QString selectedBackground;
+  bool tintHoveredRows = false;
   bool forceSelection = false;
 
   void apply(QTreeView *view) const;

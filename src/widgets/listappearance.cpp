@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "listappearance.h"
+#include "delegatewithoutfocus.h"
 
 #include <QApplication>
 #include <QTreeView>
@@ -41,5 +42,10 @@ void ListAppearance::apply(QTreeView *view) const
     }
   }
   if (view->styleSheet() != sheet) view->setStyleSheet(sheet);
+  if (auto *delegate = dynamic_cast<DelegateWithoutFocus *>(view->itemDelegate())) {
+    delegate->setTintHoveredRows(tintHoveredRows);
+    // Fusion does not request hover events. Leave native tracking alone on System.
+    if (tintHoveredRows) view->viewport()->setAttribute(Qt::WA_Hover);
+  }
   view->viewport()->update();
 }

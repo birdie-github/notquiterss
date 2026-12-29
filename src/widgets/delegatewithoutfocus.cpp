@@ -22,6 +22,24 @@
 #include <QPixmapCache>
 #include <QStyleOptionViewItem>
 
+// A QSS item background hides label brushes and can paint twice on Qt 6.
+// Let Qt composite over the stripe. A slight blue cast keeps the result
+// distinct from the adjacent gray row even on Dark and OLED.
+static void tintBackground(QStyleOptionViewItem &option)
+{
+  QBrush &brush = option.backgroundBrush;
+  if (brush.style() == Qt::NoBrush) {
+    brush = option.palette.color(QPalette::Base).lightness() < 128
+        ? QColor(128, 192, 255, 20) : QColor(0, 64, 128, 20);
+  } else if (brush.style() == Qt::SolidPattern && brush.isOpaque()) {
+    // Shift a label 1/16 toward white or black without replacing its hue.
+    const QColor color = brush.color();
+    const int target = color.lightness() < 128 ? 255 : 0;
+    const auto tint = [target](int channel) { return (15 * channel + target + 8) / 16; };
+    brush = QColor(tint(color.red()), tint(color.green()), tint(color.blue()));
+  }
+}
+
 DelegateWithoutFocus::DelegateWithoutFocus(QObject *parent)
   :QStyledItemDelegate(parent)
 {
@@ -33,6 +51,9 @@ void DelegateWithoutFocus::initStyleOption(QStyleOptionViewItem *option,
   option->state &= ~QStyle::State_HasFocus;
   if (!(option->state & QStyle::State_Selected)) {
     QStyledItemDelegate::initStyleOption(option, index);
+    if (tintHoveredRows_ && (option->state & QStyle::State_MouseOver)
+        && (option->state & QStyle::State_Enabled))
+      tintBackground(*option);
     return;
   }
 

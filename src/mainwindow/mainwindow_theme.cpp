@@ -303,6 +303,7 @@ QString MainWindow::customColor(QString MainWindow::*member) const
 void MainWindow::applyFeedViewStyle(QTreeView *view) const
 {
   ListAppearance colors;
+  colors.tintHoveredRows = !mainApp->applicationStyle().followsSystem();
   colors.text = customColor(&MainWindow::feedsListTextColor_);
   colors.background = feedsListBackgroundColor_;
   colors.selectedText = customColor(&MainWindow::focusedFeedTextColor_);
@@ -321,6 +322,7 @@ void MainWindow::applyNewsViewStyle(NewsView *view, NewsModel *model) const
   view->setAlternatingRowColors(alternatingRowColorsNews_);
 
   ListAppearance colors;
+  colors.tintHoveredRows = !mainApp->applicationStyle().followsSystem();
   colors.text = customColor(&MainWindow::newsListTextColor_);
   colors.background = newsListBackgroundColor_;
   colors.alternate = customColor(&MainWindow::alternatingRowColors_);
