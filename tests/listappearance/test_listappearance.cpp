@@ -108,7 +108,7 @@ private slots:
     // against both resting backgrounds, not just the one under the mouse.
     for (bool oled : {false, true}) {
       colors.background = oled ? "#000000" : "#464546";
-      colors.alternate = oled ? "#101010" : "#3a393a";
+      colors.alternate = oled ? "#181818" : "#3a393a";
       colors.selectedBackground = oled ? "#242424" : "#262527";
       colors.apply(&view);
       const int brighter = qMax(qGray(QColor(colors.background).rgb()),
