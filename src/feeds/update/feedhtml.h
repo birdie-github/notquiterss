@@ -5,6 +5,8 @@
 #include <QString>
 
 namespace FeedHtml {
+// Stable across per-request tokens. Empty unless both heading and widget match.
+QString verificationKey(const QString &html);
 QString plainText(const QString &html);
 QString decodeHref(QString href);
 }

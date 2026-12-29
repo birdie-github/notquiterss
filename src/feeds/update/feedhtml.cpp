@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "feedhtml.h"
 
+#include <QRegularExpression>
 #include <libxml/HTMLparser.h>
 #include <memory>
 #include <string_view>
@@ -31,6 +32,44 @@ void appendText(const xmlNode *node, QString &out)
   }
 }
 
+struct VerificationPage {
+  QString heading;
+  QString widget;
+
+  void inspect(const xmlNode *node)
+  {
+    static const QRegularExpression prompt(QStringLiteral(
+        R"(^((?:automated |anti[- ]?)?bot (?:check|verification)(?: in progress)?|)"
+        R"(browser verification|verify (?:that )?you(?: are|'re) (?:a )?human|checking your browser)[.!… ]*$)"));
+    static const QRegularExpression control(QStringLiteral(
+        R"(\b(?:[a-z]+-)?(?:captcha|recaptcha|hcaptcha|turnstile|challenge-form)\b)"));
+    for (; node; node = node->next) {
+      if (node->type != XML_ELEMENT_NODE) continue;
+      const std::string_view tag(reinterpret_cast<const char *>(node->name));
+      if (tag == "script" || tag == "style" || tag == "template") continue;
+      if (tag == "title" || tag == "h1") {
+        QString text;
+        appendText(node->children, text);
+        text = text.simplified().toLower();
+        const auto match = prompt.match(text);
+        if (match.hasMatch() && (heading.isEmpty() || tag == "h1"))
+          heading = match.captured(1);
+        continue;
+      }
+      if (widget.isEmpty() && (tag == "div" || tag == "form" || tag == "iframe")) {
+        for (const char *name : {"id", "class"}) {
+          xmlChar *value = xmlGetProp(node, BAD_CAST name);
+          if (!value) continue;
+          widget = control.match(QString::fromUtf8(reinterpret_cast<const char *>(value)).toLower()).captured();
+          xmlFree(value);
+          if (!widget.isEmpty()) break;
+        }
+      }
+      inspect(node->children);
+    }
+  }
+};
+
 QString fragmentText(const QString &html)
 {
   const QByteArray bytes = "<body>" + html.toUtf8() + "</body>";
@@ -43,6 +82,29 @@ QString fragmentText(const QString &html)
   appendText(xmlDocGetRootElement(doc.get()), result);
   return result;
 }
+}
+
+QString FeedHtml::verificationKey(const QString &html)
+{
+  // Only inspect a bounded HTML document, never article markup inside XML.
+  static const QRegularExpression document(
+      QStringLiteral(R"(^\s*(?:<!doctype\s+html[^>]*>\s*)?<html(?:\s|>))"),
+      QRegularExpression::CaseInsensitiveOption);
+  if (!document.match(html).hasMatch()) return {};
+  const QString prefix = html.left(64 * 1024);
+  static const QRegularExpression marker(QStringLiteral("captcha|turnstile|challenge-form"),
+                                         QRegularExpression::CaseInsensitiveOption);
+  if (!marker.match(prefix).hasMatch()) return {};
+  const QByteArray bytes = prefix.toUtf8();
+  std::unique_ptr<xmlDoc, decltype(&xmlFreeDoc)> doc(
+      htmlReadMemory(bytes.constData(), int(bytes.size()), nullptr, "UTF-8",
+                     HTML_PARSE_NONET | HTML_PARSE_NOERROR | HTML_PARSE_NOWARNING |
+                     HTML_PARSE_RECOVER), xmlFreeDoc);
+  if (!doc) return {};
+  VerificationPage page;
+  page.inspect(xmlDocGetRootElement(doc.get()));
+  if (page.heading.isEmpty() || page.widget.isEmpty()) return {};
+  return page.heading + QLatin1Char('/') + page.widget;
 }
 
 QString FeedHtml::plainText(const QString &html)

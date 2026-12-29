@@ -37,6 +37,8 @@ public:
   // Database IDs are positive. The wizard assigns a distinct negative ID per scan.
   static constexpr int FirstProbe = -2;
 
+  static constexpr int BrowserVerification = -8;
+
   void disconnectObjects();
 
 public slots:
@@ -53,7 +55,8 @@ signals:
   void requestStarted(int feedId, QString identity, QDateTime startedAt);
   void getUrlDone(int result, int feedId, QString feedUrl = "",
                   QString error = "", QByteArray data = QByteArray(),
-                  QDateTime dtReply = QDateTime(), QString codecName = "", QUrl effective = {}, QString mimeType = {});
+                  QDateTime dtReply = QDateTime(), QString codecName = "", QUrl effective = {}, QString mimeType = {},
+                  QString verificationKey = {});
   void signalHead(const QUrl &getUrl, const int &id, const QString &feedUrl,
                   const QDateTime &date, const int &count = 0);
   void signalGet(const QUrl &getUrl, const int &id, const QString &feedUrl,

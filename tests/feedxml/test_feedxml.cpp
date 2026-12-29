@@ -19,6 +19,22 @@ private slots:
              QString("/a  b<x>?a=1&b=2&c=&copy;"));
   }
 
+  void browserVerification()
+  {
+    const QString page = "<html><title>Site</title><h1>Automated BOT check in progress</h1>"
+                         "<div id='drag-captcha'></div><script>token='%1'</script></html>";
+    const QString key = FeedHtml::verificationKey(page.arg("abc"));
+    QVERIFY(!key.isEmpty());
+    QCOMPARE(FeedHtml::verificationKey(page.arg("xyz")), key);
+    QVERIFY(!FeedHtml::verificationKey("<html><title>Verify you are human</title>"
+                                      "<form id='challenge-form'></form></html>").isEmpty());
+    QVERIFY(FeedHtml::verificationKey("<html><title>Bot verification</title></html>").isEmpty());
+    QVERIFY(FeedHtml::verificationKey("<html><h1>News</h1><div class='g-recaptcha'></div></html>").isEmpty());
+    QVERIFY(FeedHtml::verificationKey("<html><script>var s='<h1>Bot check</h1>';</script>"
+                                     "<div id='captcha'></div></html>").isEmpty());
+    QVERIFY(FeedHtml::verificationKey("<rss><description>" + page + "</description></rss>").isEmpty());
+  }
+
   void feedLinks()
   {
     const QUrl base("https://intranet:8443/news/feed.xml");

@@ -18,6 +18,7 @@
 * ============================================================ */
 #include "common/logfile.h"
 #include "requestfeed.h"
+#include "feedhtml.h"
 #include <utility>
 #include "network/httprequestqueue.h"
 #include "network/networkmanager.h"
@@ -38,14 +39,14 @@ namespace {
 // Full-content feeds can be large; cap download buffering before XML decoding
 // and DOM construction amplify its memory cost.
 constexpr qint64 FeedResponseLimit = 32LL * 1024 * 1024;
-QString browserChallengeProvider(QNetworkReply *reply)
+QString browserChallengeKey(QNetworkReply *reply)
 {
   if (reply->rawHeader("cf-mitigated").trimmed().toLower() == "challenge")
     return QStringLiteral("Cloudflare");
 
   const QByteArray contentType = reply->rawHeader("Content-Type")
                                     .split(';').value(0).trimmed().toLower();
-  if (contentType != "text/html") return {};
+  if (contentType != "text/html" && contentType != "application/xhtml+xml") return {};
 
   // Anubis has no equivalent challenge header. Inspect a bounded prefix
   // without consuming the reply, and require its generated HTML/script
@@ -74,7 +75,7 @@ QString browserChallengeProvider(QNetworkReply *reply)
       ((challenge.match(html).hasMatch() && runner.match(html).hasMatch()) ||
        preactChallenge))
     return QStringLiteral("Anubis");
-  return {};
+  return FeedHtml::verificationKey(html);
 }
 }
 
@@ -271,7 +272,7 @@ void RequestFeed::finished(QNetworkReply *reply)
     QDateTime feedDate = active.date;
     int count          = active.count + 1;
     bool headOk        = active.isHead;
-    const QString challengeProvider = browserChallengeProvider(reply);
+    const QString challengeKey = browserChallengeKey(reply);
 
     if (!headOk && NetworkPolicy::replyExceedsSizeLimit(reply, FeedResponseLimit)) {
       // Size rejection is neither a user cancellation nor a retryable failure.
@@ -281,19 +282,23 @@ void RequestFeed::finished(QNetworkReply *reply)
                          .arg(FeedResponseLimit / (1024 * 1024)));
     } else if (reply->error() == QNetworkReply::OperationCanceledError) {
       emit getUrlDone(-7, feedId, feedUrl);
-    } else if (!challengeProvider.isEmpty()) {
-      // Finish once, without retrying or passing the challenge HTML to parsing.
-      emit getUrlDone(-1, feedId, feedUrl,
-                     tr("%1 is blocking access to this feed.\n\n"
-                        "This website requires browser verification before allowing access. "
-                        "%2 cannot complete this verification because it does not include "
-                        "a full web browser.\n\n"
-                        "You can try completing verification in your browser, then exporting "
-                        "cookies in Netscape format and importing them in Tools > "
-                        "Website cookies. A matching User-Agent may also be required "
-                        "in overrides.ini. Importing cookies does not guarantee access. "
-                        "Alternatively, ask the website operator to exempt RSS/Atom feeds.")
-                         .arg(challengeProvider, QCoreApplication::applicationName()));
+    } else if (!challengeKey.isEmpty()) {
+      // Finish once. Never pass challenge markup or tokens to feed parsing.
+      const bool known = challengeKey == "Cloudflare" || challengeKey == "Anubis";
+      const QString diagnostic = known
+          ? tr("%1 is blocking access to this feed.\n\n"
+               "This website requires browser verification before allowing access. "
+               "%2 cannot complete this verification because it does not include "
+               "a full web browser.\n\n"
+               "You can try completing verification in your browser, then exporting "
+               "cookies in Netscape format and importing them in Tools > "
+               "Website cookies. A matching User-Agent may also be required "
+               "in overrides.ini. Importing cookies does not guarantee access. "
+               "Alternatively, ask the website operator to exempt RSS/Atom feeds.")
+              .arg(challengeKey, QCoreApplication::applicationName())
+          : tr("This site requires browser verification. Try a direct RSS or Atom feed URL.");
+      emit getUrlDone(BrowserVerification, feedId, feedUrl, diagnostic, {}, {}, {},
+                      replyUrl.adjusted(QUrl::RemoveUserInfo | QUrl::RemoveFragment), {}, challengeKey);
     } else if (reply->error() != QNetworkReply::NoError) {
       qDebug() << "  error retrieving RSS feed:" << reply->error() << reply->errorString();
       const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
