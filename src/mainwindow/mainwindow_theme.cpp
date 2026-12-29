@@ -25,6 +25,11 @@
 #include <QElapsedTimer>
 
 namespace {
+QString colorName(const QColor &color)
+{
+  return color.name(color.alpha() == 255 ? QColor::HexRgb : QColor::HexArgb);
+}
+
 QColor mixColor(const QColor &a, const QColor &b, int aPercent)
 {
   const int bPercent = 100 - aPercent;
@@ -206,24 +211,24 @@ QString MainWindow::defaultColorForOption(int row) const
     // Empty means "let the active theme/QSS paint the view background".
     return QString();
   case ThemeBindings::PaletteHighlightedText:
-    return palette.color(QPalette::HighlightedText).name();
+    return colorName(palette.color(QPalette::HighlightedText));
   case ThemeBindings::PaletteHighlight:
-    return palette.color(QPalette::Highlight).name();
+    return colorName(palette.color(QPalette::Highlight));
   case ThemeBindings::PaletteLink:
-    return palette.color(QPalette::Link).name();
+    return colorName(palette.color(QPalette::Link));
   case ThemeBindings::MutedText:
     return mixColor(text, base, 62).name();
   case ThemeBindings::PaletteBase:
     return base.name();
   case ThemeBindings::PaletteAlternateBase:
-    return palette.color(QPalette::AlternateBase).name();
+    return colorName(palette.color(QPalette::AlternateBase));
   case ThemeBindings::PaletteWindowText:
     return palette.color(QPalette::WindowText).name();
   case ThemeBindings::PaletteWindow:
     return palette.color(QPalette::Window).name();
   case ThemeBindings::PaletteText:
   default:
-    return text.name();
+    return colorName(text);
   }
 }
 

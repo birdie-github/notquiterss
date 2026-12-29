@@ -305,11 +305,19 @@ QString FontsColorsSettingsPage::colorOptionValue(int optionId) const
   return colorOptionItems_.at(optionId)->data(1, Qt::UserRole).toString();
 }
 
-void FontsColorsSettingsPage::setColorOptionValue(int optionId, const QString &colorName)
+bool FontsColorsSettingsPage::isCustomColor(int optionId) const
+{
+  return colorOptionItems_.at(optionId)->data(1, Qt::UserRole + 1).toBool();
+}
+
+void FontsColorsSettingsPage::setColorOptionValue(int optionId, const QString &colorName, bool custom)
 {
   auto *item = colorOptionItems_.at(optionId);
   const QColor color(colorName);
   item->setData(1, Qt::UserRole, colorName);
+  // A saved override can happen to match the current theme. Only Reset
+  // restores inheritance, even when the displayed swatch stays the same.
+  item->setData(1, Qt::UserRole + 1, custom);
   if (color.isValid()) {
     const auto format = color.alpha() == 255 ? QColor::HexRgb : QColor::HexArgb;
     item->setText(1, color.name(format).toUpper());
@@ -378,9 +386,15 @@ void FontsColorsSettingsPage::slotColorChange()
   const auto *item = colorsTree_->currentItem();
   if (!item || !item->data(0, Qt::UserRole).isValid()) return;
   const int optionId = item->data(0, Qt::UserRole).toInt();
-  QColorDialog colorDialog(QColor(colorOptionValue(optionId)), this);
+  const QColor initial(colorOptionValue(optionId));
+  QColorDialog colorDialog(initial, this);
+  // Accepting a translucent theme color must not turn it opaque.
+  if (initial.isValid() && initial.alpha() != 255)
+    colorDialog.setOption(QColorDialog::ShowAlphaChannel);
   if (colorDialog.exec() == QDialog::Accepted) {
-    setColorOptionValue(optionId, colorDialog.selectedColor().name());
+    const QColor selected = colorDialog.selectedColor();
+    const auto format = selected.alpha() == 255 ? QColor::HexRgb : QColor::HexArgb;
+    setColorOptionValue(optionId, selected.name(format), true);
   }
 }
 
@@ -389,7 +403,7 @@ void FontsColorsSettingsPage::slotColorReset()
   const auto *item = colorsTree_->currentItem();
   if (!item || !item->data(0, Qt::UserRole).isValid()) return;
   const int optionId = item->data(0, Qt::UserRole).toInt();
-  setColorOptionValue(optionId, mainApp->mainWindow()->defaultColorForOption(optionId));
+  setColorOptionValue(optionId, mainApp->mainWindow()->defaultColorForOption(optionId), false);
 }
 
 void FontsColorsSettingsPage::slotColorResetAll()
@@ -401,6 +415,6 @@ void FontsColorsSettingsPage::slotColorResetAll()
 
   const auto *mainWindow = mainApp->mainWindow();
   for (int optionId = 0; optionId < colorOptionItems_.size(); ++optionId) {
-    setColorOptionValue(optionId, mainWindow->defaultColorForOption(optionId));
+    setColorOptionValue(optionId, mainWindow->defaultColorForOption(optionId), false);
   }
 }

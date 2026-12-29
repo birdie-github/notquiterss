@@ -32,7 +32,8 @@ public:
   QFont fontOptionValue(int optionId) const;
   void setFontOptionValue(int optionId, const QFont &font);
   QString colorOptionValue(int optionId) const;
-  void setColorOptionValue(int optionId, const QString &colorName);
+  bool isCustomColor(int optionId) const;
+  void setColorOptionValue(int optionId, const QString &colorName, bool custom);
 
   void selectFontItem(int row);
   void selectColorOption(int optionId);

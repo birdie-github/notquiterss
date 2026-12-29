@@ -251,7 +251,7 @@ void OptionsDialog::acceptDialog()
       fontsColorsPage_->theme_->currentData().toString() != mainApp->applicationStyle().id) {
     bool custom = !mainApp->mainWindow()->customColorRows_.isEmpty();
     for (int row = 0; !custom && row < MainWindow::kColorOptionCount; ++row)
-      custom = fontsColorsPage_->colorOptionValue(row) != mainApp->mainWindow()->defaultColorForOption(row);
+      custom = fontsColorsPage_->isCustomColor(row);
     if (custom && QMessageBox::question(this, MainWindow::tr("Change application theme"),
           MainWindow::tr("Changing the application theme will reset your custom colors. Continue?"),
           QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)

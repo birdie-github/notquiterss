@@ -692,7 +692,7 @@ void MainWindow::initOptionPage(int page)
     for (int row = 0; row < kFontOptionCount; ++row)
       p->setFontOptionValue(row, fontForOption(row));
     for (int row = 0; row < kColorOptionCount; ++row)
-      p->setColorOptionValue(row, colorValueForOption(row));
+      p->setColorOptionValue(row, colorValueForOption(row), customColorRows_.contains(row));
     break;
   }
   default:
@@ -993,10 +993,10 @@ void MainWindow::showOptionDlg(int index)
 
     for (int row = 0; row < kColorOptionCount; ++row) {
       setColorValueForOption(row, p->colorOptionValue(row));
-      if (colorValueForOption(row) == defaultColorForOption(row))
-        customColorRows_.remove(row);
-      else
+      if (p->isCustomColor(row))
         customColorRows_.insert(row);
+      else
+        customColorRows_.remove(row);
     }
   }
 
