@@ -308,23 +308,6 @@ void FeedDiscovery::checkDirectory(const QByteArray &data, const QString &charse
   }
 }
 
-void FeedDiscovery::offerRedirect(const QUrl &url, const QUrl &target)
-{
-  // A bare domain may publish its directory on www. Only offer the same
-  // HTTPS path with no extra parameters, once per scan.
-  QUrl www = url;
-  www.setHost("www." + url.host());
-  if (url.scheme() != "https" || target != www || tried_.contains(www)) return;
-  offeredRedirect_ = true;
-  const auto answer = QMessageBox::question(this, tr("Discover Feeds"),
-      tr("Also check feed links on these sites?\n\n%1").arg(CredentialScope::origin(www).toString()),
-      QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
-  if (answer == QMessageBox::Yes && !finished_ && isVisible()) {
-    pending_.prepend(www);
-    ++total_;
-  }
-}
-
 void FeedDiscovery::received(int result, int id, QString requested, QString diagnostic, QByteArray data,
                              QDateTime, QString codecName, QUrl effective, QString mimeType, QString verificationKey)
 {
@@ -343,9 +326,6 @@ void FeedDiscovery::received(int result, int id, QString requested, QString diag
       for (const QUrl &guess : std::as_const(guesses_))
         if (!priorityPaths.contains(guess.path()) && pending_.removeOne(guess)) --total_;
     }
-  } else if (result == RequestFeed::ProbeRedirect && guessed && verification_ && !offeredRedirect_) {
-    offerRedirect(url, effective);
-    if (finished_ || !isVisible()) return;
   }
   if (result < 0 && result != -5) incomplete_ = true;
   QDomDocument doc;

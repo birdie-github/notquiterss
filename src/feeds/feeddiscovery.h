@@ -31,7 +31,6 @@ signals:
 private:
   void next();
   void finishScan();
-  void offerRedirect(const QUrl &url, const QUrl &target);
   void checkDirectory(const QByteArray &data, const QString &charset, const QUrl &page);
   void addResult(const QUrl &url, QString title, const QString &detail = {});
   const QSet<QString> subscriptions_;
@@ -46,7 +45,6 @@ private:
   QHash<QUrl, QString> directoryNames_;
   bool verification_ = false;
   bool rateLimited_ = false;
-  bool offeredRedirect_ = false;
   QTreeWidget *list_;
   QDialogButtonBox *buttons_;
   QPushButton *selectAllButton_ = nullptr;

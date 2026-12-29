@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "feeds/feeddiscovery.h"
 #include "feeds/update/requestfeed.h"
+#include "network/networkpolicy.h"
+#include "network/credentialscope.h"
 #include <QLabel>
+#include <QMessageBox>
+#include <QAbstractButton>
 #include <QTreeWidget>
 #include <QtTest>
 
@@ -19,6 +23,53 @@ class DiscoveryTest : public QObject
   }
 
 private slots:
+  void wwwRedirects()
+  {
+    const QUrl www("https://www.example.org:443/rss/");
+    QVERIFY(NetworkPolicy::isHttpsWwwAlias(page, www));
+    QVERIFY(NetworkPolicy::isHttpsWwwAlias(www, page));
+    QVERIFY(NetworkPolicy::isHttpsWwwAlias(QUrl("https://example.org:8443/"),
+                                          QUrl("https://www.example.org:8443/rss")));
+    QVERIFY(!NetworkPolicy::isHttpsWwwAlias(page, QUrl("https://www.example.org:8443/")));
+    QVERIFY(!NetworkPolicy::isHttpsWwwAlias(page, QUrl("http://www.example.org:443/")));
+    QVERIFY(!NetworkPolicy::isHttpsWwwAlias(page, QUrl("https://news.example.org/")));
+    QVERIFY(!NetworkPolicy::isHttpsWwwAlias(page, QUrl("https://www.example.org.evil.test/")));
+    QVERIFY(!NetworkPolicy::isHttpsWwwAlias(www, QUrl("https://www.www.example.org/")));
+
+    QNetworkRequest request(CredentialScope::redirectTarget(
+        QUrl("https://user:secret@example.org/"), QUrl("https://other:secret@www.example.org/rss")));
+    NetworkPolicy::suppressRedirectCredentials(request);
+    QVERIFY(request.url().userInfo().isEmpty());
+    QVERIFY(request.attribute(NetworkPolicy::SuppressServerAuthentication).toBool());
+    for (auto attr : {QNetworkRequest::AuthenticationReuseAttribute,
+                      QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::CookieSaveControlAttribute})
+      QCOMPARE(request.attribute(attr).toInt(), int(QNetworkRequest::Manual));
+  }
+
+  void confirmationPorts()
+  {
+    const QByteArray html =
+        "<html><a href='https://other.test:443/rss'>RSS</a>"
+        "<a href='https://other.test:8443/rss'>RSS</a></html>";
+    FeedDiscovery dialog(html, {}, page, page, scan, {}, false, nullptr);
+    QString question;
+    QTimer timer;
+    connect(&timer, &QTimer::timeout, &dialog, [&] {
+      if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+        question = box->text();
+        box->button(QMessageBox::No)->click();
+      }
+    });
+    timer.start(10);
+    QSignalSpy requests(&dialog, &FeedDiscovery::requestUrl);
+    dialog.show();
+    QTRY_COMPARE(requests.size(), 1);
+    QVERIFY(question.contains("https://other.test\n"));
+    QVERIFY(!question.contains(":443"));
+    QVERIFY(question.contains("https://other.test:8443"));
+    QCOMPARE(requests.first().at(1).toString(), QString("https://example.org/rss"));
+  }
+
   void publicXmlAfterChallenges()
   {
     FeedDiscovery dialog({}, {}, page, page, scan, {}, true, nullptr);

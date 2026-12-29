@@ -24,6 +24,26 @@ inline bool isHttpUrl(const QUrl &url)
       (url.scheme() == QLatin1String("http") || url.scheme() == QLatin1String("https"));
 }
 
+// Compare against the original probe, so a redirect chain cannot add
+// successive www labels or change ports. These remain distinct origins.
+inline bool isHttpsWwwAlias(const QUrl &source, const QUrl &target)
+{
+  if (!isHttpUrl(source) || !isHttpUrl(target) ||
+      source.scheme() != "https" || target.scheme() != "https" ||
+      source.port(443) != target.port(443)) return false;
+  const QString a = source.host();
+  const QString b = target.host();
+  return (!a.startsWith("www.") && b == "www." + a) ||
+         (!b.startsWith("www.") && a == "www." + b);
+}
+
+inline void suppressRedirectCredentials(QNetworkRequest &request)
+{
+  suppressServerAuthentication(request);
+  request.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
+  request.setAttribute(QNetworkRequest::CookieSaveControlAttribute, QNetworkRequest::Manual);
+}
+
 inline bool isSafeRedirect(const QUrl &source, const QUrl &target)
 {
   return isHttpUrl(target) &&

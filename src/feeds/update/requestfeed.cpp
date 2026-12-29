@@ -219,7 +219,10 @@ void RequestFeed::dispatchGet(const QUrl &getUrl, int id, const QString &feedUrl
 
   qDebug() << objectName() << "::get:" << LogFile::urlForLog(getUrl) << "feed:" << LogFile::urlForLog(QUrl(feedUrl)) << "countRepeats:" << count;
   QNetworkRequest request(getUrl);
-  if (id <= FirstProbe) NetworkPolicy::suppressServerAuthentication(request);
+  if (id <= 0 && NetworkPolicy::isHttpsWwwAlias(QUrl(feedUrl), getUrl))
+    NetworkPolicy::suppressRedirectCredentials(request);
+  else if (id <= FirstProbe)
+    NetworkPolicy::suppressServerAuthentication(request);
   request.setRawHeader("Accept", "application/atom+xml,application/rss+xml;q=0.9,application/xml;q=0.8,text/xml;q=0.7,*/*;q=0.6");
 
   emit feedProgressStage(id, count ? tr("Retrying…") : tr("Connecting…"));
@@ -352,10 +355,9 @@ void RequestFeed::finished(QNetworkReply *reply)
         if (!NetworkPolicy::isSafeRedirect(replyUrl, redirectionTarget)) {
           emit getUrlDone(-4, feedId, feedUrl, tr("Unsupported or unsafe redirect URL."));
         } else if (feedId <= FirstProbe &&
-                   CredentialScope::origin(redirectionTarget) != CredentialScope::origin(QUrl(feedUrl))) {
-          // Never follow a probe to a new origin automatically.
-          emit getUrlDone(ProbeRedirect, feedId, feedUrl, tr("Redirect to another site."),
-                          {}, {}, {}, redirectionTarget.adjusted(QUrl::RemoveUserInfo | QUrl::RemoveFragment));
+                   CredentialScope::origin(redirectionTarget) != CredentialScope::origin(QUrl(feedUrl)) &&
+                   !NetworkPolicy::isHttpsWwwAlias(QUrl(feedUrl), redirectionTarget)) {
+          emit getUrlDone(-4, feedId, feedUrl, tr("Redirect to another site."));
         } else if (count < (numberRepeats_ + 3)) {
           if (headOk && (reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 302)) {
             emit signalGet(replyUrl, feedId, feedUrl, feedDate);
