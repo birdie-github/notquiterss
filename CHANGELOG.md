@@ -1,3 +1,69 @@
+Version 1.0.0-rc0 (2026-12-29)
+
+This is the first release candidate for 1.0.0. The window title now shows the full version, so you can tell which build you're testing.
+
+### If you're upgrading
+
+* **Back up your feeds and settings.** Choose **Back up and continue** on first launch to make a full copy of your existing data, even if automatic backups are off.
+* **Preview cleanup before deleting articles.** The wizard now uses the publication date, so an old story downloaded today may qualify for removal straight away. If that date is missing or invalid, the wizard uses the download date.
+* **Check your saved cleanup choices.** The wizard now leaves articles in **Deleted** alone by default, but it remembers your previous choice. **Clean up 'Deleted'** now affects only the feeds you select in the wizard. Cleanup on exit still applies across feeds.
+* **Update checks still offer stable releases only.** Download later candidates manually. Automatic checks will tell you when the final 1.0.0 release is available.
+
+### Getting started and everyday use
+
+* **New 64-bit Windows installer.** Choose **Normal** for all users or **Portable** to keep your data beside the program. To upgrade, quit the reader from the tray and choose the same folder and mode. Setup checks for files in use, verifies the new files and removes obsolete files from earlier installer versions.
+* For normal installations, `unins000.exe` works even if the program is missing from **Installed apps**. For portable installations, back up the whole folder before deleting it. It contains your feeds and settings.
+* **[Desktop keyboard shortcuts](docs/GLOBAL_SHORTCUTS.md).** Assign a key to show or hide the reader (`--toggle`), hide it (`--hide`) or refresh feeds in the background (`--update-all`). No keys are assigned by default.
+* New users now see articles from the starter feed on first launch. The empty **Articles** tab offers **Add Feed** and **Import Feeds**, or prompts you to select an existing feed.
+* The original green QuiteRSS article counter is back. Choose **Classic** under **Options → System Tray → Tray icon style**.
+* Notification settings now show monitor names and identify your primary display. Choose **Same screen as the main window** to have popups follow the reader when you move it.
+* Search results in **Options** stay highlighted for three seconds and follow the setting as you scroll. **Restore Defaults** now gives you the same toolbar buttons as a fresh installation.
+* Changed your mind about a skipped update? Open **Help → Check for Updates** and clear **Don't remind me about this version**.
+
+### Reading and appearance
+
+* Article lists now use alternating row colors by default. If you already chose whether to alternate colors, the reader keeps your choice.
+* Selected rows are easier to spot, even when articles have colored labels. In the Light, Dark and OLED themes, the row under the mouse is highlighted across its full width.
+* Improved contrast in Dark and OLED, including menus, buttons, drop-down lists and progress bars. Notification headings, search results, error messages and startup text are also easier to read.
+* Fixed white text on light backgrounds after switching Windows between dark and light mode. Switching back to the System theme now uses the current system colors.
+* Articles follow your theme's text and background colors, so a publisher's black text no longer disappears on a dark background. Your own color choices are remembered even if they match the theme when you set them.
+* Icons stay sharper when you zoom in or move between screens. Tooltips wrap more naturally. Titles in tooltips and notifications display as plain text, so a title containing HTML cannot load an image.
+
+### Feeds, filters and downloads
+
+* Importing the same OPML subscription list twice no longer leaves you with duplicate folders. Feeds nested under other feeds stay visible in the nearest folder. Exports preserve the publisher's title and description as well as your own feed names.
+* Fixed missing or duplicate articles and incorrect categories in some feeds. Improved handling of unusual formatting in feed text and subscription lists.
+* To reduce background activity, the reader checks for scheduled updates every 10 seconds. A feed may briefly say **Due** before downloading, even with a shorter interval. Updates resume more reliably after sleep.
+* A new subscription can no longer pick up rules from a deleted feed. Filters run in the order shown, and folder checkboxes now reflect which feeds you selected, even inside collapsed folders.
+* Clicking a notification now opens the correct article and tab, even during an update. If the reader is busy, the popup waits until it can show the articles. Fixed problems when switching or closing several tabs.
+* You can close the **Downloads** tab without stopping a download. Quitting the reader still cancels unfinished downloads. Article commands on this tab can no longer change articles in another tab.
+* **Save Link As** and **Save Image As** now respect changes to the download folder. Removed a misleading option since both commands always ask where to save the file.
+
+### Cleanup, backups and reliability
+
+* When several articles have the same publication time, the cleanup preview and the final result now agree on which ones to keep. Your current list refreshes after cleanup, including when you're viewing a category.
+* If you select both **Clean up 'Deleted'** and **Purge database**, the wizard permanently removes those articles in one pass. You can't restore them afterward, and they may appear again if a feed still lists them.
+* Backups run in the background while you use the reader. If a backup fails while quitting, the reader tells you the next time it starts.
+* You can keep reading, searching and sorting while feeds update. If the reader is busy, it retries pending searches and shows the article you most recently selected. Fixed cases where read status, labels, deletions or notification counts could get out of sync.
+* Fixed problems saving settings, editing subscriptions and upgrading older databases. An incomplete list of labels or saved passwords can no longer overwrite the full list.
+* If you open several subscription links while the reader starts or while another dialog is open, **Add Feed** handles them one at a time. Starting a second copy no longer clears the first copy's log.
+* Fixed several crashes and delays when quitting or signing out. If cleanup cannot start on an on-disk database, you can now choose **Exit without cleanup** instead of having to retry. Startup errors are no longer hidden behind the splash screen.
+
+### Privacy and safety
+
+* Website icons now load without cookies or saved logins. Secure feeds require secure icon downloads. If an icon requires a login, you may see the default icon instead.
+* The reader rejects unusually complex feeds that could cause it to run out of memory. It also checks email links for unexpected fields and removes hidden characters that could disguise a file's extension.
+* Added a [privacy overview](README.md#privacy) explaining what stays on your computer, what websites can see and how to turn off automatic image loading and update checks.
+
+### Windows, Linux and macOS
+
+* **Windows.** Fixed missed rapid clicks on the tray icon and problems restoring a minimized window. You can now suppress notifications during full-screen games and videos on secondary monitors too.
+* **Windows and Linux.** Improved display scaling at settings such as 125% and 150% in Qt 5 builds. The reader stays accessible when the system tray is unavailable.
+* **Portable installations and AppImages.** Fixed missing notification sounds and article styles after moving the reader. Custom sounds and styles inside a Windows portable folder move with it. Clear the article stylesheet field to return to the built-in style, or leave the sound field empty for silence.
+* **Linux.** Shortcuts and subscription links now reach the running AppImage. Improved desktop search and added Simplified Chinese descriptions.
+* **macOS.** Clicking the Dock icon restores a hidden window. Subscription links open in **Add Feed**. Fixed application menu entries, keyboard shortcut symbols and oversized toolbar buttons in Dark and OLED.
+* Updated translations, corrected credits in **About** and included license notices with all desktop packages.
+
 Version 0.95.16 beta (2026-12-25)
 ### New features and improvements
 * Added a **Tray icon style** selector in **Options → System Tray** with **Color** (*Automatic*, *Light*, *Dark*) and **Monochrome** (*Automatic*, *Light*, *Dark*, *Transparent*) variants so the system tray icon stays readable on light, mid-grey, and dark panels.
