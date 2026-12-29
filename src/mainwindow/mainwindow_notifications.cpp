@@ -82,12 +82,17 @@ void MainWindow::showNotification(bool bShowRecentNews)
 #if defined(Q_OS_WIN)
   if (fullscreenModeNotify_) {
     const HWND foreground = GetForegroundWindow();
-    const HWND desktop = GetDesktopWindow();
-    RECT bounds, screen;
-    if (foreground && foreground != desktop && foreground != GetShellWindow() &&
-        GetWindowRect(desktop, &screen) && GetWindowRect(foreground, &bounds) &&
-        EqualRect(&screen, &bounds))
-      return;
+    if (foreground && foreground != GetDesktopWindow() && foreground != GetShellWindow()) {
+      // GetDesktopWindow describes only the primary monitor. Compare the
+      // foreground window with its own full monitor, including the taskbar.
+      const HMONITOR monitor = MonitorFromWindow(foreground, MONITOR_DEFAULTTONULL);
+      MONITORINFO info{};
+      info.cbSize = sizeof(info);
+      RECT bounds;
+      if (monitor && GetMonitorInfoW(monitor, &info) &&
+          GetWindowRect(foreground, &bounds) && EqualRect(&info.rcMonitor, &bounds))
+        return;
+    }
   }
 #endif
 
