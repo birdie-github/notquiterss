@@ -3,7 +3,9 @@
 AppId=io.github.birdie-github.NotQuiteRSS
 AppName={#Product}
 AppVersion={#Release}
-VersionInfoVersion={#Release}.0
+VersionInfoVersion={#NumericRelease}.0
+VersionInfoTextVersion={#Release}
+VersionInfoProductTextVersion={#Release}
 OutputBaseFilename={#Product}-{#Release}-Windows-x86_64
 SetupIconFile=..\..\resources\external\icons\application.ico
 ArchitecturesAllowed=x64compatible

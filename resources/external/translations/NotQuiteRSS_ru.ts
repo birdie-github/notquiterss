@@ -1916,8 +1916,8 @@ Deleting this label will remove its &apos;Add Label&apos; action from those filt
 <context>
     <name>MainApplication</name>
     <message>
-        <source>Beta version warning</source>
-        <translation>Предупреждение о бета-версии</translation>
+        <source>Pre-release version warning</source>
+        <translation>Предупреждение о предварительной версии</translation>
     </message>
     <message>
         <source>You are using a test version of %1 (%2). It may contain bugs that could cause data loss.</source>

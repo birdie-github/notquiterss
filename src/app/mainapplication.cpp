@@ -42,7 +42,6 @@
 
 #include <QScreen>
 #include <QStyleHints>
-#include <QVersionNumber>
 #include <QDesktopServices>
 #include <QProcess>
 #include <QThread>
@@ -444,7 +443,7 @@ void MainApplication::createSettings()
 bool MainApplication::confirmPrerelease()
 {
   const QString version = applicationVersion();
-  if (QVersionNumber::fromString(version).minorVersion() % 2 == 0)
+  if (!ProjectMetadata::isPrerelease)
     return true;
 
   QSettings confirmations(QFileInfo(Settings().fileName()).dir().filePath("prerelease.ini"),
@@ -455,7 +454,7 @@ bool MainApplication::confirmPrerelease()
 
   const bool hasData = QFileInfo::exists(dbFileName()) ||
       QFileInfo::exists(dbFileName() + ".bak") || QFileInfo::exists(Settings().fileName());
-  QMessageBox warning(QMessageBox::Warning, tr("Beta version warning"),
+  QMessageBox warning(QMessageBox::Warning, tr("Pre-release version warning"),
       tr("You are using a test version of %1 (%2). It may contain bugs that could cause data loss.")
           .arg(applicationName().toHtmlEscaped(), version.toHtmlEscaped()), QMessageBox::NoButton);
   warning.setTextFormat(Qt::RichText);
@@ -499,7 +498,7 @@ bool MainApplication::confirmPrerelease()
   confirmations.sync();
   if (confirmations.status() != QSettings::NoError) {
     qWarning() << "Cannot save prerelease confirmation:" << confirmations.fileName();
-    QMessageBox::warning(nullptr, tr("Beta version warning"),
+    QMessageBox::warning(nullptr, tr("Pre-release version warning"),
         tr("Your confirmation could not be saved. The application will continue, "
            "but this warning will appear again next time."));
   }

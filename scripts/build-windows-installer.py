@@ -44,6 +44,7 @@ def main():
         Path(tmp, 'install.manifest').write_bytes(manifest(args.stage, project))
         Path(tmp, project['portableMarker']).touch()
         defines = {'Product': project['name'], 'Release': project['version'],
+                   'NumericRelease': project['numericVersion'],
                    'AppExe': project['executable'] + '.exe', 'ResourceRoot': project['root'],
                    'Database': project['database'], 'Marker': project['portableMarker'],
                    'Stage': args.stage.resolve(), 'Meta': tmp}

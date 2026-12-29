@@ -32,11 +32,17 @@ ReleaseInfo parseReleaseInfo(const QByteArray &json, const QString &installedVer
   if (!object.value("draft").isBool() || object.value("draft").toBool() ||
       !object.value("prerelease").isBool() || object.value("prerelease").toBool() ||
       !object.value("tag_name").isString()) return result;
-  const QVersionNumber installed = numericVersion(installedVersion);
+  // Candidates can upgrade to the matching final release. The update
+  // endpoint still offers only stable versions, never other candidates.
+  static const QRegularExpression candidate(
+      QStringLiteral(R"(^([0-9]+\.[0-9]+\.[0-9]+)-rc(?:0|[1-9][0-9]*)\z)"));
+  const auto rc = candidate.match(installedVersion);
+  const QVersionNumber installed = numericVersion(rc.hasMatch() ? rc.captured(1) : installedVersion);
   const QVersionNumber offered = numericVersion(object.value("tag_name").toString());
   if (installed.isNull() || offered.isNull()) return result;
   result.valid = true;
-  result.newer = QVersionNumber::compare(offered.normalized(), installed.normalized()) > 0;
+  const int order = QVersionNumber::compare(offered.normalized(), installed.normalized());
+  result.newer = order > 0 || (order == 0 && rc.hasMatch());
   result.version = offered.toString();
   result.notes = object.value("body").toString();
   return result;

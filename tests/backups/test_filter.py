@@ -48,6 +48,19 @@ def fixture():
     return db
 
 
+class BackupNameTest(unittest.TestCase):
+    def test_candidate_retention(self):
+        expression = SOURCE.split('const QRegularExpression pattern(', 1)[1].split('R"(', 1)[1].split(')"', 1)[0]
+        stamp = '2026-12-29_15-10-20'
+        for version in ('0.95.16', '1.0.0-rc0', '1.0.0-rc12', '1.0.0'):
+            for suffix in ('', '_2'):
+                match = re.fullmatch(expression, stamp + '_v' + version + suffix)
+                self.assertIsNotNone(match)
+                self.assertEqual(match.groups(), (stamp, '2' if suffix else None))
+        for invalid in ('1-rc0', '1.0.0-rc', '1.0.0-rc0-copy', '1.0.0-rc01'):
+            self.assertIsNone(re.fullmatch(expression, stamp + '_v' + invalid))
+
+
 class CleanBackupTest(unittest.TestCase):
     def test_snapshot_filters_only_copy_and_repairs_counts(self):
         source = fixture()

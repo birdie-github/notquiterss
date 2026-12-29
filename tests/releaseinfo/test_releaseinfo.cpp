@@ -18,6 +18,11 @@ private slots:
     QTest::newRow("first stable") << QStringLiteral("0.95.16") << QStringLiteral("1.0.0") << true << true;
     QTest::newRow("prefixed stable") << QStringLiteral("0.95.16") << QStringLiteral("v1.0.0") << true << true;
     QTest::newRow("release candidate") << QStringLiteral("0.95.16") << QStringLiteral("1.0.0-rc1") << false << false;
+    QTest::newRow("rc0 to final") << QStringLiteral("1.0.0-rc0") << QStringLiteral("v1.0.0") << true << true;
+    QTest::newRow("rc to older stable") << QStringLiteral("1.0.0-rc1") << QStringLiteral("0.95.16") << true << false;
+    QTest::newRow("rc to newer stable") << QStringLiteral("1.0.0-rc12") << QStringLiteral("1.0.1") << true << true;
+    QTest::newRow("rc to rc") << QStringLiteral("1.0.0-rc0") << QStringLiteral("1.0.0-rc1") << false << false;
+    QTest::newRow("invalid rc") << QStringLiteral("1.0.0-rc") << QStringLiteral("1.0.0") << false << false;
     QTest::newRow("older beta series") << QStringLiteral("1.0.0") << QStringLiteral("0.95.16") << true << false;
     QTest::newRow("same prefixed stable") << QStringLiteral("1.0.0") << QStringLiteral("v1.0.0") << true << false;
     QTest::newRow("same") << QStringLiteral("0.90.2") << QStringLiteral("0.90.2") << true << false;

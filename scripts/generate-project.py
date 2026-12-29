@@ -89,9 +89,11 @@ def load(source):
     identity, release, project = (data[k] for k in ('identity', 'release', 'project'))
     name = component(identity['name'], 'identity.name')
     version = string(release['version'], 'release.version')
-    if not re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)', version):
-        raise ValueError('release.version: expected major.minor.patch')
-    if any(int(n) > 65535 for n in version.split('.')):
+    number = r'(?:0|[1-9][0-9]*)'
+    if not re.fullmatch(rf'{number}\.{number}\.{number}(?:-rc{number})?', version):
+        raise ValueError('release.version: expected major.minor.patch or major.minor.patch-rcN')
+    numeric = version.partition('-')[0]
+    if any(int(n) > 65535 for n in numeric.split('.')):
         raise ValueError('release.version: Windows version components must fit 16 bits')
     date = datetime.date.fromisoformat(release['date']).isoformat()
     repository = url(project['repository'], 'project.repository')
@@ -102,7 +104,7 @@ def load(source):
                   displayName=name,
                   organization=name,
                   bundleId=component(identity['bundle_namespace'], 'identity.bundle_namespace') + '.' + name,
-                  version=version, releaseDate=date, sourceUrl=repository,
+                  version=version, numericVersion=numeric, releaseDate=date, sourceUrl=repository,
                   email=string(project['email'], 'project.email'),
                   copyright=string(project['copyright'], 'project.copyright'),
                   originalCopyright=string(project['original_copyright'], 'project.original_copyright'))
@@ -168,7 +170,10 @@ def generate(source, output):
         revision = ''
     values['revision'] = revision
     feeds = values.pop('defaultFeeds')
+    numeric = values['numericVersion']
+    prerelease = values['version'] != numeric or int(numeric.split('.')[1]) % 2 == 1
     header = '#pragma once\n#include <QString>\n#include <QList>\n\nnamespace ProjectMetadata {\n'
+    header += f'inline constexpr bool isPrerelease = {str(prerelease).lower()};\n'
     for key, value in values.items():
         header += f'inline QString {key}() {{ return QStringLiteral({cpp(value)}); }}\n'
     header += 'struct DefaultFeed { QString title; QString feedUrl; QString websiteUrl; };\n'
@@ -181,7 +186,8 @@ def generate(source, output):
     header += '} // namespace ProjectMetadata\n'
     write(output / 'projectmetadata.h', header)
     rc = '#pragma once\n'
-    rc += '#define PROJECT_VERSION_NUMERIC ' + values['version'].replace('.', ',') + ',0\n'
+    rc += '#define PROJECT_VERSION_NUMERIC ' + numeric.replace('.', ',') + ',0\n'
+    rc += '#define PROJECT_RELEASE_FLAGS ' + ('VS_FF_PRERELEASE' if prerelease else '0') + '\n'
     for key in ('name', 'displayName', 'organization', 'version', 'copyright', 'originalCopyright'):
         rc += f'#define PROJECT_{key.upper()} {rc_string(values[key])}\n'
     rc += '#define PROJECT_EXE ' + rc_string(values['executable'] + '.exe') + '\n'
@@ -189,12 +195,13 @@ def generate(source, output):
     write(output / 'projectmetadata_rc.h', rc)
     # A small, machine-readable build result lets CI avoid guessing executable names.
     write(output / 'project-build.json', json.dumps(values, ensure_ascii=False, indent=2) + '\n')
-    variables = {'NAME': 'name', 'EXECUTABLE': 'executable', 'VERSION': 'version', 'BUNDLE_ID': 'bundleId',
+    variables = {'NAME': 'name', 'EXECUTABLE': 'executable', 'VERSION': 'numericVersion', 'BUNDLE_ID': 'bundleId',
                  'RESOURCE_ROOT': 'root', 'LANG_DIR': 'translations', 'TRANSLATION_PREFIX': 'translationPrefix',
                  'STYLE_DIR': 'styles', 'SOUND_DIR': 'sounds',
                  'SHARING_CONFIG': 'sharingConfig', 'SHARING_ICONS': 'sharingIcons'}
     pri = ''.join(f'PROJECT_{key} = {qmake(values[value])}\n' for key, value in variables.items())
     write(output / 'project.pri', pri)
+    values['releaseType'] = 'development' if prerelease else 'stable'
     for filename, transform in [('Info.plist', escape), ('appdata.xml', escape),
                                 ('application.desktop', lambda s: s.replace('\\', '\\\\'))]:
         template = (source / 'packaging' / (filename + '.in')).read_text(encoding='utf-8')

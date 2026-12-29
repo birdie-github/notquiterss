@@ -51,9 +51,34 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn('StartupWMClass=ExampleRSS', desktop.splitlines())
         self.assertIn('MimeType=x-scheme-handler/feed;', desktop.splitlines())
         release = ET.parse(self.output / 'appdata.xml').find('releases/release')
-        self.assertEqual(release.attrib, self.data['release'])
+        self.assertEqual(release.get('version'), self.data['release']['version'])
+        self.assertEqual(release.get('date'), self.data['release']['date'])
         self.assertIn('Icon=ExampleRSS', desktop)
         self.assertTrue((self.output / 'icons/48/ExampleRSS.png').exists())
+
+    def test_release_versions(self):
+        for version, prerelease in [('0.95.16', True), ('1.0.0-rc0', True),
+                                    ('1.0.0-rc12', True), ('1.0.0', False)]:
+            with self.subTest(version=version):
+                self.data['release']['version'] = version
+                values = self.generate()
+                numeric = version.partition('-')[0]
+                self.assertEqual(values['version'], version)
+                self.assertEqual(values['numericVersion'], numeric)
+                header = (self.output / 'projectmetadata.h').read_text()
+                self.assertIn(f'isPrerelease = {str(prerelease).lower()};', header)
+                self.assertIn(f'QStringLiteral("{version}")', header)
+                rc = (self.output / 'projectmetadata_rc.h').read_text()
+                self.assertIn('#define PROJECT_VERSION_NUMERIC ' + numeric.replace('.', ',') + ',0', rc)
+                self.assertIn('#define PROJECT_VERSION ' + metadata.rc_string(version), rc)
+                self.assertEqual('VS_FF_PRERELEASE' in rc, prerelease)
+                self.assertIn(f'PROJECT_VERSION = "{numeric}"', (self.output / 'project.pri').read_text())
+                plist = plistlib.loads((self.output / 'Info.plist').read_bytes())
+                for key in ('CFBundleVersion', 'CFBundleShortVersionString'):
+                    self.assertEqual(plist[key], numeric)
+                release = ET.parse(self.output / 'appdata.xml').find('releases/release')
+                self.assertEqual(release.get('version'), version)
+                self.assertEqual(release.get('type'), 'development' if prerelease else 'stable')
 
     def test_repository_derivation_and_override(self):
         self.data['project']['repository'] = 'https://github.com/example/reader'
@@ -117,6 +142,10 @@ class GeneratorTests(unittest.TestCase):
         for section, key, value in [('identity', 'name', '../bad'),
                                     ('release', 'version', '1.2.65536'),
                                     ('release', 'version', '1.2-beta'),
+                                    ('release', 'version', '1.0.0-rc'),
+                                    ('release', 'version', '1.0.0-rc01'),
+                                    ('release', 'version', '1.0.0-rc0-extra'),
+                                    ('release', 'version', '1.0.65536-rc0'),
                                     ('release', 'date', '2026-02-30'),
                                     ('project', 'repository', 'http://github.com/a/b'),
                                     ('resources', 'sounds', 'a/b')]:

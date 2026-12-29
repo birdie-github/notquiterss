@@ -23,6 +23,6 @@
   <url type="vcs-browser">@META_sourceUrl@</url>
   <update_contact>@META_email@</update_contact>
   <releases>
-    <release version="@META_version@" date="@META_releaseDate@"/>
+    <release type="@META_releaseType@" version="@META_version@" date="@META_releaseDate@"/>
   </releases>
 </component>
