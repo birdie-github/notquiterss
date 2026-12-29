@@ -981,7 +981,7 @@ void NewsTabWidget::refreshAfterRowRemoval(int previousRow)
  *----------------------------------------------------------------------------*/
 void NewsTabWidget::markNewsRead()
 {
-  if (type_ >= TabTypeDownloads) return;
+  if (mainApp->isClosing() || type_ >= TabTypeDownloads) return;
   markNewsReadTimer_->stop();
 
   const QList<QModelIndex> indexes = newsView_->selectionModel()->selectedRows(0);
@@ -999,6 +999,9 @@ void NewsTabWidget::markNewsRead()
     }
     return;
   }
+
+  auto access = DatabaseUi::tryAccess(this);
+  if (!access.owns_lock()) return;
 
   QSet<int> feedIds;
   QVector<int> updatedIds;
@@ -1051,6 +1054,8 @@ void NewsTabWidget::markNewsRead()
 void NewsTabWidget::markAllNewsRead()
 {
   if (!canApplyBulkAction()) return;
+  auto access = DatabaseUi::tryAccess(this);
+  if (!access.owns_lock()) return;
   markNewsReadTimer_->stop();
 
   const int cnt = newsModel_->rowCount();
@@ -1109,7 +1114,7 @@ void NewsTabWidget::markAllNewsRead()
  *----------------------------------------------------------------------------*/
 void NewsTabWidget::markNewsStar()
 {
-  if (type_ >= TabTypeDownloads) return;
+  if (mainApp->isClosing() || type_ >= TabTypeDownloads) return;
 
   const QList<QModelIndex> indexes = newsView_->selectionModel()->selectedRows(
         newsModel_->fieldIndex("starred"));
@@ -1128,6 +1133,9 @@ void NewsTabWidget::markNewsStar()
     }
     return;
   }
+
+  auto access = DatabaseUi::tryAccess(this);
+  if (!access.owns_lock()) return;
 
   bool markStar = false;
   for (int i = cnt - 1; i >= 0; --i) {
@@ -1170,47 +1178,27 @@ void NewsTabWidget::markNewsStar()
  *----------------------------------------------------------------------------*/
 void NewsTabWidget::deleteNews()
 {
-  if (type_ >= TabTypeDownloads) return;
+  if (mainApp->isClosing() || type_ >= TabTypeDownloads) return;
 
   const QList<QModelIndex> indexes = newsView_->selectionModel()->selectedRows(newsModel_->fieldIndex("deleted"));
   const int cnt = indexes.count();
   if (cnt == 0) return;
 
-  QSet<int> feedIds;
-  const int feedIdCol = newsModel_->fieldIndex(QStringLiteral("feedId"));
-  const int starredCol = newsModel_->fieldIndex(QStringLiteral("starred"));
-  const int labelCol = newsModel_->fieldIndex(QStringLiteral("label"));
-  const int previousRow = indexes.at(0).row();
+  auto access = DatabaseUi::tryAccess(this);
+  if (!access.owns_lock()) return;
 
-  if (type_ != TabTypeDel && cnt == 1) {
-    const QModelIndex curIndex = indexes.at(0);
-    if (isDeleteProtected(curIndex.row(), starredCol, labelCol))
-      return;
+  const int previousRow = indexes.first().row();
+  const SelectedBatch batch = collectNewsBatch(indexes, type_ != TabTypeDel);
+  if (batch.ids.isEmpty()) return;
+  const bool updated = (type_ != TabTypeDel)
+      ? execBatchNewsUpdate(QStringLiteral("UPDATE news SET new=0, read=2, deleted=1, deleteDate=?"),
+                            batch.ids, {QDateTime::currentDateTime().toString(Qt::ISODate)})
+      : execBatchNewsUpdate(NewsRetention::clearArticleSql(), batch.ids);
+  if (!updated) return;
 
-    slotSetItemRead(curIndex, 1);
-
-    newsModel_->setData(curIndex, 1);
-    newsModel_->setData(newsModel_->index(curIndex.row(), newsModel_->fieldIndex("deleteDate")),
-                        QDateTime::currentDateTime().toString(Qt::ISODate));
-
-    feedIds.insert(newsModel_->index(curIndex.row(), feedIdCol).data(Qt::EditRole).toInt());
-    newsModel_->submitAll();
-  } else {
-    const SelectedBatch batch = collectNewsBatch(indexes, type_ != TabTypeDel);
-    feedIds = batch.feedIds;
-    if (!batch.ids.isEmpty()) {
-      const bool updated = (type_ != TabTypeDel)
-          ? execBatchNewsUpdate(QStringLiteral("UPDATE news SET new=0, read=2, deleted=1, deleteDate=?"),
-                                batch.ids, {QDateTime::currentDateTime().toString(Qt::ISODate)})
-          : execBatchNewsUpdate(NewsRetention::clearArticleSql(), batch.ids);
-      if (!updated)
-        return;
-      newsModel_->select();
-    }
-  }
-
+  newsModel_->select();
   refreshAfterRowRemoval(previousRow);
-  notifyFeedsUpdated(feedIds);
+  notifyFeedsUpdated(batch.feedIds);
   loadNewspaper(RefreshWithPos);
 }
 
@@ -1219,6 +1207,8 @@ void NewsTabWidget::deleteNews()
 void NewsTabWidget::deleteAllNewsList()
 {
   if (!canApplyBulkAction()) return;
+  auto access = DatabaseUi::tryAccess(this);
+  if (!access.owns_lock()) return;
 
   const int cnt = newsModel_->rowCount();
 
@@ -1260,41 +1250,25 @@ void NewsTabWidget::deleteAllNewsList()
  *----------------------------------------------------------------------------*/
 void NewsTabWidget::restoreNews()
 {
-  if (type_ >= TabTypeDownloads) return;
+  if (mainApp->isClosing() || type_ >= TabTypeDownloads) return;
 
   const QList<QModelIndex> indexes = newsView_->selectionModel()->selectedRows(newsModel_->fieldIndex("deleted"));
   const int cnt = indexes.count();
   if (cnt == 0) return;
 
-  QSet<int> feedIds;
-  if (feedId_ > 0)
-    feedIds.insert(feedId_);
+  auto access = DatabaseUi::tryAccess(this);
+  if (!access.owns_lock()) return;
 
-  const int feedIdCol = newsModel_->fieldIndex(QStringLiteral("feedId"));
-  const int previousRow = indexes.at(0).row();
+  const int previousRow = indexes.first().row();
+  const SelectedBatch batch = collectNewsBatch(indexes, false);
+  if (batch.ids.isEmpty()) return;
+  if (!execBatchNewsUpdate(QStringLiteral("UPDATE news SET deleted=0, deleteDate=''"), batch.ids))
+    return;
 
-  if (cnt == 1) {
-    const QModelIndex curIndex = indexes.at(0);
-    feedIds.insert(newsModel_->index(curIndex.row(), feedIdCol).data(Qt::EditRole).toInt());
-    newsModel_->setData(curIndex, 0);
-    newsModel_->setData(newsModel_->index(curIndex.row(), newsModel_->fieldIndex("deleteDate")), "");
-    newsModel_->submitAll();
-  } else {
-    const SelectedBatch batch = collectNewsBatch(indexes, false);
-    feedIds.unite(batch.feedIds);
-    if (!batch.ids.isEmpty()) {
-      if (!execBatchNewsUpdate(QStringLiteral("UPDATE news SET deleted=0, deleteDate=''"), batch.ids))
-        return;
-      newsModel_->select();
-    }
-  }
-
-  while (newsModel_->canFetchMore())
-    newsModel_->fetchMore();
-
+  newsModel_->select();
   loadNewspaper(RefreshWithPos);
   refreshAfterRowRemoval(previousRow);
-  notifyFeedsUpdated(feedIds);
+  notifyFeedsUpdated(batch.feedIds);
 }
 
 /** @brief Copy news link
@@ -1727,11 +1701,12 @@ void NewsTabWidget::slotLoadFinished(bool)
  *----------------------------------------------------------------------------*/
 void NewsTabWidget::openInExternalBrowserNews()
 {
-  if (type_ == TabTypeDownloads) return;
+  if (mainApp->isClosing() || type_ == TabTypeDownloads) return;
 
   QList<QModelIndex> indexes = newsView_->selectionModel()->selectedRows(0);
   QSet<int> feedIds;
   QVector<int> unreadIds;
+  QList<QUrl> urls;
 
   int cnt = indexes.count();
   if (cnt == 0) return;
@@ -1744,24 +1719,28 @@ void NewsTabWidget::openInExternalBrowserNews()
   for (int i = cnt-1; i >= 0; --i) {
     QModelIndex curIndex = indexes.at(i);
     if (newsModel_->index(curIndex.row(), readCol).data(Qt::EditRole).toInt() == 0) {
-      newsModel_->setData(newsModel_->index(curIndex.row(), newCol), 0);
-      newsModel_->setData(newsModel_->index(curIndex.row(), readCol), 1);
-
       unreadIds.append(newsModel_->index(curIndex.row(), idCol).data(Qt::EditRole).toInt());
       feedIds.insert(newsModel_->index(curIndex.row(), feedIdCol).data(Qt::EditRole).toInt());
     }
 
-    openUrl(articleUrl(curIndex.row()));
+    urls.append(articleUrl(curIndex.row()));
   }
 
   if (!unreadIds.isEmpty()) {
-    if (!execBatchNewsUpdate(QStringLiteral("UPDATE news SET new=0, read=1"), unreadIds)) {
-      revertAndRefreshNewsModel();
-      return;
+    auto access = Database::tryAccess();
+    if (access.owns_lock() &&
+        execBatchNewsUpdate(QStringLiteral("UPDATE news SET new=0, read=1"), unreadIds)) {
+      for (const QModelIndex &index : std::as_const(indexes)) {
+        if (newsModel_->index(index.row(), readCol).data(Qt::EditRole).toInt() != 0) continue;
+        newsModel_->setData(newsModel_->index(index.row(), newCol), 0);
+        newsModel_->setData(newsModel_->index(index.row(), readCol), 1);
+      }
+      notifyFeedsUpdated(feedIds);
+      newsView_->viewport()->update();
     }
-    notifyFeedsUpdated(feedIds);
-    newsView_->viewport()->update();
   }
+
+  for (const QUrl &url : std::as_const(urls)) openUrl(url);
 }
 
 void NewsTabWidget::setNewsLayout()
@@ -1888,6 +1867,12 @@ void NewsTabWidget::slotFindText()
   if (findText_->findGroup_->checkedAction()->objectName() == "findInBrowserAct") {
     articleView_->highlightText(findText_->text());
   } else {
+    auto access = Database::tryAccess();
+    if (!access.owns_lock()) {
+      articleSearchTimer_->start();
+      updateActionStates();
+      return;
+    }
     int newsId = newsModel_->dataField(newsView_->currentIndex().row(), "id").toInt();
     // Remember an article hidden by the query, but prefer a newer selection.
     const bool clearing = findText_->text().isEmpty();
