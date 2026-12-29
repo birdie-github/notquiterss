@@ -926,8 +926,7 @@ void MainApplication::showSplashScreen()
     processEvents();
     const qint64 eventsEndNs = timer.nsecsElapsed();
     if ((versionDB != Database::version()) && QFile::exists(settings.fileName())) {
-      splashScreen_->showMessage(QString("Converting database to version %1...").arg(Database::version()),
-                                Qt::AlignRight | Qt::AlignTop, Qt::darkGray);
+      splashScreen_->showStatus(QString("Converting database to version %1...").arg(Database::version()));
     }
     const qint64 totalNs = timer.nsecsElapsed();
     qInfo().noquote() << QStringLiteral(

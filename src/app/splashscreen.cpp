@@ -36,9 +36,7 @@ SplashScreen::SplashScreen(Qt::WindowFlags flag)
   setFixedSize(pixmap.size());
   setContentsMargins(5, 0, 5, 0);
   setEnabled(false);
-  showMessage("Prepare loading...   " %
-              QString("%1").arg(QCoreApplication::applicationVersion()),
-              Qt::AlignRight | Qt::AlignTop, Qt::darkGray);
+  showStatus(QStringLiteral("Prepare loading...   %1").arg(QCoreApplication::applicationVersion()));
   setAttribute(Qt::WA_DeleteOnClose);
 
   QFont font = this->font();
@@ -57,12 +55,17 @@ SplashScreen::SplashScreen(Qt::WindowFlags flag)
   setLayout(layout);
 }
 
+void SplashScreen::showStatus(const QString &message)
+{
+  // The splash is disabled, but the status is normal informational text.
+  showMessage(message, Qt::AlignRight | Qt::AlignTop,
+              palette().color(QPalette::Active, QPalette::WindowText));
+}
+
 void SplashScreen::setProgress(int value)
 {
   splashProgress_.setValue(value);
-  showMessage("Loading: " % QString::number(value) % "%   " %
-              QString("%1").arg(QCoreApplication::applicationVersion()),
-              Qt::AlignRight | Qt::AlignTop, Qt::darkGray);
+  showStatus(QStringLiteral("Loading: %1%   %2").arg(value).arg(QCoreApplication::applicationVersion()));
 }
 
 bool SplashScreen::event(QEvent *e)

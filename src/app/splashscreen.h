@@ -27,6 +27,7 @@ class SplashScreen : public QSplashScreen
 public:
   explicit SplashScreen(Qt::WindowFlags flag = Qt::WindowFlags());
 
+  void showStatus(const QString &message);
   void setProgress(int value);
 
 protected:
