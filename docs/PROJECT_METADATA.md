@@ -38,18 +38,18 @@ absolute resource paths may also need adjusting. Rename restored TS/QM files
 to use the new prefix. Licensing/provenance, private article HTML/CSS protocols,
 and original artwork source filenames are not application identity settings.
 
-Set `release.version` to a three-component version such as `1.0.0` or append
-`-rcN` for a release candidate, starting with `1.0.0-rc0`. Increment the
-candidate number for each new build you publish and drop the suffix for
-the final release. Set `release.date` to the ISO release date.
+Set `release.version` to a three-component numeric version. Both `1.0.0`
+and `1.1.0` are stable. For prereleases, append `-alphaN`, `-betaN` or
+`-rcN`, where N is a nonnegative integer without leading zeros. Increment
+the number for each published build within a stage and drop the suffix
+for the final release. Set `release.date` to the ISO release date.
 
 The application, release filenames and AppStream use the full version.
 qmake, macOS bundle version fields and numeric Windows version fields use
 the three numeric components, each limited to 65535. Windows also stores
 the full version as text.
 
-Release candidates and odd minor versions (for example, `0.95.16`) show
-a prerelease warning. Each unconfirmed prerelease offers a
+Only explicitly suffixed versions show a prerelease warning. Each unconfirmed prerelease offers a
 full backup of any existing database and settings through the backup service,
 regardless of automatic/clean backup preferences. This happens before database
 initialization and pending `.bak` replacement; a pending database is also saved
@@ -76,8 +76,9 @@ strings live here too; original source license notices remain intact.
 to this project and the configured releases page; legacy history files are no
 longer embedded or packaged. `CHANGELOG.md` records NotQuiteRSS releases only.
 
-Publish candidates as GitHub prereleases. The checker offers stable releases
-only, including to users running a candidate. It recognizes `1.0.0` as newer
+Mark alpha, beta and release candidate builds as prereleases on GitHub.
+The checker offers only stable releases, including to users running a
+prerelease. It recognizes `1.0.0` as newer
 than `1.0.0-rc0`.
 
 The checker reads stable, published release JSON, compares numeric version

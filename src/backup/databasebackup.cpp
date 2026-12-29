@@ -319,7 +319,7 @@ DatabaseBackup::Result DatabaseBackup::create(QSqlDatabase db, Trigger trigger, 
   // Only touch complete sets created under our naming convention. Legacy and
   // unrelated files are deliberately outside this retention policy.
   const QRegularExpression pattern(
-      R"(^([0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2})_v(?:[0-9]+(?:\.[0-9]+)*|[0-9]+\.[0-9]+\.[0-9]+-rc(?:0|[1-9][0-9]*))(?:_([0-9]+))?$)");
+      R"(^([0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2})_v(?:[0-9]+(?:\.[0-9]+)*|[0-9]+\.[0-9]+\.[0-9]+-(?:alpha|beta|rc)(?:0|[1-9][0-9]*))(?:_([0-9]+))?$)");
   struct BackupSet {
     QString name;
     QString timestamp;

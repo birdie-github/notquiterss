@@ -90,8 +90,8 @@ def load(source):
     name = component(identity['name'], 'identity.name')
     version = string(release['version'], 'release.version')
     number = r'(?:0|[1-9][0-9]*)'
-    if not re.fullmatch(rf'{number}\.{number}\.{number}(?:-rc{number})?', version):
-        raise ValueError('release.version: expected major.minor.patch or major.minor.patch-rcN')
+    if not re.fullmatch(rf'{number}\.{number}\.{number}(?:-(?:alpha|beta|rc){number})?', version):
+        raise ValueError('release.version: expected major.minor.patch optionally followed by -alphaN, -betaN or -rcN')
     numeric = version.partition('-')[0]
     if any(int(n) > 65535 for n in numeric.split('.')):
         raise ValueError('release.version: Windows version components must fit 16 bits')
@@ -171,7 +171,7 @@ def generate(source, output):
     values['revision'] = revision
     feeds = values.pop('defaultFeeds')
     numeric = values['numericVersion']
-    prerelease = values['version'] != numeric or int(numeric.split('.')[1]) % 2 == 1
+    prerelease = values['version'] != numeric
     header = '#pragma once\n#include <QString>\n#include <QList>\n\nnamespace ProjectMetadata {\n'
     header += f'inline constexpr bool isPrerelease = {str(prerelease).lower()};\n'
     for key, value in values.items():

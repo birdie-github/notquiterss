@@ -57,7 +57,9 @@ class GeneratorTests(unittest.TestCase):
         self.assertTrue((self.output / 'icons/48/ExampleRSS.png').exists())
 
     def test_release_versions(self):
-        for version, prerelease in [('0.95.16', True), ('1.0.0-rc0', True),
+        for version, prerelease in [('0.95.16', False), ('1.1.0', False), ('27.1.0', False),
+                                    ('1.1.0-alpha0', True), ('1.1.0-beta12', True),
+                                    ('1.0.0-rc0', True),
                                     ('1.0.0-rc12', True), ('1.0.0', False)]:
             with self.subTest(version=version):
                 self.data['release']['version'] = version
@@ -142,6 +144,9 @@ class GeneratorTests(unittest.TestCase):
         for section, key, value in [('identity', 'name', '../bad'),
                                     ('release', 'version', '1.2.65536'),
                                     ('release', 'version', '1.2-beta'),
+                                    ('release', 'version', '1.0.0-alpha'),
+                                    ('release', 'version', '1.0.0-beta01'),
+                                    ('release', 'version', '1.0.0-preview1'),
                                     ('release', 'version', '1.0.0-rc'),
                                     ('release', 'version', '1.0.0-rc01'),
                                     ('release', 'version', '1.0.0-rc0-extra'),
