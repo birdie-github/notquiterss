@@ -19,7 +19,7 @@ class FeedDiscovery final : public QDialog
   Q_OBJECT
 public:
   FeedDiscovery(const QByteArray &html, const QString &charset, const QUrl &page, const QUrl &enteredUrl, int scanId,
-                QWidget *parent);
+                const QSet<QString> &subscriptions, QWidget *parent);
   QStringList selection() const;
 
   void received(int result, int id, QString requested, QString error, QByteArray data,
@@ -32,6 +32,7 @@ private:
   void next();
   void finishScan();
   void addResult(const QUrl &url, QString title, const QString &detail = {});
+  const QSet<QString> subscriptions_;
   QSet<QUrl> advertised_;
   QHash<QUrl, QString> names_;
   const int scanId_;

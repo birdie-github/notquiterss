@@ -471,9 +471,21 @@ void AddFeedWizard::getUrlDone(int result, int id, QString, QString error, QByte
     return;
   }
 
+  // Snapshot subscriptions once, without holding database access during probing.
+  QSet<QString> subscriptions;
+  {
+    auto access = Database::tryAccess();
+    if (!access.owns_lock()) return failed(DatabaseUi::busyMessage());
+    QSqlQuery q;
+    if (!q.exec(QStringLiteral("SELECT xmlUrl FROM feeds WHERE xmlUrl!=''")))
+      return failed(q.lastError().text());
+    while (q.next()) subscriptions.insert(q.value(0).toString());
+    if (q.lastError().isValid()) return failed(q.lastError().text());
+  }
+
   // Discovery has its own progress display. The initial page request is done.
   progressBar_->hide();
-  FeedDiscovery discovery(data, codecName, effective, QUrl(feedUrlString_), scanId_--, this);
+  FeedDiscovery discovery(data, codecName, effective, QUrl(feedUrlString_), scanId_--, subscriptions, this);
   auto *worker = updateFeeds_->requestFeed_;
   connect(&discovery, &FeedDiscovery::stopRequests, worker, &RequestFeed::stopRequest);
   connect(&discovery, &FeedDiscovery::requestUrl, worker, &RequestFeed::requestUrl);

@@ -8,7 +8,6 @@
 #include <utility>
 
 #include <QtWidgets>
-#include <QSqlQuery>
 #include <libxml/HTMLparser.h>
 
 namespace {
@@ -133,7 +132,8 @@ private:
 };
 
 FeedDiscovery::FeedDiscovery(const QByteArray &html, const QString &charset, const QUrl &page, const QUrl &enteredUrl,
-                             int scanId, QWidget *parent) : QDialog(parent), scanId_(scanId)
+                             int scanId, const QSet<QString> &subscriptions, QWidget *parent)
+  : QDialog(parent), subscriptions_(subscriptions), scanId_(scanId)
 {
   setWindowTitle(tr("Discover Feeds"));
   resize(680, 340);
@@ -297,10 +297,7 @@ void FeedDiscovery::addResult(const QUrl &url, QString title, const QString &det
 {
   if (found_.contains(url)) return;
   found_.insert(url);
-  QSqlQuery q;
-  q.prepare("SELECT id FROM feeds WHERE xmlUrl=?");
-  q.addBindValue(url.toString());
-  bool subscribed = q.exec() && q.next();
+  const bool subscribed = subscriptions_.contains(url.toString());
   if (title.isEmpty()) title = url.host() + url.path();
   if (!detail.isEmpty()) title = tr("%1 (unverified)").arg(title);
   if (subscribed) title += tr(" (Already subscribed)");
