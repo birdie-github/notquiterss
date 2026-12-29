@@ -33,6 +33,8 @@ NewsModel::NewsModel(QObject *parent, QTreeView *view)
   , sortOrder_(Qt::AscendingOrder)
 {
   setEditStrategy(QSqlTableModel::OnManualSubmit);
+  sortRetry_.setSingleShot(true);
+  connect(&sortRetry_, &QTimer::timeout, this, [this] { sort(sortColumn_, sortOrder_); });
 }
 
 void NewsModel::setTable(const QString &tableName)
@@ -230,6 +232,7 @@ QVariant NewsModel::data(const QModelIndex &index, int role) const
 
 /*virtual*/ void NewsModel::setSort(int column, Qt::SortOrder order)
 {
+  sortRetry_.stop();
   sortColumn_ = column;
   sortOrder_ = order;
   QSqlTableModel::setSort(column, order);
@@ -237,6 +240,15 @@ QVariant NewsModel::data(const QModelIndex &index, int role) const
 
 /*virtual*/ void NewsModel::sort(int column, Qt::SortOrder order)
 {
+  if (mainApp->isClosing()) return;
+  auto access = Database::tryAccess();
+  if (!access.owns_lock()) {
+    // Remember the latest header choice without selecting until the worker yields.
+    setSort(column, order);
+    sortRetry_.start(50);
+    return;
+  }
+  sortRetry_.stop();
   int newsId = index(view_->currentIndex().row(), fieldIndex("id")).data().toInt();
 
   QSqlTableModel::sort(column, order);

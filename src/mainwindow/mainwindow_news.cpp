@@ -262,6 +262,21 @@ void MainWindow::setFeedRead(int type, int feedId, FeedReedType feedReadType,
  *---------------------------------------------------------------------------*/
 void MainWindow::slotRefreshNewsView(int nextUnread)
 {
+  if (mainApp->isClosing() || !currentNewsTab || !currentNewsTab->supportsArticles()) return;
+  deferredDatabaseUi_.erase(DeferredDatabaseUi::RefreshNewsView);
+  auto access = Database::tryAccess();
+  if (!access.owns_lock()) {
+    const QPointer<NewsTabWidget> tab(currentNewsTab);
+    const int feedId = tab->feedId_;
+    const auto type = tab->type_;
+    const int label = type == NewsTabWidget::TabTypeLabel ? tab->labelId_ : -1;
+    deferDatabaseUi(DeferredDatabaseUi::RefreshNewsView, [this, tab, feedId, type, label, nextUnread] {
+      if (tab && tab == currentNewsTab && tab->feedId_ == feedId && tab->type_ == type &&
+          (type != NewsTabWidget::TabTypeLabel || tab->labelId_ == label))
+        slotRefreshNewsView(nextUnread);
+    });
+    return;
+  }
   if (nextUnread == 1) {
     feedsView_->clearSelection();
     QModelIndex indexNextUnread =

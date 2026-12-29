@@ -70,6 +70,7 @@ private:
   } columns_;
 
   QTreeView *view_;
+  QTimer sortRetry_;
   int sortColumn_;
   Qt::SortOrder sortOrder_;
 
