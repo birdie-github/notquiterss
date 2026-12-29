@@ -1006,13 +1006,17 @@ void UpdateObject::slotSqlQueryExec(QString query)
 void UpdateObject::slotMarkAllFeedsOld()
 {
   auto databaseAccess = Database::backgroundAccess();
-  QSqlQuery q(db_);
-  q.exec("UPDATE news SET new=0 WHERE new==1 AND deleted==0");
+  QList<int> idList;
+  if (!DbTransaction::run(db_, "Mark all feeds old", [&](QSqlQuery &q) {
+    if (!q.exec(QStringLiteral("UPDATE news SET new=0 WHERE new==1 AND deleted==0")) ||
+        !q.exec(QStringLiteral("SELECT id FROM feeds WHERE newCount!=0"))) return false;
+    while (q.next()) idList.append(q.value(0).toInt());
+    return !q.lastError().isValid();
+  })) return;
 
-  q.exec("SELECT id FROM feeds WHERE newCount!=0");
-  while (q.next()) {
-    slotRecountFeedCounts(q.value(0).toInt());
-  }
+  // Feed recounts start their own transactions.
+  for (int id : std::as_const(idList))
+    slotRecountFeedCounts(id);
   slotRecountCategoryCounts();
 
   emit signalUpdateNews(NewsTabWidget::RefreshWithPos);
