@@ -182,7 +182,7 @@ const MainWindow::SettingBindings::BoolCheckSetting MainWindow::SettingBindings:
   { "markReadSwitchingFeed",    &MainWindow::markReadSwitchingFeed_,    false, OPT_PAGE_WIDGET(feedsPage, markReadSwitchingFeed_),      OptionsDialog::PageFeeds },
   { "markReadClosingTab",       &MainWindow::markReadClosingTab_,       false, OPT_PAGE_WIDGET(feedsPage, markReadClosingTab_),         OptionsDialog::PageFeeds },
   { "markReadMinimize",         &MainWindow::markReadMinimize_,         false, OPT_PAGE_WIDGET(feedsPage, markReadMinimize_),           OptionsDialog::PageFeeds },
-  { "alternatingColorsNews",    &MainWindow::alternatingRowColorsNews_, false, OPT_PAGE_WIDGET(feedsPage, alternatingRowColorsNews_),   OptionsDialog::PageFeeds },
+  { "alternatingColorsNews",    &MainWindow::alternatingRowColorsNews_, true,  OPT_PAGE_WIDGET(feedsPage, alternatingRowColorsNews_),   OptionsDialog::PageFeeds },
   { "simplifiedDateTime",       &MainWindow::simplifiedDateTime_,       true,  OPT_PAGE_WIDGET(feedsPage, simplifiedDateTime_),         OptionsDialog::PageFeeds },
   { "notDeleteStarred",         &MainWindow::notDeleteStarred_,         false, OPT_PAGE_WIDGET(feedsPage, notDeleteStarred_),           OptionsDialog::PageFeeds },
   { "notDeleteLabeled",         &MainWindow::notDeleteLabeled_,         false, OPT_PAGE_WIDGET(feedsPage, notDeleteLabeled_),           OptionsDialog::PageFeeds },
