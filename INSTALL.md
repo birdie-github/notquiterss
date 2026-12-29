@@ -299,7 +299,14 @@ Keep --no-patchqt to preserve Qt's signed binaries. The translation helper
 installs Qt's own catalogs separately from the application translations.
 Finish the "Deploy with windeployqt" step by running its dependency collection
 loop. It scans every staged EXE and DLL with ntldd -R and copies missing
-runtime libraries from /mingw64/bin.
+runtime libraries from /mingw64/bin. Then stage the notices before creating
+either the ZIP or the installer, still in _build:
+
+```bash
+python3 ../scripts/stage-licenses.py --deps "$dep_work" \
+  --qt-version "$(qmake6 -query QT_VERSION)" --dest "$DEPLOY_DIR/resources/licenses" \
+  --windows "$DEPLOY_DIR" "$(cygpath -m /mingw64)"
+```
 
 From the source directory in the original PowerShell session, run the
 "Verify deployed Qt signatures" block. It checks for required Qt libraries,
@@ -400,6 +407,15 @@ non-system dylib paths fixed and signing performed after all files are copied.
 Include the licenses of deployed dependencies, including the helper's installed
 share/licenses/qtsingleapplication directory. Packaged shared QtSingleApplication
 builds also require that shared library; the helper's static build does not.
+
+The release workflows run scripts/stage-licenses.py before packaging or
+signing. Windows Qt 6 uses resources/licenses, Windows Legacy uses licenses,
+the AppImage uses usr/share/NotQuiteRSS/licenses and macOS uses
+Contents/Resources/licenses. The common libxml2 notices come from Copyright,
+dict.c and list.c in libxml2 2.15.4. Review them when changing versions.
+Check the runtime DLL list when adding Windows dependencies. The helper
+covers the known MinGW runtimes. Distribute corresponding sources as required
+by the licenses of the versions you ship.
 
 Keep the Qt platform plugin and image-format
 plugins, including WebP. Linux packages should depend on the selected Qt's

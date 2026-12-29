@@ -36,9 +36,8 @@ jobs:
           make -j"$(nproc)"
           make INSTALL_ROOT="$PWD/AppDir" install
 
-          mkdir -p AppDir/usr/share/NotQuiteRSS/licenses
-          cp -R "$dep_work/install/share/licenses/qtsingleapplication" AppDir/usr/share/NotQuiteRSS/licenses/
-          cp -R "$dep_work/miniaudio/share/licenses/miniaudio" AppDir/usr/share/NotQuiteRSS/licenses/
+          python3 ../scripts/stage-licenses.py --deps "$dep_work" \
+            --qt-version "$(qmake6 -query QT_VERSION)" --dest AppDir/usr/share/NotQuiteRSS/licenses
 
           python3 -c 'import json; d=json.load(open("generated/project-build.json")); print("PROJECT_NAME="+d["name"]); print("PROJECT_VERSION="+d["version"])' >> "$GITHUB_ENV"
 

@@ -179,12 +179,16 @@ jobs:
               cp "/mingw32/bin/$dll" "$DEPLOY_DIR/"
             fi
           done
-          mkdir -p "$DEPLOY_DIR/licenses"
+          python3 ../scripts/stage-licenses.py \
+            --dest "$DEPLOY_DIR/licenses" \
+            --deps "$(cygpath -m "$RUNNER_TEMP/app-deps-x86")" --qt-version "$(qmake -query QT_VERSION)" \
+            --windows "$DEPLOY_DIR" "$(cygpath -m /mingw32)"
           cp -R "$openssl_prefix/share/licenses/openssl" "$DEPLOY_DIR/licenses/"
           cp -R "$qt_prefix/share/licenses/qt5" "$DEPLOY_DIR/licenses/"
-          cp -R "$RUNNER_TEMP/app-deps-x86/install/share/licenses/qtsingleapplication" "$DEPLOY_DIR/licenses/"
-          cp -R "$RUNNER_TEMP/app-deps-x86/miniaudio/share/licenses/miniaudio" "$DEPLOY_DIR/licenses/"
-          cp -R "$(cygpath -u "$RUNNER_TEMP/libxml2-x86")/share/licenses/libxml2" "$DEPLOY_DIR/licenses/"
+          cp "$(cygpath -u "$RUNNER_TEMP/libxml2-x86")/share/licenses/libxml2/Copyright" "$DEPLOY_DIR/licenses/libxml2/"
+          test -s "$DEPLOY_DIR/licenses/openssl/LICENSE.txt"
+          test -s "$DEPLOY_DIR/licenses/qt5/qtbase/LICENSE.LGPL3"
+          test -s "$DEPLOY_DIR/licenses/libxml2/Copyright"
           # Check PE headers directly: every deployed EXE/DLL must be 32-bit x86.
           python3 - <<'PY'
           from pathlib import Path

@@ -43,10 +43,9 @@ jobs:
           test "$(uname -m)" = arm64
           lipo "$bundle/Contents/MacOS/$PROJECT_EXECUTABLE" -verify_arch arm64
 
-          # Include the notices supplied by our external dependency helpers.
-          mkdir -p "$bundle/Contents/Resources/licenses"
-          cp -R "$RUNNER_TEMP/app-deps/install/share/licenses/qtsingleapplication" "$bundle/Contents/Resources/licenses/"
-          cp -R "$RUNNER_TEMP/app-deps/miniaudio/share/licenses/miniaudio" "$bundle/Contents/Resources/licenses/"
+          python3 "$GITHUB_WORKSPACE/scripts/stage-licenses.py" --deps "$RUNNER_TEMP/app-deps" \
+            --qt-version "$("$qt_bin/qmake" -query QT_VERSION)" --dest "$bundle/Contents/Resources/licenses"
+          test -s "$bundle/Contents/Resources/COPYING"
 
           # Stage the plugin types used by this Widgets application. Keep all
           # image formats, but exclude the unused QML virtual keyboard.

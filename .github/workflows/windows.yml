@@ -133,6 +133,11 @@ jobs:
             fi
           done
 
+          python3 ../scripts/stage-licenses.py \
+            --dest "$DEPLOY_DIR/$PROJECT_RESOURCE_ROOT/licenses" \
+            --deps "$(cygpath -m "$RUNNER_TEMP/app-deps")" --qt-version "$(qmake6 -query QT_VERSION)" \
+            --windows "$DEPLOY_DIR" "$(cygpath -m /mingw64)"
+
       - name: Verify deployed Qt signatures
         shell: pwsh
         run: |
