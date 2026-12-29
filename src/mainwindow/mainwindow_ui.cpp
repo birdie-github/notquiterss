@@ -635,6 +635,13 @@ void MainWindow::createActions()
     this->*(spec.member) = action;
   }
 
+#ifdef Q_OS_MACOS
+  // Assign roles before menu insertion, independently of translated captions.
+  exitAct_->setMenuRole(QAction::QuitRole);
+  optionsAct_->setMenuRole(QAction::PreferencesRole);
+  aboutAct_->setMenuRole(QAction::AboutRole);
+#endif
+
   classicLayoutAct_->setData(0);
   newspaperLayoutAct_->setData(1);
 
