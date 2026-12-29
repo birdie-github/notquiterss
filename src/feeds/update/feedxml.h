@@ -29,6 +29,8 @@ QVector<QDomElement> articleElements(const QDomDocument &doc);
 // Missing/unknown types are plain text; declared HTML/XHTML still need sanitizing.
 QString atomText(const QDomElement &element);
 QUrl xmlBase(const QUrl &parent, const QDomElement &element);
+// Whether a link can identify an article across feeds.
+bool isArticleLink(const QString &link, const QString &feedUrl, const QString &homepage);
 QString resolveLink(const QUrl &base, const QString &value);
 }
 

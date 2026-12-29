@@ -579,24 +579,15 @@ bool Database::createTables(QSqlDatabase &db, QString &error)
 
 bool Database::maintainIndexes(QSqlDatabase &db, QString &error)
 {
-  // Only UTF-16 databases could have used SQLitex's former NOCASE override.
-  // Retire that index once, leaving large UTF-8 databases untouched.
   QSqlQuery q(db);
-  if (!q.exec("PRAGMA encoding") || !q.next()) {
-    error = q.lastError().text();
-    return false;
-  }
-  const bool utf16 = q.value(0).toString().startsWith(QLatin1String("UTF-16"));
-  q.finish();
-  if (utf16 && !q.exec("DROP INDEX IF EXISTS idx_news_title_nocase")) {
-    error = q.lastError().text();
-    return false;
-  }
-
   const char *const statements[] = {
     "CREATE INDEX IF NOT EXISTS idx_news_feed_state ON news(feedId, deleted, read, new)",
-    utf16 ? "CREATE INDEX IF NOT EXISTS idx_news_title_nocase_v2 ON news(title COLLATE NOCASE, feedId)"
-          : "CREATE INDEX IF NOT EXISTS idx_news_title_nocase ON news(title COLLATE NOCASE, feedId)",
+    // Match the cross-feed lookup without indexing unread articles or trash.
+    "CREATE INDEX IF NOT EXISTS idx_news_read_link ON news(link_href, feedId) "
+    "WHERE read>0 AND deleted=0 AND link_href<>''",
+    // Retire both encodings of the former title-based duplicate index.
+    "DROP INDEX IF EXISTS idx_news_title_nocase",
+    "DROP INDEX IF EXISTS idx_news_title_nocase_v2",
     "CREATE INDEX IF NOT EXISTS idx_news_category_state ON news(deleted, starred, read)",
     "CREATE INDEX IF NOT EXISTS idx_feeds_parent_row ON feeds(parentId, rowToParent)",
     "CREATE INDEX IF NOT EXISTS idx_feeds_ex_feed_name ON feeds_ex(feedId, name)",

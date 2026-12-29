@@ -129,7 +129,8 @@ private:
                          bool preferContentOverSummary);
   void parseEnclosure(const QDomNode &itemNode, ParsedNewsItem &newsItem);
   bool isDuplicateArticle(const ParsedNewsItem &newsItem) const;
-  void insertParsedNews(const ParsedNewsItem &newsItem);
+  void insertParsedNews(const ParsedNewsItem &newsItem, const QString &feedUrl,
+                        const QString &homepage);
   QString toPlainText(const QString &text);
   QString fromPlainText(QString text);
   QString getCommunity(const QDomNode &nodeContent);

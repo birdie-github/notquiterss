@@ -35,6 +35,20 @@ private slots:
     QVERIFY(FeedHtml::verificationKey("<rss><description>" + page + "</description></rss>").isEmpty());
   }
 
+  void crossFeedArticleLinks()
+  {
+    const QString feed = "https://example.org/feed";
+    const QString home = "https://example.org";
+    QVERIFY(!FeedXml::isArticleLink({}, feed, home));
+    QVERIFY(!FeedXml::isArticleLink("/relative", feed, home));
+    QVERIFY(!FeedXml::isArticleLink(feed, feed, home));
+    QVERIFY(!FeedXml::isArticleLink(home + "/#top", feed, home));
+    QVERIFY(!FeedXml::isArticleLink(feed + "/", feed, home));
+    QVERIFY(!FeedXml::isArticleLink("https://example.org:443/", feed, home));
+    QVERIFY(FeedXml::isArticleLink(home + "/?story=5", feed, home));
+    QVERIFY(FeedXml::isArticleLink(home + "/story", feed, home));
+  }
+
   void feedLinks()
   {
     const QUrl base("https://intranet:8443/news/feed.xml");

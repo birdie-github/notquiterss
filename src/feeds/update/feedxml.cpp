@@ -257,6 +257,23 @@ QUrl FeedXml::xmlBase(const QUrl &parent, const QDomElement &element)
   return base.isValid() ? base.adjusted(QUrl::RemoveUserInfo) : parent;
 }
 
+bool FeedXml::isArticleLink(const QString &link, const QString &feedUrl, const QString &homepage)
+{
+  if (link.isEmpty()) return false;
+  // Normalize only for rejecting feed-level links. Qt preserves a lone
+  // root slash even with StripTrailingSlash.
+  const auto endpoint = [](const QString &value) {
+    QUrl url = QUrl(value).adjusted(QUrl::RemoveUserInfo | QUrl::RemoveFragment | QUrl::StripTrailingSlash);
+    if (url.path() == "/") url.setPath(QString());
+    if (url.port() == (url.scheme() == "https" ? 443 : 80)) url.setPort(-1);
+    return url;
+  };
+  const QUrl url = endpoint(link);
+  return url.isValid() && !url.host().isEmpty() &&
+      (url.scheme() == "https" || url.scheme() == "http") &&
+      url != endpoint(feedUrl) && url != endpoint(homepage);
+}
+
 QString FeedXml::resolveLink(const QUrl &base, const QString &value)
 {
   // DOM text and attributes are already XML-decoded. Keep missing article

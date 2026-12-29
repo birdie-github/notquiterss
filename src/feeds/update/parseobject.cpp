@@ -522,7 +522,7 @@ void ParseObject::parseAtom(const QString &feedUrl, const QDomDocument &doc)
       newsItem.linkAlternate.clear();
     }
 
-    insertParsedNews(newsItem);
+    insertParsedNews(newsItem, feedUrl, feedItem.link);
     if (sqlError_.isValid()) return;
   }
 }
@@ -609,7 +609,7 @@ void ParseObject::parseRss(const QString &feedUrl, const QDomDocument &doc)
       }
     }
 
-    insertParsedNews(newsItem);
+    insertParsedNews(newsItem, feedUrl, feedItem.link);
     if (sqlError_.isValid()) return;
   }
 }
@@ -743,7 +743,8 @@ bool ParseObject::isDuplicateArticle(const ParsedNewsItem &newsItem) const
   return false;
 }
 
-void ParseObject::insertParsedNews(const ParsedNewsItem &newsItem)
+void ParseObject::insertParsedNews(const ParsedNewsItem &newsItem, const QString &feedUrl,
+                                   const QString &homepage)
 {
   if (NewsRetention::expired(newsItem.updated, retentionCutoff_)) return;
 
@@ -765,13 +766,21 @@ void ParseObject::insertParsedNews(const ParsedNewsItem &newsItem)
   q.setForwardOnly(true);
 
   bool read = false;
-  if (markIdenticalNewsRead_) {
+  if (markIdenticalNewsRead_ && FeedXml::isArticleLink(newsItem.link, feedUrl, homepage)) {
+    // Match the stored URL exactly, even if the publisher changed the headline.
+    // A placeholder link in either feed is not evidence of a shared article.
     if (!checkQuery(q.prepare(QStringLiteral(
-            "SELECT id FROM news WHERE title LIKE :title ESCAPE '!' AND feedId!=:id")), q)) return;
-    q.bindValue(QStringLiteral(":id"), parseFeedId_);
-    q.bindValue(QStringLiteral(":title"), literalTitlePattern(newsItem.title));
+            "SELECT f.xmlUrl, f.htmlUrl FROM news n JOIN feeds f ON f.id=n.feedId "
+            "WHERE n.link_href=? AND n.feedId!=? AND n.read>0 AND n.deleted=0 AND n.link_href<>''")), q)) return;
+    q.addBindValue(newsItem.link);
+    q.addBindValue(parseFeedId_);
     if (!checkQuery(q.exec(), q)) return;
-    if (q.first()) read = true;
+    while (q.next()) {
+      if (FeedXml::isArticleLink(newsItem.link, q.value(0).toString(), q.value(1).toString())) {
+        read = true;
+        break;
+      }
+    }
     if (!checkQuery(!q.lastError().isValid(), q)) return;
     q.finish();
   }
