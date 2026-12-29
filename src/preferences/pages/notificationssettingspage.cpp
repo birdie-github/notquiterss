@@ -13,6 +13,7 @@
 #include <QGroupBox>
 #include <QGuiApplication>
 #include <QPushButton>
+#include <QScreen>
 #include <QSpinBox>
 
 NotificationsSettingsPage::NotificationsSettingsPage(QWidget *parent,
@@ -26,9 +27,18 @@ NotificationsSettingsPage::NotificationsSettingsPage(QWidget *parent,
         grp.row([this](OptionsRowBuilder &r) {
           const QString screenLabel = OptionsDialog::tr("Screen");
           r.label(screenLabel);
-          QStringList screens{QStringLiteral("-1")};
-          for (int i = 0; i < QGuiApplication::screens().size(); ++i) {
-            screens << QString::number(i);
+          // The settings binding maps the first item to -1 and the rest to screen indices.
+          QStringList screens{OptionsDialog::tr("Same screen as the main window")};
+          const auto displays = QGuiApplication::screens();
+          for (int i = 0; i < displays.size(); ++i) {
+            const QScreen *screen = displays.at(i);
+            QString name = screen->model().trimmed();
+            if (name.isEmpty()) name = screen->name().trimmed();
+            QString label = name.isEmpty() ? OptionsDialog::tr("Screen %1").arg(i + 1)
+                                           : OptionsDialog::tr("%1 — %2").arg(i + 1).arg(name);
+            if (screen == QGuiApplication::primaryScreen())
+              label = OptionsDialog::tr("%1 (Primary)").arg(label);
+            screens << label;
           }
           r.combo(screenNotify_, screens);
           screenNotify_->setCurrentIndex(1);
