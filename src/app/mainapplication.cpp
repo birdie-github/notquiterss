@@ -320,7 +320,8 @@ MainApplication::MainApplication(int &argc, char **argv)
   });
 #endif
 
-  if (updateFeedsStartUp_ && !pendingCommands_.contains("--update-all")) {
+  if ((updateFeedsStartUp_ || mainWindow_->shouldFetchDefaultFeeds()) &&
+      !pendingCommands_.contains("--update-all")) {
     QTimer::singleShot(0, mainWindow_, [this] {
       if (!isClosing()) emit mainWindow_->signalGetAllFeedsStartup();
     });

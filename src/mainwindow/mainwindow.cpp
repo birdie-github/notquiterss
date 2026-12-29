@@ -248,7 +248,7 @@ MainWindow::MainWindow(QWidget *parent)
 
   loadSettings();
 
-  defaultFeedIconsPending_ = Database::createdNewDatabase() && !ProjectMetadata::defaultFeeds().isEmpty();
+  hasNewDefaultFeeds_ = Database::createdNewDatabase() && !ProjectMetadata::defaultFeeds().isEmpty();
 
   slotRefreshInfoTray(FeedReadState::queryGlobalStats(db_));
 

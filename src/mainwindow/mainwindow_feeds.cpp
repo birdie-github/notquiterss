@@ -1106,9 +1106,13 @@ void MainWindow::restoreFeedsOnStartUp()
   //* Restore current feed
   QModelIndex feedIndex = QModelIndex();
   if (reopenFeedStartup_) {
-    Settings settings;
-    int feedId = settings.value("feedSettings/currentId", 0).toInt();
-    feedIndex = feedsProxyModel_->mapFromSource(feedId);
+    if (hasNewDefaultFeeds_) {
+      feedIndex = feedsProxyModel_->index(0, QStringLiteral("text"));
+    } else {
+      Settings settings;
+      const int feedId = settings.value("feedSettings/currentId", 0).toInt();
+      feedIndex = feedsProxyModel_->mapFromSource(feedId);
+    }
   }
   feedsView_->setCurrentIndex(feedIndex);
   slotFeedClicked(feedIndex);
@@ -1601,8 +1605,7 @@ void MainWindow::setStatusFeed(int feedId, QString status)
 
 void MainWindow::requestDefaultFeedIcons()
 {
-  if (!defaultFeedIconsPending_) return;
-  defaultFeedIconsPending_ = false;
+  if (!hasNewDefaultFeeds_) return;
   for (const auto &feed : ProjectMetadata::defaultFeeds()) {
     const QString website = feed.websiteUrl.isEmpty() ? feed.feedUrl : feed.websiteUrl;
     emit faviconRequestUrl(website, feed.feedUrl);

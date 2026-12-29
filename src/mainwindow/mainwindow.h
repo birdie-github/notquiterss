@@ -78,6 +78,7 @@ public:
   explicit MainWindow(QWidget *parent = 0);
   ~MainWindow();
   void requestDefaultFeedIcons();
+  bool shouldFetchDefaultFeeds() const { return hasNewDefaultFeeds_ && updateFeedsEnable_; }
   bool openArticleUrl(const QUrl &url);
 
   void loadSettings();
@@ -570,7 +571,7 @@ private:
   int globalFeedIntervalSeconds() const;
   void reloadLabels();
   void reloadNotificationFeeds();
-  bool defaultFeedIconsPending_ = false;
+  bool hasNewDefaultFeeds_ = false;
 
   int addTab(NewsTabWidget *widget);
 
