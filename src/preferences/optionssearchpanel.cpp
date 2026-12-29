@@ -2,7 +2,6 @@
 #include "common/tooltip.h"
 #include "optionssearchpanel.h"
 
-#include <QAbstractAnimation>
 #include <QCoreApplication>
 #include <QEasingCurve>
 #include <QHeaderView>
@@ -11,6 +10,7 @@
 #include <QPen>
 #include <QRegularExpression>
 #include <QScrollArea>
+#include <QTimer>
 #include <QTreeWidget>
 #include <QVBoxLayout>
 #include <QVariantAnimation>
@@ -31,7 +31,7 @@ public:
     raise();
 
     auto *anim = new QVariantAnimation(this);
-    anim->setDuration(1100);
+    anim->setDuration(500);
     anim->setStartValue(1.0);
     anim->setEndValue(0.0);
     anim->setEasingCurve(QEasingCurve::OutCubic);
@@ -40,7 +40,8 @@ public:
       update();
     });
     connect(anim, &QVariantAnimation::finished, this, &QObject::deleteLater);
-    anim->start(QAbstractAnimation::DeleteWhenStopped);
+    // Give the user time to locate the setting before starting the fade.
+    QTimer::singleShot(2500, anim, [anim] { anim->start(); });
   }
 
 protected:
@@ -199,12 +200,13 @@ void OptionsSearchPanel::highlightWidget(QWidget *target, QScrollArea *scrollAre
     highlightOverlay_->deleteLater();
     highlightOverlay_ = nullptr;
   }
-  QWidget *viewport = scrollArea->viewport();
-  if (!viewport || !target->isVisibleTo(viewport)) return;
+  // Keep the highlight over its setting when the user scrolls the page.
+  QWidget *page = scrollArea->widget();
+  if (!page || !target->isVisibleTo(page)) return;
 
-  QRect rect(target->mapTo(viewport, QPoint(0, 0)), target->size());
-  rect = rect.adjusted(-4, -2, 4, 2).intersected(viewport->rect());
+  QRect rect(target->mapTo(page, QPoint(0, 0)), target->size());
+  rect = rect.adjusted(-4, -2, 4, 2).intersected(page->rect());
   if (rect.isEmpty()) return;
 
-  highlightOverlay_ = new HighlightOverlay(viewport, rect);
+  highlightOverlay_ = new HighlightOverlay(page, rect);
 }
