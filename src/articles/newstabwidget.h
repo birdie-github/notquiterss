@@ -197,6 +197,13 @@ private:
   void refreshAfterRowRemoval(int previousRow);
 
   bool canApplyBulkAction() const;
+  void updateEmptyState();
+  QWidget *emptyState_ = nullptr;
+  QLabel *emptyHeading_ = nullptr;
+  QLabel *emptyMessage_ = nullptr;
+  QPushButton *addFeedButton_ = nullptr;
+  QPushButton *importFeedsButton_ = nullptr;
+
   void createNewsList();
   void createArticleWidget();
   int effectivePreloadPages() const;

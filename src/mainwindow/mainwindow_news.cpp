@@ -425,8 +425,6 @@ void MainWindow::slotTabCurrentChanged(int index)
   }
 
   if (widget->type_ == NewsTabWidget::TabTypeFeed) {
-    if (widget->feedId_ == 0)
-      widget->hide();
     currentNewsTab = widget;
     currentNewsTab->setSettings(false);
     currentNewsTab->retranslateStrings();
@@ -442,7 +440,7 @@ void MainWindow::slotTabCurrentChanged(int index)
     setFeedsFilter(false);
 
     slotUpdateNews(NewsTabWidget::RefreshWithPos);
-    if (widget->isVisible())
+    if (widget->feedId_ && widget->isVisible())
       newsView_->setFocus();
     else
       feedsView_->setFocus();

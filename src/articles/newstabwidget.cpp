@@ -537,6 +537,71 @@ void NewsTabWidget::setSettings(bool init, bool newTab)
   default:
     newsWidget_->setVisible(true);
   }
+  updateEmptyState();
+}
+
+void NewsTabWidget::updateEmptyState()
+{
+  if (type_ != TabTypeFeed || feedId_ != 0) {
+    if (emptyState_) {
+      emptyState_->hide();
+      newsTabWidgetSplitter_->show();
+    }
+    return;
+  }
+
+  if (!emptyState_) {
+    emptyState_ = new QWidget(this);
+    auto *column = new QVBoxLayout(emptyState_);
+    column->addStretch();
+    emptyHeading_ = new QLabel(emptyState_);
+    QFont heading = emptyHeading_->font();
+    heading.setBold(true);
+    emptyHeading_->setFont(heading);
+    emptyMessage_ = new QLabel(emptyState_);
+    for (auto *label : {emptyHeading_, emptyMessage_}) {
+      label->setAlignment(Qt::AlignCenter);
+      label->setWordWrap(true);
+      column->addWidget(label);
+    }
+
+    auto *buttons = new QHBoxLayout();
+    buttons->addStretch();
+    auto makeButton = [&](QAction *action) {
+      auto *button = new QPushButton(emptyState_);
+      // Keep the menu action's icon and enabled state, but use a standalone caption.
+      auto syncAction = [button, action] {
+        button->setIcon(action->icon());
+        button->setEnabled(action->isEnabled());
+      };
+      syncAction();
+      connect(action, &QAction::changed, button, syncAction);
+      connect(button, &QPushButton::clicked, action, &QAction::trigger);
+      buttons->addWidget(button);
+      return button;
+    };
+    addFeedButton_ = makeButton(mainWindow_->addFeedAct_);
+    importFeedsButton_ = makeButton(mainWindow_->importFeedsAct_);
+    buttons->addStretch();
+    column->addLayout(buttons);
+    column->addStretch();
+    layout()->addWidget(emptyState_);
+    connect(feedsModel_, &QAbstractItemModel::modelReset, this, &NewsTabWidget::updateEmptyState);
+  }
+
+  // A filtered tree can be empty even when subscriptions exist.
+  const bool noFeeds = !feedsModel_->hasSubscriptions();
+  emptyHeading_->setText(tr("No feeds yet"));
+  emptyHeading_->setVisible(noFeeds);
+  emptyMessage_->setText(noFeeds ? tr("Add a feed or import an OPML file to get started.")
+                                 : tr("Select a feed to view its articles."));
+  addFeedButton_->setText(tr("Add Feed"));
+  importFeedsButton_->setText(tr("Import Feeds"));
+  addFeedButton_->setVisible(noFeeds);
+  importFeedsButton_->setVisible(noFeeds);
+  newsTabWidgetSplitter_->hide();
+  emptyState_->show();
+  setTextTab(tr("Articles"));
 }
 
 /** @brief Reload translation
@@ -547,6 +612,7 @@ void NewsTabWidget::retranslateStrings() {
     imageLoadProgress_->setFormat(tr("Loading... (%p%)"));
     findText_->retranslateStrings();
     newsHeader_->retranslateStrings();
+    if (emptyState_) updateEmptyState();
     setAutoLoadImages(false);
   }
 

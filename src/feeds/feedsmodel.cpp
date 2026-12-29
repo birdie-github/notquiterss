@@ -57,6 +57,14 @@ void FeedsModel::clear()
   userDataList_.clear();
 }
 
+bool FeedsModel::hasSubscriptions() const
+{
+  for (const UserData *item : userDataList_) {
+    if (!item->record.value("xmlUrl").toString().isEmpty()) return true;
+  }
+  return false;
+}
+
 void FeedsModel::refresh()
 {
   beginResetModel();

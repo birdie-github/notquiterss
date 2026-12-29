@@ -63,6 +63,7 @@ public:
   QVariant dataField(const QModelIndex &index, const QString &fieldName) const;
   QIcon feedIcon(const QModelIndex &index) const;
   QPixmap customFeedPixmap(const QModelIndex &index) const;
+  bool hasSubscriptions() const;
   bool isFolder(const QModelIndex &index) const;
   bool isFeedInFolder(int feedId, int folderId) const;
   // Total and disabled descendant feeds; no stored folder restriction.
