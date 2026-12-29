@@ -464,6 +464,9 @@ void FeedsSettingsPage::showCleanUpPreview()
   updateCleanUpPreview();
   if (!cleanUpPlanValid_ || cleanUpPlan_.totalArticles() <= 0) return;
 
+  auto access = DatabaseUi::tryAccess(this);
+  if (!access.owns_lock()) return;
   CleanUpPreviewDialog dialog(cleanUpPlan_, this);
+  access.unlock();
   dialog.exec();
 }

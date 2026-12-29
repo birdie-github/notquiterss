@@ -5,6 +5,7 @@
 
 #include "feeds/feedsmodel.h"
 #include "app/mainapplication.h"
+#include "database/database.h"
 #include "mainwindow/mainwindow.h"
 #include "articles/newsheader.h"
 #include "articles/newsmodel.h"
@@ -298,6 +299,8 @@ CleanUpPreviewDialog::CleanUpPreviewDialog(const ShutdownCleanUpPlan &plan, QWid
   pageLayout->addWidget(splitter_, 1);
   buttonBox->addButton(QDialogButtonBox::Close);
 
+  filterRetry_.setSingleShot(true);
+  connect(&filterRetry_, &QTimer::timeout, this, &CleanUpPreviewDialog::slotTreeSelectionChanged);
   connect(feedsTree_, &QTreeWidget::currentItemChanged,
           this, &CleanUpPreviewDialog::slotTreeSelectionChanged);
 
@@ -419,6 +422,13 @@ void CleanUpPreviewDialog::populateFeedsTree()
 
 void CleanUpPreviewDialog::slotTreeSelectionChanged()
 {
+  filterRetry_.stop();
+  if (mainApp->isClosing()) return;
+  auto access = Database::tryAccess();
+  if (!access.owns_lock()) {
+    filterRetry_.start(50);
+    return;
+  }
   applyFilterForItem(feedsTree_->currentItem());
 }
 

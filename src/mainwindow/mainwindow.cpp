@@ -830,7 +830,11 @@ void MainWindow::slotSwitchPrevFocus()
  *---------------------------------------------------------------------------*/
 void MainWindow::cleanUp()
 {
+  if (mainApp->isClosing()) return;
+  auto access = DatabaseUi::tryAccess(this);
+  if (!access.owns_lock()) return;
   CleanUpWizard *cleanUpWizard = new CleanUpWizard(this);
+  access.unlock();
   cleanUpWizard->exec();
   delete cleanUpWizard;
 }

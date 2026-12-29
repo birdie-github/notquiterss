@@ -5,6 +5,7 @@
 #include <QHash>
 #include <QSqlDatabase>
 #include <QVector>
+#include <QTimer>
 
 #include "newsretention.h"
 #include "widgets/dialog.h"
@@ -51,6 +52,7 @@ private slots:
 
 private:
   void populateFeedsTree();
+  QTimer filterRetry_;
   void applyFilterForItem(QTreeWidgetItem *item);
 
   ShutdownCleanUpPlan plan_;
