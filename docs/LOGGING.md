@@ -11,8 +11,7 @@ messages during normal launches; info, warning and error messages are retained.
 including verbose debug and image diagnostics. It overrides debug suppression
 for that process without changing the saved preference. It works with file
 logging disabled and with redirected stderr. Log writes and sink changes are
-serialized between worker threads. The existing 1 MiB truncation threshold is
-retained; this patch does not introduce a new rotation scheme.
+serialized between worker threads. The log truncation threshold is 1 MiB.
 
 The log remains in the application data directory. Show log location stays
 available while logging is disabled. It selects the file in Explorer on Windows,

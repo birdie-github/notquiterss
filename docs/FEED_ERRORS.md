@@ -44,10 +44,9 @@ in-memory database persistence rules remain unchanged.
 
 ## Verification
 
-The patch was statically checked, not compiled or run. The Qt test target in
+The Qt 5 and Qt 6 test target in
 `tests/feedhealth/feedhealth.pro` covers thresholds, recovery, cancellation,
 manual failures, legacy states, tooltip escaping and SQLite text round-tripping.
-It is provided for Qt5 and Qt6 builds and was not executed during patch creation.
 
 Manual checks:
 

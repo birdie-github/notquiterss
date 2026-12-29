@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Explicit dependency preparation for MSYS2 UCRT64 and macOS; never run by qmake."""
+"""Prepare QtSingleApplication for MSYS2 (MINGW64 or MINGW32), Linux and macOS."""
 import argparse
 from pathlib import Path
 import shutil

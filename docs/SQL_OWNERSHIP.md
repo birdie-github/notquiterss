@@ -50,9 +50,8 @@ The optional tests/sqlownership/sqlownership.pro target supports Qt 5.15 and
 Qt 6.2+. It exercises independent worker/GUI native handles, shared data, concurrent
 query lifetimes, rollback, a model larger than Qt's first fetch batch, explicit
 RAM snapshots, connection removal and last-connection RAM-store lifetime.
-It is not part of the application build or CI and has not been compiled or run
-when preparing this patch. Build it with the matching Qt's qmake, then run the
-resulting sqlownership-test executable when runtime testing is authorized.
+Build the target separately with the matching Qt version's qmake and make
+tools, then run `sqlownership-test`.
 
 Manual checks on both Qt versions, in each storage mode:
 

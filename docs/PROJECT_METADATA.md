@@ -41,7 +41,7 @@ and original artwork source filenames are not application identity settings.
 `release.version` is a three-component numeric version; `release.date` is an
 ISO date. The generator supplies C++, qmake, Windows VERSIONINFO, macOS plist,
 Linux desktop/AppStream, and Doxygen metadata. Windows limits each version
-component to 65535. The version is unchanged by this rebranding patch.
+component to 65535.
 
 Odd minor versions (for example, `0.95.0` and `0.95.1`) show a beta warning;
 even minor versions skip it. An unconfirmed beta offers a
@@ -102,8 +102,7 @@ links; manual and background update checks, offline and no-release responses;
 new settings/data/cache locations; Windows portable mode and startup entry;
 Linux desktop launch/icon; and the macOS bundle's executable and version.
 Check that translations, styles, sharing icons and notification sounds still
-load from installed resources. No application build/runtime tests were performed
-when preparing this patch.
+load from installed resources.
 
 ## Initial subscriptions
 
