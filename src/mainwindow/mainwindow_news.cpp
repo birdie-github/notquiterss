@@ -818,7 +818,8 @@ void MainWindow::slotPrint()
   QPrinter printer;
   printer.setDocName(tr("Article"));
   QPrintDialog dialog(&printer, this);
-  if (dialog.exec() == QDialog::Accepted) currentNewsTab->articleView_->print(&printer);
+  if (dialog.exec() != QDialog::Accepted || mainApp->isClosing()) return;
+  currentNewsTab->articleView_->print(&printer);
 }
 
 /** @brief Call print preview dialog
@@ -962,7 +963,7 @@ void MainWindow::slotSavePageAs()
   fileName = QFileDialog::getSaveFileName(this, caption, QDir::home().filePath(fileName),
                                           htmlFilter + QStringLiteral(";;") + textFilter,
                                           &selectedFilter, QFileDialog::DontConfirmOverwrite);
-  if (fileName.isEmpty()) return;
+  if (mainApp->isClosing() || fileName.isEmpty()) return;
 
   // Native dialogs differ in whether they append the selected suffix.
   // Preserve dots in titles such as "Linux 7.3".
@@ -982,6 +983,8 @@ void MainWindow::slotSavePageAs()
                                 .arg(QDir::toNativeSeparators(fileName)),
                             QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
     return;
+
+  if (mainApp->isClosing()) return;
 
   QByteArray payload;
   if (plainText) {

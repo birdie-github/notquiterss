@@ -211,6 +211,7 @@ void MainWindow::slotImportFeeds()
                                                   QDir::homePath(),
                                                   QString(tr("OPML Files (*.%1 *.%2)"))
                                                   .arg("opml").arg("xml"));
+  if (mainApp->isClosing()) return;
 
   if (fileName.isNull()) {
     statusBar()->showMessage(tr("Import canceled"), 3000);
@@ -243,9 +244,10 @@ void MainWindow::slotImportFeeds()
     upgrade->setChecked(true);
     options.setCheckBox(upgrade);
     options.setDefaultButton(QMessageBox::Ok);
-    if (options.exec() != QMessageBox::Ok) return;
+    if (options.exec() != QMessageBox::Ok || mainApp->isClosing()) return;
     upgradeHttp = upgrade->isChecked();
     if (!upgradeHttp && !FeedUrl::confirmImportHttp(this, httpCount)) return;
+    if (mainApp->isClosing()) return;
   }
   isStartImportFeed_ = true;
   emit signalImportFeeds(xmlData, upgradeHttp);
@@ -265,6 +267,7 @@ void MainWindow::slotExportFeeds()
                                                   QDir::homePath(),
                                                   QString(tr("OPML Files (*.%1)"))
                                                   .arg("opml"));
+  if (mainApp->isClosing()) return;
 
   if (fileName.isEmpty()) {
     statusBar()->showMessage(tr("Export canceled"), 3000);
