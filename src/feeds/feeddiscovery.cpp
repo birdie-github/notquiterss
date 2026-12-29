@@ -15,6 +15,12 @@ namespace {
 constexpr int probePauseSeconds = 2;
 constexpr int maxDirectoryLinks = 8;
 
+// A challenge on a short path such as /feed says little about /feed.xml.
+const QStringList priorityPaths = {
+    "/rss", "/feed", "/feeds", "/atom", "/rss.xml", "/feed.xml", "/atom.xml",
+    "/index.xml", "/rss/", "/feed/"
+};
+
 QString takeText(xmlChar *value)
 {
   QString result = QString::fromUtf8(reinterpret_cast<const char *>(value));
@@ -197,10 +203,8 @@ FeedDiscovery::FeedDiscovery(const QByteArray &html, const QString &charset, con
   for (const QString &href : std::as_const(links.hrefs))
     enqueue(base.resolved(QUrl(href)), links.advertised.contains(href), links.names.value(href));
 
-  static const QStringList fallbackPaths = {
-      // Standard Root Slugs & Extensions
-      "/rss", "/feed", "/feeds", "/atom", "/feed/", "/feeds/", "/rss/", "/atom/",
-      "/feed.xml", "/feeds.xml", "/rss.xml", "/atom.xml", "/index.xml",
+  static const QStringList fallbackPaths = priorityPaths + QStringList{
+      "/feeds/", "/atom/", "/feeds.xml",
       "/index.rss", "/index.atom",
       "/rdf", "/feed.rdf", "/index.rdf", "/rss.rdf", "/rss.rss",
 
@@ -217,11 +221,7 @@ FeedDiscovery::FeedDiscovery(const QByteArray &html, const QString &charset, con
       "/category/feed", "/tag/feed"
   };
 
-  // A protected homepage can still have public feeds or an RSS directory.
-  static const QStringList limitedPaths = {
-      "/rss", "/feed", "/feeds", "/atom", "/rss.xml", "/feed.xml", "/atom.xml"
-  };
-  for (const QString &path : (blockedPage ? limitedPaths : fallbackPaths)) {
+  for (const QString &path : fallbackPaths) {
     const QUrl url = page.resolved(QUrl(path));
     if (pending_.contains(url)) continue;
     enqueue(url);
@@ -339,9 +339,9 @@ void FeedDiscovery::received(int result, int id, QString requested, QString diag
   } else if (result == RequestFeed::BrowserVerification) {
     verification_ = true;
     // Count only distinct guesses on the original site, never advertisements.
-    if (guessed && !verificationKey.isEmpty() && ++challenges_[verificationKey] >= 3) {
+    if (guessed && !verificationKey.isEmpty() && ++challenges_[verificationKey] == 3) {
       for (const QUrl &guess : std::as_const(guesses_))
-        if (pending_.removeOne(guess)) --total_;
+        if (!priorityPaths.contains(guess.path()) && pending_.removeOne(guess)) --total_;
     }
   } else if (result == RequestFeed::ProbeRedirect && guessed && verification_ && !offeredRedirect_) {
     offerRedirect(url, effective);

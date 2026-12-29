@@ -19,6 +19,29 @@ class DiscoveryTest : public QObject
   }
 
 private slots:
+  void publicXmlAfterChallenges()
+  {
+    FeedDiscovery dialog({}, {}, page, page, scan, {}, true, nullptr);
+    QSignalSpy requests(&dialog, &FeedDiscovery::requestUrl);
+    dialog.show();
+    const QStringList paths = {"/rss", "/feed", "/feeds", "/atom", "/rss.xml", "/feed.xml",
+                               "/atom.xml", "/index.xml", "/rss/", "/feed/"};
+    for (const QString &path : paths) {
+      QTRY_COMPARE(requests.size(), 1);
+      const QString url = requests.takeFirst().at(1).toString();
+      QCOMPARE(url, page.resolved(QUrl(path)).toString());
+      if (path == "/feed.xml")
+        dialog.received(0, scan, url, {}, "<rss><channel><title>News</title></channel></rss>",
+                        {}, {}, QUrl(url), "application/rss+xml", {});
+      else
+        dialog.received(RequestFeed::BrowserVerification, scan, url, {}, {}, {}, {}, {}, {}, "bot/captcha");
+    }
+    QVERIFY(shows(dialog, "Some pages require browser verification"));
+    auto *tree = dialog.findChild<QTreeWidget *>();
+    QCOMPARE(tree->topLevelItemCount(), 1);
+    QCOMPARE(tree->topLevelItem(0)->text(1), QString("https://example.org/feed.xml"));
+  }
+
   void publicDirectory()
   {
     FeedDiscovery dialog({}, {}, page, page, scan, {}, true, nullptr);
@@ -37,7 +60,7 @@ private slots:
     QCOMPARE(news, QString("https://example.org/news"));
     dialog.received(0, scan, news, {}, "<rss><channel><title>Site</title></channel></rss>",
                     {}, {}, QUrl(news), "application/rss+xml", {});
-    for (int i = 0; i < 3; ++i) {
+    for (int i = 0; i < 9; ++i) {
       QTRY_COMPARE(requests.size(), 1);
       const QString url = requests.takeFirst().at(1).toString();
       QVERIFY(url.startsWith("https://example.org/"));
@@ -58,13 +81,14 @@ private slots:
     FeedDiscovery dialog(html, {}, page, page, scan, {}, false, nullptr);
     QSignalSpy requests(&dialog, &FeedDiscovery::requestUrl);
     dialog.show();
-    for (int i = 0; i < 3; ++i) {
+    for (int i = 0; i < 10; ++i) {
       QTRY_COMPARE(requests.size(), 1);
       const QString url = requests.takeFirst().at(1).toString();
       dialog.received(0, scan, url, {}, html, {}, {}, QUrl(url), "text/html", {});
     }
     QTRY_COMPARE(requests.size(), 1);
     const QString url = requests.takeFirst().at(1).toString();
+    QCOMPARE(url, QString("https://example.org/feeds/"));
     dialog.received(RequestFeed::RateLimited, scan, url, {}, {}, {}, {}, {}, {}, {});
     QVERIFY(shows(dialog, "limiting requests"));
   }
