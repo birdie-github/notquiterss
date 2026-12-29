@@ -1,6 +1,8 @@
 #ifndef NEWSRETENTION_H
 #define NEWSRETENTION_H
 
+#include <QSqlQuery>
+#include <QVariant>
 #include <QTimeZone>
 #include <QDateTime>
 #include <QString>
@@ -126,6 +128,40 @@ inline QString clearArticleSql()
       "author_name='', author_uri='', author_email='', "
       "category='', new='', read='', starred='', label='', "
       "deleteDate='', feedParentId='', deleted=2");
+}
+
+// The caller owns the cleanup transaction. Match extension rows against
+// exactly the articles being removed, including any read-state constraint.
+inline bool removeMatching(QSqlQuery &q, const QString &where, const QVariantList &values,
+                           bool hardDelete)
+{
+  const auto execute = [&](const QString &sql) {
+    if (!q.prepare(sql)) return false;
+    for (const QVariant &value : values) q.addBindValue(value);
+    if (!q.exec()) return false;
+    q.finish();
+    return true;
+  };
+  if (!hardDelete) return execute(clearArticleSql() + where);
+  return execute(QStringLiteral("DELETE FROM news_ex WHERE newsId IN (SELECT id FROM news") +
+                 where + QLatin1Char(')')) &&
+         execute(QStringLiteral("DELETE FROM news") + where);
+}
+
+inline bool cleanWizardDeleted(QSqlQuery &q, const QStringList &feedIds,
+                               bool cleanDeleted, bool purge)
+{
+  if (!cleanDeleted && !purge) return true;
+  // With both options selected, purge the Deleted bin directly in the same pass.
+  QString where = QStringLiteral(" WHERE feedId=? AND ");
+  if (purge)
+    where += cleanDeleted ? QStringLiteral("deleted>=1") : QStringLiteral("deleted>=2");
+  else
+    where += QStringLiteral("deleted==1");
+  for (const QString &feedId : feedIds) {
+    if (!removeMatching(q, where, {feedId}, purge)) return false;
+  }
+  return true;
 }
 
 inline QString purgeDeletedSql()

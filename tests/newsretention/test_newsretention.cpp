@@ -31,6 +31,41 @@ private slots:
     }
   }
 
+  void wizardDeleted()
+  {
+    auto db = QSqlDatabase::addDatabase("QSQLITE", "wizard");
+    db.setDatabaseName(":memory:");
+    QVERIFY(db.open());
+    QSqlQuery q(db);
+    QVERIFY(q.exec("CREATE TABLE news(id INTEGER PRIMARY KEY, feedId INTEGER, deleted, read, "
+                   "description, content, received, author_name, author_uri, author_email, "
+                   "category, new, starred, label, deleteDate, feedParentId)"));
+    QVERIFY(q.exec("CREATE TABLE news_ex(newsId INTEGER)"));
+    QVERIFY(q.exec("INSERT INTO news(id,feedId,deleted,read) VALUES "
+                   "(1,1,0,0),(2,1,1,1),(3,1,2,1),(4,2,1,1),(5,2,2,1)"));
+    QVERIFY(q.exec("INSERT INTO news_ex SELECT id FROM news"));
+    const auto check = [&](const QStringList &feeds, bool clean, bool purge,
+                           const QString &expected) {
+      QVERIFY(db.transaction());
+      QVERIFY(cleanWizardDeleted(q, feeds, clean, purge));
+      QVERIFY(q.exec("SELECT group_concat(id || ':' || deleted) FROM "
+                     "(SELECT id,deleted FROM news ORDER BY id)"));
+      QVERIFY(q.next());
+      QCOMPARE(q.value(0).toString(), expected);
+      QVERIFY(q.exec("SELECT newsId FROM news_ex EXCEPT SELECT id FROM news"));
+      QVERIFY(!q.next());
+      QVERIFY(q.exec("SELECT id FROM news EXCEPT SELECT newsId FROM news_ex"));
+      QVERIFY(!q.next());
+      q.finish();
+      QVERIFY(db.rollback());
+    };
+    check({}, true, true, "1:0,2:1,3:2,4:1,5:2");
+    check({"1"}, true, false, "1:0,2:2,3:2,4:1,5:2");
+    check({"1"}, false, true, "1:0,2:1,4:1,5:2");
+    check({"1"}, true, true, "1:0,4:1,5:2");
+    check({"1", "2"}, true, true, "1:0");
+  }
+
   void publicationScope()
   {
     auto db = QSqlDatabase::addDatabase("QSQLITE");

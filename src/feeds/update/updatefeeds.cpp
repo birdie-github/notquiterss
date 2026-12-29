@@ -1161,7 +1161,6 @@ bool UpdateObject::cleanUpArticles(bool isShutdown, const QStringList &feedsIdLi
   auto execute = [&](const QString &statement) {
     return q.exec(statement) || queryError(q);
   };
-  const QString clearArticle = NewsRetention::clearArticleSql();
   auto removeArticles = [&](const QList<int> &ids, const QString &feedId,
                             bool hardDelete, bool onlyRead) {
     // Stay below SQLite's older parameter limit and bound each SQL statement.
@@ -1171,14 +1170,13 @@ bool UpdateObject::cleanUpArticles(bool isShutdown, const QStringList &feedsIdLi
       const int count = qMin(batchSize, int(ids.size()) - offset);
       QStringList placeholders;
       for (int i = 0; i < count; ++i) placeholders.append(QStringLiteral("?"));
-      QString statement = (hardDelete ? QStringLiteral("DELETE FROM news") : clearArticle) +
-          QStringLiteral(" WHERE feedId=? AND id IN (") + placeholders.join(',') + QLatin1Char(')');
-      if (onlyRead) statement += QStringLiteral(" AND read!=0");
-      if (!remove.prepare(statement)) return queryError(remove);
-      remove.addBindValue(feedId);
-      for (int i = 0; i < count; ++i) remove.addBindValue(ids.at(offset + i));
-      if (!remove.exec()) return queryError(remove);
-      remove.finish();
+      QString where = QStringLiteral(" WHERE feedId=? AND id IN (") +
+          placeholders.join(',') + QLatin1Char(')');
+      if (onlyRead) where += QStringLiteral(" AND read!=0");
+      QVariantList values{feedId};
+      for (int i = 0; i < count; ++i) values.append(ids.at(offset + i));
+      if (!NewsRetention::removeMatching(remove, where, values, hardDelete))
+        return queryError(remove);
     }
     return true;
   };
@@ -1197,6 +1195,9 @@ bool UpdateObject::cleanUpArticles(bool isShutdown, const QStringList &feedsIdLi
       if (!execute("SELECT count(id) FROM news WHERE deleted < 2")) return false;
       if (!q.next()) return queryError(q);
       countDeleted = q.value(0).toInt();
+      q.finish();
+      if (!NewsRetention::cleanWizardDeleted(q, feedsIdList, cleanUpDeleted, fullCleanUp))
+        return queryError(q);
     }
 
     const QString eligibleClause = NewsRetention::eligibilitySql(policy);
@@ -1226,11 +1227,6 @@ bool UpdateObject::cleanUpArticles(bool isShutdown, const QStringList &feedsIdLi
       if (!execute(qStr)) return false;
       if (!q.next()) return queryError(q);
       countAllNews = q.value(0).toInt();
-
-      if (fullCleanUp) {
-        if (!execute(QString("DELETE FROM news WHERE feedId=='%1' AND deleted >= 2").arg(feedId)))
-          return false;
-      }
 
       qStr = QString("SELECT id, received, published FROM news WHERE feedId=='%1' AND deleted == 0").
           arg(feedId);
@@ -1286,7 +1282,7 @@ bool UpdateObject::cleanUpArticles(bool isShutdown, const QStringList &feedsIdLi
       return false;
     }
 
-    if (cleanUpDeleted) {
+    if (isShutdown && cleanUpDeleted) {
       if (!execute(NewsRetention::purgeDeletedSql())) return false;
     }
     if (!isShutdown) {
