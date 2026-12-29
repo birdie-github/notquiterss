@@ -122,6 +122,10 @@ QToolBar {
                                 stop:1 var(--header_hover_bottom));
 }
 
+#optionsSearchHighlight {
+    selection-background-color: var(--accent);
+}
+
 #progressBar_, #splashProgress {
     border: 1px solid var(--progress_border);
     border-radius: 3px;

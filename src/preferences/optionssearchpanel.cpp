@@ -23,6 +23,7 @@ public:
   HighlightOverlay(QWidget *parent, const QRect &rect)
     : QWidget(parent)
   {
+    setObjectName(QStringLiteral("optionsSearchHighlight"));
     setAttribute(Qt::WA_TransparentForMouseEvents);
     setAttribute(Qt::WA_NoSystemBackground);
     setGeometry(rect);
@@ -155,7 +156,6 @@ void OptionsSearchPanel::updateResults(const QString &query,
     QFont sectionFont = item->font(1);
     sectionFont.setItalic(true);
     item->setFont(1, sectionFont);
-    item->setForeground(1, palette().color(QPalette::Disabled, QPalette::Text));
     resultsTree_->addTopLevelItem(item);
   }
 
