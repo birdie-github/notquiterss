@@ -38,6 +38,7 @@ signals:
   void closeTab(int index);
 
 protected:
+  QSize tabSizeHint(int index) const override;
   bool eventFilter(QObject *obj, QEvent *ev);
 
 private slots:

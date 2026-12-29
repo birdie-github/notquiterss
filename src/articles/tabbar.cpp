@@ -42,6 +42,18 @@ TabBar::TabBar(QWidget *parent)
   installEventFilter(this);
 }
 
+QSize TabBar::tabSizeHint(int index) const
+{
+  QSize size = QTabBar::tabSizeHint(index);
+  // The feed icon, title and close button share a custom left-side widget.
+  // Leave five logical pixels above and below it unless the style gives more.
+  if (const QWidget *title = tabButton(index, QTabBar::LeftSide)) {
+    const int height = title->sizeHint().expandedTo(title->minimumSize()).height();
+    size.setHeight(qMax(size.height(), height + 10));
+  }
+  return size;
+}
+
 bool TabBar::eventFilter(QObject *obj, QEvent *event)
 {
   if (event->type() == QEvent::MouseButtonPress) {
