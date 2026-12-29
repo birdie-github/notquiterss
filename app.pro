@@ -75,8 +75,8 @@ PKGCONFIG += libxml-2.0
 HEADERS += src/preferences/applicationstyle.h
 SOURCES += src/preferences/applicationstyle.cpp
 
-HEADERS += src/app/releaseinfo.h
-SOURCES += src/app/releaseinfo.cpp
+HEADERS += src/app/releaseinfo.h src/app/releasenotes.h
+SOURCES += src/app/releaseinfo.cpp src/app/releasenotes.cpp
 
 HEADERS += src/preferences/languagecatalog.h
 SOURCES += src/preferences/languagecatalog.cpp

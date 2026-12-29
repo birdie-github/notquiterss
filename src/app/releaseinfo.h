@@ -8,6 +8,7 @@ struct ReleaseInfo {
   bool valid = false;
   bool newer = false;
   QString version;
+  QString tag;
   QString notes;
 };
 

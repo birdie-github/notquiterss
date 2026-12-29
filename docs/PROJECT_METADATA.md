@@ -81,7 +81,9 @@ only, including to users running a candidate. It recognizes `1.0.0` as newer
 than `1.0.0-rc0`.
 
 The checker reads stable, published release JSON, compares numeric version
-segments, and displays release notes as plain text. A leading `v` is accepted.
+segments and accepts a leading `v`. Manual checks display Markdown without
+rendering embedded HTML or loading images. Documentation links open in the
+external browser at the release tag. Background checks skip rendering.
 Equal/older versions, drafts, prereleases, malformed replies and network errors
 do not trigger update notifications. HTTP 404 reports no published release.
 The download link opens the configured releases page; the old upstream XML,

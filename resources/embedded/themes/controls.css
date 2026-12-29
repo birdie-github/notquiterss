@@ -1,4 +1,4 @@
-QMenu, QComboBox QAbstractItemView, #AboutDialog QTextEdit {
+QMenu, QComboBox QAbstractItemView, #AboutDialog QTextEdit, #UpdateAppDialog QTextBrowser {
     border: 1px solid palette(dark);
 }
 

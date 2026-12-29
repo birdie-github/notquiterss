@@ -22,6 +22,8 @@
 #include "mainapplication.h"
 #include "projectmetadata.h"
 #include "releaseinfo.h"
+#include "releasenotes.h"
+#include <QTextBrowser>
 #include <QTimer>
 #include "preferences/settings.h"
 
@@ -35,7 +37,7 @@ UpdateAppDialog::UpdateAppDialog(QWidget *parent, bool show)
   if (showDialog_) {
     setWindowTitle(tr("Check for Updates"));
     setObjectName("UpdateAppDialog");
-    resize(450, 350);
+    resize(720, 520);
 
     infoLabel = new QLabel(tr("Checking for updates..."), this);
     infoLabel->setOpenExternalLinks(false);
@@ -44,9 +46,14 @@ UpdateAppDialog::UpdateAppDialog(QWidget *parent, bool show)
       if (ArticleContent::isExternalLink(url)) mainApp->openExternalUrl(url);
     });
 
-    history_ = new QPlainTextEdit(this);
+    history_ = new QTextBrowser(this);
     history_->setObjectName("history_");
-    history_->setReadOnly(true);
+    history_->setOpenLinks(false);
+    history_->setOpenExternalLinks(false);
+    history_->setAcceptDrops(false);
+    connect(history_, &QTextBrowser::anchorClicked, this, [](const QUrl &url) {
+      mainApp->openExternalUrl(url);
+    });
     history_->setPlainText(tr("Loading history..."));
 
     remindAboutVersion_ = new QCheckBox(tr("Don't remind me about this version"), this);
@@ -100,7 +107,13 @@ void UpdateAppDialog::finishUpdatesChecking()
     info.prepend(QString("<p>%1 <b>%2</b><br>%3 <b>%4</b></p>")
                      .arg(tr("You're running version"), QCoreApplication::applicationVersion().toHtmlEscaped(),
                           tr("The latest version is"), release.version.toHtmlEscaped()));
-    if (showDialog_) history_->setPlainText(release.notes);
+    if (showDialog_) {
+      // Resolve documentation links against the release, including a leading v.
+      const QUrl base(ProjectMetadata::sourceUrl() + "/blob/" + release.tag + "/CHANGELOG.md");
+      auto *notes = new ReleaseNotes(release.notes, base, history_);
+      notes->setDocumentMargin(12);
+      history_->setDocument(notes);
+    }
   } else if (status == 404) {
     info = tr("No published release is available at the configured update endpoint.");
     if (showDialog_) history_->clear();

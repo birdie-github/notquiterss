@@ -42,7 +42,10 @@ private slots:
     const auto result = parseReleaseInfo(QJsonDocument(object).toJson(), installed);
     QCOMPARE(result.valid, valid);
     QCOMPARE(result.newer, newer);
-    if (valid) QCOMPARE(result.notes, QString("Notes"));
+    if (valid) {
+      QCOMPARE(result.tag, offered);
+      QCOMPARE(result.notes, QString("Notes"));
+    }
   }
   void invalidResponses()
   {

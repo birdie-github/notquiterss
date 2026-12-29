@@ -38,12 +38,14 @@ ReleaseInfo parseReleaseInfo(const QByteArray &json, const QString &installedVer
       QStringLiteral(R"(^([0-9]+\.[0-9]+\.[0-9]+)-rc(?:0|[1-9][0-9]*)\z)"));
   const auto rc = candidate.match(installedVersion);
   const QVersionNumber installed = numericVersion(rc.hasMatch() ? rc.captured(1) : installedVersion);
-  const QVersionNumber offered = numericVersion(object.value("tag_name").toString());
+  const QString tag = object.value("tag_name").toString();
+  const QVersionNumber offered = numericVersion(tag);
   if (installed.isNull() || offered.isNull()) return result;
   result.valid = true;
   const int order = QVersionNumber::compare(offered.normalized(), installed.normalized());
   result.newer = order > 0 || (order == 0 && rc.hasMatch());
   result.version = offered.toString();
+  result.tag = tag;
   result.notes = object.value("body").toString();
   return result;
 }
