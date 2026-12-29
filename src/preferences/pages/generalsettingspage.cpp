@@ -9,7 +9,7 @@
 #include <QCheckBox>
 #include <QCoreApplication>
 #include <QDir>
-#include <QGuiApplication>
+
 #include <QPushButton>
 #include <QSettings>
 #include <QSpinBox>
@@ -45,7 +45,7 @@ GeneralSettingsPage::GeneralSettingsPage(QWidget *parent,
   b.spacing(20);
 
 #if defined(Q_OS_WIN)
-  b.check(autoRunEnabled_, OptionsDialog::tr("Run %1 at Windows startup").arg(QGuiApplication::applicationDisplayName()),
+  b.check(autoRunEnabled_, OptionsDialog::tr("Run %1 at Windows startup").arg(QCoreApplication::applicationName()),
           QString(), QStringLiteral("autostart boot login"));
   autoRunSettings_ = new QSettings(
       QStringLiteral("HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run"),

@@ -30,7 +30,7 @@ SplashScreen::SplashScreen(Qt::WindowFlags flag)
   titleFont.setBold(true);
   painter.setFont(titleFont);
   painter.setPen(palette().color(QPalette::WindowText));
-  painter.drawText(QRect(112, 24, 292, 80), Qt::AlignVCenter, QGuiApplication::applicationDisplayName());
+  painter.drawText(QRect(112, 24, 292, 80), Qt::AlignVCenter, QCoreApplication::applicationName());
   painter.end();
   setPixmap(pixmap);
   setFixedSize(pixmap.size());

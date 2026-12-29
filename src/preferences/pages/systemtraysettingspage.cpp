@@ -7,7 +7,7 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QGroupBox>
-#include <QGuiApplication>
+#include <QCoreApplication>
 #include <QRadioButton>
 #include <QVBoxLayout>
 
@@ -21,7 +21,7 @@ SystemTraySettingsPage::SystemTraySettingsPage(QWidget *parent,
   OptionsPageBuilder b(this, layout, pageIndex, -1, searchEntries);
 
   b.group(showTrayIconBox_, OptionsDialog::tr("Show system tray icon"), true, [this](OptionsPageBuilder &grp) {
-    const QString appName = QGuiApplication::applicationDisplayName();
+    const QString appName = QCoreApplication::applicationName();
 #ifndef Q_OS_MAC
     grp.label(OptionsDialog::tr("Move to the system tray when:"));
     grp.indented(QMargins(15, 0, 5, 10), [this, appName](OptionsPageBuilder &sub) {

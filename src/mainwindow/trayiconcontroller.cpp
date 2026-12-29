@@ -600,7 +600,7 @@ TrayIconController::TrayIconController(QWidget *menuParent, QAction *showWindowA
   , animationTimer_(new QTimer(this))
   , startDelayTimer_(new QTimer(this))
 {
-  trayIcon_->setToolTip(QGuiApplication::applicationDisplayName());
+  trayIcon_->setToolTip(QCoreApplication::applicationName());
 
   trayMenu_->addAction(showWindowAction);
   trayMenu_->addAction(addFeedAction);

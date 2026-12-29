@@ -155,7 +155,9 @@ MainApplication::MainApplication(int &argc, char **argv)
 #endif
 {
   setApplicationName(ProjectMetadata::name());
-  setApplicationDisplayName(ProjectMetadata::displayName());
+  // Qt appends the display name to window titles unless they already end
+  // with it. Keep the version out of the application identity and paths.
+  setApplicationDisplayName(ProjectMetadata::displayName() + " " + ProjectMetadata::version());
   setDesktopFileName(ProjectMetadata::name());
   setOrganizationName(ProjectMetadata::organization());
   setApplicationVersion(ProjectMetadata::version());

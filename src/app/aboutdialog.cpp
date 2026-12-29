@@ -101,7 +101,7 @@ AboutDialog::AboutDialog(QWidget *parent) :
     return QStringLiteral(R"(<a href="%1">%2</a>)")
         .arg(url.toHtmlEscaped(), label.toHtmlEscaped());
   };
-  const QString appName = QGuiApplication::applicationDisplayName().toHtmlEscaped();
+  const QString appName = QCoreApplication::applicationName().toHtmlEscaped();
   const QString version = QStringLiteral("%1 <b>%2</b> (%3)")
       .arg(tr("Version").toHtmlEscaped(), QCoreApplication::applicationVersion().toHtmlEscaped(),
            ProjectMetadata::releaseDate().toHtmlEscaped());
@@ -138,7 +138,7 @@ AboutDialog::AboutDialog(QWidget *parent) :
 </html>
 )html").arg(appName, version, revisionLine,
             tr("%1 is an open-source, cross-platform RSS/Atom news feed reader")
-                .arg(QGuiApplication::applicationDisplayName()).toHtmlEscaped(),
+                .arg(QCoreApplication::applicationName()).toHtmlEscaped(),
             dependencies, originalCredit,
             ProjectMetadata::copyright().toHtmlEscaped(), links.join(QStringLiteral(" · ")),
             palette().color(QPalette::Link).name());
@@ -177,7 +177,7 @@ AboutDialog::AboutDialog(QWidget *parent) :
   addReadOnlyTextTab(tr("Authors"))->setPlainText(Common::readAllFileContents(":/file/AUTHORS"));
 
   QString supportersText = tr("Thank you to everyone who has supported %1 with a donation.")
-      .arg(QGuiApplication::applicationDisplayName());
+      .arg(QCoreApplication::applicationName());
   supportersText += QStringLiteral("\n");
   const auto supporterNames = Common::readAllFileContents(":/file/SUPPORTERS").split('\n');
   for (const QString &line : supporterNames) {

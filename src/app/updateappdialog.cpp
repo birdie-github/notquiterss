@@ -91,7 +91,7 @@ void UpdateAppDialog::finishUpdatesChecking()
   if (reply_->error() == QNetworkReply::NoError && status == 200 && release.valid) {
     if (release.newer) {
       newVersion = release.version;
-      info = tr("A new version of %1 is available!").arg(QGuiApplication::applicationDisplayName().toHtmlEscaped())
+      info = tr("A new version of %1 is available!").arg(QCoreApplication::applicationName().toHtmlEscaped())
           + QString("<p><a href=\"%1\">%2</a></p>")
               .arg(ProjectMetadata::releasesUrl().toHtmlEscaped(), tr("Click here to go to the download page"));
     } else {
