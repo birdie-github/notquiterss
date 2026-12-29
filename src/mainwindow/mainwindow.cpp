@@ -793,7 +793,6 @@ void MainWindow::slotNewVersion(const QString &newVersion)
   if (!newVersion.isEmpty()) {
     trayIconController_->showMessage(tr("Check for updates"),
                                      tr("A new version of %1 is available").arg(QGuiApplication::applicationDisplayName()));
-    connect(trayIcon(), &QSystemTrayIcon::messageClicked, this, &MainWindow::slotShowUpdateAppDlg);
   }
 }
 

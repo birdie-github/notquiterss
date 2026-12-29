@@ -18,7 +18,6 @@
 * ============================================================ */
 #include "updateappdialog.h"
 #include "articles/rendering/articlecontent.h"
-#include <QDesktopServices>
 
 #include "mainapplication.h"
 #include "projectmetadata.h"
@@ -31,8 +30,6 @@ UpdateAppDialog::UpdateAppDialog(QWidget *parent, bool show)
   : Dialog(parent)
   , showDialog_(show)
 {
-  Settings settings;
-
   networkManagerProxy_ = new NetworkManagerProxy(this);
 
   if (showDialog_) {
@@ -47,17 +44,12 @@ UpdateAppDialog::UpdateAppDialog(QWidget *parent, bool show)
       if (ArticleContent::isExternalLink(url)) mainApp->openExternalUrl(url);
     });
 
-    history_ = new QTextBrowser(this);
+    history_ = new QPlainTextEdit(this);
     history_->setObjectName("history_");
-    history_->setText(tr("Loading history..."));
-    history_->setOpenExternalLinks(false);
-    history_->setOpenLinks(false);
-    connect(history_, &QTextBrowser::anchorClicked, this, [](const QUrl &url) {
-      if (ArticleContent::isExternalLink(url)) mainApp->openExternalUrl(url);
-    });
+    history_->setReadOnly(true);
+    history_->setPlainText(tr("Loading history..."));
 
     remindAboutVersion_ = new QCheckBox(tr("Don't remind me about this version"), this);
-    remindAboutVersion_->setChecked(settings.value("remindAboutVersion", false).toBool());
     remindAboutVersion_->hide();
 
     pageLayout->addWidget(infoLabel, 0);
@@ -67,9 +59,6 @@ UpdateAppDialog::UpdateAppDialog(QWidget *parent, bool show)
     buttonBox->addButton(QDialogButtonBox::Close);
 
     bindGeometrySetting(QStringLiteral("updateAppDlg/geometry"));
-    connect(this, &QDialog::finished, this, [this] {
-      Settings().setValue("remindAboutVersion", remindAboutVersion_->isChecked());
-    });
   }
   // Let the caller connect the background completion signal before any outcome.
   QTimer::singleShot(0, this, &UpdateAppDialog::renderStatistics);
@@ -122,35 +111,32 @@ void UpdateAppDialog::finishUpdatesChecking()
     if (showDialog_) history_->clear();
   }
 
-  Settings settings;
-  bool remind = settings.value("remindAboutVersion", false).toBool();
-  QString currentVersion = settings.value("currentVersionApp", "").toString();
-  if (!showDialog_) {
-    if (!newVersion.isEmpty()) {
-      if (currentVersion != newVersion) {
-        settings.setValue("currentVersionApp", newVersion);
-        settings.setValue("remindAboutVersion", false);
-      } else if (remind) {
-          newVersion = "";
-      }
-    }
-
-    emit signalNewVersion(newVersion);
-  } else {
-    infoLabel->setText(info);
-
-
-    if (!newVersion.isEmpty()) {
-      if (currentVersion != newVersion) {
-        settings.setValue("currentVersionApp", newVersion);
-        settings.setValue("remindAboutVersion", false);
-        remindAboutVersion_->setChecked(false);
-        remindAboutVersion_->show();
-      } else if (!remind) {
-          remindAboutVersion_->show();
-      }
-    }
+  if (showDialog_) infoLabel->setText(info);
+  if (newVersion.isEmpty()) {
+    if (!showDialog_) emit signalNewVersion();
+    return;
   }
+
+  Settings settings;
+  if (settings.value("currentVersionApp").toString() != newVersion) {
+    settings.setValue("currentVersionApp", newVersion);
+    settings.setValue("remindAboutVersion", false);
+  }
+  const bool suppressed = settings.value("remindAboutVersion", false).toBool();
+  if (!showDialog_) {
+    emit signalNewVersion(suppressed ? QString() : newVersion);
+    return;
+  }
+
+  // A manual check can undo suppression. Only a user click should change
+  // the preference, and only while it still belongs to the displayed release.
+  remindAboutVersion_->setChecked(suppressed);
+  connect(remindAboutVersion_, &QCheckBox::clicked, this, [newVersion](bool checked) {
+    Settings settings;
+    if (settings.value("currentVersionApp").toString() == newVersion)
+      settings.setValue("remindAboutVersion", checked);
+  });
+  remindAboutVersion_->show();
 }
 
 void UpdateAppDialog::renderStatistics()

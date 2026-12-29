@@ -256,6 +256,7 @@ void MainWindow::createTray()
         optionsAct_, exitAct_, this);
   connect(statusBarController_, &StatusBarController::updatingChanged,
           trayIconController_, &TrayIconController::setUpdating);
+  connect(trayIcon(), &QSystemTrayIcon::messageClicked, this, &MainWindow::slotShowUpdateAppDlg);
 
 #ifndef Q_OS_MAC
   connect(trayIcon(), &QSystemTrayIcon::activated, this, &MainWindow::slotActivationTray);

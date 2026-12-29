@@ -47,7 +47,7 @@ private:
   QNetworkReply *reply_;
 
   QLabel *infoLabel;
-  QTextBrowser *history_;
+  QPlainTextEdit *history_;
 
   QCheckBox *remindAboutVersion_;
 

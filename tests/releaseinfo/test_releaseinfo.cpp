@@ -15,6 +15,11 @@ private slots:
     QTest::addColumn<bool>("newer");
     QTest::newRow("old upstream") << QStringLiteral("0.90.2") << QStringLiteral("0.19.4") << true << false;
     QTest::newRow("numeric") << QStringLiteral("0.9.9") << QStringLiteral("v0.10.0") << true << true;
+    QTest::newRow("first stable") << QStringLiteral("0.95.16") << QStringLiteral("1.0.0") << true << true;
+    QTest::newRow("prefixed stable") << QStringLiteral("0.95.16") << QStringLiteral("v1.0.0") << true << true;
+    QTest::newRow("release candidate") << QStringLiteral("0.95.16") << QStringLiteral("1.0.0-rc1") << false << false;
+    QTest::newRow("older beta series") << QStringLiteral("1.0.0") << QStringLiteral("0.95.16") << true << false;
+    QTest::newRow("same prefixed stable") << QStringLiteral("1.0.0") << QStringLiteral("v1.0.0") << true << false;
     QTest::newRow("same") << QStringLiteral("0.90.2") << QStringLiteral("0.90.2") << true << false;
     QTest::newRow("trailing zero") << QStringLiteral("1.2.0") << QStringLiteral("1.2") << true << false;
     QTest::newRow("zero") << QStringLiteral("0.0.0") << QStringLiteral("0.0.1") << true << true;
