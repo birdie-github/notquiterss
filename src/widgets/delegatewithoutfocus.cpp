@@ -17,7 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "delegatewithoutfocus.h"
-#include <QWidget>
+#include <QAbstractItemView>
 #include <QPixmap>
 #include <QPixmapCache>
 #include <QStyleOptionViewItem>
@@ -29,8 +29,25 @@ static void tintBackground(QStyleOptionViewItem &option)
 {
   QBrush &brush = option.backgroundBrush;
   if (brush.style() == Qt::NoBrush) {
-    brush = option.palette.color(QPalette::Base).lightness() < 128
-        ? QColor(128, 192, 255, 20) : QColor(0, 64, 128, 20);
+    const QColor base = option.palette.color(QPalette::Base);
+    if (base.lightness() >= 128) {
+      brush = QColor(0, 64, 128, 20);
+      return;
+    }
+
+    // Lift even the darker stripe about 18 gray levels above its neighbor.
+    // Bound the tint for solid black and unusually contrasting custom stripes.
+    const int normal = qGray(base.rgb());
+    int alternate = normal;
+    const auto *view = qobject_cast<const QAbstractItemView *>(option.widget);
+    if (view && view->alternatingRowColors()) {
+      const QColor stripe = option.palette.color(QPalette::AlternateBase);
+      alternate += (qGray(stripe.rgb()) - normal) * stripe.alpha() / 255;
+    }
+    QColor tint(96, 192, 255);
+    const int range = qMax(1, qGray(tint.rgb()) - qMin(normal, alternate));
+    tint.setAlpha(qBound(40, 255 * (qAbs(normal - alternate) + 18) / range, 76));
+    brush = tint;
   } else if (brush.style() == Qt::SolidPattern && brush.isOpaque()) {
     // Shift a label 1/16 toward white or black without replacing its hue.
     const QColor color = brush.color();

@@ -104,12 +104,25 @@ private slots:
     QVERIFY(tintedLabel != label && tintedLabel.red() > tintedLabel.green());
     QCOMPARE(hover(3), QColor("#123456"));
 
-    colors.background = "#000000";
-    colors.alternate = "#101010";
-    colors.apply(&view);
-    const QColor dark = hover(0);
-    QVERIFY(dark.red() > 0);
-    QVERIFY(dark != QColor(colors.alternate));
+    // Dark and OLED put the darker stripe on opposite rows. Compare
+    // against both resting backgrounds, not just the one under the mouse.
+    for (bool oled : {false, true}) {
+      colors.background = oled ? "#000000" : "#464546";
+      colors.alternate = oled ? "#101010" : "#3a393a";
+      colors.selectedBackground = oled ? "#242424" : "#262527";
+      colors.apply(&view);
+      const int brighter = qMax(qGray(QColor(colors.background).rgb()),
+                                qGray(QColor(colors.alternate).rgb()));
+      for (int row : {0, 1}) {
+        const QColor tinted = hover(row);
+        QVERIFY(qGray(tinted.rgb()) >= brighter + 15);
+        QVERIFY(tinted.blue() - tinted.red() >= 20);
+      }
+      QCOMPARE(hover(3), QColor(colors.selectedBackground));
+      view.setAlternatingRowColors(false);
+      QVERIFY(qGray(hover(0).rgb()) >= qGray(QColor(colors.background).rgb()) + 15);
+      view.setAlternatingRowColors(true);
+    }
     colors.tintHoveredRows = false;
     colors.apply(&view);
     QCOMPARE(hover(2), label);
