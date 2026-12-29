@@ -1,6 +1,6 @@
 # NotQuiteRSS
 
-**An open-source desktop RSS and Atom reader for Linux, Windows and macOS.**
+**An open-source, privacy-respecting desktop RSS and Atom reader for Linux, Windows and macOS.**
 
 [![Linux Automated](https://github.com/birdie-github/notquiterss/actions/workflows/linux-automated.yml/badge.svg?branch=master)](https://github.com/birdie-github/notquiterss/actions/workflows/linux-automated.yml)
 [![Linux AppImage](https://github.com/birdie-github/notquiterss/actions/workflows/linux-appimage.yml/badge.svg?branch=master)](https://github.com/birdie-github/notquiterss/actions/workflows/linux-appimage.yml)
@@ -12,12 +12,30 @@
 
 NotQuiteRSS continues the work of [QuiteRSS](https://github.com/QuiteRSS/quiterss).
 It keeps the familiar three-pane layout, tabs and keyboard shortcuts, with a
-choice of Classic and Newspaper views. Your subscriptions and articles live
-on your computer. No account or cloud service is required.
+choice of Classic and Newspaper views.
 
 Organize feeds into folders, use filters to label incoming articles, or star
 something to read later. You can follow one site at a time, browse a whole
 folder or work through all your unread articles without touching the mouse.
+
+## Privacy
+
+- **No telemetry, analytics, built-in ads or trackers.** NotQuiteRSS doesn't
+  tell its developers what you read or how you use the application.
+- **Local storage.** Your subscriptions, articles, read status and settings
+  are stored on your computer. No account or cloud service is required.
+- **Direct feed updates.** NotQuiteRSS fetches feeds from publishers without
+  routing your subscriptions through a NotQuiteRSS server.
+- **No JavaScript in articles.** The article pane displays formatted feed
+  content without running scripts.
+- **Private image requests.** When fetching article images, NotQuiteRSS
+  sends no cookies, saved feed credentials or referring page address.
+- **Optional update checks.** By default, NotQuiteRSS checks GitHub for new
+  releases. You can turn off **Automatically check for updates** in Options.
+
+Feed publishers and third-party image hosts can still see requests to their
+servers. Images can include tracking pixels. To prevent automatic article image
+requests, turn off **Load images** in Options.
 
 ## Why switch from QuiteRSS?
 
@@ -108,10 +126,8 @@ folder or work through all your unread articles without touching the mouse.
 - **More consistent controls.** Menus, dialogs, toolbars and selection
   highlights have been refined across themes and operating systems.
 
-### Security and privacy
+### Security
 
-- **No scripts in articles.** The article pane displays formatted feed
-  content without running JavaScript.
 - **Stricter HTTPS checks.** NotQuiteRSS verifies certificates and requires
   TLS 1.2 or newer for HTTPS connections. You can require TLS 1.3 under
   **Options → Network**.
