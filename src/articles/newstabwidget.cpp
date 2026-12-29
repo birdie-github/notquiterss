@@ -824,18 +824,23 @@ void NewsTabWidget::slotSetItemRead(QModelIndex index, int read)
   int newsId = newsModel_->dataField(index.row(), "id").toInt();
 
   if (read == 1) {
-    if (newsModel_->dataField(index.row(), "new").toInt() == 1) {
+    const bool clearNew = newsModel_->dataField(index.row(), "new").toInt() == 1;
+    if (clearNew) {
       newsModel_->setData(
             newsModel_->index(index.row(), newsModel_->fieldIndex("new")),
             0);
-      mainApp->sqlQueryExec(QString("UPDATE news SET new=0 WHERE id=='%1'").arg(newsId));
     }
     if (newsModel_->dataField(index.row(), "read").toInt() == 0) {
       newsModel_->setData(
             newsModel_->index(index.row(), newsModel_->fieldIndex("read")),
             1);
-      mainApp->sqlQueryExec(QString("UPDATE news SET read=1 WHERE id=='%1'").arg(newsId));
+      const QString sql = clearNew
+          ? QStringLiteral("UPDATE news SET new=0, read=1 WHERE id=%1")
+          : QStringLiteral("UPDATE news SET read=1 WHERE id=%1");
+      mainApp->sqlQueryExec(sql.arg(newsId));
       changed = true;
+    } else if (clearNew) {
+      mainApp->sqlQueryExec(QStringLiteral("UPDATE news SET new=0 WHERE id=%1").arg(newsId));
     }
   } else {
     if (newsModel_->dataField(index.row(), "read").toInt() != 0) {
