@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "widgets/databaseui.h"
+#include <QScopedValueRollback>
 #include "mainwindow.h"
 #include "widgets/appicon.h"
 
@@ -863,8 +864,9 @@ void MainWindow::applyFeedsFilter(bool clicked, bool force)
   QList<int> idList;
   static bool setFilter = false;
 
-  if (setFilter) return;
-  setFilter = true;
+  if (setFilter || mainApp->isClosing()) return;
+  QScopedValueRollback<bool> filtering(setFilter, true);
+  deferredDatabaseUi_.erase(DeferredDatabaseUi::FeedFilter);
 
   QAction *filterAct = feedsFilterGroup_->checkedAction();
   const QString filterName = filterAct->objectName();
@@ -897,23 +899,33 @@ void MainWindow::applyFeedsFilter(bool clicked, bool force)
       NewsTabWidget *widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(i));
       appendWithAncestors(feedsModel_->indexById(widget->feedId_));
     }
-  } else if (filterName == QLatin1String("filterFeedsStarred_")) {
-    QSqlQuery q(db_);
-    q.setForwardOnly(true);
-    q.exec(QStringLiteral("SELECT id FROM feeds WHERE label LIKE '%starred%'"));
-    while (q.next()) {
-      appendWithAncestors(feedsModel_->indexById(q.value(0).toInt()));
+  } else if (filterName == QLatin1String("filterFeedsStarred_") ||
+             filterName == QLatin1String("filterFeedsError_")) {
+    auto access = Database::tryAccess();
+    if (!access.owns_lock()) {
+      deferDatabaseUi(DeferredDatabaseUi::FeedFilter, [this, clicked, force] {
+        applyFeedsFilter(clicked, force);
+      });
+      return;
     }
-  } else if (filterName == QLatin1String("filterFeedsError_")) {
+    const bool errors = filterName == QLatin1String("filterFeedsError_");
     QSqlQuery q(db_);
     q.setForwardOnly(true);
-    q.exec(QStringLiteral(
-        "SELECT id, status FROM feeds "
-        "WHERE xmlUrl!='' AND COALESCE(disableUpdate, 0)==0 AND status!='' AND status!='0' AND status!='1'"));
+    const QString sql = errors
+        ? QStringLiteral("SELECT id, status FROM feeds WHERE xmlUrl!='' AND "
+                         "COALESCE(disableUpdate, 0)==0 AND status!='' AND status!='0' AND status!='1'")
+        : QStringLiteral("SELECT id FROM feeds WHERE label LIKE '%starred%'");
+    if (!q.exec(sql)) {
+      qWarning() << "Cannot filter feeds:" << q.lastError();
+      return;
+    }
     while (q.next()) {
-      if (FeedHealth::read(q.value(1).toString()).warning) {
+      if (!errors || FeedHealth::read(q.value(1).toString()).warning)
         appendWithAncestors(feedsModel_->indexById(q.value(0).toInt()));
-      }
+    }
+    if (q.lastError().isValid()) {
+      qWarning() << "Cannot read filtered feeds:" << q.lastError();
+      return;
     }
   }
 
@@ -956,8 +968,6 @@ void MainWindow::applyFeedsFilter(bool clicked, bool force)
   // Store filter to enable it as "last used filter"
   if (filterAct->objectName() != "filterFeedsAll_")
     feedsFilterAction_ = filterAct;
-
-  setFilter = false;
 }
 
 /** @brief Mark feed read
@@ -1450,8 +1460,16 @@ void MainWindow::slotCategoriesClicked(QTreeWidgetItem *item, int, bool createTa
 
 void MainWindow::clearDeleted()
 {
-  QSqlQuery q;
-  q.exec(NewsRetention::purgeDeletedSql());
+  if (mainApp->isClosing()) return;
+  auto access = DatabaseUi::tryAccess(this);
+  if (!access.owns_lock()) return;
+  QSqlQuery q(db_);
+  if (!q.exec(NewsRetention::purgeDeletedSql())) {
+    const QString error = q.lastError().text();
+    access.unlock();
+    QMessageBox::warning(this, windowTitle(), error);
+    return;
+  }
 
   if (currentNewsTab->type_ == NewsTabWidget::TabTypeDel) {
     currentNewsTab->newsModel_->select();
