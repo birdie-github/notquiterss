@@ -126,6 +126,13 @@ QToolBar {
     selection-background-color: var(--accent);
 }
 
+#feedUpdateProgressBar {
+    selection-background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 var(--progress_chunk_top),
+                                stop:1 var(--progress_chunk_bottom));
+    selection-color: var(--progress_chunk_text);
+}
+
 #progressBar_, #splashProgress {
     border: 1px solid var(--progress_border);
     border-radius: 3px;

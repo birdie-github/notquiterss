@@ -70,13 +70,16 @@ protected:
       clipPath.addRoundedRect(area, radius - 0.5, radius - 0.5);
       painter.setClipPath(clipPath);
 
-      const QColor highlight = palette().color(QPalette::Highlight);
-      const QColor hiTop = blend(QColor(Qt::white), highlight, 18);
-      const QColor hiBottom = blend(QColor(Qt::black), highlight, 12);
-      QLinearGradient fillGrad(fill.topLeft(), fill.bottomLeft());
-      fillGrad.setColorAt(0.0, hiTop);
-      fillGrad.setColorAt(1.0, hiBottom);
-      painter.fillRect(fill, fillGrad);
+      // Fixed themes supply the chunk gradient independently of row selection.
+      QBrush chunk = palette().highlight();
+      if (!chunk.gradient()) {
+        const QColor highlight = chunk.color();
+        QLinearGradient gradient(fill.topLeft(), fill.bottomLeft());
+        gradient.setColorAt(0.0, blend(QColor(Qt::white), highlight, 18));
+        gradient.setColorAt(1.0, blend(QColor(Qt::black), highlight, 12));
+        chunk = QBrush(gradient);
+      }
+      painter.fillRect(fill, chunk);
       painter.restore();
     }
 
