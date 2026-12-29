@@ -71,7 +71,6 @@ UpdateAppDialog::~UpdateAppDialog()
 
 void UpdateAppDialog::disconnectObjects()
 {
-  disconnect(this);
   if (!networkManagerProxy_) return;
   networkManagerProxy_->disconnectObjects();
 

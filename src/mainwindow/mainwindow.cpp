@@ -334,12 +334,17 @@ void MainWindow::finishQuitApp()
   QElapsedTimer quitStepTimer;
   quitStepTimer.start();
   quitTimer_.stop();
-  // Detach feed workers before closing dialogs or pumping events in showClosingWidget().
+  // Detach workers and stop article activity before closing the UI.
   mainApp->updateFeeds()->disconnectObjects();
-  qint64 disconnectMs = quitStepTimer.restart();
+  for (int i = 0; i < stackedWidget_->count(); i++) {
+    NewsTabWidget *widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(i));
+    widget->disconnectObjects();
+  }
+
+  mainApp->networkManager()->disconnect(mainApp->networkManager());
+  const qint64 disconnectMs = quitStepTimer.restart();
 
   isMinimizeToTray_ = true;
-  disconnect(this);
   if (updateAppDialog_) {
     updateAppDialog_->disconnectObjects();
     updateAppDialog_->deleteLater();
@@ -349,10 +354,9 @@ void MainWindow::finishQuitApp()
     optionsDialog_->close();
   }
 
-  mainApp->showClosingWidget();
-
   hide();
   trayIconController_->hide();
+  mainApp->showClosingWidget();
   const qint64 uiMs = quitStepTimer.restart();
 
   saveSettings();
@@ -361,13 +365,6 @@ void MainWindow::finishQuitApp()
     qWarning() << "Failed to synchronize settings before shutdown cleanup";
   const qint64 settingsMs = quitStepTimer.restart();
 
-  for (int i = 0; i < stackedWidget_->count(); i++) {
-    NewsTabWidget *widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(i));
-    widget->disconnectObjects();
-  }
-
-  mainApp->networkManager()->disconnect(mainApp->networkManager());
-  disconnectMs += quitStepTimer.elapsed();
   qInfo().noquote() << QStringLiteral(
       "[perf] MainWindow::finishQuitApp: total=%1 ms (ui+closingWidget=%2, saveSettings=%3, disconnect=%4)")
       .arg(uiMs + settingsMs + disconnectMs).arg(uiMs).arg(settingsMs).arg(disconnectMs);

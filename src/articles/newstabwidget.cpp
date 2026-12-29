@@ -212,7 +212,6 @@ NewsTabWidget::NewsTabWidget(QWidget *parent, TabType type, int feedId, int feed
 void NewsTabWidget::disconnectObjects()
 {
   ++renderRequest_;
-  disconnect(this);
   if (type_ != TabTypeDownloads) {
     articleSearchTimer_->stop();
     articleView_->disconnect(this);
@@ -279,6 +278,8 @@ void NewsTabWidget::createNewsList()
   newsWidget_->setLayout(newsLayout);
 
   markNewsReadTimer_ = new QTimer(this);
+  // Stop delayed marking even while shutdown waits for modal dialogs.
+  connect(mainWindow_, &MainWindow::quitRequested, markNewsReadTimer_, &QTimer::stop);
   articleSearchTimer_ = new QTimer(this);
   articleSearchTimer_->setSingleShot(true);
   articleSearchTimer_->setInterval(250);
@@ -646,7 +647,7 @@ void NewsTabWidget::slotNewsViewClicked(QModelIndex index)
 // ----------------------------------------------------------------------------
 void NewsTabWidget::slotNewsViewSelected(QModelIndex index, bool clicked)
 {
-  if (mainWindow_->newsLayout_ == 1) return;
+  if (mainApp->isClosing() || mainWindow_->newsLayout_ == 1) return;
 
   int newsId = newsModel_->dataField(index.row(), "id").toInt();
   if (mainWindow_->markNewsReadOn_ && mainWindow_->markPrevNewsRead_ &&

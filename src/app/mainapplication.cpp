@@ -596,7 +596,6 @@ void MainApplication::showClosingWidget()
                          available.y() + available.height() - closingWidget_->frameSize().height());
   }
   closingWidget_->setFixedSize(closingWidget_->size());
-  qApp->processEvents();
 }
 
 void MainApplication::reportDatabaseSaveFailure(const QString &error, bool canSkipCleanup)
