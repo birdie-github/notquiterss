@@ -91,13 +91,8 @@ public:
   QString formatDate_;
   QString formatTime_;
   bool defaultIconFeeds_;
-  QString textColor_;
-  QString backgroundColor_;
   QString feedWithNewNewsColor_;
   QString countNewsUnreadColor_;
-  QString focusedFeedTextColor_;
-  QString focusedFeedBGColor_;
-  bool nativeFeedSelection_ = false;
   QString feedDisabledUpdateColor_;
 
 public slots:

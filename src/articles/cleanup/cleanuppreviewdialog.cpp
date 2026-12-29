@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cleanuppreviewdialog.h"
 #include "widgets/appicon.h"
+#include "widgets/delegatewithoutfocus.h"
 
 #include "feeds/feedsmodel.h"
 #include "app/mainapplication.h"
@@ -45,20 +46,15 @@ struct PreviewCandidate
   int deleted = 0;
 };
 
-class PreviewFeedsDelegate : public QStyledItemDelegate
+class PreviewFeedsDelegate : public DelegateWithoutFocus
 {
 public:
-  explicit PreviewFeedsDelegate(QObject *parent = nullptr)
-    : QStyledItemDelegate(parent)
-  {
-  }
+  using DelegateWithoutFocus::DelegateWithoutFocus;
 
   void paint(QPainter *painter, const QStyleOptionViewItem &option,
              const QModelIndex &index) const override
   {
-    QStyleOptionViewItem opt = option;
-    opt.state &= ~QStyle::State_HasFocus;
-    QStyledItemDelegate::paint(painter, opt, index);
+    DelegateWithoutFocus::paint(painter, option, index);
 
     if (index.data(kVirtualDelimiterRole).toBool()) {
       painter->save();
@@ -260,10 +256,7 @@ CleanUpPreviewDialog::CleanUpPreviewDialog(const ShutdownCleanUpPlan &plan, QWid
 
   if (mainWindow && mainWindow->feedsModel_) {
     feedsTree_->setFont(mainWindow->feedsModel_->font_);
-    if (!mainWindow->feedsModel_->backgroundColor_.isEmpty()) {
-      feedsTree_->setStyleSheet(
-            QStringLiteral("#feedsView_ {background: %1;}").arg(mainWindow->feedsModel_->backgroundColor_));
-    }
+    mainWindow->applyFeedViewStyle(feedsTree_);
   }
 
   newsView_ = new NewsView(this);
@@ -280,24 +273,7 @@ CleanUpPreviewDialog::CleanUpPreviewDialog(const ShutdownCleanUpPlan &plan, QWid
   newsHeader_->retranslateStrings();
   newsHeader_->setColumns(QModelIndex());
 
-  if (mainWindow) {
-    newsView_->setFont(QFont(mainWindow->newsListFontFamily_, mainWindow->newsListFontSize_));
-    newsModel_->formatDate_ = mainWindow->formatDate_;
-    newsModel_->formatTime_ = mainWindow->formatTime_;
-    newsModel_->simplifiedDateTime_ = mainWindow->simplifiedDateTime_;
-    newsModel_->textColor_ = mainWindow->newsListTextColor_;
-    newsView_->setStyleSheet(mainWindow->newsListBackgroundColor_.isEmpty()
-        ? QString()
-        : QStringLiteral("#newsView_ {background: %1;}").arg(mainWindow->newsListBackgroundColor_));
-    newsModel_->newNewsTextColor_ = mainWindow->newNewsTextColor_;
-    newsModel_->unreadNewsTextColor_ = mainWindow->unreadNewsTextColor_;
-    newsModel_->focusedNewsTextColor_ = mainWindow->focusedNewsTextColor_;
-    newsModel_->focusedNewsBGColor_ = mainWindow->focusedNewsBGColor_;
-    newsView_->setAlternatingRowColors(mainWindow->alternatingRowColorsNews_);
-    QPalette newsPalette = qApp->palette();
-    newsPalette.setColor(QPalette::AlternateBase, mainWindow->alternatingRowColors_);
-    newsView_->setPalette(newsPalette);
-  }
+  if (mainWindow) mainWindow->applyNewsViewStyle(newsView_, newsModel_);
 
   QFrame *leftFrame = new QFrame(this);
   leftFrame->setFrameStyle(QFrame::StyledPanel | QFrame::Plain);
@@ -348,16 +324,11 @@ void CleanUpPreviewDialog::populateFeedsTree()
 
   MainWindow *mainWindow = mainApp->mainWindow();
   FeedsModel *feedsModel = mainWindow ? mainWindow->feedsModel_ : nullptr;
-  const QColor textColor = (feedsModel && !feedsModel->textColor_.isEmpty())
-      ? QColor(feedsModel->textColor_) : QColor();
   const QColor countColor = (feedsModel && !feedsModel->countNewsUnreadColor_.isEmpty())
       ? QColor(feedsModel->countNewsUnreadColor_) : QColor();
 
   auto styleRow = [&](QTreeWidgetItem *item, bool italicTitle, bool hasTopDelimiter) {
     item->setTextAlignment(1, Qt::AlignRight | Qt::AlignVCenter);
-    if (textColor.isValid()) {
-      item->setForeground(0, textColor);
-    }
     if (countColor.isValid()) {
       item->setForeground(1, countColor);
     }

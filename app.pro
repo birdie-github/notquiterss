@@ -169,6 +169,7 @@ HEADERS += \
     src/feeds/update/feeddate.h \
     src/widgets/databaseui.h \
     src/widgets/appicon.h \
+    src/widgets/listappearance.h \
     src/widgets/delegatewithoutfocus.h \
     src/widgets/dialog.h \
     src/widgets/lineedit.h \
@@ -269,6 +270,7 @@ SOURCES += \
     src/feeds/update/feedhtml.cpp \
     src/feeds/update/feeddate.cpp \
     src/widgets/appicon.cpp \
+    src/widgets/listappearance.cpp \
     src/widgets/delegatewithoutfocus.cpp \
     src/widgets/dialog.cpp \
     src/widgets/lineedit.cpp \

@@ -798,9 +798,7 @@ void FeedsView::paintEvent(QPaintEvent *event)
                            {left, y - 2, left, y + 2},
                            {right, y - 2, right, y + 2}};
 
-    const QColor overrideColor(sourceModel_->backgroundColor_);
-    const QColor background = overrideColor.isValid()
-        ? overrideColor : viewport()->palette().color(QPalette::Base);
+    const QColor background = palette().color(QPalette::Base);
     const double backgroundLight = relativeLuminance(background) + 0.05;
     const double lineLight = relativeLuminance(brush.color()) + 0.05;
     const double darker = qMin(backgroundLight, lineLight);

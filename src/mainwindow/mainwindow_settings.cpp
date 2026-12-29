@@ -406,7 +406,7 @@ void MainWindow::loadSettings()
     customColorRows_.insert(row);
     setColorValueForOption(row, colorSettings.value(key, colorValueForOption(row)).toString());
   }
-  applyFeedViewStyle();
+  applyFeedViewStyle(feedsView_);
 
 
   Settings stateSettings;

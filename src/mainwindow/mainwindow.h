@@ -90,6 +90,8 @@ public:
   static const char *colorSettingKey(int row);
   static const char *fontFamilySettingKey(int row);
   static const char *fontSizeSettingKey(int row);
+  void applyFeedViewStyle(QTreeView *view) const;
+  void applyNewsViewStyle(NewsView *view, NewsModel *model) const;
   QString defaultColorForOption(int row) const;
   QFont fontForOption(int row) const;
   void setFontForOption(int row, const QFont &font);
@@ -200,6 +202,10 @@ public:
   int newsTextFontSize_;
   QString notificationFontFamily_;
   int notificationFontSize_;
+  QString feedsListTextColor_;
+  QString feedsListBackgroundColor_;
+  QString focusedFeedTextColor_;
+  QString focusedFeedBGColor_;
   QString newsListTextColor_;
   QString newsListBackgroundColor_;
   QString newNewsTextColor_;
@@ -379,7 +385,6 @@ private slots:
   void setThemeColorDefaults();
   QString colorValueForOption(int row) const;
   void setColorValueForOption(int row, const QString &value);
-  void applyFeedViewStyle();
   void refreshApplicationAppearance();
   void slotSwitchFocus();
   void slotSwitchPrevFocus();
@@ -826,6 +831,7 @@ private:
   struct SettingBindings;
   struct UiBindings;
   struct ThemeBindings;
+  QString customColor(QString MainWindow::*member) const;
 
 };
 

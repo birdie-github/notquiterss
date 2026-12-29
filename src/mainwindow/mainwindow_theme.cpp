@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "mainwindow.h"
+#include "widgets/listappearance.h"
 #include "trayiconcontroller.h"
 #include "preferences/applicationstyle.h"
 #include "app/mainapplication.h"
@@ -149,8 +150,8 @@ struct MainWindow::ThemeBindings {
 };
 
 const MainWindow::ThemeBindings::ColorSpec MainWindow::ThemeBindings::kColors[MainWindow::kColorOptionCount] = {
-  { "feedsListTextColor",       nullptr,                                 &FeedsModel::textColor_,                PaletteText },
-  { "feedsListBackgroundColor", nullptr,                                 &FeedsModel::backgroundColor_,          EmptyBackground },
+  { "feedsListTextColor",       &MainWindow::feedsListTextColor_,        nullptr,                                PaletteText },
+  { "feedsListBackgroundColor", &MainWindow::feedsListBackgroundColor_,  nullptr,                                EmptyBackground },
   { "newsListTextColor",        &MainWindow::newsListTextColor_,         nullptr,                                PaletteText },
   { "newsListBackgroundColor",  &MainWindow::newsListBackgroundColor_,   nullptr,                                EmptyBackground },
   { "focusedNewsTextColor",     &MainWindow::focusedNewsTextColor_,      nullptr,                                PaletteHighlightedText },
@@ -166,8 +167,8 @@ const MainWindow::ThemeBindings::ColorSpec MainWindow::ThemeBindings::kColors[Ma
   { "countNewsUnreadColor",     nullptr,                                 &FeedsModel::countNewsUnreadColor_,     PaletteLink },
   { "newNewsTextColor",         &MainWindow::newNewsTextColor_,          nullptr,                                PaletteText },
   { "unreadNewsTextColor",      &MainWindow::unreadNewsTextColor_,       nullptr,                                PaletteText },
-  { "focusedFeedTextColor",     nullptr,                                 &FeedsModel::focusedFeedTextColor_,     PaletteHighlightedText },
-  { "focusedFeedBGColor",       nullptr,                                 &FeedsModel::focusedFeedBGColor_,       PaletteHighlight },
+  { "focusedFeedTextColor",     &MainWindow::focusedFeedTextColor_,      nullptr,                                PaletteHighlightedText },
+  { "focusedFeedBGColor",       &MainWindow::focusedFeedBGColor_,        nullptr,                                PaletteHighlight },
   { "feedDisabledUpdateColor",  nullptr,                                 &FeedsModel::feedDisabledUpdateColor_,  MutedText },
   { "alternatingRowColors",     &MainWindow::alternatingRowColors_,      nullptr,                                PaletteAlternateBase },
   { "notifierTextColor",        &MainWindow::notifierTextColor_,         nullptr,                                PaletteWindowText },
@@ -290,31 +291,54 @@ void MainWindow::setThemeColorDefaults()
   }
 }
 
-void MainWindow::applyFeedViewStyle()
+QString MainWindow::customColor(QString MainWindow::*member) const
 {
-#if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-  // The Windows 11 style paints an inset selection across the whole row.
-  // A cell brush covers it from the icon onwards and leaves the branch exposed.
-  bool native = mainApp->applicationStyle().id == ApplicationStyles::automaticId();
   for (int row : customColorRows_) {
-    const auto member = ThemeBindings::kColors[row].fmMember;
-    if (member == &FeedsModel::focusedFeedTextColor_ ||
-        member == &FeedsModel::focusedFeedBGColor_) {
-      native = false;
-      break;
-    }
+    if (ThemeBindings::kColors[row].mwMember == member)
+      return this->*member;
   }
-  feedsModel_->nativeFeedSelection_ = native;
+  return {};
+}
+
+void MainWindow::applyFeedViewStyle(QTreeView *view) const
+{
+  ListAppearance colors;
+  colors.text = customColor(&MainWindow::feedsListTextColor_);
+  colors.background = feedsListBackgroundColor_;
+  colors.selectedText = customColor(&MainWindow::focusedFeedTextColor_);
+  colors.selectedBackground = customColor(&MainWindow::focusedFeedBGColor_);
+  colors.apply(view);
+}
+
+void MainWindow::applyNewsViewStyle(NewsView *view, NewsModel *model) const
+{
+  model->formatDate_ = formatDate_;
+  model->formatTime_ = formatTime_;
+  model->simplifiedDateTime_ = simplifiedDateTime_;
+  model->newNewsTextColor_ = newNewsTextColor_;
+  model->unreadNewsTextColor_ = unreadNewsTextColor_;
+  view->setFont(QFont(newsListFontFamily_, newsListFontSize_));
+  view->setAlternatingRowColors(alternatingRowColorsNews_);
+
+  ListAppearance colors;
+  colors.text = customColor(&MainWindow::newsListTextColor_);
+  colors.background = newsListBackgroundColor_;
+  colors.alternate = customColor(&MainWindow::alternatingRowColors_);
+  colors.selectedText = customColor(&MainWindow::focusedNewsTextColor_);
+  colors.selectedBackground = customColor(&MainWindow::focusedNewsBGColor_);
+#if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+  // Windows 11 can use the same subtle fill for hover and selection when
+  // alternating rows are off. Keep selection distinct in both modes.
+  colors.forceSelection = mainApp->applicationStyle().id == ApplicationStyles::automaticId();
 #endif
-  feedsView_->setStyleSheet(feedsModel_->backgroundColor_.isEmpty()
-      ? QString() : QString("#feedsView_ {background: %1;}").arg(feedsModel_->backgroundColor_));
+  colors.apply(view);
 }
 
 void MainWindow::refreshApplicationAppearance()
 {
   const QString divider = qApp->palette().color(QPalette::Mid).name();
 
-  applyFeedViewStyle();
+  applyFeedViewStyle(feedsView_);
   feedsPanel_->setStyleSheet(
         QString("#feedsPanel_ {border-bottom: 1px solid %1;}").arg(divider));
   feedsSplitter_->setStyleSheet(
@@ -326,7 +350,6 @@ void MainWindow::refreshApplicationAppearance()
         QString("QStatusBar::item {border-right: 1px solid %1; margin: 1px;}").arg(divider));
 #endif
 
-  feedsView_->viewport()->update();
   categoriesTree_->viewport()->update();
 
   mainSplitter_->setStyleSheet(

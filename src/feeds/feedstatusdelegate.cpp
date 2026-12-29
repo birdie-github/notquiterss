@@ -27,7 +27,6 @@ void FeedStatusDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
 {
   QStyleOptionViewItem opt(option);
   initStyleOption(&opt, index);
-  opt.state &= ~QStyle::State_HasFocus;
   const bool warning = index.data(FeedHealth::WarningRole).toBool();
   QStyle *style = opt.widget ? opt.widget->style() : QApplication::style();
   const int size = qMin(opt.rect.height()-2, qMax(16, opt.fontMetrics.height()));

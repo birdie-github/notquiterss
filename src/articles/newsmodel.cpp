@@ -177,20 +177,11 @@ QVariant NewsModel::data(const QModelIndex &index, int role) const
       font.setBold(true);
     return font;
   } else if (role == Qt::BackgroundRole) {
-    if (index.row() == view_->currentIndex().row()) {
-      if (!focusedNewsBGColor_.isEmpty())
-        return QColor(focusedNewsBGColor_);
-    }
-
     if (const auto *label = firstLabel()) {
       const QString color = label->data(0, CategoriesTreeWidget::colorBgRole).toString();
       if (!color.isEmpty()) return QColor(color);
     }
   } else if (role == Qt::ForegroundRole) {
-    if (index.row() == view_->currentIndex().row()) {
-      return QColor(focusedNewsTextColor_);
-    }
-
     if (const auto *label = firstLabel()) {
       const QString color = label->data(0, CategoriesTreeWidget::colorTextRole).toString();
       if (!color.isEmpty()) return QColor(color);
@@ -202,7 +193,7 @@ QVariant NewsModel::data(const QModelIndex &index, int role) const
     if (0 == cell(columns_.read).toInt())
       return QColor(unreadNewsTextColor_);
 
-    return QColor(textColor_);
+    return QVariant();
   }
   return QSqlTableModel::data(index, role);
 }

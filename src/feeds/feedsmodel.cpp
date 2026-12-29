@@ -186,14 +186,6 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
     const auto *proxy = view_ ? qobject_cast<FeedsProxyModel *>(view_->model()) : nullptr;
     return proxy && proxy->sourceModel() == this ? proxy : nullptr;
   };
-  const auto isFocusedRow = [&]() {
-    const auto *proxy = viewProxy();
-    if (!proxy || !view_->selectionModel()) return false;
-    const QModelIndex current = proxy->mapToSource(view_->currentIndex());
-    return index.row() == current.row() && index.parent() == current.parent() &&
-           view_->selectionModel()->hasSelection();
-  };
-
   if (role == Qt::FontRole) {
     QFont font = font_;
     if (indexColumnOf("text") == index.column()) {
@@ -225,28 +217,12 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
       return QColor(countNewsUnreadColor_);
     }
 
-    if (isFocusedRow()) {
-      if (nativeFeedSelection_) return QVariant();
-      return QColor(focusedFeedTextColor_);
-    }
-
     if (indexColumnOf("text") == index.column()) {
       if (updatesDisabled(index)) return QColor(feedDisabledUpdateColor_);
-    }
-
-    if (indexColumnOf("text") == index.column()) {
-      if (indexSibling(index, "newCount").data(Qt::EditRole).toInt() > 0) {
+      if (indexSibling(index, "newCount").data(Qt::EditRole).toInt() > 0)
         return QColor(feedWithNewNewsColor_);
-      }
     }
-
-
-    return QColor(textColor_);
-  } else if (role == Qt::BackgroundRole && !nativeFeedSelection_) {
-    if (isFocusedRow()) {
-      if (!focusedFeedBGColor_.isEmpty())
-        return QColor(focusedFeedBGColor_);
-    }
+    return QVariant();
   } else if (role == Qt::DecorationRole) {
     if (indexColumnOf("text") == index.column()) {
       if (defaultIconFeeds_ && !isFolder(index)) return AppIcon::feed();

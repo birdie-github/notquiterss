@@ -27,19 +27,27 @@ DelegateWithoutFocus::DelegateWithoutFocus(QObject *parent)
 {
 }
 
-void DelegateWithoutFocus::paint(QPainter *painter,
-                                 const QStyleOptionViewItem &option,
-                                 const QModelIndex &index) const
+void DelegateWithoutFocus::initStyleOption(QStyleOptionViewItem *option,
+                                            const QModelIndex &index) const
 {
-  QStyleOptionViewItem opt = option;
-  opt.state &= ~QStyle::State_HasFocus;
-  QStyledItemDelegate::paint(painter,opt,index);
+  option->state &= ~QStyle::State_HasFocus;
+  if (!(option->state & QStyle::State_Selected)) {
+    QStyledItemDelegate::initStyleOption(option, index);
+    return;
+  }
+
+  // Some styles use Text even for selected cells, or paint a model brush
+  // over the row selection. Keep semantic colors for unselected cells only.
+  const QPalette palette = option->palette;
+  QStyledItemDelegate::initStyleOption(option, index);
+  option->palette = palette;
+  option->backgroundBrush = Qt::NoBrush;
 }
 
 void FeedTreeDelegate::initStyleOption(QStyleOptionViewItem *option, const QModelIndex &index) const
 {
   const QSize target = option->decorationSize;
-  QStyledItemDelegate::initStyleOption(option, index);
+  DelegateWithoutFocus::initStyleOption(option, index);
   if (option->icon.isNull() || target.isEmpty())
     return;
 
