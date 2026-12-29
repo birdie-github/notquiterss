@@ -53,11 +53,18 @@ Dialog::Dialog(QWidget *parent, Qt::WindowFlags flag)
   connect(buttonBox, &QDialogButtonBox::rejected, this, &QDialog::reject);
 }
 
-void Dialog::bindGeometrySetting(const QString &key)
+void Dialog::bindGeometrySetting(const QString &key, QSizeF initialScale)
 {
   Settings settings;
   const QByteArray saved = settings.value(key).toByteArray();
-  if (!saved.isEmpty()) restoreGeometry(saved);
+  if (!restoreGeometry(saved) && initialScale.isValid()) {
+    const QSize base = sizeHint().expandedTo(minimumSize());
+    QSize initial(qRound(base.width() * initialScale.width()),
+                  qRound(base.height() * initialScale.height()));
+    if (const QScreen *display = screen())
+      initial = initial.boundedTo(display->availableGeometry().size() - QSize(64, 64));
+    resize(initial);
+  }
   connect(this, &QDialog::finished, this, [this, key] {
     Settings out;
     out.setValue(key, saveGeometry());

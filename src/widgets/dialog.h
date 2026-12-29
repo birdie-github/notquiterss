@@ -26,7 +26,7 @@ class Dialog : public QDialog
   Q_OBJECT
 public:
   explicit Dialog(QWidget *parent, Qt::WindowFlags flag = Qt::WindowFlags());
-  void bindGeometrySetting(const QString &key);
+  void bindGeometrySetting(const QString &key, QSizeF initialScale = {});
 
   static QPixmap pickIconPixmap(QWidget *parent, const QString &imageFilesText,
                                 const QString &dialogTitle, const QString &errorText);

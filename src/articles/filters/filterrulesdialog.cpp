@@ -213,7 +213,7 @@ FilterRulesDialog::FilterRulesDialog(QWidget *parent, int filterId, int feedId)
   filterName_->setFocus();
   filterName_->selectAll();
 
-  bindGeometrySetting(QStringLiteral("filterRulesDlg/geometry"));
+  bindGeometrySetting(QStringLiteral("filterRulesDlg/geometry"), QSizeF(1, 1.5));
 
   connect(filterName_, &QLineEdit::textChanged, this, &FilterRulesDialog::filterNameChanged);
 }

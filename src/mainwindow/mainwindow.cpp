@@ -49,6 +49,11 @@
 #include <utility>
 
 namespace {
+QString applicationTitle()
+{
+  return ProjectMetadata::displayName() + QLatin1Char(' ') + ProjectMetadata::version();
+}
+
 #ifdef Q_OS_WIN
 void requestWindowsLinkFocus(HWND window)
 {
@@ -202,7 +207,7 @@ MainWindow::MainWindow(QWidget *parent)
           [this] { slotUpdateNews(NewsTabWidget::RefreshInsert); });
 
   setObjectName("mainWindow");
-  setWindowTitle(QGuiApplication::applicationDisplayName());
+  setWindowTitle(applicationTitle());
   setContextMenuPolicy(Qt::CustomContextMenu);
 
   connect(soundPlayer_, &SoundPlayer::playbackFailed, this,
@@ -913,8 +918,8 @@ void MainWindow::setTextTitle(const QString &text, NewsTabWidget *widget)
 {
   if (currentNewsTab != widget) return;
 
-  if (text.isEmpty()) setWindowTitle(QGuiApplication::applicationDisplayName());
-  else setWindowTitle(QString("%1 - %2").arg(text, QGuiApplication::applicationDisplayName()));
+  if (text.isEmpty()) setWindowTitle(applicationTitle());
+  else setWindowTitle(QString("%1 - %2").arg(text, applicationTitle()));
 }
 
 // ----------------------------------------------------------------------------

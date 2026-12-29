@@ -172,7 +172,7 @@ NewsFiltersDialog::NewsFiltersDialog(QWidget *parent)
       });
   connect(filtersTree_, &QAbstractItemView::doubleClicked, this, &NewsFiltersDialog::editFilter);
   connect(filtersTree_, &QTreeWidget::itemChanged, this, &NewsFiltersDialog::slotItemChanged);
-  bindGeometrySetting(QStringLiteral("newsFiltersDlg/geometry"));
+  bindGeometrySetting(QStringLiteral("newsFiltersDlg/geometry"), QSizeF(2, 2));
 }
 
 void NewsFiltersDialog::newFilter()
