@@ -522,8 +522,10 @@ void MainWindow::slotActivationTray(QSystemTrayIcon::ActivationReason reason)
 
   case QSystemTrayIcon::DoubleClick:
   {
-    if (!singleClickTray_)
-    {
+    if (singleClickTray_) {
+      // Windows and XEmbed report the second click as DoubleClick instead of Trigger.
+      showWindows(true);
+    } else {
       timerTrayOpenNotify.stop();
 
       if ((QDateTime::currentMSecsSinceEpoch() - activationStateChangedTime_ < 300) || isActiveWindow())
@@ -581,7 +583,7 @@ void MainWindow::slotTrayOpenNotifyTimer()
  *---------------------------------------------------------------------------*/
 void MainWindow::showWindows(bool trayClick)
 {
-  if (!trayClick || isHidden()) {
+  if (!trayClick || isHidden() || isMinimized()) {
     const bool restoreTrayGeometry = isHidden() && !trayGeometry_.isEmpty();
     if (oldState_ & Qt::WindowFullScreen) {
       show();
