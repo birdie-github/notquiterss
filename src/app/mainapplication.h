@@ -103,6 +103,9 @@ private:
   void commitData(QSessionManager &manager);
   bool committingSession_ = false;
 #endif
+#ifdef Q_OS_MACOS
+  bool event(QEvent *event) override;
+#endif
   void dispatchCommands();
   QStringList pendingCommands_;
   QTimer commandTimer_;

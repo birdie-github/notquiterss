@@ -41,6 +41,11 @@ class GeneratorTests(unittest.TestCase):
         plist = plistlib.loads((self.output / 'Info.plist').read_bytes())
         self.assertEqual(plist['CFBundleName'], 'ExampleRSS')
         self.assertEqual(plist['CFBundleExecutable'], 'examplerss')
+        self.assertEqual(plist['CFBundleURLTypes'], [{
+            'CFBundleTypeRole': 'Viewer',
+            'CFBundleURLName': plist['CFBundleIdentifier'] + '.feed',
+            'CFBundleURLSchemes': ['feed'],
+        }])
         desktop = (self.output / 'ExampleRSS.desktop').read_text()
         self.assertIn('Exec=examplerss %U', desktop.splitlines())
         self.assertIn('MimeType=x-scheme-handler/feed;', desktop.splitlines())

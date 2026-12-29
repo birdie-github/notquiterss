@@ -16,6 +16,19 @@
     <string>@META_executable@</string>
     <key>CFBundleIdentifier</key>
     <string>@META_bundleId@</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>CFBundleURLName</key>
+            <string>@META_bundleId@.feed</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>feed</string>
+            </array>
+        </dict>
+    </array>
     <key>CFBundleName</key>
     <string>@META_name@</string>
     <key>CFBundleDisplayName</key>

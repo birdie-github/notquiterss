@@ -49,6 +49,9 @@
 #include <QScopedValueRollback>
 #include <QDir>
 #include <QFileInfo>
+#ifdef Q_OS_MACOS
+#include <QFileOpenEvent>
+#endif
 #ifdef Q_OS_LINUX
 #include <QCryptographicHash>
 #endif
@@ -340,6 +343,23 @@ MainApplication *MainApplication::getInstance()
 {
   return static_cast<MainApplication*>(QCoreApplication::instance());
 }
+
+#ifdef Q_OS_MACOS
+bool MainApplication::event(QEvent *event)
+{
+  if (event->type() == QEvent::FileOpen) {
+    const QUrl url = static_cast<QFileOpenEvent *>(event)->url();
+    if (url.isValid() && url.scheme() == QLatin1String("feed")) {
+      // Launch Services may deliver URLs before the main window is ready.
+      // Keep encoded separators inside a single queued command.
+      receiveMessage(url.toString(QUrl::FullyEncoded));
+      event->accept();
+      return true;
+    }
+  }
+  return QtSingleApplication::event(event);
+}
+#endif
 
 void MainApplication::receiveMessage(const QString &message)
 {
