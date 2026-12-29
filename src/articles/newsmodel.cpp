@@ -385,21 +385,8 @@ QString NewsModel::orderByClause() const
   return QSqlTableModel::orderByClause();
 }
 
-void NewsModel::setFilter(const QString &filter)
-{
-  QPalette palette = view_->palette();
-  palette.setColor(QPalette::AlternateBase, mainApp->mainWindow()->alternatingRowColors_);
-  view_->setPalette(palette);
-
-  QSqlTableModel::setFilter(filter);
-}
-
 bool NewsModel::select()
 {
-  QPalette palette = view_->palette();
-  palette.setColor(QPalette::AlternateBase, mainApp->mainWindow()->alternatingRowColors_);
-  view_->setPalette(palette);
-
   const bool selected = QSqlTableModel::select();
   if (selected) {
     // A partially fetched result holds an active SQLite read snapshot/lock:

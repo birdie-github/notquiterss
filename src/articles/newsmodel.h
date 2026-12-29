@@ -42,8 +42,7 @@ public:
   QVariant dataField(int row, const QString &fieldName) const;
   // nullopt means the worker is busy. An empty body is valid article content.
   std::optional<QHash<int, QString>> articleBodies(const QVector<int> &newsIds) const;
-  void setFilter(const QString &filter);
-  bool select();
+  bool select() override;
 
   QString formatDate_;
   QString formatTime_;
