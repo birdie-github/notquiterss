@@ -332,7 +332,6 @@ signals:
   void signalRefreshInfoTray();
   void signalNextUpdate(bool finish);
   void signalRecountCategoryCounts();
-  void signalRecountFeedCounts(int feedId, bool update = true);
   void prepareNewsFilter(int feedId, bool folder, quint64 request);
   void signalSetFeedRead(int readType, int feedId, int idException, QList<int> idNewsList,
                          bool markAllRead = false, int articleToMarkRead = 0);

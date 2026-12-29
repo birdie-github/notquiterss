@@ -252,8 +252,6 @@ UpdateFeeds::UpdateFeeds(QObject *parent, bool addFeed)
     auto *navigationState = new FeedReadState(this);
     navigationState->setDatabase(QSqlDatabase::database());
     connectReadState(navigationState, feedWindow);
-    connect(feedWindow, &MainWindow::signalRecountFeedCounts,
-            updateObject_, &UpdateObject::slotRecountFeedCounts);
     connect(feedWindow, &MainWindow::signalSetFeedRead, navigationState,
             [navigationState, worker = updateObject_](int type, int feed, int except,
                                                        const QList<int> &ids, bool all, int article) {
