@@ -380,6 +380,7 @@ mac {
   ICON = $$PWD/$${PROJECT_RESOURCE_ROOT}/external/icons/application.icns
 
   bundle_target.files += AUTHORS
+  bundle_target.files += SUPPORTERS
   bundle_target.files += COPYING
   bundle_target.files += CHANGELOG.md
   bundle_target.files += README.md
@@ -398,9 +399,10 @@ RESOURCES += \
 OTHER_FILES += \
     COPYING \
     AUTHORS \
+    SUPPORTERS \
     CHANGELOG.md \
     INSTALL.md \
-    $$PWD/$${PROJECT_RESOURCE_ROOT}/$${PROJECT_SHARING_ICONS}/$${PROJECT_SHARING_CONFIG}
+    $$RESOURCE_SOURCE_DIR/$${PROJECT_SHARING_ICONS}/$${PROJECT_SHARING_CONFIG}
 
 HEADERS += src/network/feedurl.h src/feeds/opml/opmlinput.h
 SOURCES += src/network/feedurl.cpp src/feeds/opml/opmlinput.cpp

@@ -48,6 +48,7 @@ class GeneratorTests(unittest.TestCase):
         }])
         desktop = (self.output / 'ExampleRSS.desktop').read_text()
         self.assertIn('Exec=examplerss %U', desktop.splitlines())
+        self.assertIn('StartupWMClass=ExampleRSS', desktop.splitlines())
         self.assertIn('MimeType=x-scheme-handler/feed;', desktop.splitlines())
         release = ET.parse(self.output / 'appdata.xml').find('releases/release')
         self.assertEqual(release.attrib, self.data['release'])
