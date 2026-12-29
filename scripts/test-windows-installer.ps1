@@ -71,6 +71,9 @@ try { Invoke-Installer $setup $all -ExpectedExit 7 } finally { $lock.Dispose() }
 $running = Start-Process "$normal\$exe" -ArgumentList '-t 127.0.0.1' -WindowStyle Hidden -PassThru
 try {
     Invoke-Installer $setup $all -ExpectedExit 7
+    Invoke-Installer (Get-Item "$normal\unins*.exe").FullName '' -ExpectedExit 1
+    if (!(Test-Path $key)) { throw 'Blocked uninstall removed registration' }
+    Assert-PreviousVersion
     if ($running.HasExited) { throw 'Executable fixture exited early' }
 } finally {
     if (!$running.HasExited) { $running.Kill(); $running.WaitForExit() }

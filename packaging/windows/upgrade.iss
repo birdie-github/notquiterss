@@ -83,6 +83,23 @@ begin
   if Result then CloseFileHandle(Handle);
 end;
 
+function InitializeUninstall: Boolean;
+var
+  Path: String;
+begin
+  Path := ExpandConstant('{app}\{#AppExe}');
+  Result := False;
+  while not Available(Path) do begin
+    Log('Cannot remove the installed executable: ' + Path);
+    if UninstallSilent then Exit;
+    if SuppressibleMsgBox(
+      'Close {#Product}, including its tray icon, then click Retry.' + #13#10 +
+      'If it is already closed, check write access to ' + Path,
+      mbError, MB_RETRYCANCEL, IDCANCEL) <> IDRETRY then Exit;
+  end;
+  Result := True;
+end;
+
 procedure Warn(MessageText: String);
 begin
   Log(MessageText);
