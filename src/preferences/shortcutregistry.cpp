@@ -19,7 +19,7 @@ void ShortcutRegistry::load()
 
     const QString& sKey = '/' + pAction->objectName();
     const QString& sValue = settings.value('/' + sKey, pAction->shortcut().toString()).toString();
-    pAction->setShortcut(QKeySequence(sValue));
+    pAction->setShortcut(QKeySequence::fromString(sValue, QKeySequence::PortableText));
   }
 }
 

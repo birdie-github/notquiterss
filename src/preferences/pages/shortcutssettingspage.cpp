@@ -22,6 +22,32 @@
 #include <QVBoxLayout>
 #include <utility>
 
+namespace {
+QString shortcutText(const QString &portable)
+{
+#ifdef Q_OS_MACOS
+  return QKeySequence::fromString(portable, QKeySequence::PortableText).toString(QKeySequence::NativeText);
+#else
+  return portable;
+#endif
+}
+
+// Keep portable text in the source model for filtering, conflicts and saving.
+class ShortcutProxy final : public QSortFilterProxyModel
+{
+public:
+  using QSortFilterProxyModel::QSortFilterProxyModel;
+
+  QVariant data(const QModelIndex &index, int role) const override
+  {
+    const QVariant value = QSortFilterProxyModel::data(index, role);
+    if (role == Qt::DisplayRole && index.column() == 2)
+      return shortcutText(value.toString());
+    return value;
+  }
+};
+}
+
 ShortcutsSettingsPage::ShortcutsSettingsPage(const QList<QAction *> &actions,
                                              const QStringList *defaultShortcuts,
                                              QWidget *parent,
@@ -44,7 +70,7 @@ ShortcutsSettingsPage::ShortcutsSettingsPage(const QList<QAction *> &actions,
 
   shortcutModel_ = new QStandardItemModel(this);
   shortcutModel_->setColumnCount(5);
-  shortcutProxyModel_ = new QSortFilterProxyModel(this);
+  shortcutProxyModel_ = new ShortcutProxy(this);
   shortcutProxyModel_->setSourceModel(shortcutModel_);
   shortcutProxyModel_->setFilterKeyColumn(-1);
   shortcutProxyModel_->setFilterRole(Qt::UserRole + 1);
@@ -150,7 +176,7 @@ bool ShortcutsSettingsPage::eventFilter(QObject *obj, QEvent *event)
       const QKeySequence sequence(int(modifiers) | int(key));
 #endif
       const QString str = sequence.toString();
-      editShortcut_->setText(str);
+      editShortcut_->setText(shortcutText(str));
 
       const int row = index.row();
       const QString oldShortcut = shortcutModel_->item(row, 2)->text();
@@ -236,17 +262,19 @@ void ShortcutsSettingsPage::save(const QList<QAction *> &actions, QActionGroup *
   if (!loadShortcutsOk_) return;
   for (int i = 0; i < shortcutModel_->rowCount(); ++i) {
     const QString objectName = shortcutModel_->item(i, 3)->text();
+    const auto shortcut = QKeySequence::fromString(shortcutModel_->item(i, 2)->text(),
+                                                   QKeySequence::PortableText);
     if (objectName.contains(QStringLiteral("labelAction_"))) {
       auto *action = new QAction(actionParent);
       action->setIcon(shortcutModel_->item(i, 0)->icon());
       action->setText(shortcutModel_->item(i, 0)->text());
-      action->setShortcut(QKeySequence(shortcutModel_->item(i, 2)->text()));
+      action->setShortcut(shortcut);
       action->setObjectName(objectName);
       action->setCheckable(true);
       action->setData(shortcutModel_->item(i, 4)->text());
       labelGroup->addAction(action);
     } else {
-      actions.at(i)->setShortcut(QKeySequence(shortcutModel_->item(i, 2)->text()));
+      actions.at(i)->setShortcut(shortcut);
     }
   }
 }
@@ -398,7 +426,7 @@ void ShortcutsSettingsPage::shortcutTreeClicked(const QModelIndex &index)
     warningShortcut_->clear();
     return;
   }
-  editShortcut_->setText(shortcutModel_->item(indexCur.row(), 2)->text());
+  editShortcut_->setText(shortcutText(shortcutModel_->item(indexCur.row(), 2)->text()));
   editShortcutBox_->setEnabled(true);
   editShortcut_->setFocus();
   warningShortcut_->clear();
@@ -428,7 +456,7 @@ void ShortcutsSettingsPage::slotResetShortcut()
   clearDuplicateHighlight(shortcutModel_->item(row, 2)->text(), row);
 
   const QString str = listDefaultShortcut_->at(row);
-  editShortcut_->setText(str);
+  editShortcut_->setText(shortcutText(str));
   shortcutModel_->item(row, 2)->setText(str);
   shortcutModel_->item(row, 2)->setData(str);
   warningShortcut_->clear();
@@ -457,7 +485,7 @@ void ShortcutsSettingsPage::filterShortcutChanged(const QString &text)
 
   if (shortcutTree_->currentIndex().isValid()) {
     const QModelIndex indexCur = shortcutProxyModel_->mapToSource(shortcutTree_->currentIndex());
-    editShortcut_->setText(shortcutModel_->item(indexCur.row(), 2)->text());
+    editShortcut_->setText(shortcutText(shortcutModel_->item(indexCur.row(), 2)->text()));
     editShortcutBox_->setEnabled(true);
   } else {
     editShortcut_->clear();
