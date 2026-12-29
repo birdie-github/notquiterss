@@ -125,7 +125,8 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
   iconTitle_->setIcon(QIcon(QStringLiteral(":/icons/application-64")));
   iconTitle_->setStyleSheet("background: none;");
   textTitle_ = new QLabel(this);
-  textTitle_->setStyleSheet("background: none;");
+  const QString labelStyle = QStringLiteral("background: none; color: %1;").arg(QColor(textColor).name());
+  textTitle_->setStyleSheet(labelStyle);
 
   closeButton_ = new QToolButton(this);
   closeButton_->setToolTip(tr("Close"));
@@ -152,7 +153,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
                              arg(blueColor).arg(transparency));
 
   numPage_ = new QLabel(this);
-  numPage_->setStyleSheet("background: none;");
+  numPage_->setStyleSheet(labelStyle);
 
   ToolButton *markAllReadButton_ = new ToolButton(this);
   markAllReadButton_->setToolTip(tr("Mark All News Read"));
