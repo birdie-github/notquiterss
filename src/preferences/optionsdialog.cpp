@@ -171,11 +171,8 @@ OptionsDialog::OptionsDialog(QWidget *parent)
   setMinimumSize(500, 400);
   Settings settings;
   const QByteArray savedGeometry = settings.value(QStringLiteral("options/geometry")).toByteArray();
-  if (!savedGeometry.isEmpty()) {
-    restoreGeometry(savedGeometry);
-  } else {
-    resize(700, 580);
-  }
+  if (savedGeometry.isEmpty() || !restoreGeometry(savedGeometry))
+    resize(960, 720);
 
   qInfo().noquote() << QStringLiteral("[perf] OptionsDialog::ctor: %1 ms")
       .arg(openTimer_.elapsed());
