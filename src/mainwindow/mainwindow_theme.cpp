@@ -363,18 +363,14 @@ void MainWindow::applyStatusBarStyle()
 #endif
 }
 
-void MainWindow::refreshApplicationAppearance()
+void MainWindow::applyPanelStyles()
 {
-  downloadManager_->refreshAppearance();
   const QString divider = qApp->palette().color(QPalette::Mid).name();
 
-  applyFeedViewStyle(feedsView_);
   feedsPanel_->setStyleSheet(
         QString("#feedsPanel_ {border-bottom: 1px solid %1;}").arg(divider));
   feedsSplitter_->setStyleSheet(
         QString("QSplitter::handle {background: %1;}").arg(divider));
-  applyCategoriesTreeStyle();
-  applyStatusBarStyle();
 
   mainSplitter_->setStyleSheet(
         QString("QSplitter::handle {background: qlineargradient("
@@ -382,6 +378,15 @@ void MainWindow::refreshApplicationAppearance()
                 "stop: 0 %1, stop: 0.07 %2);}").
         arg(feedsPanel_->palette().window().color().name()).
         arg(divider));
+}
+
+void MainWindow::refreshApplicationAppearance()
+{
+  downloadManager_->refreshAppearance();
+  applyPanelStyles();
+  applyFeedViewStyle(feedsView_);
+  applyCategoriesTreeStyle();
+  applyStatusBarStyle();
 
   for (int i = 0; i < stackedWidget_->count(); ++i) {
     NewsTabWidget *tab = qobject_cast<NewsTabWidget*>(stackedWidget_->widget(i));

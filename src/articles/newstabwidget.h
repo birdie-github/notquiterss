@@ -176,6 +176,8 @@ private slots:
 private:
   void resizeNewsList(int delta);
   void saveImageAs(const QUrl &url, const QByteArray &data);
+  void updateSplitterOrientation();
+  void applyPanelStyle();
   void reloadDisplayedArticle();
   struct CachedArticle {
     QString sanitizedAuthor;

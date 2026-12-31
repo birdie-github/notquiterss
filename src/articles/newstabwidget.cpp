@@ -171,24 +171,9 @@ NewsTabWidget::NewsTabWidget(QWidget *parent, TabType type, int feedId, int feed
     layout->addWidget(newsTabWidgetSplitter_);
   setLayout(layout);
 
-  if (type_ < TabTypeDownloads) {
+  if (supportsArticles()) {
     newsTabWidgetSplitter_->setHandleWidth(1);
-
-    if ((mainWindow_->browserPosition_ == RIGHT_POSITION) ||
-        (mainWindow_->browserPosition_ == LEFT_POSITION)) {
-      newsTabWidgetSplitter_->setOrientation(Qt::Horizontal);
-      newsTabWidgetSplitter_->setStyleSheet(
-            QString("QSplitter::handle {background: qlineargradient("
-                    "x1: 0, y1: 0, x2: 0, y2: 1,"
-                    "stop: 0 %1, stop: 0.07 %2);}").
-            arg(newsPanelWidget_->palette().window().color().name()).
-            arg(qApp->palette().color(QPalette::Mid).name()));
-    } else {
-      newsTabWidgetSplitter_->setOrientation(Qt::Vertical);
-      newsTabWidgetSplitter_->setStyleSheet(
-            QString("QSplitter::handle {background: %1; margin-top: 1px; margin-bottom: 1px;}").
-            arg(qApp->palette().color(QPalette::Mid).name()));
-    }
+    updateSplitterOrientation();
   }
 
   connect(this, &NewsTabWidget::signalSetTextTab, mainWindow_, &MainWindow::setTextTitle);
@@ -260,9 +245,6 @@ void NewsTabWidget::createNewsList()
 
   newsPanelWidget_ = new QWidget(this);
   newsPanelWidget_->setObjectName("newsPanelWidget_");
-  newsPanelWidget_->setStyleSheet(
-        QString("#newsPanelWidget_ {border-bottom: 1px solid %1;}").
-        arg(qApp->palette().color(QPalette::Mid).name()));
 
   newsPanelWidget_->setLayout(newsPanelLayout);
   if (!mainWindow_->newsToolbarToggle_->isChecked())
@@ -382,21 +364,20 @@ void NewsTabWidget::createArticleWidget()
   connect(mainWindow_->autoLoadImagesToggle_, &QAction::triggered, this, [this] { setAutoLoadImages(); });
 }
 
-/** @brief Reapply all visual state derived from the active theme/settings.
- *----------------------------------------------------------------------------*/
-void NewsTabWidget::refreshAppearance(bool reloadArticle)
+void NewsTabWidget::updateSplitterOrientation()
 {
-  if (type_ == TabTypeDownloads) return;
+  const auto position = mainWindow_->browserPosition_;
+  newsTabWidgetSplitter_->setOrientation(
+      position == RIGHT_POSITION || position == LEFT_POSITION ? Qt::Horizontal : Qt::Vertical);
+  applyPanelStyle();
+}
 
-  const QColor background = qApp->palette().color(QPalette::Base);
+void NewsTabWidget::applyPanelStyle()
+{
   const QString divider = qApp->palette().color(QPalette::Mid).name();
-  newsIconMovie_->setFileName(background.lightness() < 128
-      ? ":/icons/article-loading-dark" : ":/icons/article-loading-light");
-
   newsPanelWidget_->setStyleSheet(
         QString("#newsPanelWidget_ {border-bottom: 1px solid %1;}").arg(divider));
-  if ((mainWindow_->browserPosition_ == RIGHT_POSITION) ||
-      (mainWindow_->browserPosition_ == LEFT_POSITION)) {
+  if (newsTabWidgetSplitter_->orientation() == Qt::Horizontal) {
     newsTabWidgetSplitter_->setStyleSheet(
           QString("QSplitter::handle {background: qlineargradient("
                   "x1: 0, y1: 0, x2: 0, y2: 1,"
@@ -408,7 +389,19 @@ void NewsTabWidget::refreshAppearance(bool reloadArticle)
           QString("QSplitter::handle {background: %1; margin-top: 1px; margin-bottom: 1px;}").
           arg(divider));
   }
+}
 
+/** @brief Reapply all visual state derived from the active theme/settings.
+ *----------------------------------------------------------------------------*/
+void NewsTabWidget::refreshAppearance(bool reloadArticle)
+{
+  if (type_ == TabTypeDownloads) return;
+
+  const QColor background = qApp->palette().color(QPalette::Base);
+  newsIconMovie_->setFileName(background.lightness() < 128
+      ? ":/icons/article-loading-dark" : ":/icons/article-loading-light");
+
+  applyPanelStyle();
   mainWindow_->applyNewsViewStyle(newsView_, newsModel_);
 
   Settings settings;
@@ -1781,23 +1774,7 @@ void NewsTabWidget::setBrowserPosition()
     newsTabWidgetSplitter_->insertWidget(1, newsTabWidgetSplitter_->widget(idx));
   }
 
-  switch (mainWindow_->browserPosition_) {
-  case RIGHT_POSITION: case LEFT_POSITION:
-    newsTabWidgetSplitter_->setOrientation(Qt::Horizontal);
-    newsTabWidgetSplitter_->setStyleSheet(
-          QString("QSplitter::handle {background: qlineargradient("
-                  "x1: 0, y1: 0, x2: 0, y2: 1,"
-                  "stop: 0 %1, stop: 0.07 %2);}").
-          arg(newsPanelWidget_->palette().window().color().name()).
-          arg(qApp->palette().color(QPalette::Mid).name()));
-    break;
-  default:
-    newsTabWidgetSplitter_->setOrientation(Qt::Vertical);
-    newsTabWidgetSplitter_->setStyleSheet(
-          QString("QSplitter::handle {background: %1; margin-top: 1px; margin-bottom: 1px;}").
-          arg(qApp->palette().color(QPalette::Mid).name()));
-  }
-
+  updateSplitterOrientation();
   newsTabWidgetSplitter_->setChildrenCollapsible(false);
 }
 

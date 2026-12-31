@@ -176,9 +176,6 @@ void MainWindow::createFeedsWidget()
 
   feedsPanel_ = new QWidget(this);
   feedsPanel_->setObjectName("feedsPanel_");
-  feedsPanel_->setStyleSheet(
-        QString("#feedsPanel_ {border-bottom: 1px solid %1;}").
-        arg(qApp->palette().color(QPalette::Mid).name()));
   feedsPanel_->setLayout(feedsPanelLayout);
 
   findFeeds_ = new FindFeed(this);
@@ -222,9 +219,6 @@ void MainWindow::createFeedsWidget()
   feedsSplitter_ = new QSplitter(Qt::Vertical);
   feedsSplitter_->setChildrenCollapsible(false);
   feedsSplitter_->setHandleWidth(1);
-  feedsSplitter_->setStyleSheet(
-        QString("QSplitter::handle {background: %1;}").
-        arg(qApp->palette().color(QPalette::Mid).name()));
   feedsSplitter_->addWidget(feedsView_);
   feedsSplitter_->addWidget(categoriesWidget_);
   feedsSplitter_->setStretchFactor(0, 1);
@@ -421,12 +415,7 @@ void MainWindow::createCentralWidget()
   mainSplitter_ = new QSplitter(this);
   mainSplitter_ ->setFrameStyle(QFrame::NoFrame);
   mainSplitter_->setHandleWidth(1);
-  mainSplitter_->setStyleSheet(
-        QString("QSplitter::handle {background: qlineargradient("
-                "x1: 0, y1: 0, x2: 0, y2: 1,"
-                "stop: 0 %1, stop: 0.07 %2);}").
-        arg(feedsPanel_->palette().window().color().name()).
-        arg(qApp->palette().color(QPalette::Mid).name()));
+  applyPanelStyles();
   mainSplitter_->setChildrenCollapsible(false);
   mainSplitter_->addWidget(feedsWidget_);
   mainSplitter_->addWidget(stackedWidget_);
