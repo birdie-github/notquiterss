@@ -5,10 +5,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
-import re
 import shutil
-
-COMMENT_PATTERN = re.compile(r'/\*.*?\*/', re.DOTALL)
 
 
 def load_theme_generator():
@@ -19,19 +16,11 @@ def load_theme_generator():
     return module
 
 
-def is_qss_stub(path: Path) -> bool:
-    if path.suffix.lower() != '.qss':
-        return False
-    text = path.read_text(encoding='utf-8')
-    if re.match(r'\A\s*/\* ApplicationStyle\r?\n', text):
-        return False
-    return not COMMENT_PATTERN.sub('', text).strip()
-
-
 def resource_files(source, build, allow_missing=False):
     metadata = json.loads((source / 'project.json').read_text(encoding='utf-8'))
     names = metadata['resources']
-    root = source / names['root'] / 'external'
+    resource_root = source / names['root']
+    root = resource_root / 'external'
     files = {}
     files[Path('overrides.ini.sample')] = root / 'overrides.ini.sample'
     # User-facing theme authoring instructions are installed beside the QSS files.
@@ -48,12 +37,10 @@ def resource_files(source, build, allow_missing=False):
             continue
         for path in sorted(directory.rglob('*')):
             if path.is_file() and path.suffix.lower() not in ('.md', '.pri', '.bat'):
-                if directory.name == 'themes' and is_qss_stub(path):
-                    continue
                 relative = path.relative_to(directory)
                 destination = names['styles'] if directory.name == 'themes' else directory.name
                 files[Path(destination) / relative] = path
-    generated_themes = load_theme_generator().generate_all(source, build / 'themes')
+    generated_themes = load_theme_generator().generate_all(resource_root, build / 'themes')
     for theme_id, qss_path in generated_themes.items():
         files[Path(names['styles']) / f'{theme_id}.qss'] = qss_path
     translations = root / names['translations']

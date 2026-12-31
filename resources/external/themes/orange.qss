@@ -1,7 +1,0 @@
-/* This file is rewritten in the build directory during compilation — do not edit it.
-   Source files:
-     - resources/embedded/themes/base.css
-     - resources/embedded/themes/orange.ini
-   Any changes made here will be ignored by the build. Either edit the template/.ini
-   files above, or create a new .qss file in this directory with a new unoccupied
-   filename, Id, and Name. */

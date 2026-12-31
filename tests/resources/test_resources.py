@@ -86,6 +86,19 @@ class ResourceTests(unittest.TestCase):
         stage.stage(self.source, self.build)
         self.assertFalse((output / 'styles/added.qss').exists())
 
+    def test_configured_theme_root(self):
+        project = self.source / 'project.json'
+        metadata = json.loads(project.read_text(encoding='utf-8'))
+        metadata['resources']['root'] = 'assets'
+        project.write_text(json.dumps(metadata), encoding='utf-8')
+        assets = self.source / 'assets'
+        (self.source / 'resources').rename(assets)
+        output = stage.stage(self.source, self.build)
+        self.assertEqual(output, self.build / 'assets')
+        self.assertTrue((output / 'styles/dark.qss').is_file())
+        with self.assertRaises(ValueError):
+            stage.load_theme_generator().generate_all(assets, assets / 'themes')
+
     def test_translation_compilation_contract(self):
         translations = self.source / 'resources/external/translations'
         (translations / 'NotQuiteRSS_xx.qm').write_bytes(b'prebuilt')

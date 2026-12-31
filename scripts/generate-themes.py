@@ -2,6 +2,7 @@
 """Generate self-contained application QSS themes in the build directory from base.css and .ini files."""
 import argparse
 import configparser
+import json
 from pathlib import Path
 import re
 
@@ -86,9 +87,9 @@ def write_if_changed(path: Path, content: str) -> None:
         path.write_text(content, encoding='utf-8', newline='\n')
 
 
-def generate_all(source: Path, output_dir: Path) -> dict[str, Path]:
-    theme_src = source / 'resources/embedded/themes'
-    source_root = (source / 'resources').resolve()
+def generate_all(resource_root: Path, output_dir: Path) -> dict[str, Path]:
+    source_root = resource_root.resolve()
+    theme_src = source_root / 'embedded' / 'themes'
     output_resolved = output_dir.resolve()
     if output_resolved == source_root or source_root in output_resolved.parents:
         raise ValueError('Generated themes must be written to a build directory, not the source tree')
@@ -131,8 +132,9 @@ def main():
     parser.add_argument('--output', type=Path, required=True, help='Build directory for generated .qss and themes.qrc')
     args = parser.parse_args()
     try:
-        generate_all(args.source.resolve(), args.output.resolve())
-    except (ValueError, OSError, configparser.Error) as error:
+        metadata = json.loads((args.source / 'project.json').read_text(encoding='utf-8'))
+        generate_all(args.source / metadata['resources']['root'], args.output.resolve())
+    except (ValueError, KeyError, OSError, configparser.Error) as error:
         parser.exit(1, f'Theme generation: {error}\n')
 
 
