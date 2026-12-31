@@ -49,14 +49,30 @@ namespace {
 const int OriginalFontSize = QTextFormat::UserProperty + 1;
 const int OriginalImageWidth = QTextFormat::UserProperty + 2;
 const int OriginalImageHeight = QTextFormat::UserProperty + 3;
-QImage placeholder() {
-  QImage image(16, 16, QImage::Format_ARGB32_Premultiplied);
-  image.fill(Qt::transparent);
-  QPainter painter(&image);
-  painter.setPen(Qt::gray);
-  painter.drawRect(1, 1, 13, 13);
-  painter.drawLine(2, 13, 13, 2);
-  return image;
+// Keep the fallback intrinsic size for layout. Paint status at the destination
+// so an explicit HTML width and height never stretch a small raster icon.
+const QImage &placeholder() {
+  static const QImage blank = [] {
+    QImage image(16, 16, QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::transparent);
+    return image;
+  }();
+  return blank;
+}
+
+void drawImageFailure(QPainter *painter, const QRectF &rect, QColor color) {
+  const qreal side = qMin(qreal(20), qMin(rect.width(), rect.height()));
+  if (side < 8) return;
+  QRectF box(0, 0, side - 2, side - 2);
+  box.moveCenter(rect.center());
+  color.setAlphaF(0.55);
+  painter->save();
+  painter->setRenderHint(QPainter::Antialiasing);
+  painter->setPen(QPen(color, 1.5));
+  painter->setBrush(Qt::NoBrush);
+  painter->drawRoundedRect(box, 2, 2);
+  painter->drawLine(box.bottomLeft() + QPointF(1, -1), box.topRight() + QPointF(-1, 1));
+  painter->restore();
 }
 }
 
@@ -83,11 +99,11 @@ public:
         return;
       }
     }
+    const QUrl url(name);
     const bool prev = painter->testRenderHint(QPainter::SmoothPixmapTransform);
     painter->setRenderHint(QPainter::SmoothPixmapTransform, true);
     if (view_->lanczos_ && AppSettings::highQualityImageScaling.get() &&
         painter->device() == view_->viewport()) {
-      const QUrl url(name);
       if (!view_->movies_.contains(url)) {
         const QImage src = view_->imagesCache_.value(url);
         if (!src.isNull()) {
@@ -105,8 +121,17 @@ public:
         }
       }
     }
+    // For images with explicit dimensions, drawing can be the first resource
+    // lookup. Let Qt trigger loadResource() before checking the resulting state.
     base_->drawObject(painter, rect, doc, posInDocument, format);
     painter->setRenderHint(QPainter::SmoothPixmapTransform, prev);
+    if (view_->pending_.contains(url)) {
+      QColor tint = view_->palette().color(QPalette::Text);
+      tint.setAlphaF(0.05);
+      painter->fillRect(rect, tint);
+    } else if (view_->failed_.contains(url)) {
+      drawImageFailure(painter, rect, view_->palette().color(QPalette::Text));
+    }
   }
 private:
   ArticleView *view_;
@@ -456,6 +481,7 @@ void ArticleView::requestImage(const QUrl &url) {
     const QImage image = reply->error() == QNetworkReply::NoError ? readImage(url, bytes) : QImage();
     if (image.isNull()) {
       failed_.insert(url);
+      viewport()->update();
       ArticleImages::trace("article image unavailable " + ArticleImages::describeUrl(url));
     } else {
       installImage(url, image);
