@@ -99,6 +99,8 @@ private slots:
     QVERIFY(box->findData("ca") >= 0);
     for (const auto tag : {"zh-hans", "zh-hant", "sr-cyrl", "sr-latn"})
       QVERIFY(box->findData(tag) >= 0);
+    QVERIFY(LanguageFonts::label("sr-latn") != LanguageFonts::label("sr-cyrl"));
+    QVERIFY(LanguageFonts::label("zh-hans") != LanguageFonts::label("zh-hant"));
     box->setCurrentIndex(box->findData("sr-latn"));
     auto *regions = picker.findChild<QCheckBox *>();
     regions->setChecked(true);

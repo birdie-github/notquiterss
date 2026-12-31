@@ -14,7 +14,12 @@
 namespace LanguageFonts {
 QString label(const QString &tag)
 {
-  const QLocale locale(tag);
+  // QLocale can interpret a lowercase script as the default script.
+  QString localeName = tag;
+  const int scriptStart = tag.indexOf('-') + 1;
+  if (scriptStart && tag.section('-', 1, 1).size() == 4)
+    localeName[scriptStart] = tag.at(scriptStart).toUpper();
+  const QLocale locale(localeName);
   if (locale.language() == QLocale::C || locale.name().section('_', 0, 0) != tag.section('-', 0, 0))
     return tag;
   QString name = QLocale::languageToString(locale.language());
@@ -120,6 +125,9 @@ Picker::Picker(QWidget *parent, const QSet<QString> &preferred, const QString &f
 
 QString Picker::selected() const
 {
+  // A selected row already has an unambiguous tag. Only look up typed text.
+  if (box->currentIndex() >= 0 && box->currentText() == box->itemText(box->currentIndex()))
+    return box->currentData().toString();
   return box->itemData(box->findText(box->currentText(), Qt::MatchFixedString)).toString();
 }
 
