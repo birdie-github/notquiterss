@@ -6,6 +6,7 @@
 #include <QDialogButtonBox>
 #include <QFile>
 #include <QFontDialog>
+#include <QFontInfo>
 #include <QGridLayout>
 #include <QHeaderView>
 #include <QLabel>
@@ -215,7 +216,21 @@ void LanguageFontsPage::editRule(const QString &tag)
   auto *copy = new QPushButton(tr("Apply article list font to all"), &dialog);
   grid->addWidget(copy, 4, 1, 1, 3, Qt::AlignLeft);
   connect(copy, &QPushButton::clicked, &dialog, [&] {
-    draft.fill(draft[List].value_or(defaults_(List)));
+    QFont font = draft[List].value_or(defaults_(List));
+    // Resolve system aliases only when turning an inherited font into a
+    // concrete choice. Keep explicit families intact across machines.
+    if (!draft[List]) {
+      if (installed_.isEmpty()) installed_ = families();
+      if (!available(installed_, font)) {
+        font.setFamily(QFontInfo(font).family());
+        if (!available(installed_, font)) {
+          notice->setText(tr("Cannot copy the default font. Choose an article list font first."));
+          notice->show();
+          return;
+        }
+      }
+    }
+    draft.fill(font);
     redraw();
   });
   grid->addWidget(sample, 5, 0, 1, 4);

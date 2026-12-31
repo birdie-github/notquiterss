@@ -263,6 +263,42 @@ private slots:
     QVERIFY(page.rules().isEmpty());
   }
 
+  void copyInheritedFontAlias()
+  {
+    using namespace LanguageFonts;
+    const auto installed = families();
+    QVERIFY(!installed.isEmpty());
+    const QString alias = "Test article list alias";
+    QFont::insertSubstitution(alias, *installed.cbegin());
+    QFont inherited(alias, 11, QFont::Light, true);
+    const QString resolved = QFontInfo(inherited).family();
+    LanguageFontsPage page([&](int) { return inherited; }, nullptr);
+    page.initialize({}, {"ja"});
+    QTimer::singleShot(0, [] {
+      auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+      if (!dialog) return;
+      auto *languages = dialog->findChild<QComboBox *>();
+      languages->setCurrentIndex(languages->findData("ja"));
+      for (auto *action : dialog->findChildren<QPushButton *>())
+        if (action->text() == "Apply article list font to all") action->click();
+      dialog->accept();
+    });
+    page.findChildren<QPushButton *>().first()->click();
+    QFont::removeSubstitutions(alias);
+    QVERIFY(!available(installed, inherited));
+    auto *row = page.findChild<QTreeWidget *>()->topLevelItem(0);
+    QVERIFY(row);
+    const auto rule = decode(encode(page.rules())).value("ja");
+    QFont expected = inherited;
+    expected.setFamily(resolved);
+    for (int i = 0; i < Count; ++i) {
+      QVERIFY(rule[i]);
+      QVERIFY(available(installed, *rule[i]));
+      QVERIFY(FontStyle::matches(*rule[i], expected));
+      QVERIFY(!row->text(i+1).contains("(unavailable)"));
+    }
+  }
+
   void resetLastLanguageFont()
   {
     using namespace LanguageFonts;
