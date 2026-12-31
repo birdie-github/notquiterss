@@ -875,38 +875,45 @@ void UpdateObject::slotUpdateStatus(int feedId, bool changed)
   slotRefreshInfoTray();
 }
 
-static bool collectUnreadFeedIds(QSqlQuery &q, QList<int> &ids)
+bool UpdateObject::applyBulkArticleChanges(const char *operation, const QString &selectIds,
+                                           const QStringList &statements)
 {
-  if (!q.exec(QStringLiteral("SELECT id FROM feeds WHERE unread!=0"))) return false;
-  while (q.next()) ids.append(q.value(0).toInt());
-  return !q.lastError().isValid();
+  if (shutdownPrepared_) return false;
+  auto databaseAccess = Database::backgroundAccess();
+  QList<FeedCountStruct> updates;
+  QString error;
+  if (!DbTransaction::run(db_, operation, [&](QSqlQuery &q) {
+    // Capture the scope before changing the flags used to select articles.
+    QList<int> ids;
+    q.setForwardOnly(true);
+    if (!q.exec(selectIds)) return false;
+    while (q.next()) ids.append(q.value(0).toInt());
+    if (q.lastError().isValid()) return false;
+    q.finish();
+    for (const auto &sql : statements) {
+      if (!q.exec(sql)) return false;
+      q.finish();
+    }
+    return recountFeeds(std::move(ids), updates, error);
+  }, &error)) return false;
+
+  publishCounts(updates);
+  slotRefreshInfoTray();
+  return true;
 }
 
 void UpdateObject::slotMarkAllFeedsRead()
 {
-  if (shutdownPrepared_) return;
-  auto databaseAccess = Database::backgroundAccess();
-  QList<int> idList;
-  if (!DbTransaction::run(db_, "Mark all feeds read", [&](QSqlQuery &q) {
-    return q.exec(QStringLiteral("UPDATE news SET read=2 WHERE read!=2 AND deleted==0")) &&
-           q.exec(QStringLiteral("UPDATE news SET new=0 WHERE new==1 AND deleted==0")) &&
-           collectUnreadFeedIds(q, idList);
-  })) return;
-
-  // Feed recounts start their own transactions.
-  for (int id : std::as_const(idList))
-    slotRecountFeedCounts(id);
+  if (!applyBulkArticleChanges("Mark all feeds read",
+          QStringLiteral("SELECT id FROM feeds WHERE xmlUrl!='' AND (unread!=0 OR newCount!=0)"),
+          {QStringLiteral("UPDATE news SET read=2 WHERE read!=2 AND deleted=0"),
+           QStringLiteral("UPDATE news SET new=0 WHERE new=1 AND deleted=0")})) return;
   slotRecountCategoryCounts();
-
-  slotRefreshInfoTray();
-
   emit signalMarkAllFeedsRead();
 }
 
 void UpdateObject::slotMarkReadCategory(int type, int idLabel)
 {
-  if (shutdownPrepared_) return;
-  auto databaseAccess = Database::backgroundAccess();
   QString qStr;
   switch (type) {
   case NewsTabWidget::TabTypeUnread:
@@ -923,19 +930,17 @@ void UpdateObject::slotMarkReadCategory(int type, int idLabel)
       qStr = QString("feedId > 0 AND deleted = 0 AND label!='' AND label!=','");
     }
     break;
+  default:
+    return;
   }
 
-  QList<int> idList;
-  if (!DbTransaction::run(db_, "Mark category read", [&](QSqlQuery &q) {
-    return q.exec(QStringLiteral("UPDATE news SET read=1 WHERE %1 AND read=0").arg(qStr)) &&
-           q.exec(QStringLiteral("UPDATE news SET new=0 WHERE %1 AND new=1").arg(qStr)) &&
-           collectUnreadFeedIds(q, idList);
-  })) return;
-
+  if (!applyBulkArticleChanges("Mark category read",
+          QStringLiteral("SELECT id FROM feeds WHERE xmlUrl!='' AND id IN "
+                         "(SELECT feedId FROM news WHERE %1 AND (read=0 OR new=1))").arg(qStr),
+          {QStringLiteral("UPDATE news SET read=1 WHERE %1 AND read=0").arg(qStr),
+           QStringLiteral("UPDATE news SET new=0 WHERE %1 AND new=1").arg(qStr)})) return;
+  emit requestCategoryCounts();
   emit signalMarkAllFeedsRead(0);
-  for (int id : std::as_const(idList)) {
-    slotUpdateStatus(id, true);
-  }
 }
 
 /** @brief Save icon in DB and emit signal to update it
@@ -1025,24 +1030,11 @@ void UpdateObject::slotSqlQueryExec(QString query)
  *---------------------------------------------------------------------------*/
 void UpdateObject::slotMarkAllFeedsOld()
 {
-  if (shutdownPrepared_) return;
-  auto databaseAccess = Database::backgroundAccess();
-  QList<int> idList;
-  if (!DbTransaction::run(db_, "Mark all feeds old", [&](QSqlQuery &q) {
-    if (!q.exec(QStringLiteral("UPDATE news SET new=0 WHERE new==1 AND deleted==0")) ||
-        !q.exec(QStringLiteral("SELECT id FROM feeds WHERE newCount!=0"))) return false;
-    while (q.next()) idList.append(q.value(0).toInt());
-    return !q.lastError().isValid();
-  })) return;
-
-  // Feed recounts start their own transactions.
-  for (int id : std::as_const(idList))
-    slotRecountFeedCounts(id);
+  if (!applyBulkArticleChanges("Mark all feeds old",
+          QStringLiteral("SELECT id FROM feeds WHERE xmlUrl!='' AND newCount!=0"),
+          {QStringLiteral("UPDATE news SET new=0 WHERE new=1 AND deleted=0")})) return;
   slotRecountCategoryCounts();
-
   emit signalUpdateNews(NewsTabWidget::RefreshWithPos);
-
-  slotRefreshInfoTray();
 }
 
 DatabaseBackup::Result UpdateObject::createBackup(DatabaseBackup::Trigger trigger, int cleanOverride)

@@ -97,175 +97,99 @@ void FeedReadState::slotRecountFeedCounts(int feedId, bool updateViewport)
 {
   if (shutdownPrepared_) return;
   auto databaseAccess = Database::backgroundAccess();
-  QList<FeedCountStruct> pendingUpdates;
+  QList<FeedCountStruct> updates;
   QString error;
-  if (!DbTransaction::run(db_, "Recount feed articles", [&](QSqlQuery &q) {
-    QList<int> rollupStarts;
-    QSqlError sqlError;
-    bool ok = true;
-    q.setForwardOnly(true);
-
-    int feedParId = 0;
-    bool isFolder = false;
-    int unreadCountOld = 0;
-    int newCountOld = 0;
-    int undeleteCountOld = 0;
-    if (!q.prepare(QStringLiteral(
-            "SELECT parentId, xmlUrl, unread, newCount, undeleteCount FROM feeds WHERE id=?"))) {
-      ok = false;
-      sqlError = q.lastError();
-    } else {
-      q.addBindValue(feedId);
-      if (!q.exec()) {
-        ok = false;
-        sqlError = q.lastError();
-      } else if (q.next()) {
-        feedParId = q.value(0).toInt();
-        isFolder = q.value(1).toString().isEmpty();
-        unreadCountOld = q.value(2).toInt();
-        newCountOld = q.value(3).toInt();
-        undeleteCountOld = q.value(4).toInt();
-      } else if (q.lastError().isValid()) {
-        ok = false;
-        sqlError = q.lastError();
-      }
-    }
-    q.finish();
-
-    int undeleteCount = 0;
-    int unreadCount = 0;
-    int newCount = 0;
-
-    if (ok && !isFolder) {
-      if (!FeedCounters::countFeedArticles(db_, feedId, undeleteCount, unreadCount, newCount, &sqlError)) {
-        ok = false;
-      } else if ((unreadCount != unreadCountOld) || (newCount != newCountOld) ||
-                 (undeleteCount != undeleteCountOld)) {
-        if (!q.prepare(QStringLiteral("UPDATE feeds SET unread=?, newCount=?, undeleteCount=? WHERE id=?"))) {
-          ok = false;
-          sqlError = q.lastError();
-        } else {
-          q.addBindValue(unreadCount);
-          q.addBindValue(newCount);
-          q.addBindValue(undeleteCount);
-          q.addBindValue(feedId);
-          if (!q.exec()) {
-            ok = false;
-            sqlError = q.lastError();
-          } else {
-            FeedCountStruct counts;
-            counts.feedId = feedId;
-            counts.unreadCount = unreadCount;
-            counts.newCount = newCount;
-            counts.undeleteCount = undeleteCount;
-            pendingUpdates.append(counts);
-            if (feedParId > 0) rollupStarts.append(feedParId);
-          }
-        }
-        q.finish();
-      }
-    } else if (ok) {
-      bool listOk = true;
-      const QList<int> idList = getIdFeedsInList(db_, feedId, &listOk, &sqlError);
-      if (!listOk) {
-        ok = false;
-      } else if (!idList.isEmpty()) {
-        QSqlQuery selectFeed(db_);
-        selectFeed.setForwardOnly(true);
-        QSqlQuery updateFeed(db_);
-        updateFeed.setForwardOnly(true);
-        if (!selectFeed.prepare(QStringLiteral(
-                "SELECT parentId, unread, newCount, undeleteCount FROM feeds WHERE id=?"))) {
-          ok = false;
-          sqlError = selectFeed.lastError();
-        } else if (!updateFeed.prepare(QStringLiteral(
-                       "UPDATE feeds SET unread=?, newCount=?, undeleteCount=? WHERE id=?"))) {
-          ok = false;
-          sqlError = updateFeed.lastError();
-        } else {
-          for (int id : idList) {
-            int parId = 0;
-            int childUnreadOld = 0;
-            int childNewOld = 0;
-            int childUndeleteOld = 0;
-            selectFeed.addBindValue(id);
-            if (!selectFeed.exec()) {
-              ok = false;
-              sqlError = selectFeed.lastError();
-              break;
-            }
-            if (selectFeed.next()) {
-              parId = selectFeed.value(0).toInt();
-              childUnreadOld = selectFeed.value(1).toInt();
-              childNewOld = selectFeed.value(2).toInt();
-              childUndeleteOld = selectFeed.value(3).toInt();
-            } else if (selectFeed.lastError().isValid()) {
-              ok = false;
-              sqlError = selectFeed.lastError();
-              break;
-            }
-            selectFeed.finish();
-
-            if (!FeedCounters::countFeedArticles(db_, id, undeleteCount, unreadCount, newCount, &sqlError)) {
-              ok = false;
-              break;
-            }
-
-            if ((unreadCount == childUnreadOld) && (newCount == childNewOld) &&
-                (undeleteCount == childUndeleteOld)) {
-              continue;
-            }
-
-            updateFeed.addBindValue(unreadCount);
-            updateFeed.addBindValue(newCount);
-            updateFeed.addBindValue(undeleteCount);
-            updateFeed.addBindValue(id);
-            if (!updateFeed.exec()) {
-              ok = false;
-              sqlError = updateFeed.lastError();
-              break;
-            }
-            updateFeed.finish();
-
-            if (parId > 0 && !rollupStarts.contains(parId)) {
-              rollupStarts.append(parId);
-            }
-
-            FeedCountStruct counts;
-            counts.feedId = id;
-            counts.unreadCount = unreadCount;
-            counts.newCount = newCount;
-            counts.undeleteCount = undeleteCount;
-            pendingUpdates.append(counts);
-          }
-        }
-      }
-    }
-    if (ok && !pendingUpdates.isEmpty()) {
-      QList<FeedCounters::FolderCounts> parentCounts;
-      if (!FeedCounters::rollupParents(db_, rollupStarts, true, false, &parentCounts, &sqlError)) {
-        ok = false;
-      } else {
-        for (const auto &folder : std::as_const(parentCounts)) {
-          FeedCountStruct counts;
-          counts.feedId = folder.feedId;
-          counts.unreadCount = folder.unreadCount;
-          counts.newCount = folder.newCount;
-          counts.undeleteCount = folder.undeleteCount;
-          counts.updated = folder.updated;
-          pendingUpdates.append(counts);
-        }
-      }
-    }
-    if (!ok) error = sqlError.text();
-    return ok;
+  if (!DbTransaction::run(db_, "Recount feed articles", [&](QSqlQuery &) {
+    return recountFeeds({feedId}, updates, error);
   }, &error)) return;
+  publishCounts(updates, updateViewport);
+}
 
-  if (pendingUpdates.isEmpty()) return;
+bool FeedReadState::recountFeeds(QList<int> feedIds, QList<FeedCountStruct> &updates,
+                                 QString &error)
+{
+  if (feedIds.isEmpty()) return true;
+  QSqlQuery selectFeed(db_);
+  selectFeed.setForwardOnly(true);
+  QSqlQuery updateFeed(db_);
+  const auto failed = [&error](const QSqlQuery &query) {
+    error = query.lastError().text();
+    return false;
+  };
+  if (!selectFeed.prepare(QStringLiteral(
+          "SELECT parentId, unread, newCount, undeleteCount, xmlUrl FROM feeds WHERE id=?")))
+    return failed(selectFeed);
+  if (!updateFeed.prepare(QStringLiteral(
+          "UPDATE feeds SET unread=?, newCount=?, undeleteCount=? WHERE id=?")))
+    return failed(updateFeed);
 
-  for (const auto &counts : std::as_const(pendingUpdates))
+  QSet<int> parents;
+  for (int i = 0; i < feedIds.size(); ++i) {
+    const int id = feedIds.at(i);
+    selectFeed.bindValue(0, id);
+    if (!selectFeed.exec()) return failed(selectFeed);
+    if (!selectFeed.next()) {
+      if (selectFeed.lastError().isValid()) return failed(selectFeed);
+      selectFeed.finish();
+      continue;
+    }
+    // Bulk callers supply distinct subscriptions. A single navigation
+    // request may instead name a folder, so expand it to its leaves once.
+    if (selectFeed.value(4).toString().isEmpty()) {
+      selectFeed.finish();
+      bool ok = false;
+      QSqlError sqlError;
+      const auto children = getIdFeedsInList(db_, id, &ok, &sqlError);
+      if (!ok) {
+        error = sqlError.text();
+        return false;
+      }
+      feedIds.append(children);
+      continue;
+    }
+    const int parent = selectFeed.value(0).toInt();
+    const int unread = selectFeed.value(1).toInt();
+    const int fresh = selectFeed.value(2).toInt();
+    const int total = selectFeed.value(3).toInt();
+    selectFeed.finish();
+
+    FeedCountStruct counts{};
+    counts.feedId = id;
+    if (!FeedCounters::countFeedArticles(db_, id, counts.undeleteCount, counts.unreadCount,
+                                         counts.newCount, nullptr, &error)) return false;
+    if (counts.unreadCount == unread && counts.newCount == fresh && counts.undeleteCount == total)
+      continue;
+
+    updateFeed.bindValue(0, counts.unreadCount);
+    updateFeed.bindValue(1, counts.newCount);
+    updateFeed.bindValue(2, counts.undeleteCount);
+    updateFeed.bindValue(3, id);
+    if (!updateFeed.exec()) return failed(updateFeed);
+    updateFeed.finish();
+    updates.append(counts);
+    if (parent > 0) parents.insert(parent);
+  }
+
+  QList<FeedCounters::FolderCounts> folders;
+  if (!FeedCounters::rollupParents(db_, parents.values(), true, false, &folders, nullptr, &error))
+    return false;
+  for (const auto &folder : std::as_const(folders)) {
+    FeedCountStruct counts{};
+    counts.feedId = folder.feedId;
+    counts.unreadCount = folder.unreadCount;
+    counts.newCount = folder.newCount;
+    counts.undeleteCount = folder.undeleteCount;
+    counts.updated = folder.updated;
+    updates.append(counts);
+  }
+  return true;
+}
+
+void FeedReadState::publishCounts(const QList<FeedCountStruct> &updates, bool updateViewport)
+{
+  if (updates.isEmpty()) return;
+  for (const auto &counts : updates)
     emit feedCountsUpdate(counts);
-
   if (updateViewport) emit signalFeedsViewportUpdate();
 }
 

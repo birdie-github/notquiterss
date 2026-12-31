@@ -1484,7 +1484,6 @@ void MainWindow::slotMarkReadCategory(QTreeWidgetItem *item)
   }
   else {
     emit signalMarkReadCategory(type, labelId);
-    recountCategoryCounts();
   }
 }
 

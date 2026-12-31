@@ -67,6 +67,9 @@ private:
                  bool markAllRead, int articleToMarkRead, qint64 beforeId);
 
 protected:
+  // The caller owns the transaction and publishes the accumulated counts after commit.
+  bool recountFeeds(QList<int> feedIds, QList<FeedCountStruct> &updates, QString &error);
+  void publishCounts(const QList<FeedCountStruct> &updates, bool updateViewport = true);
   QString getIdFeedsString(int idFolder, QString &error, int idException = -1);
   // Set only on the SQL worker after queued user actions and accepted feeds
   // have finished. The synchronous GUI instance never enters this state.

@@ -146,6 +146,8 @@ private slots:
 
 private:
   QString saveFeedIcon(int feedId, const QByteArray &faviconData, const QString &feedUrl);
+  bool applyBulkArticleChanges(const char *operation, const QString &selectIds,
+                               const QStringList &statements);
   void queueAllFeeds(bool manual);
   void checkScheduledFeeds(bool globalEnabled, int globalIntervalSeconds);
   void announceFeedProgress(int feedId);
