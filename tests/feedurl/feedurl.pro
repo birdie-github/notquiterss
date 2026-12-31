@@ -1,5 +1,5 @@
 QT = core gui widgets network sql xml testlib
-greaterThan(QT_MAJOR_VERSION, 5): QT += core5compat
+equals(QT_MAJOR_VERSION, 6): QT += core5compat
 CONFIG += console testcase c++17
 CONFIG -= app_bundle
 TEMPLATE = app
