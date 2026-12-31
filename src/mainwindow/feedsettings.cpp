@@ -533,6 +533,7 @@ void MainWindow::showFeedPropertiesDlg()
       feedsModel_->dataField(index, "updateIntervalEnable").isNull() ||
       feedsModel_->dataField(index, "updateIntervalEnable").toInt() == -1;
   properties.general.globalUpdateDescription = updateScheduleDescription();
+  if (avoidOldNews_) properties.general.globalPublicationCutoff = avoidedOldNewsDate_;
   if (properties.general.useGlobalUpdate) {
     properties.general.updateEnable = updateFeedsEnable_;
     properties.general.updateInterval = updateFeedsInterval_;

@@ -44,6 +44,7 @@ typedef struct {
     bool duplicateNewsMode; //!< Automatically delete news duplicates
     bool avoidedOldSingleNewsDateOn; //!< Avoid adding news before this date into the database
     bool addSingleNewsAnyDateOn; //!< Add news with any date into the database
+    QDate globalPublicationCutoff; //!< Invalid when the global restriction is off
     QDate avoidedOldSingleNewsDate; //!< Date to avoid
   } general;
 
@@ -144,7 +145,6 @@ private slots:
   void showMenuAddButton();
   void addColumn(QAction *action);
   void defaultColumns();
-  void setGroupBoxCheckboxState(bool _on);
 
 private:
   QTabWidget *tabWidget;
@@ -165,9 +165,10 @@ private:
   QCheckBox *displayOnStartup;
   QCheckBox *starredOn_;
   QCheckBox *duplicateNewsMode_;
-  QCheckBox *addSingleNewsAnyDateOn_;
-  QGroupBox *avoidedOldSingleNewsDateOn_;
-  QCalendarWidget *avoidedOldSingleNewsDate_;
+  QRadioButton *anyPublicationDate_;
+  QRadioButton *useGlobalPublicationDate_;
+  QRadioButton *usePublicationCutoff_;
+  QDateEdit *publicationCutoff_;
 
   QWidget *createGeneralTab();
   QGroupBox *createUpdateSchedule();

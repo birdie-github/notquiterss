@@ -28,7 +28,7 @@
 #include "preferences/optionspagebuilder.h"
 #include "widgets/reorderabletreecontroller.h"
 
-#include <QTimer>
+#include <QDateEdit>
 #include <QTextBlockFormat>
 #include <QTextCharFormat>
 #include <QTextDocument>
@@ -230,38 +230,20 @@ QWidget *FeedPropertiesDialog::createGeneralTab()
     b.check(displayOnStartup, tr("Display in new tab on startup"));
     b.check(duplicateNewsMode_, tr("Automatically delete duplicate articles"));
     b.spacing(15);
-    b.check(addSingleNewsAnyDateOn_, tr("Add articles regardless of publication date"));
-
-    b.group(avoidedOldSingleNewsDateOn_,
-            tr("Do not add articles published before this date to the database:"),
-            true, [this](OptionsPageBuilder &grp) {
-      avoidedOldSingleNewsDate_ = new QCalendarWidget();
-      avoidedOldSingleNewsDate_->setSelectedDate(QDate::currentDate());
-      avoidedOldSingleNewsDate_->setVerticalHeaderFormat(QCalendarWidget::NoVerticalHeader);
-      avoidedOldSingleNewsDate_->setHorizontalHeaderFormat(QCalendarWidget::SingleLetterDayNames);
-      avoidedOldSingleNewsDate_->ensurePolished();
-      avoidedOldSingleNewsDate_->setMinimumHeight(avoidedOldSingleNewsDate_->sizeHint().height() + 12);
-      avoidedOldSingleNewsDate_->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
-      grp.addWidget(avoidedOldSingleNewsDate_);
-      grp.stretch();
-    }, Qt::Horizontal, QMargins(5, 5, 5, 5));
-    connect(avoidedOldSingleNewsDateOn_, &QGroupBox::toggled, this, [this](bool on) {
-      avoidedOldSingleNewsDate_->setVisible(on);
-      if (!isVisible() || isMaximized() || isFullScreen()) return;
-      // Wait for the layout to release the hidden calendar's space.
-      const int delta = avoidedOldSingleNewsDate_->minimumHeight();
-      QTimer::singleShot(0, this, [this, on, delta] {
-        resize(width(), height() + (on ? delta : -delta));
-      });
+    auto *publicationDate = b.group(tr("Publication date"), [this](OptionsPageBuilder &group) {
+      group.radio(anyPublicationDate_, tr("Add articles regardless of publication date"));
+      group.radio(useGlobalPublicationDate_, QString());
+      group.row([this, &group](OptionsRowBuilder &row) {
+        usePublicationCutoff_ = new QRadioButton(tr("Ignore articles published before"), group.container());
+        row.addWidget(usePublicationCutoff_);
+        publicationCutoff_ = new QDateEdit(group.container());
+        publicationCutoff_->setCalendarPopup(true);
+        row.addWidget(publicationCutoff_);
+        OptionsPageBuilder::bindEnabled(usePublicationCutoff_, {publicationCutoff_});
+      }, QMargins(0, 0, 0, 0));
     });
-    avoidedOldSingleNewsDateOn_->setChecked(false);
-
     b.stretch();
 
-    connect(addSingleNewsAnyDateOn_, &QAbstractButton::toggled,
-            this, &FeedPropertiesDialog::setGroupBoxCheckboxState);
-    connect(addSingleNewsAnyDateOn_, &QAbstractButton::toggled,
-            avoidedOldSingleNewsDateOn_, &QWidget::setDisabled);
     connect(loadTitleButton, &QAbstractButton::clicked, this, &FeedPropertiesDialog::setDefaultTitle);
     connect(selectIconButton_, &QAbstractButton::clicked, this, &FeedPropertiesDialog::selectIcon);
     connect(selectIconMenu->actions().at(0), &QAction::triggered, this, &FeedPropertiesDialog::loadDefaultIcon);
@@ -272,8 +254,7 @@ QWidget *FeedPropertiesDialog::createGeneralTab()
       for (QWidget *w : std::initializer_list<QWidget *>{
                updateSchedule, displayOnStartup, loadTitleButton, selectIconButton_,
                labelURLCapt, editURL, labelHomepageCapt, labelHomepage, starredOn_,
-               duplicateNewsMode_, addSingleNewsAnyDateOn_, avoidedOldSingleNewsDateOn_,
-               avoidedOldSingleNewsDate_}) {
+               duplicateNewsMode_, publicationDate}) {
         w->hide();
       }
     }
@@ -518,13 +499,9 @@ FEED_PROPERTIES FeedPropertiesDialog::getFeedProperties()
   feedProperties.display.preloadPages = preloadPages_->value();
   feedProperties.general.duplicateNewsMode = duplicateNewsMode_->isChecked();
   feedProperties.display.layoutDirection = layoutDirection_->isChecked();
-  feedProperties.general.addSingleNewsAnyDateOn = addSingleNewsAnyDateOn_->isChecked();
-  feedProperties.general.avoidedOldSingleNewsDateOn = avoidedOldSingleNewsDateOn_->isChecked();
-  if (!avoidedOldSingleNewsDate_->selectedDate().isNull() && avoidedOldSingleNewsDate_->selectedDate().isValid()) {
-    feedProperties.general.avoidedOldSingleNewsDate = avoidedOldSingleNewsDate_->selectedDate();
-  } else {
-    feedProperties.general.avoidedOldSingleNewsDate = QDate::currentDate();
-  }
+  feedProperties.general.addSingleNewsAnyDateOn = anyPublicationDate_->isChecked();
+  feedProperties.general.avoidedOldSingleNewsDateOn = usePublicationCutoff_->isChecked();
+  feedProperties.general.avoidedOldSingleNewsDate = publicationCutoff_->date();
 
   feedProperties.column.columns.clear();
   for (int i = 0; i < columnsTree_->topLevelItemCount(); ++i) {
@@ -570,9 +547,19 @@ void FeedPropertiesDialog::setFeedProperties(FEED_PROPERTIES properties)
     starredOn_->setChecked(feedProperties.general.starred);
     duplicateNewsMode_->setChecked(feedProperties.general.duplicateNewsMode);
 
-    addSingleNewsAnyDateOn_->setChecked(feedProperties.general.addSingleNewsAnyDateOn);
-    avoidedOldSingleNewsDateOn_->setChecked(feedProperties.general.avoidedOldSingleNewsDateOn);
-    avoidedOldSingleNewsDate_->setSelectedDate(feedProperties.general.avoidedOldSingleNewsDate);
+    const QDate global = feedProperties.general.globalPublicationCutoff;
+    useGlobalPublicationDate_->setText(tr("Use global settings (%1)").arg(
+        global.isValid() ? tr("ignore articles before %1").arg(locale().toString(global, QLocale::ShortFormat))
+                         : tr("no date restriction")));
+    const QDate cutoff = feedProperties.general.avoidedOldSingleNewsDate;
+    publicationCutoff_->setDate(cutoff.isValid() ? cutoff : QDate::currentDate());
+    // Match the parser's precedence even if both legacy flags are set.
+    if (feedProperties.general.addSingleNewsAnyDateOn)
+      anyPublicationDate_->setChecked(true);
+    else if (feedProperties.general.avoidedOldSingleNewsDateOn)
+      usePublicationCutoff_->setChecked(true);
+    else
+      useGlobalPublicationDate_->setChecked(true);
   }
 
   imagePolicy_->setCurrentIndex(feedProperties.display.displayEmbeddedImages);
@@ -678,15 +665,6 @@ void FeedPropertiesDialog::defaultColumns()
   sortOrderBox_->setCurrentIndex(feedProperties.columnDefault.sortType);
 }
 //------------------------------------------------------------------------------
-void FeedPropertiesDialog::setGroupBoxCheckboxState(bool _on)
-{
-  if (_on) {
-    avoidedOldSingleNewsDateOn_->setChecked(false);
-  } else {
-    avoidedOldSingleNewsDateOn_->setChecked(true);
-  }
-}
-
 bool FeedPropertiesDialog::loadBulkTargets(QSqlDatabase db, bool defaultIcons, QString &error)
 {
   const bool ok = FeedSelectionTree::populate(bulkTargets_, db, defaultIcons, tr("All feeds"), -1, error);
