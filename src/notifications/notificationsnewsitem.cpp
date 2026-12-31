@@ -34,7 +34,6 @@ NewsItem::NewsItem(int idFeed, int idNews, int width, QWidget * parent)
   textLabel_ = new QLabel(this);
   textLabel_->setTextFormat(Qt::PlainText);
   textLabel_->setFixedWidth(width);
-  textLabel_->setStyleSheet("QLabel:hover {color: #1155CC;}");
 
   readButton_ = new ToolButton(this);
   readButton_->setIcon(AppIcon::icon(":/icons/article-unread"));
