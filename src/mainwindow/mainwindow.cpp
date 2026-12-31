@@ -363,6 +363,8 @@ void MainWindow::finishQuitApp()
     optionsDialog_->close();
   }
 
+  if (!isHidden())
+    trayGeometry_ = saveGeometry();
   hide();
   trayIconController_->hide();
   mainApp->showClosingWidget();
