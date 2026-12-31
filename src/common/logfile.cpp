@@ -142,7 +142,8 @@ void LogFile::msgHandler(QtMsgType type, const QMessageLogContext &, const QStri
 {
   auto &state = logState();
   QMutexLocker lock(&state.mutex);
-  if (!state.consoleEnabled && (msg.startsWith("libpng warning: iCCP") ||
+  const bool writeToConsole = state.consoleEnabled || type == QtFatalMsg;
+  if (!writeToConsole && (msg.startsWith("libpng warning: iCCP") ||
       (type == QtDebugMsg && state.suppressDebug))) return;
   const char *level = "INFO";
   switch (type) {
@@ -154,7 +155,7 @@ void LogFile::msgHandler(QtMsgType type, const QMessageLogContext &, const QStri
   }
   const QByteArray line = (QDateTime::currentDateTime().toString("dd.MM.yyyy hh:mm:ss.zzz") +
       " " + QLatin1String(level) + ": " + redactUrls(msg) + '\n').toUtf8();
-  if (state.consoleEnabled) {
+  if (writeToConsole) {
     std::fwrite(line.constData(), 1, size_t(line.size()), stderr);
     std::fflush(stderr);
   }

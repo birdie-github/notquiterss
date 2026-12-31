@@ -22,6 +22,7 @@
 #include "commandline.h"
 #include "projectmetadata.h"
 #include <cstdio>
+#include <cstdlib>
 #ifdef Q_OS_UNIX
 #include <QSocketNotifier>
 #include <cerrno>
@@ -30,6 +31,27 @@
 #include <unistd.h>
 
 namespace {
+#if !defined(Q_OS_DARWIN) && !defined(Q_OS_ANDROID)
+bool hasDisplayOrQtOverride(const QStringList &arguments)
+{
+  if (!qEnvironmentVariableIsEmpty("DISPLAY") ||
+      !qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY") ||
+      !qEnvironmentVariableIsEmpty("WAYLAND_SOCKET") ||
+      !qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM"))
+    return true;
+
+  // Qt consumes its own options during QApplication construction.
+  for (int i = 1; i + 1 < arguments.size(); ++i) {
+    const QString &arg = arguments.at(i);
+    if (arg == "--") break;
+    if ((arg == "-platform" || arg == "--platform" ||
+         arg == "-display" || arg == "--display") && !arguments.at(i + 1).isEmpty())
+      return true;
+  }
+  return false;
+}
+#endif
+
 volatile sig_atomic_t sigtermWriteFd = -1;
 
 void notifySigterm(int)
@@ -86,6 +108,13 @@ int main(int argc, char **argv)
     std::fwrite(text.constData(), 1, size_t(text.size()), stdout);
     return 0;
   }
+#if defined(Q_OS_UNIX) && !defined(Q_OS_DARWIN) && !defined(Q_OS_ANDROID)
+  if (!hasDisplayOrQtOverride(arguments)) {
+    std::fputs("NotQuiteRSS: No graphical display available. An X11 or Wayland session is required.\n",
+               stderr);
+    return EXIT_FAILURE;
+  }
+#endif
   if (options.debug) LogFile::enableConsole();
   qInstallMessageHandler(LogFile::msgHandler);
 
