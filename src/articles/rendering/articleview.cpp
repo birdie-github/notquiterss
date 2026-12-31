@@ -99,6 +99,13 @@ public:
         return;
       }
     }
+    if (!view_->feedIcons_.isEmpty() && name.startsWith(QLatin1String("data:image/png;base64,"))) {
+      const auto icon = view_->feedIcons_.constFind(name);
+      if (icon != view_->feedIcons_.cend()) {
+        icon.value().paint(painter, rect.toRect());
+        return;
+      }
+    }
     const QUrl url(name);
     const bool prev = painter->testRenderHint(QPainter::SmoothPixmapTransform);
     painter->setRenderHint(QPainter::SmoothPixmapTransform, true);
@@ -191,9 +198,27 @@ void ArticleView::beginArticles() {
   lanczos_->reset();
   images_->reset();
   allowedImages_.clear();
+  feedIcons_.clear();
   pending_.clear();
   failed_.clear();
   requested_ = completed_ = 0;
+}
+
+QString ArticleView::feedIconSource(const QPixmap &favicon) {
+  // Keep a portable PNG for HTML export, but paint the original at the
+  // current screen scale and article zoom, just like a feed list decoration.
+  if (!favicon.isNull()) {
+    QPixmap embedded = favicon;
+    if (embedded.width() > 32 || embedded.height() > 32)
+      embedded = embedded.scaled(32, 32, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    QBuffer png;
+    if (png.open(QIODevice::WriteOnly) && embedded.save(&png, "PNG")) {
+      const QString source = QStringLiteral("data:image/png;base64,") + QString::fromLatin1(png.data().toBase64());
+      feedIcons_.insert(source, AppIcon::feedPixmap(favicon));
+      return source;
+    }
+  }
+  return QStringLiteral("qrc:/icons/feed-default");
 }
 
 QString ArticleView::prepareArticle(const QString &html, const QUrl &base, const QString &prefix,

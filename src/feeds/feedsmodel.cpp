@@ -463,8 +463,7 @@ QIcon FeedsModel::feedIcon(const QModelIndex &index) const
     static const QIcon folder = AppIcon::icon(QStringLiteral(":/icons/folder"));
     return folder;
   }
-  const QPixmap custom = customFeedPixmap(index);
-  return custom.isNull() ? AppIcon::feed() : QIcon(custom);
+  return AppIcon::feedPixmap(customFeedPixmap(index));
 }
 
 /** @brief Check if item is folder

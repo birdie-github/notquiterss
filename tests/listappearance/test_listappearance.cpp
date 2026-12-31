@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "widgets/appicon.h"
 #include "widgets/delegatewithoutfocus.h"
 #include "widgets/listappearance.h"
 #include <QPainter>
@@ -14,6 +15,36 @@ private slots:
   {
     QApplication::setStyle("Fusion");
     qApp->setStyleSheet("#feedsView_::item, #newsView_::item {min-height: 20px;}");
+  }
+
+  void smoothFavicons()
+  {
+    QPixmap source(16, 16);
+    source.fill(Qt::white);
+    QPainter pattern(&source);
+    pattern.fillRect(0, 0, 7, 16, Qt::black);
+    pattern.end();
+    QBuffer png;
+    QVERIFY(png.open(QIODevice::WriteOnly));
+    QVERIFY(source.save(&png, "PNG"));
+
+    const QIcon modelIcon = AppIcon::feedPixmap(source);
+    const QIcon titleIcon = AppIcon::feed(png.data());
+    for (qreal dpr : {1.0, 1.125, 1.4, 2.0}) {
+      const QSize pixels = source.size() * dpr;
+      const QImage expected = source.scaled(pixels, Qt::KeepAspectRatio, Qt::SmoothTransformation)
+                                  .toImage().convertToFormat(QImage::Format_RGB32);
+      for (const auto &icon : {modelIcon, titleIcon}) {
+        QImage result(pixels, QImage::Format_RGB32);
+        result.setDevicePixelRatio(dpr);
+        result.fill(Qt::red);
+        QPainter painter(&result);
+        icon.paint(&painter, source.rect());
+        painter.end();
+        result.setDevicePixelRatio(1);
+        QCOMPARE(result, expected);
+      }
+    }
   }
 
   void inheritedBrushes()

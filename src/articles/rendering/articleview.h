@@ -23,6 +23,7 @@
 #include <QHash>
 #include <QMap>
 #include <QImage>
+#include <QIcon>
 #include <QSet>
 #include <QTextDocument>
 #include <QVector>
@@ -42,6 +43,7 @@ class ArticleView : public QTextBrowser {
 public:
   explicit ArticleView(QWidget *parent = nullptr);
   void beginArticles();
+  QString feedIconSource(const QPixmap &favicon);
   QString prepareArticle(const QString &html, const QUrl &base, const QString &prefix,
                          bool images, QSet<QUrl> *allowedUrls = nullptr);
   void allowImages(const QSet<QUrl> &urls);
@@ -110,6 +112,7 @@ private:
   LanczosScaler *lanczos_ = nullptr;
   QTimer *preloadTimer_ = nullptr;
   QHash<QUrl, QImage> imagesCache_;
+  QHash<QString, QIcon> feedIcons_;
   QHash<QUrl, QByteArray> imageData_;
   QHash<QUrl, QMovie *> movies_;
   QSet<QMovie *> pausedMovies_;

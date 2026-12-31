@@ -108,6 +108,8 @@ public:
   Engine(const QString &path, const QString &classic)
     : modern_(path.isEmpty() ? QIcon() : QIcon(path)), original_(classic) {}
 
+  explicit Engine(const QPixmap &favicon) : original_(favicon), favicon_(true) {}
+
   QIconEngine *clone() const override { return new Engine(*this); }
 
   QPixmap pixmap(const QSize &size, QIcon::Mode mode, QIcon::State state) override
@@ -177,7 +179,7 @@ private:
     source.setDevicePixelRatio(1);
     // Automatic keeps native 16 px artwork centred in 17 and 18 px slots.
     // Enlarge PNG-only services even when a larger SVG would be preferred.
-    if (style == Style::Classic || !preferClassic ||
+    if (favicon_ || style == Style::Classic || !preferClassic ||
         source.width() > pixels.width() || source.height() > pixels.height())
       source = source.scaled(pixels, Qt::KeepAspectRatio, Qt::SmoothTransformation);
     if (source.size() == pixels) {
@@ -195,6 +197,7 @@ private:
 
   QIcon modern_;
   QIcon original_;
+  bool favicon_ = false;
 };
 
 QIcon icon(const QString &path)
@@ -215,7 +218,15 @@ QIcon icon(const QString &svgPath, const QString &pngPath)
 QIcon feed(const QByteArray &favicon)
 {
   QPixmap custom;
-  if (!favicon.isEmpty() && custom.loadFromData(favicon)) return QIcon(custom);
+  if (!favicon.isEmpty()) custom.loadFromData(favicon);
+  return feedPixmap(custom);
+}
+
+QIcon feedPixmap(const QPixmap &favicon)
+{
+  // A plain pixmap icon can leave enlargement to the platform style.
+  // Render from the original pixels at the destination's current DPR.
+  if (!favicon.isNull()) return QIcon(new Engine(favicon));
   static const QIcon fallback = icon(QStringLiteral(":/icons/feed-default"));
   return fallback;
 }
