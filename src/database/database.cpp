@@ -45,7 +45,8 @@ std::recursive_mutex databaseAccess;
 // on the live database from startup through shutdown cleanup. Finalize each
 // query promptly so the observer never holds a WAL snapshot between checks.
 std::unique_ptr<sqlite3, decltype(&sqlite3_close)> databaseObserver(nullptr, sqlite3_close);
-qint64 loadedVersion = -1;
+qint64 loadedVersion = -1; // Startup baseline for shutdown VACUUM.
+qint64 savedVersion = -1;  // Last stable copy of the memory database at its normal path.
 
 qint64 databaseVersion()
 {
@@ -321,6 +322,7 @@ bool Database::initialization(QString &error)
     if (rc == SQLITE_OK &&
         sqlite3_exec(observer, "SELECT id FROM feeds LIMIT 0", nullptr, nullptr, nullptr) == SQLITE_OK)
       loadedVersion = databaseVersion();
+    savedVersion = mainApp->storeDBMemory() ? loadedVersion : -1;
     if (loadedVersion < 0) {
       databaseObserver.reset();
       qWarning() << "Cannot monitor database changes; assuming the database has changed";
@@ -391,6 +393,7 @@ void Database::shutdown()
 {
   databaseObserver.reset();
   loadedVersion = -1;
+  savedVersion = -1;
   if (!QSqlDatabase::contains()) return;
   {
     QSqlDatabase db = QSqlDatabase::database(QSqlDatabase::defaultConnection, false);
@@ -752,11 +755,16 @@ bool Database::sqliteDBMemFile(QSqlDatabase &db, QString &error, bool save,
   if (!memory)
     return fail(tr("The live SQLite connection is closed."));
 
-  // Always honor an explicit recovery destination. Keep the startup
-  // baseline even after periodic saves, which can overlap other writers.
-  if (save && fileName.isEmpty() && databaseUnchanged() && QFileInfo(path).isFile()) {
-    qInfo() << "Skipping unchanged memory database save:" << path;
-    return true;
+  // Recovery exports neither depend on nor update the normal backing file.
+  qint64 versionBefore = -1;
+  if (save && fileName.isEmpty()) {
+    versionBefore = databaseVersion();
+    if (versionBefore >= 0 && versionBefore == savedVersion && QFileInfo(path).isFile()) {
+      qInfo() << "Skipping unchanged memory database save:" << path;
+      return true;
+    }
+    // A failed attempt may recreate a missing file without populating it.
+    savedVersion = -1;
   }
 
   sqlite3 *file = nullptr;
@@ -843,6 +851,10 @@ bool Database::sqliteDBMemFile(QSqlDatabase &db, QString &error, bool save,
     return fail(tr("%1 (copy: %2, finish: %3, close: %4)")
                 .arg(detail).arg(stepRc).arg(finishRc).arg(closeRc));
   }
+  // A concurrent commit may have missed the snapshot. Only a stable version
+  // proves the backing file includes all changes observed after the copy.
+  if (versionBefore >= 0 && databaseVersion() == versionBefore)
+    savedVersion = versionBefore;
   qInfo() << "Database copy completed:" << path << (save ? "saved" : "loaded");
   return true;
 }
