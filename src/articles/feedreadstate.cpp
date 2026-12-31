@@ -95,6 +95,7 @@ void FeedReadState::slotRecountCategoryCounts()
 
 void FeedReadState::slotRecountFeedCounts(int feedId, bool updateViewport)
 {
+  if (shutdownPrepared_) return;
   auto databaseAccess = Database::backgroundAccess();
   QList<FeedCountStruct> pendingUpdates;
   QString error;
@@ -370,6 +371,7 @@ void FeedReadState::setFeedRead(FeedReadState *worker, int readType, int feedId,
 void FeedReadState::applyRead(int readType, int feedId, int idException, const QList<int> &idNewsList,
                               bool markAllRead, int articleToMarkRead, qint64 beforeId)
 {
+  if (shutdownPrepared_) return;
   const QString limit = beforeId ? QStringLiteral(" AND id<%1").arg(beforeId) : QString();
   const auto failed = [this] { emit readFailed(tr("Could not save article read status."), 5000); };
   if (readType != FeedReadSwitchingTab) {

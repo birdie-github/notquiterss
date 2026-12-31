@@ -81,6 +81,7 @@ public:
   ~ParseObject();
 
   void setDatabase(const QSqlDatabase &database);
+  void finishPending();
 
 public slots:
   void setArticleSettings(bool markIdenticalNewsRead, bool avoidOldNews, QDate avoidedOldNewsDate);
@@ -91,8 +92,6 @@ public slots:
   void runUserFilter(int feedId, int filterId = -1);
 
 signals:
-  void signalReadyParse(const QByteArray &xml, const int &feedId,
-                        const QDateTime &dtReply, const QString &codecName, const QString &identity);
   void signalFinishUpdate(int feedId, bool changed, int newCount, QString status);
   void signalUserFilterApplied(int feedId);
   void feedCountsUpdate(FeedCountStruct counts);
@@ -101,10 +100,12 @@ signals:
 
 private slots:
   void getQueuedXml();
+
+private:
+  void parseNextXml();
   void slotParse(const QByteArray &xmlData, const int &feedId,
                  const QDateTime &dtReply, const QString &codecName, const QString &identity);
 
-private:
   struct FilterEffects {
     QList<QPair<int, QString>> colors;
     QString sound;
@@ -140,6 +141,7 @@ private:
 
   QSqlDatabase db_;
   QSqlError sqlError_;
+  bool stopping_ = false;
   QTimer *parseTimer_;
   QMutex mutex_;
   struct PendingXml {

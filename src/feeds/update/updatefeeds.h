@@ -80,6 +80,7 @@ public:
 
   // Thread-safe: wake a rollback attempt without dispatching SQL-worker events.
   void retryCleanUpRollback();
+  void quitApp(ParseObject &parser);
 
   // Caller holds Database's access lock and supplies its own thread's connection.
   bool flushPolls(QSqlDatabase &db, QString &error);
@@ -110,8 +111,6 @@ public slots:
   void slotMarkAllFeedsOld();
   void saveMemoryDatabase();
   void startCleanUp(bool isShutdown, QStringList feedsIdList, QList<int> foldersIdList);
-  void cleanUpShutdown();
-  void quitApp();
   void retryQuitApp(const QString &fileName = QString(), bool skipCleanup = false);
 
 signals:
@@ -152,6 +151,7 @@ private:
   void announceFeedProgress(int feedId);
   bool cleanUpArticles(bool isShutdown, const QStringList &feedsIdList,
                       const QList<int> &foldersIdList, int &countDeleted, QString &error);
+  void cleanUpShutdown();
   bool rollbackCleanUp(QString &error);
 
   struct PendingPoll {
@@ -167,7 +167,6 @@ private:
   QSet<int> manualFeeds_;
   QList<int> feedIdList_;
   int updateFeedsCount_;
-  bool shutdownPrepared_ = false;
   enum class ShutdownCleanup { NotStarted, TransactionOpen, Finished };
   ShutdownCleanup shutdownCleanup_ = ShutdownCleanup::NotStarted;
   QString shutdownCleanupError_;

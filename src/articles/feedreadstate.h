@@ -68,6 +68,9 @@ private:
 
 protected:
   QString getIdFeedsString(int idFolder, QString &error, int idException = -1);
+  // Set only on the SQL worker after queued user actions and accepted feeds
+  // have finished. The synchronous GUI instance never enters this state.
+  bool shutdownPrepared_ = false;
   QSqlDatabase db_;
 };
 

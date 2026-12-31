@@ -191,8 +191,6 @@ ParseObject::ParseObject(QObject *parent)
   parseTimer_->setSingleShot(true);
   parseTimer_->setInterval(10);
   connect(parseTimer_, &QTimer::timeout, this, &ParseObject::getQueuedXml, Qt::QueuedConnection);
-
-  connect(this, &ParseObject::signalReadyParse, this, &ParseObject::slotParse);
 }
 
 ParseObject::~ParseObject()
@@ -228,23 +226,37 @@ void ParseObject::parseXml(QByteArray data, int feedId,
 void ParseObject::parseTrackedXml(QByteArray data, int feedId, QDateTime dtReply,
                                   QString codecName, QString identity)
 {
+  if (stopping_) return;
   xmlQueue_.enqueue(PendingXml{feedId, data, dtReply, codecName, identity});
 
   if (!parseTimer_->isActive())
     parseTimer_->start();
 }
 
+void ParseObject::finishPending()
+{
+  Q_ASSERT(QThread::currentThread() == thread());
+  stopping_ = true;
+  parseTimer_->stop();
+  // Drain synchronously on the owning thread. Already posted timeouts will
+  // see an empty queue, and late deliveries cannot restart the timer.
+  while (!xmlQueue_.isEmpty()) parseNextXml();
+}
+
+void ParseObject::parseNextXml()
+{
+  const PendingXml item = xmlQueue_.dequeue();
+  slotParse(item.data, item.feedId, item.replyDate, item.codec, item.identity);
+}
+
 /** @brief Process xml-data queue
  *----------------------------------------------------------------------------*/
 void ParseObject::getQueuedXml()
 {
-  if (!mutex_.tryLock())
+  if (stopping_ || !mutex_.tryLock())
     return;
 
-  if (!xmlQueue_.isEmpty()) {
-    const PendingXml item = xmlQueue_.dequeue();
-    emit signalReadyParse(item.data, item.feedId, item.replyDate, item.codec, item.identity);
-  }
+  if (!xmlQueue_.isEmpty()) parseNextXml();
 
   mutex_.unlock();
 
@@ -890,6 +902,7 @@ QString ParseObject::parseDate(const QString &dateString, const QString &urlStri
  *---------------------------------------------------------------------------*/
 void ParseObject::runUserFilter(int feedId, int filterId)
 {
+  if (stopping_) return;
   auto databaseAccess = Database::backgroundAccess();
   sqlError_ = QSqlError();
   UpdateEffects effects;
