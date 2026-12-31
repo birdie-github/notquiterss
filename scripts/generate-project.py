@@ -76,7 +76,8 @@ def load(source):
         'identity': {'name', 'bundle_namespace'},
         'release': {'version', 'date'},
         'project': {'repository', 'homepage', 'issues', 'releases', 'translations',
-                    'update_endpoint', 'donation', 'email', 'copyright', 'original_copyright', 'original_project'},
+                    'update_endpoint', 'donation', 'developer', 'email', 'copyright',
+                    'original_copyright', 'original_project'},
         'resources': {'root', 'translations', 'qt_translations', 'styles',
                       'sounds', 'sharing_config', 'sharing_icons'},
         'files': {'database', 'log', 'cookies', 'last_feed', 'portable_marker', 'backup'}
@@ -100,10 +101,12 @@ def load(source):
     parsed = urlsplit(repository)
     if parsed.netloc != 'github.com' or not re.fullmatch(r'/[\w.-]+/[\w.-]+', parsed.path):
         raise ValueError('project.repository: expected https://github.com/owner/repository')
+    namespace = component(identity['bundle_namespace'], 'identity.bundle_namespace')
     result = dict(name=name, executable=name.lower(), translationPrefix=name + "_",
                   displayName=name,
                   organization=name,
-                  bundleId=component(identity['bundle_namespace'], 'identity.bundle_namespace') + '.' + name,
+                  bundleId=namespace + '.' + name,
+                  developerId=namespace, developerName=string(project['developer'], 'project.developer'),
                   version=version, numericVersion=numeric, releaseDate=date, sourceUrl=repository,
                   email=string(project['email'], 'project.email'),
                   copyright=string(project['copyright'], 'project.copyright'),

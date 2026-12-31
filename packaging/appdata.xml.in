@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- © 2011-2020 QuiteRSS Project -->
+<!-- @META_originalCopyright@ -->
+<!-- @META_copyright@ -->
 <component type="desktop-application">
   <id>@META_bundleId@</id>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>GPL-3.0+</project_license>
+  <project_license>GPL-3.0-or-later</project_license>
   <name>@META_displayName@</name>
+  <developer id="@META_developerId@">
+    <name>@META_developerName@</name>
+  </developer>
   <summary>Follow websites with an RSS and Atom feed reader</summary>
   <description>
     <p>

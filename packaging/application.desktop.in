@@ -19,4 +19,3 @@ StartupWMClass=@META_name@
 Terminal=false
 Categories=Qt;Network;News;
 MimeType=x-scheme-handler/feed;
-X-DBUS-StartupType=none
