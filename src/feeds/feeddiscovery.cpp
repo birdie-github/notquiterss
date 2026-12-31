@@ -45,6 +45,16 @@ bool feedHint(const QString &value)
   return hint.match(value).hasMatch();
 }
 
+// Directory pages often use an unlabelled RSS icon. Match the URL path
+// alone so words in descriptions, queries and fragments cannot trigger probes.
+bool directFeedPath(const QString &href)
+{
+  static const QRegularExpression path(
+      QStringLiteral(R"((?:^|/)(?:(?:rss|atom|feed)(?:\.xml|/)?|[^/]+\.(?:rss|atom|rdf))$)"),
+      QRegularExpression::CaseInsensitiveOption);
+  return path.match(QUrl(href.trimmed()).path()).hasMatch();
+}
+
 // libxml2 bounds the nesting depth. Each node is visited once, including
 // descendants of anchors (e.g. an RSS icon whose alt supplies the label).
 struct Links {
@@ -53,7 +63,7 @@ struct Links {
   QSet<QString> advertised;
   QHash<QString, QString> names;
   bool truncated = false;
-  bool advertisedOnly = false;
+  bool directory = false;
 
   void read(const QByteArray &html, const QString &charset, int limit)
   {
@@ -81,9 +91,11 @@ struct Links {
       }
       if (node->type != XML_ELEMENT_NODE) continue;
       if (base.isEmpty() && named(node, "base")) base = attr(node, "href");
-      const bool anchor = !advertisedOnly && named(node, "a");
+      const bool anchor = named(node, "a");
       bool match = false;
-      if (anchor) {
+      if (anchor && directory) {
+        match = directFeedPath(attr(node, "href"));
+      } else if (anchor) {
         match = feedHint(attr(node, "href")) || feedHint(attr(node, "title")) ||
                 feedHint(attr(node, "aria-label")) || feedHint(attr(node, "alt"));
       } else if (named(node, "link")) {
@@ -92,7 +104,7 @@ struct Links {
             attr(node, "rel").simplified().toLower().split(' ').contains("alternate");
       }
       QString imageAlt;
-      walk(node->children, anchor ? &match : anchorHint, anchor ? &imageAlt : altLabel);
+      walk(node->children, anchor && !directory ? &match : anchorHint, anchor ? &imageAlt : altLabel);
       if (match) {
         const QString href = attr(node, "href").trimmed();
         if (href.isEmpty()) continue;
@@ -284,12 +296,11 @@ void FeedDiscovery::next()
   emit requestUrl(scanId_, url, {}, {});
 }
 
-// Follow only explicit same-origin feed advertisements, one level deep.
-// Never expand arbitrary anchors or let a directory grow the scan indefinitely.
+// Follow same-origin advertisements and direct feed paths one level deep.
 void FeedDiscovery::checkDirectory(const QByteArray &data, const QString &charset, const QUrl &page)
 {
   Links links;
-  links.advertisedOnly = true;
+  links.directory = true;
   links.read(data, charset, 256 * 1024);
   const QUrl base = page.resolved(QUrl(links.base));
   int position = 0;
@@ -298,12 +309,15 @@ void FeedDiscovery::checkDirectory(const QByteArray &data, const QString &charse
     url.setFragment(QString());
     if (!NetworkPolicy::isHttpUrl(url) || !url.userInfo().isEmpty() ||
         CredentialScope::origin(url) != CredentialScope::origin(page) ||
-        url == page || tried_.contains(url) || advertised_.contains(url)) continue;
+        url == page || tried_.contains(url) || advertised_.contains(url) || directoryNames_.contains(url)) continue;
     if (directoryNames_.size() >= maxDirectoryLinks) { incomplete_ = true; break; }
     if (!pending_.removeOne(url)) ++total_;
     guesses_.remove(url);
-    advertised_.insert(url);
-    directoryNames_.insert(url, links.names.value(href));
+    // Only explicit advertisements may override the channel title or
+    // appear as unverified results. All directory candidates are terminal.
+    const bool advertised = links.advertised.contains(href);
+    if (advertised) advertised_.insert(url);
+    directoryNames_.insert(url, advertised ? links.names.value(href) : QString());
     pending_.insert(position++, url);
   }
 }
@@ -339,7 +353,8 @@ void FeedDiscovery::received(int result, int id, QString requested, QString diag
     // Separate feeds sometimes share the site's generic channel title.
     if (!directoryName.isEmpty()) title = directoryName;
     addResult(effective, title.isEmpty() ? names_.value(url) : title);
-  } else if (result >= 0 && !advertised && directoryNames_.size() < maxDirectoryLinks &&
+  } else if (result >= 0 && !advertised && !directoryNames_.contains(url) &&
+             directoryNames_.size() < maxDirectoryLinks &&
              (mimeType == "text/html" || mimeType == "application/xhtml+xml")) {
     checkDirectory(data, codecName, effective);
   } else if (advertised) {

@@ -126,6 +126,57 @@ private slots:
     QCOMPARE(dialog.selection(), QStringList{news});
   }
 
+  void iconDirectory()
+  {
+    FeedDiscovery dialog("<a href='/info/about_rss.html'><img src='rss.gif'></a>",
+                         {}, page, page, scan, {}, false, nullptr);
+    QSignalSpy requests(&dialog, &FeedDiscovery::requestUrl);
+    dialog.show();
+    QTRY_COMPARE(requests.size(), 1);
+    const QString directory = requests.takeFirst().at(1).toString();
+    QCOMPARE(directory, QString("https://example.org/info/about_rss.html"));
+
+    // ASCII.jp links to eight feeds via icons without text or alt attributes.
+    QByteArray html = "<a href='https://other.test/rss.xml'>RSS</a>"
+                      "<a href='/help?file=/rss.xml'><img alt='RSS'></a>"
+                      "<a href='/guide.html'>RSS</a>";
+    const QStringList paths = {"/rss.xml", "/biz/rss.xml", "/tech/rss.xml", "/web/rss.xml",
+                               "/digital/rss.xml", "/mac/rss.xml", "/hobby/rss.xml", "/pc/rss.xml"};
+    for (const auto &path : paths)
+      html += "<a href='" + path.toUtf8() + "'><img src='/img/ico_feed24.gif'></a>";
+    html += "<a href='/extra/feed/'>RSS</a>";
+    dialog.received(0, scan, directory, {}, html, {}, {}, QUrl(directory), "text/html", {});
+    for (const auto &path : paths) {
+      QTRY_COMPARE(requests.size(), 1);
+      const QString url = requests.takeFirst().at(1).toString();
+      QCOMPARE(url, page.resolved(QUrl(path)).toString());
+      dialog.received(0, scan, url, {}, "<rss><channel><title>News</title></channel></rss>",
+                      {}, {}, QUrl(url), "application/rss+xml", {});
+    }
+    QCOMPARE(dialog.findChild<QTreeWidget *>()->topLevelItemCount(), 8);
+    QTRY_COMPARE(requests.size(), 1);
+    QCOMPARE(requests.first().at(1).toString(), QString("https://example.org/rss"));
+  }
+
+  void directoryAnchorsRequireFeeds()
+  {
+    FeedDiscovery dialog("<a href='/rss.html'>RSS</a>", {}, page, page, scan, {}, false, nullptr);
+    QSignalSpy requests(&dialog, &FeedDiscovery::requestUrl);
+    dialog.show();
+    QTRY_COMPARE(requests.size(), 1);
+    const QString directory = requests.takeFirst().at(1).toString();
+    dialog.received(0, scan, directory, {}, "<a href='news.atom#top'>RSS</a><a href='news.atom'>Atom</a>",
+                    {}, {}, QUrl(directory), "text/html", {});
+    QTRY_COMPARE(requests.size(), 1);
+    const QString candidate = requests.takeFirst().at(1).toString();
+    QCOMPARE(candidate, QString("https://example.org/news.atom"));
+    dialog.received(0, scan, candidate, {}, "<a href='/nested/rss.xml'>RSS</a>",
+                    {}, {}, QUrl(candidate), "text/html", {});
+    QTRY_COMPARE(requests.size(), 1);
+    QCOMPARE(requests.first().at(1).toString(), QString("https://example.org/rss"));
+    QCOMPARE(dialog.findChild<QTreeWidget *>()->topLevelItemCount(), 0);
+  }
+
   void ordinaryHtmlAndRateLimit()
   {
     const QByteArray html = "<html><title>Not found</title></html>";
