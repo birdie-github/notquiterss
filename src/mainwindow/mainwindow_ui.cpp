@@ -76,6 +76,38 @@ namespace {
   QT_TRANSLATE_NOOP("QWizard", "&Next >"),
 };
 
+QIcon emojiIcon(const QString &glyph)
+{
+  // Font metrics and padding vary widely between emoji and symbol fonts.
+  QPixmap canvas(192, 192);
+  canvas.fill(Qt::transparent);
+  QPainter painter(&canvas);
+  QFont font = QApplication::font();
+  font.setFamilies({QStringLiteral("Segoe UI Emoji"), QStringLiteral("Apple Color Emoji"),
+                    QStringLiteral("Noto Color Emoji"), QStringLiteral("Segoe UI Symbol"),
+                    QStringLiteral("Noto Sans Symbols 2")});
+  font.setPixelSize(112);
+  painter.setFont(font);
+  painter.setPen(QApplication::palette().color(QPalette::WindowText));
+  painter.drawText(canvas.rect(), Qt::AlignCenter, glyph);
+  painter.end();
+
+  const QRect bounds = QRegion(canvas.mask()).boundingRect();
+  if (bounds.isEmpty()) return {};
+  const QPixmap mark = canvas.copy(bounds.adjusted(-2, -2, 2, 2));
+  QIcon icon;
+  for (int size : {16, 24, 32, 48, 64}) {
+    QPixmap pixmap(size, size);
+    pixmap.fill(Qt::transparent);
+    const QPixmap scaled = mark.scaled(size, size, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    QPainter p(&pixmap);
+    p.drawPixmap((size - scaled.width()) / 2, (size - scaled.height()) / 2, scaled);
+    p.end();
+    icon.addPixmap(pixmap);
+  }
+  return icon;
+}
+
 // Paint directly in logical coordinates so the narrow chevron follows
 // palette, layout direction and screen scale changes without an icon cache.
 class FeedPaneToggle final : public QPushButton
@@ -293,9 +325,28 @@ QSystemTrayIcon *MainWindow::trayIcon() const
   return trayIconController_->systemTrayIcon();
 }
 
-void MainWindow::updateTrayWindowActionText()
+void MainWindow::refreshMenuIcons()
 {
-  showWindowAct_->setText(isVisible() && !isMinimized() ? tr("Hide") : tr("Restore"));
+  if (!trayIconController_) return; // The theme can change while menus are being created.
+
+  bulkFeedSettingsAct_->setIcon(emojiIcon(QStringLiteral("🗐")));
+  websiteCookiesAct_->setIcon(emojiIcon(QStringLiteral("🍪")));
+  aboutAct_->setIcon(emojiIcon(QStringLiteral("ℹ️")));
+  reportProblemAct_->setIcon(emojiIcon(QStringLiteral("🐛")));
+  updateAppAct_->setIcon(emojiIcon(QStringLiteral("🚀")));
+  newsSortByMenu_->setIcon(emojiIcon(QStringLiteral("📶")));
+  styleMenu_->setIcon(emojiIcon(QStringLiteral("🎨")));
+
+  trayHideIcon_ = emojiIcon(QStringLiteral("🔻"));
+  trayRestoreIcon_ = emojiIcon(QStringLiteral("🔺"));
+  updateTrayWindowAction();
+}
+
+void MainWindow::updateTrayWindowAction()
+{
+  const bool hide = isVisible() && !isMinimized();
+  showWindowAct_->setText(hide ? tr("Hide") : tr("Restore"));
+  showWindowAct_->setIcon(hide ? trayHideIcon_ : trayRestoreIcon_);
 }
 
 #ifdef NQRSS_ENABLE_DONATE_BUTTON
@@ -673,21 +724,6 @@ void MainWindow::createActions()
   showUnreadCount_->setData(feedsView_->columnIndex("unread"));
   showUndeleteCount_->setData(feedsView_->columnIndex("undeleteCount"));
   showLastUpdated_->setData(feedsView_->columnIndex("updated"));
-
-  QIcon cookieIcon;
-  // Supply multiple resolutions for menus and high-DPI screens.
-  for (int size : {16, 24, 32, 48, 64}) {
-    QPixmap pixmap(size, size);
-    pixmap.fill(Qt::transparent);
-    QPainter painter(&pixmap);
-    QFont font = this->font();
-    font.setPixelSize(size - 2);
-    painter.setFont(font);
-    painter.drawText(pixmap.rect(), Qt::AlignCenter, QStringLiteral("🍪"));
-    painter.end();
-    cookieIcon.addPixmap(pixmap);
-  }
-  websiteCookiesAct_->setIcon(cookieIcon);
 
 #ifdef HAVE_X11
   allWorkspacesAct_ = nullptr;
@@ -1190,7 +1226,7 @@ void MainWindow::retranslateStrings()
   updateSavePageActionText();
   mainToolbar_->setWindowTitle(tr("Main Toolbar"));
   rebuildStyleMenu();
-  updateTrayWindowActionText();
+  updateTrayWindowAction();
 
   categoriesLabel_->setText(tr("Categories"));
   if (categoriesTree_->isHidden())

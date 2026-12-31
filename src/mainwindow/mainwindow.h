@@ -553,7 +553,8 @@ private:
   void createCentralWidget();
   void loadSettingsFeeds();
   void retranslateStrings();
-  void updateTrayWindowActionText();
+  void refreshMenuIcons();
+  void updateTrayWindowAction();
   void recountFeedCategories(const QList<int> &categoriesList);
   quint64 newsFilterRequest_ = 0;
   void applyNewsFilter(QAction *action, bool clicked);
@@ -659,6 +660,8 @@ private:
   QAction *markFeedRead_;
   QAction *feedProperties_;
   QAction *showWindowAct_;
+  QIcon trayHideIcon_;
+  QIcon trayRestoreIcon_;
   QAction *feedKeyUpAct_;
   QAction *feedKeyDownAct_;
   QAction *switchFocusAct_;

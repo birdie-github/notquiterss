@@ -242,6 +242,7 @@ MainWindow::MainWindow(QWidget *parent)
 
   createStatusBar();
   createTray();
+  refreshMenuIcons();
 
   loadArticleLayout();
   createTabBarWidget();
@@ -387,7 +388,7 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
   if (obj == this) {
     if (event->type() == QEvent::Show || event->type() == QEvent::Hide ||
         event->type() == QEvent::WindowStateChange)
-      updateTrayWindowActionText();
+      updateTrayWindowAction();
     if (event->type() == QEvent::Hide ||
         (event->type() == QEvent::WindowStateChange && isMinimized()))
       returnFocusAfterLinkTimer_.stop();

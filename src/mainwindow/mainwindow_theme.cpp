@@ -383,6 +383,7 @@ void MainWindow::refreshApplicationAppearance()
     if (tab) tab->refreshAppearance(true);
   }
 
+  refreshMenuIcons();
   updateTrayIconAppearance();
 }
 
