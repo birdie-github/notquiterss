@@ -110,8 +110,8 @@ int main(int argc, char **argv)
   }
 #if defined(Q_OS_UNIX) && !defined(Q_OS_DARWIN) && !defined(Q_OS_ANDROID)
   if (!hasDisplayOrQtOverride(arguments)) {
-    std::fputs("NotQuiteRSS: No graphical display available. An X11 or Wayland session is required.\n",
-               stderr);
+    std::fprintf(stderr, "%s: No graphical display available. An X11 or Wayland session is required.\n",
+                 qUtf8Printable(ProjectMetadata::name()));
     return EXIT_FAILURE;
   }
 #endif

@@ -12,9 +12,8 @@ that history helps answer the question.
   for a request to implement. For an implementation request, proceed
   autonomously. Explain material ambiguities or unavoidable behavior changes
   before editing.
-- Record the exact base commit. The maintainer applies patches locally, so
-  check which earlier changes are present upstream and identify any local
-  patch the work depends on.
+- Record the exact base commit. Check which earlier changes are present
+  upstream and identify any local patch the work depends on.
 - Trace the affected behavior from its normal entry point. Check existing
   components, callers, signal connections, settings, ownership, and platform
   differences as relevant. Reuse existing subsystems and keep the diff focused.
@@ -22,7 +21,26 @@ that history helps answer the question.
   installation, and CI packaging definitions when the change affects them.
 - If work is interrupted, inspect what was completed before resuming.
 
-## Patch delivery
+## Application identity and metadata
+
+- Use ProjectMetadata for the application name, executable name, version,
+  website, and other metadata it provides. This includes diagnostics,
+  command-line output, dialogs, notifications, and generated content.
+- Check existing definitions before adding application-specific constants.
+  Preserve intentional literals in copyright notices and identifiers that
+  must remain stable for compatibility, storage, or external integrations.
+- Before delivery, review added lines for hardcoded names and duplicated
+  metadata.
+
+## Delivery
+
+- When the maintainer explicitly requests a push, commit and push the
+  agreed changes, verify the remote branch, and report the commit link and
+  checks performed. Otherwise follow the patch workflow below.
+- Compile or launch NotQuiteRSS only on explicit request. Open a pull
+  request or paste an entire patch only if requested.
+
+### Patch workflow
 
 - Deliver a downloadable Git-compatible patch numbered sequentially within
   the chat, starting with `001-short-description.patch`. Wait for the
@@ -34,8 +52,6 @@ that history helps answer the question.
 - Briefly explain the change, supply a ready-to-use commit message, and give
   a targeted manual check with an observable expected result. Report what
   was verified and distinguish static checks from builds and runtime tests.
-- Compile or launch NotQuiteRSS only on explicit request. Do not push, open
-  a pull request, or paste an entire patch into the conversation.
 
 ## Writing the proposed commit message
 
