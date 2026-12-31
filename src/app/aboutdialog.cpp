@@ -320,6 +320,7 @@ AboutDialog::AboutDialog(QWidget *parent) :
     }
     table->cellAt(row, 1).firstCursorPosition().insertText(entry.path, format);
   }
+  information->moveCursor(QTextCursor::Start);
 
   connect(information, &QTextBrowser::anchorClicked, information, [entries, pathRows](const QUrl &url) {
     const int row = pathRows.value(url, -1);
