@@ -14,6 +14,8 @@
 #include <QMenu>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QScreen>
+#include <QScrollBar>
 #include <QShortcut>
 #include <QTreeWidget>
 #include <QVBoxLayout>
@@ -283,8 +285,30 @@ void LanguageFontsPage::suggest()
     auto *item = list->topLevelItem(i);
     if (used.contains(item->data(0, Qt::UserRole).toString())) item->setCheckState(0, Qt::Checked);
   }
-  list->resizeColumnToContents(0);
   layout->addWidget(buttons(dialog));
+
+  // Measure both columns before stretching the last one. Replace the default
+  // tree height with the actual rows, allowing the hint to wrap at this width.
+  dialog.ensurePolished();
+  list->header()->setStretchLastSection(false);
+  list->resizeColumnToContents(0);
+  list->resizeColumnToContents(1);
+  const int frame = 2 * list->frameWidth();
+  const int tableWidth = list->header()->length() + frame;
+  int tableHeight = list->header()->sizeHint().height() + frame;
+  for (int i = 0; i < list->topLevelItemCount(); ++i)
+    tableHeight += list->sizeHintForRow(i);
+  // During the initial layout a horizontal scrollbar can trigger a vertical
+  // one, leaving both visible even when the content would fit without them.
+  tableHeight += list->horizontalScrollBar()->sizeHint().height();
+  list->header()->setStretchLastSection(true);
+
+  const auto margins = layout->contentsMargins();
+  const QSize limit = screen()->availableGeometry().size() * 0.9;
+  const int width = qMin(limit.width(), qMax(dialog.sizeHint().width(),
+                                             tableWidth + margins.left() + margins.right()));
+  const int height = layout->totalHeightForWidth(width) - list->sizeHint().height() + tableHeight;
+  dialog.resize(width, qMin(height, limit.height()));
   if (dialog.exec() != QDialog::Accepted) return;
   for (int i = 0; i < list->topLevelItemCount(); ++i) {
     const auto *item = list->topLevelItem(i);
