@@ -446,7 +446,7 @@ void FilterRulesDialog::acceptDialog()
       else if (action == 4)
         q.addBindValue(mainApp->portablePath(itemAction->soundPathEdit_->text()));
       else if (action == 5)
-        q.addBindValue(itemAction->colorButton_->toolTip());
+        q.addBindValue(itemAction->colorName());
       else
         q.addBindValue(0);
       if (!q.exec()) return false;

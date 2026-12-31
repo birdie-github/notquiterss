@@ -18,6 +18,7 @@
 * ============================================================ */
 #include "itemaction.h"
 #include "app/mainapplication.h"
+#include "mainwindow/mainwindow.h"
 #include "widgets/appicon.h"
 #include "widgets/dialog.h"
 
@@ -54,9 +55,14 @@ ItemAction::ItemAction(QWidget * parent)
   soundWidget_->setLayout(soundLayout);
   soundWidget_->setVisible(false);
 
-  colorButton_ = new ToolButton(this);
-  colorButton_->setIconSize(QSize(16, 16));
-  setColor(QStringLiteral("#000000"));
+  colorButton_ = new QPushButton(this);
+  colorButton_->setAutoDefault(false);
+  colorButton_->setToolTip(tr("Notification text color"));
+  auto *colorMenu = new QMenu(colorButton_);
+  colorMenu->addAction(tr("Automatic"), this, [this] { setColor(QString()); });
+  colorMenu->addAction(tr("Choose Color..."), this, &ItemAction::selectColorText);
+  colorButton_->setMenu(colorMenu);
+  setColor(QString());
   colorButton_->setVisible(false);
 
   addButton_ = new ToolButton(this);
@@ -87,7 +93,6 @@ ItemAction::ItemAction(QWidget * parent)
   connect(comboBox1_, QOverload<int>::of(&QComboBox::currentIndexChanged),
           this, &ItemAction::currentIndexChanged);
   connect(selectionSound_, &QAbstractButton::clicked, this, &ItemAction::selectionSound);
-  connect(colorButton_, &QAbstractButton::clicked, this, &ItemAction::selectColorText);
 }
 
 void ItemAction::deleteFilterAction()
@@ -127,12 +132,15 @@ void ItemAction::slotPlaySound()
 
 void ItemAction::setColor(const QString &colorName)
 {
-  colorButton_->setToolTip(colorName);
-  colorButton_->setIcon(Dialog::colorSwatchIcon(QColor(colorName)));
+  const QColor color(colorName);
+  colorName_ = color.isValid() ? colorName : QStringLiteral("");
+  colorButton_->setText(colorName_.isEmpty() ? tr("Automatic") : colorName_);
+  colorButton_->setIcon(color.isValid() ? Dialog::colorSwatchIcon(color) : QIcon());
 }
 
 void ItemAction::selectColorText()
 {
-  const QColor color = Dialog::pickColor(this, QColor(colorButton_->toolTip()));
+  const QColor initial(colorName_.isEmpty() ? mainApp->mainWindow()->notifierTextColor_ : colorName_);
+  const QColor color = Dialog::pickColor(this, initial);
   if (color.isValid()) setColor(color.name());
 }

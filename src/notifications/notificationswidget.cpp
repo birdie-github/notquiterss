@@ -292,11 +292,8 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
         NewsItem *newsItem = new NewsItem(idFeed, idNews, widthList, this);
         newsItem->setFontText(QFont(fontFamily, fontSize, QFont::Bold));
         newsItem->setText(q.value(1).toString());
-        int index = idColorList.indexOf(idNews);
-        if (index != -1)
-          newsItem->setColorText(colorList.at(index), linkColor);
-        else
-          newsItem->setColorText(textColor, linkColor);
+        const QString overrideColor = colorList.value(idColorList.indexOf(idNews));
+        newsItem->setColorText(overrideColor.isEmpty() ? textColor : overrideColor, linkColor);
         newsItem->iconLabel_->setIcon(icon);
         newsItem->iconLabel_->setToolTip(ToolTip::wrapAsHtml(titleFeed));
         newsItem->readButton_->setVisible(showButtonMarkReadNotify);

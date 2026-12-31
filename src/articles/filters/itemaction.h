@@ -30,6 +30,7 @@ class ItemAction : public QWidget
 public:
   explicit ItemAction(QWidget * parent = nullptr);
   void setColor(const QString &colorName);
+  QString colorName() const { return colorName_; }
 
   QComboBox *comboBox1_;
   QComboBox *comboBox2_;
@@ -37,7 +38,6 @@ public:
   QLineEdit *soundPathEdit_;
   ToolButton *selectionSound_;
   ToolButton *playSound_;
-  ToolButton *colorButton_;
 
   ToolButton *addButton_;
 
@@ -53,6 +53,8 @@ private slots:
   void selectColorText();
 
 private:
+  QPushButton *colorButton_;
+  QString colorName_; // Empty follows the notification text color.
   ToolButton *deleteButton_;
 
 };
