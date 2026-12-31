@@ -43,6 +43,7 @@ NewsItem::NewsItem(int idFeed, int idNews, int width, QWidget * parent)
 
   openExternalBrowserButton_ = new ToolButton(this);
   openExternalBrowserButton_->setIcon(AppIcon::icon(":/icons/article-open-in-browser"));
+  openExternalBrowserButton_->setToolTip(tr("Open in External Browser"));
   openExternalBrowserButton_->setAutoRaise(true);
 
   deleteButton_ = new ToolButton(this);
