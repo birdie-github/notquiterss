@@ -280,7 +280,8 @@ bool Database::initialization(QString &error)
     }
     // A leading slash shares this RAM store across private-cache connections.
     // The unique name cannot collide with another instance or create a file.
-    liveDatabaseName = "file:/notquiterss-" + QUuid::createUuid().toString(QUuid::WithoutBraces)
+    liveDatabaseName = QStringLiteral("file:/") + ProjectMetadata::executable() + QLatin1Char('-')
+        + QUuid::createUuid().toString(QUuid::WithoutBraces)
         + "?vfs=memdb";
     // Reserve the writer at transaction entry, before taking read locks. This
     // avoids two RAM connections deadlocking while upgrading read transactions.

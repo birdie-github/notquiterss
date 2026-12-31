@@ -19,6 +19,7 @@
 #include "cookiejar.h"
 #include "common/logfile.h"
 
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QFile>
 #include <QMutexLocker>
@@ -338,7 +339,9 @@ QByteArray CookieJar::persistentData() const
     lines.append(line);
   }
   std::sort(lines.begin(), lines.end());
-  QByteArray data("# Netscape HTTP Cookie File\n# Managed by NotQuiteRSS. Contains private credentials.\n");
+  QByteArray data("# Netscape HTTP Cookie File\n# Managed by ");
+  data += QCoreApplication::applicationName().toUtf8();
+  data += ". Contains private credentials.\n";
   QStringList sites = sites_.values();
   sites.sort();
   for (const auto &site : sites) data += sitePrefix + site.toUtf8() + '\n';

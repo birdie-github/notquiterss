@@ -26,6 +26,7 @@
 #include "network/credentialscope.h"
 #include "app/mainapplication.h"
 #include "app/globals.h"
+#include "projectmetadata.h"
 
 #include <QDebug>
 #include <QtSql>
@@ -325,8 +326,9 @@ void RequestFeed::finished(QNetworkReply *reply)
         // OpenSSL's explicit alert and use the active policy, not pending settings.
         diagnostic = QSslConfiguration::defaultConfiguration().protocol() == QSsl::TlsV1_3OrLater
             ? tr("The server rejected TLS 1.3. To allow TLS 1.2, change the minimum TLS "
-                 "version in Options → Network and restart NotQuiteRSS.")
-            : tr("The server rejected the offered TLS versions. NotQuiteRSS requires TLS 1.2 or newer.");
+                 "version in Options → Network and restart %1.").arg(ProjectMetadata::displayName())
+            : tr("The server rejected the offered TLS versions. %1 requires TLS 1.2 or newer.")
+                  .arg(ProjectMetadata::displayName());
       }
       if (reply->error() == QNetworkReply::ProtocolUnknownError) {
         emit getUrlDone(-1, feedId, feedUrl, diagnostic);

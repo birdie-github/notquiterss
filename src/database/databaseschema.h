@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include "projectmetadata.h"
+
 #include <QCoreApplication>
 
 namespace DatabaseSchema {
@@ -15,7 +17,8 @@ inline bool supported(qint64 found, QString &error)
   if (found <= version) return true;
   error = QCoreApplication::translate("Database",
       "Database schema version %1 is newer than the supported version %2. "
-      "Please use a newer version of NotQuiteRSS.").arg(found).arg(version);
+      "Please use a newer version of %3.")
+      .arg(found).arg(version).arg(ProjectMetadata::displayName());
   return false;
 }
 }

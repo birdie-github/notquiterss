@@ -110,10 +110,8 @@ AboutDialog::AboutDialog(QWidget *parent) :
       : QStringLiteral("<br>%1 %2").arg(tr("Revision").toHtmlEscaped(), revision.toHtmlEscaped());
   const QString dependencies = tr("Uses ").toHtmlEscaped()
       + QStringLiteral("Qt-%1, SQLite-%2").arg(QT_VERSION_STR, SQLITE_VERSION);
-  const QString originalProjectName = QStringLiteral("QuiteRSS Project");
-  QString originalCredit = ProjectMetadata::originalCopyright().toHtmlEscaped();
-  originalCredit.replace(originalProjectName,
-                         link(ProjectMetadata::originalProjectUrl(), originalProjectName));
+  const QString originalCredit = link(ProjectMetadata::originalProjectUrl(),
+                                      ProjectMetadata::originalCopyright());
   const QStringList links{
     link(ProjectMetadata::homepageUrl(), tr("Homepage")),
     link(QStringLiteral("mailto:") + ProjectMetadata::email(), tr("E-mail")),

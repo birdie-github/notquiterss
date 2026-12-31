@@ -5,6 +5,7 @@
 #include "mainwindow/mainwindow.h"
 #include "preferences/optionsdialog.h"
 #include "preferences/optionspagebuilder.h"
+#include "projectmetadata.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -104,7 +105,7 @@ FontsColorsSettingsPage::FontsColorsSettingsPage(QWidget *parent,
   form->addRow(iconTitle, iconStyle_);
   auto *hint = new QLabel(OptionsDialog::tr(
       "Automatic uses classic icons at small sizes and modern icons at larger sizes. "
-      "Restart NotQuiteRSS to apply a change of icon style."), general);
+      "Restart %1 to apply a change of icon style.").arg(ProjectMetadata::displayName()), general);
   hint->setWordWrap(true);
   form->addRow(hint);
   defaultIconFeeds_ = new QCheckBox(
