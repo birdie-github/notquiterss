@@ -229,7 +229,7 @@ bool FeedCounters::writeSiblingOrder(QSqlDatabase &db, const QList<int> &feedIds
     return true;
 
   QSqlQuery q(db);
-  if (!q.prepare(QStringLiteral("UPDATE feeds SET rowToParent=? WHERE id=?"))) {
+  if (!q.prepare(QStringLiteral("UPDATE feeds SET rowToParent=? WHERE id=? AND rowToParent IS NOT ?"))) {
     recordQueryError(q, QString(), sqlError, error);
     return false;
   }
@@ -237,6 +237,7 @@ bool FeedCounters::writeSiblingOrder(QSqlDatabase &db, const QList<int> &feedIds
   for (int row = 0; row < feedIds.size(); ++row) {
     q.addBindValue(row);
     q.addBindValue(feedIds.at(row));
+    q.addBindValue(row);
     if (!q.exec()) {
       recordQueryError(q, QString(), sqlError, error);
       return false;
