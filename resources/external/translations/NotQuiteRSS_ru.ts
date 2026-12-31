@@ -380,28 +380,28 @@
         <translation>Хранить столько последних резервных копий:</translation>
     </message>
     <message>
-        <source>Keep only starred or labelled articles in backups</source>
-        <translation>Сохранять в резервных копиях только статьи со звёздочкой или метками</translation>
-    </message>
-    <message>
         <source>Backups will exclude other articles</source>
         <translation>Остальные статьи не попадут в резервные копии</translation>
     </message>
     <message>
-        <source>These backups will contain your subscriptions and settings, but only starred or labelled articles. All other articles—including unread articles—will be excluded.
+        <source>Each backup set includes the database and application settings. Pre-upgrade safety backups are always enabled and always complete. Schedules run while the application is running, with a catch-up check at startup. Back Up Now uses the article selection above; other changes take effect when you accept Settings.</source>
+        <translation>Каждый набор резервных копий включает в себя настройки базы данных и приложения. Резервное копирование для обеспечения надёжности перед обновлением всегда включено и всегда выполняется полностью. Задания по резервному копированию выполняются во время работы приложения, а при запуске проводится проверка на наличие пропущенных данных. Функция «Сделать резервную копию сейчас» использует выбранный набор статей выше; остальные изменения вступают в силу после подтверждения настроек.</translation>
+    </message>
+    <message>
+        <source>Keep only starred or labeled articles in backups</source>
+        <translation>Сохранять в резервных копиях только статьи со звёздочкой или метками</translation>
+    </message>
+    <message>
+        <source>These backups will contain your subscriptions and settings, but only starred or labeled articles. All other articles—including unread articles—will be excluded.
 
 Restoring such a backup cannot recover excluded articles, and feeds may no longer provide them.
 
 Your current database will not be changed. Pre-upgrade safety backups always remain complete.</source>
-        <translation>Эти резервные копии будут содержать ваши подписки и настройки, но только статьи, отмеченные звездочкой или меткой. Все остальные статьи, включая непрочитанные, будут исключены.
+        <translation>Эти резервные копии будут содержать ваши подписки, настройки и только статьи со звёздочкой или метками. Все остальные статьи, включая непрочитанные, будут исключены.
 
-При восстановлении такой резервной копии исключенные статьи не будут восстановлены, и их может больше не быть в лентах.
+При восстановлении такой резервной копии исключённые статьи вернуть не удастся, а в лентах их может уже не быть.
 
-Ваша текущая база данных не изменится. Резервные копии, созданные в целях безопасности перед обновлением, всегда остаются полными.</translation>
-    </message>
-    <message>
-        <source>Each backup set includes the database and application settings. Pre-upgrade safety backups are always enabled and always complete. Schedules run while the application is running, with a catch-up check at startup. Back Up Now uses the article selection above; other changes take effect when you accept Settings.</source>
-        <translation>Каждый набор резервных копий включает в себя настройки базы данных и приложения. Резервное копирование для обеспечения надёжности перед обновлением всегда включено и всегда выполняется полностью. Задания по резервному копированию выполняются во время работы приложения, а при запуске проводится проверка на наличие пропущенных данных. Функция «Сделать резервную копию сейчас» использует выбранный набор статей выше; остальные изменения вступают в силу после подтверждения настроек.</translation>
+Текущая база данных не изменится. Резервные копии перед обновлением всегда остаются полными.</translation>
     </message>
 </context>
 <context>
@@ -529,6 +529,10 @@ Deleted articles may be downloaded again.</source>
     <message>
         <source>Cleanup wizard deleted %1 articles</source>
         <translation>Мастер очистки удалил %1 статей</translation>
+    </message>
+    <message>
+        <source>Age is measured from the publication date. If that date is missing or invalid, the date the article was received is used instead.</source>
+        <translation>Возраст статьи определяется по дате публикации. Если она отсутствует или недействительна, используется дата получения статьи.</translation>
     </message>
 </context>
 <context>
@@ -831,8 +835,12 @@ Expired cookies skipped: %1.</source>
         <translation>%1 (копировать: %2, завершить: %3, закрыть: %4)</translation>
     </message>
     <message>
-        <source>Database schema version %1 is newer than the supported version %2. Please use a newer version of NotQuiteRSS.</source>
-        <translation>Версия схемы базы данных %1 новее поддерживаемой версии %2. Используйте более новую версию NotQuiteRSS.</translation>
+        <source>Database schema version %1 is newer than the supported version %2. Please use a newer version of %3.</source>
+        <translation>Версия схемы базы данных %1 новее поддерживаемой версии %2. Используйте более новую версию %3.</translation>
+    </message>
+    <message>
+        <source>The database is busy. Please try again shortly.</source>
+        <translation>База данных занята. Повторите попытку чуть позже.</translation>
     </message>
 </context>
 <context>
@@ -906,6 +914,18 @@ Expired cookies skipped: %1.</source>
     <message>
         <source>Show</source>
         <translation>Показать</translation>
+    </message>
+    <message>
+        <source>There was a problem with the backup at the last shutdown.</source>
+        <translation>При последнем завершении работы возникла проблема с резервным копированием.</translation>
+    </message>
+    <message>
+        <source>A backup is already in progress.</source>
+        <translation>Резервное копирование уже выполняется.</translation>
+    </message>
+    <message>
+        <source>Backup requested.</source>
+        <translation>Запрошено резервное копирование.</translation>
     </message>
 </context>
 <context>
@@ -1167,6 +1187,18 @@ Expired cookies skipped: %1.</source>
         <source>No feeds found.</source>
         <translation>Ленты не были найдены.</translation>
     </message>
+    <message>
+        <source>The site is limiting requests. Scan stopped. Try again later.</source>
+        <translation>Сайт ограничивает количество запросов. Поиск лент остановлен. Попробуйте позже.</translation>
+    </message>
+    <message>
+        <source>Some pages require browser verification. You can still select feeds below.</source>
+        <translation>Для некоторых страниц требуется проверка в браузере. Вы можете выбрать найденные ленты ниже.</translation>
+    </message>
+    <message>
+        <source>This site requires browser verification. Try a direct RSS or Atom feed URL.</source>
+        <translation>Этот сайт требует проверки в браузере. Попробуйте указать прямой URL ленты RSS или Atom.</translation>
+    </message>
 </context>
 <context>
     <name>FeedHealth</name>
@@ -1225,10 +1257,6 @@ Expired cookies skipped: %1.</source>
         <translation>Отключено</translation>
     </message>
     <message>
-        <source>Right-to-left layout</source>
-        <translation>Макет справа-налево</translation>
-    </message>
-    <message>
         <source>Choose an action...</source>
         <translation>Выбрать действие...</translation>
     </message>
@@ -1247,10 +1275,6 @@ Expired cookies skipped: %1.</source>
     <message>
         <source>Article image preloading</source>
         <translation>Предзагрузка изображений в статьях</translation>
-    </message>
-    <message>
-        <source>Text direction</source>
-        <translation>Направление текста</translation>
     </message>
     <message>
         <source>Columns and sorting</source>
@@ -1335,10 +1359,6 @@ Expired cookies skipped: %1.</source>
     <message>
         <source>Add articles regardless of publication date</source>
         <translation>Добавлять статьи независимо от даты публикации</translation>
-    </message>
-    <message>
-        <source>Do not add articles published before this date to the database:</source>
-        <translation>Не добавлять в базу статьи, опубликованные до этой даты:</translation>
     </message>
     <message>
         <source>Changing this option enables or disables all feeds in this folder and its subfolders, replacing their individual disabled states. Update schedules are unchanged.</source>
@@ -1535,6 +1555,64 @@ Expired cookies skipped: %1.</source>
     <message>
         <source>%1 of %2 feeds disabled.</source>
         <translation>%1 из %2 лент отключено.</translation>
+    </message>
+    <message>
+        <source>Text properties</source>
+        <translation>Свойства текста</translation>
+    </message>
+    <message>
+        <source>Publication date</source>
+        <translation>Дата публикации</translation>
+    </message>
+    <message>
+        <source>Ignore articles published before</source>
+        <translation>Не добавлять статьи, опубликованные до</translation>
+    </message>
+    <message>
+        <source>ignore articles before %1</source>
+        <translation>не добавлять статьи до %1</translation>
+    </message>
+    <message>
+        <source>no date restriction</source>
+        <translation>без ограничения по дате</translation>
+    </message>
+    <message>
+        <source>Leave unchanged</source>
+        <translation>Не изменять</translation>
+    </message>
+    <message>
+        <source>Left-to-right</source>
+        <translation>Слева направо</translation>
+    </message>
+    <message>
+        <source>Right-to-left</source>
+        <translation>Справа налево</translation>
+    </message>
+    <message>
+        <source>Text direction:</source>
+        <translation>Направление текста:</translation>
+    </message>
+    <message>
+        <source>Content language:</source>
+        <translation>Язык содержимого:</translation>
+    </message>
+</context>
+<context>
+    <name>FeedReadState</name>
+    <message>
+        <source>Could not save article read status.</source>
+        <translation>Не удалось сохранить статус прочтения статьи.</translation>
+    </message>
+</context>
+<context>
+    <name>FeedXml</name>
+    <message>
+        <source>XML nesting exceeds %1 levels.</source>
+        <translation>Превышена допустимая глубина вложенности XML (%1).</translation>
+    </message>
+    <message>
+        <source>XML contains more than %1 elements.</source>
+        <translation>XML содержит более %1 элементов.</translation>
     </message>
 </context>
 <context>
@@ -1743,6 +1821,18 @@ All %2 feeds in this folder are disabled.</source>
         <source>Audio Files (*.wav *.flac *.mp3);;All Files (*)</source>
         <translation>Аудио Файлы (*.wav *.flac *.mp3);;Все файлы (*)</translation>
     </message>
+    <message>
+        <source>Notification text color</source>
+        <translation>Цвет текста уведомления</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Автоматически</translation>
+    </message>
+    <message>
+        <source>Choose Color...</source>
+        <translation>Выбрать цвет...</translation>
+    </message>
 </context>
 <context>
     <name>ItemCondition</name>
@@ -1914,6 +2004,167 @@ Deleting this label will remove its &apos;Add Label&apos; action from those filt
     </message>
 </context>
 <context>
+    <name>LanguageFonts::FeedBox</name>
+    <message>
+        <source>Content language</source>
+        <translation>Язык содержимого</translation>
+    </message>
+    <message>
+        <source>Leave unchanged</source>
+        <translation>Не изменять</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Автоматически</translation>
+    </message>
+    <message>
+        <source>Automatic (unknown)</source>
+        <translation>Автоматически (не определён)</translation>
+    </message>
+    <message>
+        <source>Automatic (%1)</source>
+        <translation>Автоматически (%1)</translation>
+    </message>
+    <message>
+        <source>Use default fonts</source>
+        <translation>Использовать шрифты по умолчанию</translation>
+    </message>
+    <message>
+        <source>Other language…</source>
+        <translation>Другой язык…</translation>
+    </message>
+</context>
+<context>
+    <name>LanguageFonts::Picker</name>
+    <message>
+        <source>Search for a language</source>
+        <translation>Поиск языка</translation>
+    </message>
+    <message>
+        <source>Show regional variants</source>
+        <translation>Показывать региональные варианты</translation>
+    </message>
+</context>
+<context>
+    <name>LanguageFontsPage</name>
+    <message>
+        <source>Choose fonts by feed language. Default follows the Fonts tab. You can set the language in Feed Properties → Display.</source>
+        <translation>Выберите шрифты в зависимости от языка ленты. По умолчанию используются шрифты со вкладки «Шрифты». Язык можно задать в свойствах ленты на вкладке «Отображение».</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>Язык</translation>
+    </message>
+    <message>
+        <source>Article list</source>
+        <translation>Список статей</translation>
+    </message>
+    <message>
+        <source>Article title</source>
+        <translation>Заголовок статьи</translation>
+    </message>
+    <message>
+        <source>Article text</source>
+        <translation>Текст статьи</translation>
+    </message>
+    <message>
+        <source>Add…</source>
+        <translation>Добавить…</translation>
+    </message>
+    <message>
+        <source>Edit…</source>
+        <translation>Изменить…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Suggest fonts…</source>
+        <translation>Подобрать шрифты…</translation>
+    </message>
+    <message>
+        <source>Change…</source>
+        <translation>Изменить…</translation>
+    </message>
+    <message>
+        <source>Reset to default</source>
+        <translation>Шрифт по умолчанию</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>По умолчанию</translation>
+    </message>
+    <message>
+        <source>%1 (unavailable)</source>
+        <translation>%1 (недоступен)</translation>
+    </message>
+    <message>
+        <source>Add language fonts</source>
+        <translation>Добавление шрифтов для языка</translation>
+    </message>
+    <message>
+        <source>Edit language fonts</source>
+        <translation>Изменение шрифтов для языка</translation>
+    </message>
+    <message>
+        <source>Language:</source>
+        <translation>Язык:</translation>
+    </message>
+    <message>
+        <source>Enter your text</source>
+        <translation>Введите свой текст</translation>
+    </message>
+    <message>
+        <source>Font preview text</source>
+        <translation>Текст для предварительного просмотра шрифта</translation>
+    </message>
+    <message>
+        <source>This language already has a rule. Edit it in the table.</source>
+        <translation>Для этого языка уже есть правило. Измените его в таблице.</translation>
+    </message>
+    <message>
+        <source>Choose at least one font.</source>
+        <translation>Выберите хотя бы один шрифт.</translation>
+    </message>
+    <message>
+        <source>Click OK to remove this language rule.</source>
+        <translation>Нажмите «OK», чтобы удалить правило для этого языка.</translation>
+    </message>
+    <message>
+        <source>Default (%1)</source>
+        <translation>По умолчанию (%1)</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Сбросить</translation>
+    </message>
+    <message>
+        <source>Apply article list font to all</source>
+        <translation>Применить шрифт списка статей ко всем полям</translation>
+    </message>
+    <message>
+        <source>Cannot copy the default font. Choose an article list font first.</source>
+        <translation>Не удалось скопировать шрифт по умолчанию. Сначала выберите шрифт списка статей.</translation>
+    </message>
+    <message>
+        <source>Suggested fonts</source>
+        <translation>Рекомендуемые шрифты</translation>
+    </message>
+    <message>
+        <source>Add installed fonts for all three article fields using the sizes from the Fonts tab. Existing rules are kept.</source>
+        <translation>Добавьте установленные шрифты для всех трёх элементов отображения статей, используя размеры со вкладки «Шрифты». Существующие правила сохраняются.</translation>
+    </message>
+    <message>
+        <source>Font</source>
+        <translation>Шрифт</translation>
+    </message>
+    <message>
+        <source>No additional suggested fonts are installed.</source>
+        <translation>Другие рекомендуемые шрифты не установлены.</translation>
+    </message>
+</context>
+<context>
     <name>MainApplication</name>
     <message>
         <source>Pre-release version warning</source>
@@ -2022,10 +2273,6 @@ The pending file has been retained at:
         <translation>Не удалось запустить выбранный браузер. Проверьте его настройки в разделе «Просмотр статей».</translation>
     </message>
     <message>
-        <source>Shutdown cleanup</source>
-        <translation>Очистка по завершении работы</translation>
-    </message>
-    <message>
         <source>Database recovery</source>
         <translation>Восстановление БД</translation>
     </message>
@@ -2067,16 +2314,20 @@ If you saved it outside the normal database location, restore this copy to %2 be
         <source>Recent changes may be lost. Cancel logout?</source>
         <translation>Последние изменения могут быть потеряны. Отменить выход из системы?</translation>
     </message>
+    <message>
+        <source>Database cleanup could not start. You can retry or exit without running cleanup.</source>
+        <translation>Не удалось начать очистку базы данных. Можно повторить попытку или выйти без очистки.</translation>
+    </message>
+    <message>
+        <source>Exit without cleanup</source>
+        <translation>Выйти без очистки</translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
     <message>
         <source>Apply settings to %1 feeds?</source>
         <translation>Применить настройки к %1 лентам?</translation>
-    </message>
-    <message>
-        <source>Apply %1 to %2 selected feeds? Only this setting will be replaced. Other feed settings and folder settings will remain unchanged.</source>
-        <translation>Применить %1 к %2 выбранным лентам? Будет изменена только эта настройка. Остальные настройки лент и папок останутся без изменений.</translation>
     </message>
     <message>
         <source>Apply</source>
@@ -3166,6 +3417,18 @@ Do you want to replace it?</source>
         <source>Move failed</source>
         <translation>Не удалось переместить элементы</translation>
     </message>
+    <message>
+        <source>Apply %1 to %2 selected feeds? Only the chosen settings will change. Folder settings will remain unchanged.</source>
+        <translation>Применить «%1» к выбранным лентам (%2)? Изменятся только выбранные параметры. Настройки папок останутся без изменений.</translation>
+    </message>
+    <message>
+        <source>Could not start a transaction.</source>
+        <translation>Не удалось начать транзакцию.</translation>
+    </message>
+    <message>
+        <source>The database is busy. Please try again shortly.</source>
+        <translation>База данных занята. Повторите попытку чуть позже.</translation>
+    </message>
 </context>
 <context>
     <name>NetworkPolicy::RejectedReply</name>
@@ -3321,6 +3584,10 @@ Do you want to replace it?</source>
     <message>
         <source>Protected from deletion (starred or labeled)</source>
         <translation>Защищено от удаления (со звёздочкой или меткой)</translation>
+    </message>
+    <message>
+        <source>Open in External Browser</source>
+        <translation>Открыть во внешнем браузере</translation>
     </message>
 </context>
 <context>
@@ -3482,6 +3749,30 @@ Do you want to replace it?</source>
         <source>The system could not open the sharing URL for %1.</source>
         <translation>Не удалось открыть ссылку для отправки статьи через %1.</translation>
     </message>
+    <message>
+        <source>No feeds yet</source>
+        <translation>Пока нет лент</translation>
+    </message>
+    <message>
+        <source>Add a feed or import an OPML file to get started.</source>
+        <translation>Чтобы начать, добавьте ленту или импортируйте OPML-файл.</translation>
+    </message>
+    <message>
+        <source>Select a feed to view its articles.</source>
+        <translation>Выберите ленту, чтобы просмотреть её статьи.</translation>
+    </message>
+    <message>
+        <source>Add Feed</source>
+        <translation>Добавить ленту</translation>
+    </message>
+    <message>
+        <source>Import Feeds</source>
+        <translation>Импортировать ленты</translation>
+    </message>
+    <message>
+        <source>Articles</source>
+        <translation>Статьи</translation>
+    </message>
 </context>
 <context>
     <name>NotificationWidget</name>
@@ -3582,10 +3873,6 @@ Do you want to replace it?</source>
     <message>
         <source>Modern</source>
         <translation>Современный</translation>
-    </message>
-    <message>
-        <source>Automatic uses classic icons at small sizes and modern icons at larger sizes. Restart NotQuiteRSS to apply a change of icon style.</source>
-        <translation>В автоматическом режиме для маленьких значков используется классический стиль, а для крупных — современный. Чтобы применить новый стиль значков, перезапустите NotQuiteRSS.</translation>
     </message>
     <message>
         <source>Keyboard Shortcuts</source>
@@ -3880,10 +4167,6 @@ Do you want to replace it?</source>
     <message>
         <source>Open links in:</source>
         <translation>Открыть ссылки в:</translation>
-    </message>
-    <message>
-        <source>Ask where to save each file before downloading</source>
-        <translation>Запрашивать место для сохранения каждого файла перед загрузкой</translation>
     </message>
     <message>
         <source>Download location:</source>
@@ -4734,6 +5017,72 @@ The default minimum of TLS 1.2 already allows TLS 1.3 and newer versions when av
         <comment>Tray icon style</comment>
         <translation>Классическая</translation>
     </message>
+    <message>
+        <source>Could not load %1:
+%2</source>
+        <translation>Не удалось загрузить %1:
+%2</translation>
+    </message>
+    <message>
+        <source>Double-click action:</source>
+        <translation>Действие по двойному щелчку:</translation>
+    </message>
+    <message>
+        <source>Applies to feeds. Double-clicking a folder expands or collapses it.</source>
+        <translation>Применяется к лентам. Двойной щелчок по папке разворачивает или сворачивает её.</translation>
+    </message>
+    <message>
+        <source>Update feed</source>
+        <translation>Обновить ленту</translation>
+    </message>
+    <message>
+        <source>Open in new tab</source>
+        <translation>Открыть в новой вкладке</translation>
+    </message>
+    <message>
+        <source>Open homepage in browser</source>
+        <translation>Открыть домашнюю страницу в браузере</translation>
+    </message>
+    <message>
+        <source>Mark all articles as read</source>
+        <translation>Отметить все статьи прочитанными</translation>
+    </message>
+    <message>
+        <source>Show feed properties</source>
+        <translation>Показать свойства ленты</translation>
+    </message>
+    <message>
+        <source>Built-in stylesheet</source>
+        <translation>Встроенная таблица стилей</translation>
+    </message>
+    <message>
+        <source>Automatic uses classic icons at small sizes and modern icons at larger sizes. Restart %1 to apply a change of icon style.</source>
+        <translation>В автоматическом режиме для маленьких значков используется классический стиль, а для крупных — современный. Чтобы применить новый стиль значков, перезапустите %1.</translation>
+    </message>
+    <message>
+        <source>Fonts by language</source>
+        <translation>Шрифты по языкам</translation>
+    </message>
+    <message>
+        <source>Manual proxy configuration</source>
+        <translation>Ручная настройка прокси</translation>
+    </message>
+    <message>
+        <source>Same screen as the main window</source>
+        <translation>На том же экране, что и главное окно</translation>
+    </message>
+    <message>
+        <source>Screen %1</source>
+        <translation>Экран %1</translation>
+    </message>
+    <message>
+        <source>%1 — %2</source>
+        <translation>%1 — %2</translation>
+    </message>
+    <message>
+        <source>%1 (Primary)</source>
+        <translation>%1 (основной)</translation>
+    </message>
 </context>
 <context>
     <name>ParseObject</name>
@@ -4764,6 +5113,10 @@ The default minimum of TLS 1.2 already allows TLS 1.3 and newer versions when av
     <message>
         <source>Database query failed.</source>
         <translation>Ошибка при выполнении запроса к БД.</translation>
+    </message>
+    <message>
+        <source>The server returned a web page instead of a feed. The site may have closed or moved.</source>
+        <translation>Сервер вернул веб-страницу вместо ленты. Возможно, сайт прекратил работу или переехал.</translation>
     </message>
 </context>
 <context>
@@ -5043,12 +5396,24 @@ You can try completing verification in your browser, then exporting cookies in N
         <translation>Истекло время ожидания запроса</translation>
     </message>
     <message>
-        <source>The server rejected TLS 1.3. To allow TLS 1.2, change the minimum TLS version in Options → Network and restart NotQuiteRSS.</source>
-        <translation>Сервер отклонил подключение по TLS 1.3. Чтобы разрешить TLS 1.2, измените минимальную версию TLS в разделе «Настройки → Сеть» и перезапустите NotQuiteRSS.</translation>
+        <source>Too many requests. Try again later.</source>
+        <translation>Слишком много запросов. Попробуйте позже.</translation>
     </message>
     <message>
-        <source>The server rejected the offered TLS versions. NotQuiteRSS requires TLS 1.2 or newer.</source>
-        <translation>Сервер отклонил предложенные версии TLS. Для NotQuiteRSS требуется TLS 1.2 или новее.</translation>
+        <source>This site requires browser verification. Try a direct RSS or Atom feed URL.</source>
+        <translation>Этот сайт требует проверки в браузере. Попробуйте указать прямой URL ленты RSS или Atom.</translation>
+    </message>
+    <message>
+        <source>The server rejected TLS 1.3. To allow TLS 1.2, change the minimum TLS version in Options → Network and restart %1.</source>
+        <translation>Сервер отклонил подключение по TLS 1.3. Чтобы разрешить TLS 1.2, измените минимальную версию TLS в разделе «Настройки → Сеть» и перезапустите %1.</translation>
+    </message>
+    <message>
+        <source>The server rejected the offered TLS versions. %1 requires TLS 1.2 or newer.</source>
+        <translation>Сервер отклонил предложенные версии TLS. Для %1 требуется TLS 1.2 или новее.</translation>
+    </message>
+    <message>
+        <source>Redirect to another site.</source>
+        <translation>Перенаправление на другой сайт.</translation>
     </message>
 </context>
 <context>
@@ -5186,10 +5551,6 @@ You can try completing verification in your browser, then exporting cookies in N
 <context>
     <name>UpdateObject</name>
     <message>
-        <source>Could not check existing subscriptions.</source>
-        <translation>Не удалось проверить имеющиеся подписки.</translation>
-    </message>
-    <message>
         <source>Import failed: %1</source>
         <translation>Ошибка импорта: %1</translation>
     </message>
@@ -5216,12 +5577,6 @@ You can try completing verification in your browser, then exporting cookies in N
     <message>
         <source>Cannot start cleanup: %1</source>
         <translation>Не удается запустить очистку: %1</translation>
-    </message>
-    <message>
-        <source>Shutdown cleanup failed and was skipped. Previously committed changes from this session are preserved.
-%1</source>
-        <translation>Очистка после завершения работы завершилась сбоем и была пропущена. Изменения, зафиксированные ранее в ходе этой сессии, сохранены.
-%1</translation>
     </message>
     <message>
         <source>Cleanup completed, but database optimization failed: %1</source>

@@ -380,28 +380,28 @@
         <translation>保留最近的备份集：</translation>
     </message>
     <message>
-        <source>Keep only starred or labelled articles in backups</source>
-        <translation>备份中仅保留已加星标或已加标签的文章</translation>
-    </message>
-    <message>
         <source>Backups will exclude other articles</source>
         <translation>备份将排除其他文章</translation>
     </message>
     <message>
-        <source>These backups will contain your subscriptions and settings, but only starred or labelled articles. All other articles—including unread articles—will be excluded.
+        <source>Each backup set includes the database and application settings. Pre-upgrade safety backups are always enabled and always complete. Schedules run while the application is running, with a catch-up check at startup. Back Up Now uses the article selection above; other changes take effect when you accept Settings.</source>
+        <translation>每个备份集都包含数据库和应用程序设置。升级前的安全备份始终启用且始终完整。计划任务在应用程序运行时执行，启动时进行一次补检。“立即备份”使用上方选择的文章；其他更改在您接受“设置”后生效。</translation>
+    </message>
+    <message>
+        <source>Keep only starred or labeled articles in backups</source>
+        <translation>备份中仅保留已标星或已添加标签的文章</translation>
+    </message>
+    <message>
+        <source>These backups will contain your subscriptions and settings, but only starred or labeled articles. All other articles—including unread articles—will be excluded.
 
 Restoring such a backup cannot recover excluded articles, and feeds may no longer provide them.
 
 Your current database will not be changed. Pre-upgrade safety backups always remain complete.</source>
-        <translation>这些备份将包含您的订阅和设置，但仅包含已加星标或已加标签的文章。所有其他文章（包括未读文章）都将被排除。
+        <translation>这些备份将包含您的订阅和设置，但只保留已标星或已添加标签的文章。其他所有文章（包括未读文章）都将被排除。
 
-还原此类备份无法恢复被排除的文章，订阅源可能也不再提供它们。
+从此类备份恢复时，无法找回被排除的文章，订阅源也可能不再提供这些文章。
 
-您当前的数据库不会更改。升级前的安全备份始终完整。</translation>
-    </message>
-    <message>
-        <source>Each backup set includes the database and application settings. Pre-upgrade safety backups are always enabled and always complete. Schedules run while the application is running, with a catch-up check at startup. Back Up Now uses the article selection above; other changes take effect when you accept Settings.</source>
-        <translation>每个备份集都包含数据库和应用程序设置。升级前的安全备份始终启用且始终完整。计划任务在应用程序运行时执行，启动时进行一次补检。“立即备份”使用上方选择的文章；其他更改在您接受“设置”后生效。</translation>
+当前数据库不会发生变化。升级前的安全备份始终是完整的。</translation>
     </message>
 </context>
 <context>
@@ -529,6 +529,10 @@ Deleted articles may be downloaded again.</source>
     <message>
         <source>Cleanup wizard deleted %1 articles</source>
         <translation>清理向导删除了 %1 篇文章</translation>
+    </message>
+    <message>
+        <source>Age is measured from the publication date. If that date is missing or invalid, the date the article was received is used instead.</source>
+        <translation>文章距今的时间以发布日期为准。如果发布日期缺失或无效，则改用文章的接收日期。</translation>
     </message>
 </context>
 <context>
@@ -831,8 +835,12 @@ Expired cookies skipped: %1.</source>
         <translation>%1（复制：%2，完成：%3，关闭：%4）</translation>
     </message>
     <message>
-        <source>Database schema version %1 is newer than the supported version %2. Please use a newer version of NotQuiteRSS.</source>
-        <translation>数据库架构版本 %1 高于支持的版本 %2。请使用更新版本的 NotQuiteRSS。</translation>
+        <source>Database schema version %1 is newer than the supported version %2. Please use a newer version of %3.</source>
+        <translation>数据库架构版本 %1 高于受支持的版本 %2。请使用更新版本的 %3。</translation>
+    </message>
+    <message>
+        <source>The database is busy. Please try again shortly.</source>
+        <translation>数据库正忙。请稍后重试。</translation>
     </message>
 </context>
 <context>
@@ -906,6 +914,18 @@ Expired cookies skipped: %1.</source>
     <message>
         <source>Show</source>
         <translation>显示</translation>
+    </message>
+    <message>
+        <source>There was a problem with the backup at the last shutdown.</source>
+        <translation>上次退出程序时，备份出现了问题。</translation>
+    </message>
+    <message>
+        <source>A backup is already in progress.</source>
+        <translation>正在进行备份。</translation>
+    </message>
+    <message>
+        <source>Backup requested.</source>
+        <translation>已请求备份。</translation>
     </message>
 </context>
 <context>
@@ -1167,6 +1187,18 @@ Expired cookies skipped: %1.</source>
         <source>No feeds found.</source>
         <translation>未找到订阅源。</translation>
     </message>
+    <message>
+        <source>The site is limiting requests. Scan stopped. Try again later.</source>
+        <translation>网站限制了请求频率，扫描已停止。请稍后重试。</translation>
+    </message>
+    <message>
+        <source>Some pages require browser verification. You can still select feeds below.</source>
+        <translation>部分页面需要在浏览器中完成验证。您仍可在下方选择订阅源。</translation>
+    </message>
+    <message>
+        <source>This site requires browser verification. Try a direct RSS or Atom feed URL.</source>
+        <translation>此网站需要在浏览器中完成验证。请尝试直接使用 RSS 或 Atom 订阅源的网址。</translation>
+    </message>
 </context>
 <context>
     <name>FeedHealth</name>
@@ -1225,10 +1257,6 @@ Expired cookies skipped: %1.</source>
         <translation>已禁用</translation>
     </message>
     <message>
-        <source>Right-to-left layout</source>
-        <translation>从右到左的布局</translation>
-    </message>
-    <message>
         <source>Choose an action...</source>
         <translation>选择操作...</translation>
     </message>
@@ -1247,10 +1275,6 @@ Expired cookies skipped: %1.</source>
     <message>
         <source>Article image preloading</source>
         <translation>文章图片预加载</translation>
-    </message>
-    <message>
-        <source>Text direction</source>
-        <translation>文字方向</translation>
     </message>
     <message>
         <source>Columns and sorting</source>
@@ -1335,10 +1359,6 @@ Expired cookies skipped: %1.</source>
     <message>
         <source>Add articles regardless of publication date</source>
         <translation>添加文章时不考虑发布日期</translation>
-    </message>
-    <message>
-        <source>Do not add articles published before this date to the database:</source>
-        <translation>不将早于此日期发布的文章添加到数据库：</translation>
     </message>
     <message>
         <source>Changing this option enables or disables all feeds in this folder and its subfolders, replacing their individual disabled states. Update schedules are unchanged.</source>
@@ -1535,6 +1555,64 @@ Expired cookies skipped: %1.</source>
     <message>
         <source>%1 of %2 feeds disabled.</source>
         <translation>%1 / %2 个订阅源已被禁用。</translation>
+    </message>
+    <message>
+        <source>Text properties</source>
+        <translation>文本属性</translation>
+    </message>
+    <message>
+        <source>Publication date</source>
+        <translation>发布日期</translation>
+    </message>
+    <message>
+        <source>Ignore articles published before</source>
+        <translation>忽略此日期之前发布的文章</translation>
+    </message>
+    <message>
+        <source>ignore articles before %1</source>
+        <translation>忽略 %1 之前发布的文章</translation>
+    </message>
+    <message>
+        <source>no date restriction</source>
+        <translation>不限制日期</translation>
+    </message>
+    <message>
+        <source>Leave unchanged</source>
+        <translation>保持不变</translation>
+    </message>
+    <message>
+        <source>Left-to-right</source>
+        <translation>从左到右</translation>
+    </message>
+    <message>
+        <source>Right-to-left</source>
+        <translation>从右到左</translation>
+    </message>
+    <message>
+        <source>Text direction:</source>
+        <translation>文本方向：</translation>
+    </message>
+    <message>
+        <source>Content language:</source>
+        <translation>内容语言：</translation>
+    </message>
+</context>
+<context>
+    <name>FeedReadState</name>
+    <message>
+        <source>Could not save article read status.</source>
+        <translation>无法保存文章的阅读状态。</translation>
+    </message>
+</context>
+<context>
+    <name>FeedXml</name>
+    <message>
+        <source>XML nesting exceeds %1 levels.</source>
+        <translation>XML 嵌套深度超过 %1 层。</translation>
+    </message>
+    <message>
+        <source>XML contains more than %1 elements.</source>
+        <translation>XML 包含超过 %1 个元素。</translation>
     </message>
 </context>
 <context>
@@ -1743,6 +1821,18 @@ All %2 feeds in this folder are disabled.</source>
         <source>Audio Files (*.wav *.flac *.mp3);;All Files (*)</source>
         <translation>音频文件 (*.wav *.flac *.mp3);;所有文件 (*)</translation>
     </message>
+    <message>
+        <source>Notification text color</source>
+        <translation>通知文本颜色</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>自动</translation>
+    </message>
+    <message>
+        <source>Choose Color...</source>
+        <translation>选择颜色...</translation>
+    </message>
 </context>
 <context>
     <name>ItemCondition</name>
@@ -1914,6 +2004,167 @@ Deleting this label will remove its &apos;Add Label&apos; action from those filt
     </message>
 </context>
 <context>
+    <name>LanguageFonts::FeedBox</name>
+    <message>
+        <source>Content language</source>
+        <translation>内容语言</translation>
+    </message>
+    <message>
+        <source>Leave unchanged</source>
+        <translation>保持不变</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>自动</translation>
+    </message>
+    <message>
+        <source>Automatic (unknown)</source>
+        <translation>自动（未知）</translation>
+    </message>
+    <message>
+        <source>Automatic (%1)</source>
+        <translation>自动（%1）</translation>
+    </message>
+    <message>
+        <source>Use default fonts</source>
+        <translation>使用默认字体</translation>
+    </message>
+    <message>
+        <source>Other language…</source>
+        <translation>其他语言…</translation>
+    </message>
+</context>
+<context>
+    <name>LanguageFonts::Picker</name>
+    <message>
+        <source>Search for a language</source>
+        <translation>搜索语言</translation>
+    </message>
+    <message>
+        <source>Show regional variants</source>
+        <translation>显示地区变体</translation>
+    </message>
+</context>
+<context>
+    <name>LanguageFontsPage</name>
+    <message>
+        <source>Choose fonts by feed language. Default follows the Fonts tab. You can set the language in Feed Properties → Display.</source>
+        <translation>按订阅源语言选择字体。默认使用“字体”选项卡中的设置。您可以在“订阅源属性 → 显示”中设置语言。</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>语言</translation>
+    </message>
+    <message>
+        <source>Article list</source>
+        <translation>文章列表</translation>
+    </message>
+    <message>
+        <source>Article title</source>
+        <translation>文章标题</translation>
+    </message>
+    <message>
+        <source>Article text</source>
+        <translation>文章正文</translation>
+    </message>
+    <message>
+        <source>Add…</source>
+        <translation>添加…</translation>
+    </message>
+    <message>
+        <source>Edit…</source>
+        <translation>编辑…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <source>Suggest fonts…</source>
+        <translation>推荐字体…</translation>
+    </message>
+    <message>
+        <source>Change…</source>
+        <translation>更改…</translation>
+    </message>
+    <message>
+        <source>Reset to default</source>
+        <translation>恢复默认设置</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>默认</translation>
+    </message>
+    <message>
+        <source>%1 (unavailable)</source>
+        <translation>%1（不可用）</translation>
+    </message>
+    <message>
+        <source>Add language fonts</source>
+        <translation>添加语言字体</translation>
+    </message>
+    <message>
+        <source>Edit language fonts</source>
+        <translation>编辑语言字体</translation>
+    </message>
+    <message>
+        <source>Language:</source>
+        <translation>语言：</translation>
+    </message>
+    <message>
+        <source>Enter your text</source>
+        <translation>输入自定义文本</translation>
+    </message>
+    <message>
+        <source>Font preview text</source>
+        <translation>字体预览文本</translation>
+    </message>
+    <message>
+        <source>This language already has a rule. Edit it in the table.</source>
+        <translation>此语言已有字体规则，请在表格中编辑。</translation>
+    </message>
+    <message>
+        <source>Choose at least one font.</source>
+        <translation>请至少选择一种字体。</translation>
+    </message>
+    <message>
+        <source>Click OK to remove this language rule.</source>
+        <translation>点击“确定”以移除此语言规则。</translation>
+    </message>
+    <message>
+        <source>Default (%1)</source>
+        <translation>默认（%1）</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>重置</translation>
+    </message>
+    <message>
+        <source>Apply article list font to all</source>
+        <translation>将文章列表字体应用于所有字段</translation>
+    </message>
+    <message>
+        <source>Cannot copy the default font. Choose an article list font first.</source>
+        <translation>无法复制默认字体。请先选择文章列表字体。</translation>
+    </message>
+    <message>
+        <source>Suggested fonts</source>
+        <translation>推荐字体</translation>
+    </message>
+    <message>
+        <source>Add installed fonts for all three article fields using the sizes from the Fonts tab. Existing rules are kept.</source>
+        <translation>为文章的三个字段添加已安装的字体，字号沿用“字体”选项卡中的设置。现有规则将保留。</translation>
+    </message>
+    <message>
+        <source>Font</source>
+        <translation>字体</translation>
+    </message>
+    <message>
+        <source>No additional suggested fonts are installed.</source>
+        <translation>没有安装其他推荐字体。</translation>
+    </message>
+</context>
+<context>
     <name>MainApplication</name>
     <message>
         <source>Pre-release version warning</source>
@@ -2022,10 +2273,6 @@ The pending file has been retained at:
         <translation>无法启动配置的浏览器。请检查“文章视图”中的自定义浏览器设置。</translation>
     </message>
     <message>
-        <source>Shutdown cleanup</source>
-        <translation>关闭清理</translation>
-    </message>
-    <message>
         <source>Database recovery</source>
         <translation>数据库恢复</translation>
     </message>
@@ -2067,16 +2314,20 @@ If you saved it outside the normal database location, restore this copy to %2 be
         <source>Recent changes may be lost. Cancel logout?</source>
         <translation>最近的更改可能会丢失。是否取消注销？</translation>
     </message>
+    <message>
+        <source>Database cleanup could not start. You can retry or exit without running cleanup.</source>
+        <translation>无法启动数据库清理。您可以重试，也可以不执行清理直接退出。</translation>
+    </message>
+    <message>
+        <source>Exit without cleanup</source>
+        <translation>不清理直接退出</translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
     <message>
         <source>Apply settings to %1 feeds?</source>
         <translation>将设置应用到 %1 个订阅源？</translation>
-    </message>
-    <message>
-        <source>Apply %1 to %2 selected feeds? Only this setting will be replaced. Other feed settings and folder settings will remain unchanged.</source>
-        <translation>要将 %1 应用到 %2 个所选订阅源吗？仅替换此设置。其他订阅源设置和文件夹设置将保持不变。</translation>
     </message>
     <message>
         <source>Apply</source>
@@ -3166,6 +3417,18 @@ Do you want to replace it?</source>
         <source>Move failed</source>
         <translation>移动失败</translation>
     </message>
+    <message>
+        <source>Apply %1 to %2 selected feeds? Only the chosen settings will change. Folder settings will remain unchanged.</source>
+        <translation>将“%1”应用于选中的 %2 个订阅源？只有选定的设置会发生变化，文件夹设置保持不变。</translation>
+    </message>
+    <message>
+        <source>Could not start a transaction.</source>
+        <translation>无法启动事务。</translation>
+    </message>
+    <message>
+        <source>The database is busy. Please try again shortly.</source>
+        <translation>数据库正忙。请稍后重试。</translation>
+    </message>
 </context>
 <context>
     <name>NetworkPolicy::RejectedReply</name>
@@ -3321,6 +3584,10 @@ Do you want to replace it?</source>
     <message>
         <source>Protected from deletion (starred or labeled)</source>
         <translation>已受保护，无法删除（已标星或已添加标签）</translation>
+    </message>
+    <message>
+        <source>Open in External Browser</source>
+        <translation>在外部浏览器中打开</translation>
     </message>
 </context>
 <context>
@@ -3482,6 +3749,30 @@ Do you want to replace it?</source>
         <source>The system could not open the sharing URL for %1.</source>
         <translation>系统无法打开 %1 的分享网址。</translation>
     </message>
+    <message>
+        <source>No feeds yet</source>
+        <translation>尚无订阅源</translation>
+    </message>
+    <message>
+        <source>Add a feed or import an OPML file to get started.</source>
+        <translation>请添加订阅源或导入 OPML 文件以开始使用。</translation>
+    </message>
+    <message>
+        <source>Select a feed to view its articles.</source>
+        <translation>选择订阅源以查看其中的文章。</translation>
+    </message>
+    <message>
+        <source>Add Feed</source>
+        <translation>添加订阅源</translation>
+    </message>
+    <message>
+        <source>Import Feeds</source>
+        <translation>导入订阅源</translation>
+    </message>
+    <message>
+        <source>Articles</source>
+        <translation>文章</translation>
+    </message>
 </context>
 <context>
     <name>NotificationWidget</name>
@@ -3582,10 +3873,6 @@ Do you want to replace it?</source>
     <message>
         <source>Modern</source>
         <translation>现代</translation>
-    </message>
-    <message>
-        <source>Automatic uses classic icons at small sizes and modern icons at larger sizes. Restart NotQuiteRSS to apply a change of icon style.</source>
-        <translation>自动模式下，小图标使用经典样式，大图标使用现代样式。更改图标样式后，请重启 NotQuiteRSS 以使更改生效。</translation>
     </message>
     <message>
         <source>Keyboard Shortcuts</source>
@@ -3880,10 +4167,6 @@ Do you want to replace it?</source>
     <message>
         <source>Open links in:</source>
         <translation>打开链接的方式：</translation>
-    </message>
-    <message>
-        <source>Ask where to save each file before downloading</source>
-        <translation>在每个文件下载前询问保存到哪里</translation>
     </message>
     <message>
         <source>Download location:</source>
@@ -4722,6 +5005,72 @@ The default minimum of TLS 1.2 already allows TLS 1.3 and newer versions when av
         <comment>Tray icon style</comment>
         <translation>经典</translation>
     </message>
+    <message>
+        <source>Could not load %1:
+%2</source>
+        <translation>无法加载 %1：
+%2</translation>
+    </message>
+    <message>
+        <source>Double-click action:</source>
+        <translation>双击操作：</translation>
+    </message>
+    <message>
+        <source>Applies to feeds. Double-clicking a folder expands or collapses it.</source>
+        <translation>仅适用于订阅源。双击文件夹可将其展开或折叠。</translation>
+    </message>
+    <message>
+        <source>Update feed</source>
+        <translation>更新订阅源</translation>
+    </message>
+    <message>
+        <source>Open in new tab</source>
+        <translation>在新标签页中打开</translation>
+    </message>
+    <message>
+        <source>Open homepage in browser</source>
+        <translation>在浏览器中打开主页</translation>
+    </message>
+    <message>
+        <source>Mark all articles as read</source>
+        <translation>将所有文章标为已读</translation>
+    </message>
+    <message>
+        <source>Show feed properties</source>
+        <translation>显示订阅源属性</translation>
+    </message>
+    <message>
+        <source>Built-in stylesheet</source>
+        <translation>内置样式表</translation>
+    </message>
+    <message>
+        <source>Automatic uses classic icons at small sizes and modern icons at larger sizes. Restart %1 to apply a change of icon style.</source>
+        <translation>自动模式在较小尺寸下使用经典图标，在较大尺寸下使用现代图标。更改图标样式后，请重启 %1。</translation>
+    </message>
+    <message>
+        <source>Fonts by language</source>
+        <translation>按语言设置字体</translation>
+    </message>
+    <message>
+        <source>Manual proxy configuration</source>
+        <translation>手动配置代理</translation>
+    </message>
+    <message>
+        <source>Same screen as the main window</source>
+        <translation>与主窗口位于同一屏幕</translation>
+    </message>
+    <message>
+        <source>Screen %1</source>
+        <translation>屏幕 %1</translation>
+    </message>
+    <message>
+        <source>%1 — %2</source>
+        <translation>%1 — %2</translation>
+    </message>
+    <message>
+        <source>%1 (Primary)</source>
+        <translation>%1（主屏幕）</translation>
+    </message>
 </context>
 <context>
     <name>ParseObject</name>
@@ -4752,6 +5101,10 @@ The default minimum of TLS 1.2 already allows TLS 1.3 and newer versions when av
     <message>
         <source>Database query failed.</source>
         <translation>数据库查询失败。</translation>
+    </message>
+    <message>
+        <source>The server returned a web page instead of a feed. The site may have closed or moved.</source>
+        <translation>服务器返回了网页，而不是订阅源。该网站可能已经关闭或迁移。</translation>
     </message>
 </context>
 <context>
@@ -5031,12 +5384,24 @@ You can try completing verification in your browser, then exporting cookies in N
         <translation>请求超时</translation>
     </message>
     <message>
-        <source>The server rejected TLS 1.3. To allow TLS 1.2, change the minimum TLS version in Options → Network and restart NotQuiteRSS.</source>
-        <translation>服务器拒绝了 TLS 1.3 连接。要允许使用 TLS 1.2，请在“选项 → 网络”中更改最低 TLS 版本并重启 NotQuiteRSS。</translation>
+        <source>Too many requests. Try again later.</source>
+        <translation>请求过多，请稍后重试。</translation>
     </message>
     <message>
-        <source>The server rejected the offered TLS versions. NotQuiteRSS requires TLS 1.2 or newer.</source>
-        <translation>服务器拒绝了客户端提供的 TLS 版本。NotQuiteRSS 要求使用 TLS 1.2 或更高版本。</translation>
+        <source>This site requires browser verification. Try a direct RSS or Atom feed URL.</source>
+        <translation>此网站需要在浏览器中完成验证。请尝试直接使用 RSS 或 Atom 订阅源的网址。</translation>
+    </message>
+    <message>
+        <source>The server rejected TLS 1.3. To allow TLS 1.2, change the minimum TLS version in Options → Network and restart %1.</source>
+        <translation>服务器拒绝使用 TLS 1.3。若要允许 TLS 1.2，请在“选项 → 网络”中更改最低 TLS 版本，然后重启 %1。</translation>
+    </message>
+    <message>
+        <source>The server rejected the offered TLS versions. %1 requires TLS 1.2 or newer.</source>
+        <translation>服务器拒绝了所提供的 TLS 版本。%1 要求 TLS 1.2 或更高版本。</translation>
+    </message>
+    <message>
+        <source>Redirect to another site.</source>
+        <translation>重定向至其他网站。</translation>
     </message>
 </context>
 <context>
@@ -5174,10 +5539,6 @@ You can try completing verification in your browser, then exporting cookies in N
 <context>
     <name>UpdateObject</name>
     <message>
-        <source>Could not check existing subscriptions.</source>
-        <translation>无法检查现有订阅。</translation>
-    </message>
-    <message>
         <source>Import failed: %1</source>
         <translation>导入失败：%1</translation>
     </message>
@@ -5204,12 +5565,6 @@ You can try completing verification in your browser, then exporting cookies in N
     <message>
         <source>Cannot start cleanup: %1</source>
         <translation>无法启动清理：%1</translation>
-    </message>
-    <message>
-        <source>Shutdown cleanup failed and was skipped. Previously committed changes from this session are preserved.
-%1</source>
-        <translation>关闭清理失败并已跳过。本次会话中此前已提交的更改已保留。
-%1</translation>
     </message>
     <message>
         <source>Cleanup completed, but database optimization failed: %1</source>
