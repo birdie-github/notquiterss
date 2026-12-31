@@ -9,6 +9,15 @@ class ArticleContentTest : public QObject
 {
   Q_OBJECT
 private slots:
+  void figureBlocks()
+  {
+    QSet<QUrl> images;
+    const QString html = ArticleContent::sanitize(
+        "Before<figure>Photo<figcaption>Caption</figcaption></figure>After",
+        QUrl(), QString(), false, &images);
+    QVERIFY(html.contains("<div>Photo<div>Caption</div></div>"));
+  }
+
   void externalLinks()
   {
     for (const char *link : {"https://example.org/?bcc=test", "mailto:a@example.org",

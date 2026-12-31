@@ -135,7 +135,7 @@ struct Writer {
     static const QSet<QString> allowed = {"p", "div", "span", "br", "hr", "a", "img", "b", "strong",
       "i", "em", "u", "s", "del", "small", "sub", "sup", "blockquote", "pre", "code", "tt",
       "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li", "dl", "dt", "dd", "table",
-      "thead", "tbody", "tfoot", "tr", "td", "th", "caption", "figure", "figcaption", "center"};
+      "thead", "tbody", "tfoot", "tr", "td", "th", "caption", "center"};
     for (; node; node = node->next) {
       if (++nodes > 50000) break;
       if (node->type == XML_TEXT_NODE || node->type == XML_CDATA_SECTION_NODE) {
@@ -166,6 +166,8 @@ struct Writer {
         continue;
       }
       if (drop.contains(tag)) continue;
+      // Qt rich text needs explicit blocks for figures and their captions.
+      if (tag == "figure" || tag == "figcaption") tag = "div";
       if (!allowed.contains(tag)) {
         out += render(node->children, depth + 1);
         continue;
