@@ -56,7 +56,8 @@ NetworkSettingsPage::NetworkSettingsPage(QWidget *parent,
 
   b.label(OptionsDialog::tr("Network options for feed updates (requires application restart):"));
   b.grid(QMargins(15, 0, 5, 0), 1, [this](OptionsGridBuilder &g) {
-    g.addSpinRow(0, OptionsDialog::tr("Request timeout:"), timeoutRequest_, 0, 300, QString(), QString(),
+    g.addSpinRow(0, OptionsDialog::tr("Request timeout:"), timeoutRequest_, 0, 300,
+                 OptionsDialog::tr("seconds"), QString(),
                  QStringLiteral("connection wait seconds"));
     g.addSpinRow(1, OptionsDialog::tr("Number of requests:"), numberRequests_, 1, 10, QString(), QString(),
                  QStringLiteral("parallel concurrent connections threads"));
