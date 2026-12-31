@@ -129,7 +129,7 @@ signals:
                         QDateTime date, QString userInfo, QString identity);
   void xmlReadyParse(QByteArray data, int feedId,
                      QDateTime dtReply, QString codecName, QString identity);
-  void setStatusFeed(int feedId, QString identity, QString status, QString updated);
+  void setStatusFeed(int feedId, QString identity, QString status, QString updated, QString lastModified);
   void feedUpdated(int feedId, bool changed, int newCount, bool finish);
   void signalUpdateModel(bool checkFilter = true);
   void signalUpdateNews(int refresh = NewsTabWidget::RefreshInsert);

@@ -219,7 +219,8 @@ UpdateFeeds::UpdateFeeds(QObject *parent, bool addFeed)
             updateObject_, &UpdateObject::finishUpdate);
     connect(updateObject_, &UpdateObject::feedUpdated, feedWindow, &MainWindow::slotUpdateFeed);
     connect(updateObject_, &UpdateObject::setStatusFeed, feedWindow,
-            [feedWindow](int id, const QString &identity, const QString &status, const QString &updated) {
+            [feedWindow](int id, const QString &identity, const QString &status,
+                         const QString &updated, const QString &lastModified) {
       auto *model = feedWindow->feedsModel_;
       const QModelIndex index = model->indexById(id);
       if (!index.isValid()) return;
@@ -231,6 +232,10 @@ UpdateFeeds::UpdateFeeds(QObject *parent, bool addFeed)
       }
       if (!updated.isEmpty())
         model->setData(model->indexSibling(index, "updated"), updated);
+      // Manual updates read this field from the model, even after a poll
+      // that cleared Last-Modified without adding articles.
+      if (model->dataField(index, "lastBuildDate").toString() != lastModified)
+        model->setData(model->indexSibling(index, "lastBuildDate"), lastModified);
       feedWindow->setStatusFeed(id, status);
     });
 
@@ -785,8 +790,8 @@ void UpdateObject::finishUpdate(int feedId, bool changed, int newCount, QString 
 
   const bool manual = manualFeeds_.remove(feedId) != 0;
   QSqlQuery q(db_);
-  QString finalStatus, updated;
-  const bool prepared = q.prepare("SELECT status, xmlUrl, created FROM feeds WHERE id=?");
+  QString finalStatus, updated, lastModified;
+  const bool prepared = q.prepare("SELECT status, xmlUrl, created, lastBuildDate FROM feeds WHERE id=?");
   if (prepared) q.addBindValue(feedId);
   if (!prepared || !q.exec() || !q.next()) {
     if (q.lastError().isValid())
@@ -795,6 +800,7 @@ void UpdateObject::finishUpdate(int feedId, bool changed, int newCount, QString 
              queuedIdentity == updateIdentity(feedId, q.value(1).toString(), q.value(2).toString())) {
     auto &poll = pendingPoll(feedId, queuedIdentity);
     const QString previous = poll.status.isEmpty() ? q.value(0).toString() : poll.status;
+    lastModified = q.value(3).toString();
     q.finish();
     const auto now = QDateTime::currentDateTimeUtc();
     const bool success = status == "0";
@@ -820,7 +826,7 @@ void UpdateObject::finishUpdate(int feedId, bool changed, int newCount, QString 
     updated = FeedDate::stored(poll.success);
   }
   if (!shutdownPrepared_)
-    emit setStatusFeed(feedId, queuedIdentity, finalStatus, updated);
+    emit setStatusFeed(feedId, queuedIdentity, finalStatus, updated, lastModified);
 
   emit feedProgressFinished(feedId);
   emit feedUpdated(feedId, changed, newCount, finish);

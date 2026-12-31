@@ -65,7 +65,6 @@ struct FeedCountStruct{
   int newCount;
   int undeleteCount;
   QString updated;
-  QString lastBuildDate;
   QString htmlUrl;
   QString xmlUrl;
   QString title;
@@ -116,7 +115,7 @@ private:
     QList<FilterEffects> filters;
   };
   bool storeFeed(const QDomDocument &doc, int feedId, int &newCount, UpdateEffects &effects,
-                 const QString &identity);
+                 const QString &identity, const QDateTime &lastModified);
   void applyUserFilter(int feedId, int filterId, UpdateEffects &effects,
                        qint64 firstNewsId = -1, qint64 lastNewsId = -1);
   bool checkQuery(bool success, const QSqlQuery &query);
@@ -137,7 +136,7 @@ private:
   QString getCommunity(const QDomNode &nodeContent);
   QString parseDate(const QString &dateString, const QString &urlString);
   int recountFeedCounts(int feedId, const QString &feedUrl,
-                        const QString &updated, const QString &lastBuildDate, UpdateEffects &effects);
+                        const QString &updated, UpdateEffects &effects);
 
   QSqlDatabase db_;
   QSqlError sqlError_;
@@ -174,7 +173,6 @@ private:
   QHash<QString, QSet<int>> titleIndex_;
   QHash<QString, QSet<int>> publishedIndex_;
 
-  QDateTime lastBuildDate_;
   QDateTime retentionCutoff_;
 
 };

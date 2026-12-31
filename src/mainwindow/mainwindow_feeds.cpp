@@ -328,11 +328,6 @@ void MainWindow::slotFeedCountsUpdate(FeedCountStruct counts)
       feedsModel_->setData(indexUpdated, counts.updated);
     }
 
-    if (!counts.lastBuildDate.isEmpty()) {
-      QModelIndex indexLastBuildDate = feedsModel_->indexSibling(index, "lastBuildDate");
-      feedsModel_->setData(indexLastBuildDate, counts.lastBuildDate);
-    }
-
     if (!counts.htmlUrl.isEmpty()) {
       QModelIndex indexHtmlUrl = feedsModel_->indexSibling(index, "htmlUrl");
       feedsModel_->setData(indexHtmlUrl, counts.htmlUrl);

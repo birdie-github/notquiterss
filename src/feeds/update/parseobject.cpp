@@ -282,7 +282,6 @@ void ParseObject::slotParse(const QByteArray &xmlData, const int &feedId,
   parseFeedId_ = feedId;
   // Decode and build the XML document before reserving SQLite's writer.
   feedChanged_ = false;
-  lastBuildDate_ = dtReply;
 
   QElapsedTimer parseTimer;
   parseTimer.start();
@@ -327,7 +326,7 @@ void ParseObject::slotParse(const QByteArray &xmlData, const int &feedId,
   int newCount = 0;
   QString error;
   const bool success = DbTransaction::run(db_, "Store feed", [&](QSqlQuery &) {
-    if (storeFeed(doc, feedId, newCount, effects, identity)) return true;
+    if (storeFeed(doc, feedId, newCount, effects, identity, dtReply)) return true;
     error = sqlError_.text();
     return false;
   }, &error);
@@ -351,7 +350,8 @@ void ParseObject::slotParse(const QByteArray &xmlData, const int &feedId,
 }
 
 bool ParseObject::storeFeed(const QDomDocument &doc, int feedId, int &newCount,
-                            UpdateEffects &effects, const QString &identity)
+                            UpdateEffects &effects, const QString &identity,
+                            const QDateTime &lastModified)
 {
   // extract feed id, duplicate news mode and date to avoid from feed table
   parseFeedId_ = feedId;
@@ -421,7 +421,8 @@ bool ParseObject::storeFeed(const QDomDocument &doc, int feedId, int &newCount,
   if (sqlError_.isValid()) return false;
 
   const QString updated = FeedDate::stored(QDateTime::currentDateTimeUtc());
-  const QString lastBuildDate = lastBuildDate_.toString(Qt::ISODate);
+  // Only HTTP Last-Modified can be compared with the next HEAD response.
+  const QString lastBuildDate = lastModified.toString(Qt::ISODate);
   // Parent aggregation reads the leaf in this transaction. Routine polls
   // still defer their timestamp unless this is the initial parse.
   if (!checkQuery(q.prepare("UPDATE feeds SET lastBuildDate=?, "
@@ -455,7 +456,7 @@ bool ParseObject::storeFeed(const QDomDocument &doc, int feedId, int &newCount,
     }
     applyUserFilter(feedId, -1, effects, firstInsertedId_, lastInsertedId_);
     if (sqlError_.isValid()) return false;
-    newCount = recountFeedCounts(feedId, feedUrl, updated, lastBuildDate, effects);
+    newCount = recountFeedCounts(feedId, feedUrl, updated, effects);
   }
   return !sqlError_.isValid();
 }
@@ -850,8 +851,6 @@ void ParseObject::insertParsedNews(const ParsedNewsItem &newsItem, const QString
   lastInsertedId_ = insertedId;
   ++insertedCount_;
 
-  if (published.isValid() && lastBuildDate_ < published)
-    lastBuildDate_ = published;
   feedChanged_ = true;
 }
 
@@ -1120,8 +1119,7 @@ void ParseObject::applyUserFilter(int feedId, int filterId, UpdateEffects &effec
  * @param updated - Time feed updated
  *----------------------------------------------------------------------------*/
 int ParseObject::recountFeedCounts(int feedId, const QString &feedUrl,
-                                   const QString &updated, const QString &lastBuildDate,
-                                   UpdateEffects &effects)
+                                   const QString &updated, UpdateEffects &effects)
 {
   QSqlQuery q(db_);
   q.setForwardOnly(true);
@@ -1175,7 +1173,6 @@ int ParseObject::recountFeedCounts(int feedId, const QString &feedUrl,
     counts.newCount = newNewsCount;
     counts.undeleteCount = undeleteCount;
     counts.updated = updated;
-    counts.lastBuildDate = lastBuildDate;
 
     effects.counts.append(counts);
     return 0;
@@ -1192,7 +1189,6 @@ int ParseObject::recountFeedCounts(int feedId, const QString &feedUrl,
   counts.newCount = newNewsCount;
   counts.undeleteCount = undeleteCount;
   counts.updated = updated;
-  counts.lastBuildDate = lastBuildDate;
   counts.htmlUrl = htmlUrl;
   counts.xmlUrl = feedUrl;
   counts.title = title;
