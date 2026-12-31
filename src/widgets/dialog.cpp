@@ -88,7 +88,7 @@ QPixmap Dialog::pickIconPixmap(QWidget *parent, const QString &imageFilesText,
   QFile file(fileName);
   QPixmap pixmap;
   if (!file.open(QIODevice::ReadOnly) || !pixmap.loadFromData(file.readAll())) {
-    QMessageBox::warning(parent, QString(), errorText);
+    QMessageBox::warning(parent, dialogTitle, errorText);
     return QPixmap();
   }
 

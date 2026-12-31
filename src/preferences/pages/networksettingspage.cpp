@@ -189,7 +189,7 @@ void NetworkSettingsPage::applyProxy()
 bool NetworkSettingsPage::validate()
 {
   if (manualProxyButton_->isChecked() && editPort_->text().toUShort() == 0) {
-    QMessageBox::warning(this, OptionsDialog::tr("Manual proxy configuration:"),
+    QMessageBox::warning(this, OptionsDialog::tr("Manual proxy configuration"),
                          OptionsDialog::tr("Enter a proxy port from 1 to 65535."));
     editPort_->setFocus();
     editPort_->selectAll();
