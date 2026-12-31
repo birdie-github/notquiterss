@@ -346,9 +346,6 @@ unix:!mac {
   desktop.files = $$PROJECT_GENERATED_DIR/$${PROJECT_NAME}.desktop
   desktop.path =  $$quote($$PREFIX/share/applications)
 
-  target1.files = $$PROJECT_GENERATED_DIR/icons/48/$${PROJECT_NAME}.png
-  target1.path =  $$quote($$PREFIX/share/pixmaps)
-
   icon_16.files =  $$PROJECT_GENERATED_DIR/icons/16/$${PROJECT_NAME}.png
   icon_32.files =  $$PROJECT_GENERATED_DIR/icons/32/$${PROJECT_NAME}.png
   icon_48.files =  $$PROJECT_GENERATED_DIR/icons/48/$${PROJECT_NAME}.png
@@ -367,7 +364,7 @@ unix:!mac {
 
   metainfo.files = $$PROJECT_GENERATED_DIR/$${PROJECT_BUNDLE_ID}.metainfo.xml
   metainfo.path = $$PREFIX/share/metainfo
-  INSTALLS += target desktop target1 metainfo
+  INSTALLS += target desktop metainfo
   INSTALLS += icon_16 icon_32 icon_48 icon_64 icon_128 icon_256 icon_512
 }
 
