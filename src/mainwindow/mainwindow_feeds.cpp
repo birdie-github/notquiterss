@@ -391,7 +391,6 @@ void MainWindow::slotRecountCategoryCounts(CategoryCounts counts)
   const auto &unreadCountList = counts.unreadLabels;
   int allLabelCount = 0;
   int unreadLabelCount = 0;
-  QFont font;
   QTreeWidgetItem *labelTreeItem = categoriesTree_->topLevelItem(CategoriesTreeWidget::LabelsItem);
 
   for (int i = 0; i < labelTreeItem->childCount(); i++) {
@@ -402,12 +401,7 @@ void MainWindow::slotRecountCategoryCounts(CategoryCounts counts)
     else
       countStr = QString("(%1/%2)").arg(unreadCountList[id]).arg(allCountList[id]);
     labelTreeItem->child(i)->setText(4, countStr);
-    font = labelTreeItem->child(i)->font(0);
-    if (unreadCountList[id])
-      font.setBold(true);
-    else
-      font.setBold(false);
-    labelTreeItem->child(i)->setFont(0, font);
+    CategoriesTreeWidget::setUnreadFont(labelTreeItem->child(i), unreadCountList[id] > 0);
 
     unreadLabelCount = unreadLabelCount + unreadCountList[id];
     allLabelCount = allLabelCount + allCountList[id];
@@ -419,12 +413,7 @@ void MainWindow::slotRecountCategoryCounts(CategoryCounts counts)
   else
     countStr = QString("(%1/%2)").arg(unreadStarredCount).arg(allStarredCount);
   categoriesTree_->topLevelItem(CategoriesTreeWidget::StarredItem)->setText(4, countStr);
-  font = categoriesTree_->topLevelItem(CategoriesTreeWidget::StarredItem)->font(0);
-  if (unreadStarredCount)
-    font.setBold(true);
-  else
-    font.setBold(false);
-  categoriesTree_->topLevelItem(CategoriesTreeWidget::StarredItem)->setFont(0, font);
+  CategoriesTreeWidget::setUnreadFont(categoriesTree_->topLevelItem(CategoriesTreeWidget::StarredItem), unreadStarredCount > 0);
 
   if (!deletedCount)
     countStr = "";
@@ -437,12 +426,7 @@ void MainWindow::slotRecountCategoryCounts(CategoryCounts counts)
   else
     countStr = QString("(%1/%2)").arg(unreadLabelCount).arg(allLabelCount);
   categoriesTree_->topLevelItem(CategoriesTreeWidget::LabelsItem)->setText(4, countStr);
-  font = categoriesTree_->topLevelItem(CategoriesTreeWidget::LabelsItem)->font(0);
-  if (unreadLabelCount)
-    font.setBold(true);
-  else
-    font.setBold(false);
-  categoriesTree_->topLevelItem(CategoriesTreeWidget::LabelsItem)->setFont(0, font);
+  CategoriesTreeWidget::setUnreadFont(categoriesTree_->topLevelItem(CategoriesTreeWidget::LabelsItem), unreadLabelCount > 0);
 
   NewsTabWidget *widget = static_cast<NewsTabWidget *>(stackedWidget_->widget(stackedWidget_->currentIndex()));
   if (widget && (widget->type_ > NewsTabWidget::TabTypeFeed) && (widget->type_ < NewsTabWidget::TabTypeDownloads)

@@ -90,8 +90,7 @@ public:
   static const int kFontOptionCount = 5;
   static constexpr int kApplicationFont = kFontOptionCount;
   static const char *colorSettingKey(int row);
-  static const char *fontFamilySettingKey(int row);
-  static const char *fontSizeSettingKey(int row);
+  static QString fontSettingPrefix(int row);
   void applyFeedViewStyle(QTreeView *view) const;
   void applyNewsViewStyle(NewsView *view, NewsModel *model) const;
   QString defaultColorForOption(int row) const;
@@ -197,14 +196,10 @@ public:
   QMenu *shareMenu_;
   QMenu *newsSortByMenu_;
 
-  QString newsListFontFamily_;
-  int newsListFontSize_;
-  QString newsTitleFontFamily_;
-  int newsTitleFontSize_;
-  QString newsTextFontFamily_;
-  int newsTextFontSize_;
-  QString notificationFontFamily_;
-  int notificationFontSize_;
+  QFont newsListFont_;
+  QFont newsTitleFont_;
+  QFont newsTextFont_;
+  QFont notificationFont_;
   QString feedsListTextColor_;
   QString feedsListBackgroundColor_;
   QString focusedFeedTextColor_;

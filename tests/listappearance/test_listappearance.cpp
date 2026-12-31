@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "widgets/appicon.h"
+#include "preferences/fontstyle.h"
+#include <QTextDocument>
+#include <QTextCursor>
 #include "widgets/delegatewithoutfocus.h"
 #include "widgets/listappearance.h"
 #include <QPainter>
@@ -15,6 +18,58 @@ private slots:
   {
     QApplication::setStyle("Fusion");
     qApp->setStyleSheet("#feedsView_::item, #newsView_::item {min-height: 20px;}");
+  }
+
+  void fontStyles()
+  {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString file = dir.filePath("fonts.ini");
+    QFont base("Sans Serif", 11);
+    QFont light = base;
+    light.setWeight(QFont::Light);
+    QVERIFY(!FontStyle::matches(base, light));
+    QFont italic = base;
+    italic.setItalic(true);
+    QVERIFY(!FontStyle::matches(base, italic));
+    light.setItalic(true);
+    light.setStyleName("Light Italic");
+    QVERIFY(!FontStyle::matches(base, light));
+    {
+      QSettings settings(file, QSettings::IniFormat);
+      settings.setValue("style", FontStyle::attributes(light));
+    }
+    QSettings settings(file, QSettings::IniFormat);
+    const auto style = settings.value("style").toStringList();
+    QCOMPARE(style.value(0), QString("Light"));
+    QFont restored = base;
+    FontStyle::apply(restored, style);
+    QVERIFY(FontStyle::matches(restored, light));
+    const QFont unread = FontStyle::unread(restored);
+    QVERIFY(unread.bold() && unread.italic() && unread.styleName().isEmpty());
+    QCOMPARE(restored.weight(), QFont::Light);
+    FontStyle::apply(restored, {});
+    QVERIFY(FontStyle::matches(restored, light));
+  }
+
+  void articleFonts()
+  {
+    QFont body, title;
+    body.setWeight(QFont::Light);
+    body.setItalic(true);
+    title.setWeight(QFont::Medium);
+    QTextDocument doc;
+    doc.setHtml(QStringLiteral("<style>body, td { %1 } .title, .title a { %2 }"
+                               ".title a.unread { font-weight:bold; }</style>"
+                               "<table><tr><td class='title'><a href='x'>Title</a>"
+                               "<a class='unread' href='y'>Unread</a></td></tr>"
+                               "<tr><td>Article</td></tr></table>")
+                .arg(FontStyle::css(body), FontStyle::css(title)));
+    QCOMPARE(doc.find("Article").charFormat().fontWeight(), int(QFont::Light));
+    QVERIFY(doc.find("Article").charFormat().fontItalic());
+    QCOMPARE(doc.find("Title").charFormat().fontWeight(), int(QFont::Medium));
+    QVERIFY(!doc.find("Title").charFormat().fontItalic());
+    QCOMPARE(doc.find("Unread").charFormat().fontWeight(), int(QFont::Bold));
   }
 
   void smoothFavicons()

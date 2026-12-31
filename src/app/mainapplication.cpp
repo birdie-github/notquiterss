@@ -16,6 +16,7 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
+#include "preferences/fontstyle.h"
 #include "common/tooltip.h"
 #include "database/pendingdatabase.h"
 #include "backup/databasebackup.h"
@@ -861,19 +862,18 @@ void MainApplication::applyApplicationStyle(const QString &id)
 
 void MainApplication::setInterfaceFont(const QFont &selected)
 {
-  const auto matches = [&selected](const QFont &font) {
-    return selected.family() == font.family() && selected.pointSize() == font.pointSize();
-  };
-  if (matches(QApplication::font())) return;
+  if (FontStyle::matches(selected, QApplication::font())) return;
 
   Settings settings("InterfaceFont");
-  const bool reset = matches(systemFont_);
+  const bool reset = FontStyle::matches(selected, systemFont_);
   if (reset) {
     settings.remove("family");
     settings.remove("size");
+    settings.remove("style");
   } else {
     settings.setValue("family", selected.family());
-    settings.setValue("size", selected.pointSize());
+    settings.setValue("size", selected.pointSizeF());
+    settings.setValue("style", FontStyle::attributes(selected));
   }
   applyInterfaceFont(reset);
 }
@@ -882,12 +882,13 @@ void MainApplication::applyInterfaceFont(bool reset)
 {
   Settings settings("InterfaceFont");
   const QString family = settings.value("family").toString();
-  const int size = settings.value("size").toInt();
+  const qreal size = settings.value("size").toDouble();
   QFont font = systemFont_;
   if (!reset) {
     if (family.isEmpty() || size <= 0) return;
     font.setFamily(family);
-    font.setPointSize(size);
+    font.setPointSizeF(size);
+    FontStyle::apply(font, settings.value("style").toStringList());
   }
   // A style change can restore platform fonts for menus and headers.
   QApplication::setFont(font);

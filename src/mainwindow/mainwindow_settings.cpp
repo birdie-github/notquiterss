@@ -16,6 +16,7 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
+#include "preferences/fontstyle.h"
 #include "mainwindow.h"
 #include "database/database.h"
 #include "widgets/appicon.h"
@@ -318,10 +319,14 @@ void MainWindow::loadSettings()
 #endif
 
   for (int row = 0; row < kFontOptionCount; ++row) {
-    const QFont def = defaultFontForOption(row, qApp->font());
-    const QString family = settings.value(fontFamilySettingKey(row), def.family()).toString();
-    const int size = settings.value(fontSizeSettingKey(row), def.pointSize()).toInt();
-    setFontForOption(row, QFont(family, size));
+    const QString key = fontSettingPrefix(row);
+    QFont font = defaultFontForOption(row, qApp->font());
+    const QString family = settings.value(key + "Family").toString();
+    const qreal size = settings.value(key + "Size", font.pointSizeF()).toDouble();
+    if (!family.isEmpty()) font = QFont(family);
+    if (size > 0) font.setPointSizeF(size);
+    FontStyle::apply(font, settings.value(key + "Style").toStringList());
+    setFontForOption(row, font);
   }
 
   feedsModel_->formatDate_ = formatDate_;
@@ -530,8 +535,10 @@ void MainWindow::saveSettings()
 
   for (int row = 0; row < kFontOptionCount; ++row) {
     const QFont f = fontForOption(row);
-    settings.setValue(fontFamilySettingKey(row), f.family());
-    settings.setValue(fontSizeSettingKey(row), f.pointSize());
+    const QString key = fontSettingPrefix(row);
+    settings.setValue(key + "Family", f.family());
+    settings.setValue(key + "Size", f.pointSizeF());
+    settings.setValue(key + "Style", FontStyle::attributes(f));
   }
 
   settings.setValue("avoidedOldNewsDate", avoidedOldNewsDate_);
@@ -1005,13 +1012,8 @@ void MainWindow::showOptionDlg(int index)
     if (p->useGdiFonts_->isChecked() != AppSettings::useGdiFonts.get())
       AppSettings::useGdiFonts.set(p->useGdiFonts_->isChecked());
 #endif
-    for (int row = 0; row < kFontOptionCount; ++row) {
-      const QFont selected = p->fontOptionValue(row);
-      QFont font = fontForOption(row);
-      font.setFamily(selected.family());
-      font.setPointSize(selected.pointSize());
-      setFontForOption(row, font);
-    }
+    for (int row = 0; row < kFontOptionCount; ++row)
+      setFontForOption(row, p->fontOptionValue(row));
 
     for (int row = 0; row < kColorOptionCount; ++row) {
       if (p->isCustomColor(row)) {

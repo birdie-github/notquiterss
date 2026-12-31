@@ -60,6 +60,7 @@ private:
   int feedId_;
   int newsId_;
   bool read_;
+  QFont baseFont_;
 
   QLabel *textLabel_;
 

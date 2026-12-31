@@ -28,6 +28,14 @@ class CategoriesTreeWidget : public QTreeWidget
 public:
   explicit CategoriesTreeWidget(QWidget *parent = nullptr);
 
+  // Inherit the tree's current font, overriding only unread emphasis.
+  static void setUnreadFont(QTreeWidgetItem *item, bool unread) {
+    QFont emphasis;
+    emphasis.setStyleName(QString());
+    emphasis.setBold(true);
+    item->setData(0, Qt::FontRole, unread ? QVariant::fromValue(emphasis) : QVariant());
+  }
+
   static void setLabelIcon(QTreeWidgetItem *item, const QByteArray &data);
 
   enum Items {UnreadItem, StarredItem, DeletedItem, LabelsItem};

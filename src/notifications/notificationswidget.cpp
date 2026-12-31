@@ -55,12 +55,17 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
   int widthList;
   const auto *mainWindow = mainApp->mainWindow();
   const auto *options = idFeedList.isEmpty() ? qobject_cast<OptionsDialog *>(parentWidget) : nullptr;
-  const auto [fontFamily, fontSize, textColor, backgroundColor, linkColor] = options
+  const auto [font, textColor, backgroundColor, linkColor] = options
       ? options->notificationPreviewAppearance()
       : OptionsDialog::NotificationAppearance{
-          mainWindow->notificationFontFamily_, mainWindow->notificationFontSize_,
+          mainWindow->notificationFont_,
           mainWindow->notifierTextColor_, mainWindow->notifierBackgroundColor_,
           mainWindow->linkColor_};
+  QFont feedFont = font;
+  if (!feedFont.italic()) {
+    feedFont.setStyleName(QString());
+    feedFont.setItalic(true);
+  }
   const auto *notifier = options ? options->notifierPage() : nullptr;
   bool showTitlesFeedsNotify;
   bool showIconFeedNotify;
@@ -254,7 +259,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
 
         FeedItem *feedItem = new FeedItem(widthList, this);
         feedItem->setIcon(icon);
-        feedItem->setFontTitle(QFont(fontFamily, fontSize, -1, true));
+        feedItem->setFontTitle(feedFont);
         feedItem->setColorText(textColor);
         feedItem->setTitle(titleFeed, cntNewNewsList[i]);
         pageLayout_->addWidget(feedItem);
@@ -276,7 +281,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
 
             FeedItem *feedItem = new FeedItem(widthList, this);
             feedItem->setIcon(icon);
-            feedItem->setFontTitle(QFont(fontFamily, fontSize, -1, true));
+            feedItem->setFontTitle(feedFont);
             feedItem->setColorText(textColor);
             feedItem->setTitle(titleFeed, cntNewNewsList[i]);
             pageLayout_->addWidget(feedItem);
@@ -290,7 +295,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
         pendingNews_.insert(idNews);
         ++articleCount;
         NewsItem *newsItem = new NewsItem(idFeed, idNews, widthList, this);
-        newsItem->setFontText(QFont(fontFamily, fontSize, QFont::Bold));
+        newsItem->setFontText(font);
         newsItem->setText(q.value(1).toString());
         const QString overrideColor = colorList.value(idColorList.indexOf(idNews));
         newsItem->setColorText(overrideColor.isEmpty() ? textColor : overrideColor, linkColor);
@@ -336,7 +341,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
 
         FeedItem *feedItem = new FeedItem(widthList, this);
         feedItem->setIcon(AppIcon::feed());
-        feedItem->setFontTitle(QFont(fontFamily, fontSize, -1, true));
+        feedItem->setFontTitle(feedFont);
         feedItem->setColorText(textColor);
         feedItem->setTitle(QString("Title Feed %1").arg(i+1), 9);
         pageLayout_->addWidget(feedItem);
@@ -350,7 +355,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
 
             FeedItem *feedItem = new FeedItem(widthList, this);
             feedItem->setIcon(AppIcon::feed());
-            feedItem->setFontTitle(QFont(fontFamily, fontSize, -1, true));
+            feedItem->setFontTitle(feedFont);
             feedItem->setColorText(textColor);
             feedItem->setTitle(QString("Title Feed %1").arg(i+1), 9);
             pageLayout_->addWidget(feedItem);
@@ -361,7 +366,7 @@ NotificationWidget::NotificationWidget(QList<int> idFeedList,
 
         ++articleCount;
         NewsItem *newsItem = new NewsItem(0, 0, widthList, this);
-        newsItem->setFontText(QFont(fontFamily, fontSize, QFont::Bold));
+        newsItem->setFontText(font);
         newsItem->setColorText(textColor, linkColor);
         newsItem->setText("Test News Test News Test News Test News Test News");
         newsItem->iconLabel_->setIcon(AppIcon::feed());

@@ -138,6 +138,7 @@ HEADERS += \
     src/notifications/notificationsnewsitem.h \
     src/notifications/notificationswidget.h \
     src/app/mainapplication.h \
+    src/preferences/fontstyle.h \
     src/preferences/settings.h \
     src/backup/databasebackup.h \
     src/platform/filemanager.h \

@@ -52,10 +52,6 @@ a {
   font-weight: bold;
 }
 
-.title a.read {
-  font-weight: normal;
-}
-
 .date {
   color: %11;
   text-align: %16;

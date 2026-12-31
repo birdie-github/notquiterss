@@ -16,6 +16,7 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
+#include "preferences/fontstyle.h"
 #include "common/tooltip.h"
 #include "feeds/update/feeddate.h"
 #include "widgets/appicon.h"
@@ -176,7 +177,7 @@ QVariant NewsModel::data(const QModelIndex &index, int role) const
   } else if (role == Qt::FontRole) {
     QFont font = view_->font();
     if (0 == cell(columns_.read).toInt())
-      font.setBold(true);
+      font = FontStyle::unread(font);
     return font;
   } else if (role == Qt::BackgroundRole) {
     if (const auto *label = firstLabel()) {

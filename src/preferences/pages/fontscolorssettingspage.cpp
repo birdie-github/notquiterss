@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "preferences/fontstyle.h"
 #include "fontscolorssettingspage.h"
 
 #include "app/mainapplication.h"
@@ -14,6 +15,7 @@
 #include <QLabel>
 #include <QColorDialog>
 #include <QFontDialog>
+#include <QFontInfo>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QMessageBox>
@@ -308,12 +310,15 @@ QFont FontsColorsSettingsPage::fontOptionValue(int optionId) const
 void FontsColorsSettingsPage::setFontOptionValue(int optionId, const QFont &font)
 {
   auto *item = fontOptionItems_.at(optionId);
-  const QString value = QStringLiteral("%1, %2").arg(font.family()).arg(font.pointSize());
-  const int previewSize = qBound(9, font.pointSize(), 18);
+  const QString face = font.styleName().isEmpty() ? QFontInfo(font).styleName() : font.styleName();
+  const QString value = QStringLiteral("%1 %2, %3").arg(font.family(), face).arg(font.pointSizeF());
+  const qreal previewSize = qBound(qreal(9), font.pointSizeF(), qreal(18));
   item->setData(2, Qt::UserRole, QVariant::fromValue(font));
   item->setText(2, value);
-  item->setFont(2, QFont(font.family(), previewSize));
-  item->setToolTip(2, previewSize == font.pointSize()
+  QFont preview = font;
+  preview.setPointSizeF(previewSize);
+  item->setFont(2, preview);
+  item->setToolTip(2, previewSize == font.pointSizeF()
                        ? value
                        : OptionsDialog::tr("%1 (preview shown at %2 pt)").arg(value).arg(previewSize));
 }
@@ -370,8 +375,8 @@ void FontsColorsSettingsPage::slotFontChange()
   const int optionId = item->text(0).toInt();
   const QFont current = fontOptionValue(optionId);
   bool accepted = false;
-  const QFont font = QFontDialog::getFont(&accepted, QFont(current.family(), current.pointSize()), this);
-  if (!accepted || (font.family() == current.family() && font.pointSize() == current.pointSize()))
+  const QFont font = QFontDialog::getFont(&accepted, current, this);
+  if (!accepted || FontStyle::matches(font, current))
     return;
   setFontOptionValue(optionId, font);
   if (optionId != MainWindow::kApplicationFont) return;

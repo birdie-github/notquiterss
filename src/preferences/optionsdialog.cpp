@@ -650,7 +650,7 @@ OptionsDialog::NotificationAppearance OptionsDialog::notificationPreviewAppearan
 {
   if (!isPageCreated(PageFontsColors)) {
     const auto *mainWindow = mainApp->mainWindow();
-    return {mainWindow->notificationFontFamily_, mainWindow->notificationFontSize_,
+    return {mainWindow->notificationFont_,
             mainWindow->notifierTextColor_, mainWindow->notifierBackgroundColor_,
             mainWindow->linkColor_};
   }
@@ -660,7 +660,7 @@ OptionsDialog::NotificationAppearance OptionsDialog::notificationPreviewAppearan
   constexpr int notificationBackgroundColorId = 22;
   constexpr int linkColorId = 6;
   const QFont font = fontsColorsPage_->fontOptionValue(notificationFontRow);
-  return {font.family(), font.pointSize(),
+  return {font,
           fontsColorsPage_->colorOptionValue(notificationTextColorId),
           fontsColorsPage_->colorOptionValue(notificationBackgroundColorId),
           fontsColorsPage_->colorOptionValue(linkColorId)};

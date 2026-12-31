@@ -139,10 +139,8 @@ struct MainWindow::ThemeBindings {
   };
 
   struct FontSpec {
-    const char *familyKey;
-    const char *sizeKey;
-    QString MainWindow::*familyMember;
-    int MainWindow::*sizeMember;
+    const char *prefix;
+    QFont MainWindow::*member;
     int defaultSizeDelta;
   };
 
@@ -177,11 +175,11 @@ const MainWindow::ThemeBindings::ColorSpec MainWindow::ThemeBindings::kColors[Ma
 };
 
 const MainWindow::ThemeBindings::FontSpec MainWindow::ThemeBindings::kFonts[MainWindow::kFontOptionCount] = {
-  { "feedsFontFamily",        "feedsFontSize",        nullptr,                               nullptr,                              0 },
-  { "newsFontFamily",         "newsFontSize",         &MainWindow::newsListFontFamily_,      &MainWindow::newsListFontSize_,       0 },
-  { "newsTitleFontFamily",    "newsTitleFontSize",    &MainWindow::newsTitleFontFamily_,     &MainWindow::newsTitleFontSize_,      2 },
-  { "newsTextFontFamily",     "newsTextFontSize",     &MainWindow::newsTextFontFamily_,      &MainWindow::newsTextFontSize_,       2 },
-  { "notificationFontFamily", "notificationFontSize", &MainWindow::notificationFontFamily_,  &MainWindow::notificationFontSize_,   0 },
+  { "feedsFont",        nullptr,                        0 },
+  { "newsFont",         &MainWindow::newsListFont_,     0 },
+  { "newsTitleFont",    &MainWindow::newsTitleFont_,    2 },
+  { "newsTextFont",     &MainWindow::newsTextFont_,     2 },
+  { "notificationFont", &MainWindow::notificationFont_, 0 },
 };
 
 const char *MainWindow::colorSettingKey(int row)
@@ -189,14 +187,10 @@ const char *MainWindow::colorSettingKey(int row)
   return (row >= 0 && row < kColorOptionCount) ? ThemeBindings::kColors[row].key : "";
 }
 
-const char *MainWindow::fontFamilySettingKey(int row)
+QString MainWindow::fontSettingPrefix(int row)
 {
-  return (row >= 0 && row < kFontOptionCount) ? ThemeBindings::kFonts[row].familyKey : "";
-}
-
-const char *MainWindow::fontSizeSettingKey(int row)
-{
-  return (row >= 0 && row < kFontOptionCount) ? ThemeBindings::kFonts[row].sizeKey : "";
+  if (row < 0 || row >= kFontOptionCount) return {};
+  return QString::fromLatin1(ThemeBindings::kFonts[row].prefix);
 }
 
 QString MainWindow::defaultColorForOption(int row) const
@@ -255,7 +249,9 @@ QFont MainWindow::defaultFontForOption(int row, const QFont &base)
 {
   const int delta = (row >= 0 && row < kFontOptionCount)
       ? ThemeBindings::kFonts[row].defaultSizeDelta : 0;
-  return QFont(base.family(), base.pointSize() + delta);
+  QFont font = base;
+  if (delta && base.pointSizeF() > 0) font.setPointSizeF(base.pointSizeF() + delta);
+  return font;
 }
 
 QFont MainWindow::fontForOption(int row) const
@@ -263,7 +259,7 @@ QFont MainWindow::fontForOption(int row) const
   if (row == 0) return feedsModel_->font_;
   if (row < 0 || row >= kFontOptionCount) return qApp->font();
   const auto &spec = ThemeBindings::kFonts[row];
-  return QFont(this->*(spec.familyMember), this->*(spec.sizeMember));
+  return this->*(spec.member);
 }
 
 void MainWindow::setFontForOption(int row, const QFont &font)
@@ -280,8 +276,7 @@ void MainWindow::setFontForOption(int row, const QFont &font)
   }
   if (row < 0 || row >= kFontOptionCount) return;
   const auto &spec = ThemeBindings::kFonts[row];
-  this->*(spec.familyMember) = font.family();
-  this->*(spec.sizeMember) = font.pointSize();
+  this->*(spec.member) = font;
 }
 
 void MainWindow::setThemeColorDefaults()
@@ -317,7 +312,7 @@ void MainWindow::applyNewsViewStyle(NewsView *view, NewsModel *model) const
   model->formatDate_ = formatDate_;
   model->formatTime_ = formatTime_;
   model->simplifiedDateTime_ = simplifiedDateTime_;
-  view->setFont(QFont(newsListFontFamily_, newsListFontSize_));
+  view->setFont(newsListFont_);
   view->setAlternatingRowColors(alternatingRowColorsNews_);
 
   ListAppearance colors;

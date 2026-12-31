@@ -29,6 +29,7 @@
 #include "app/mainapplication.h"
 #include "downloads/downloadmanager.h"
 #include "preferences/settings.h"
+#include "preferences/fontstyle.h"
 #include "sharing/shareservice.h"
 #include "articles/cleanup/newsretention.h"
 #include "articles/rendering/articlecontent.h"
@@ -410,11 +411,13 @@ void NewsTabWidget::refreshAppearance(bool reloadArticle)
   QFile file(mainApp->absolutePath(styleSheetNews));
   const QByteArray styleData = file.open(QFile::ReadOnly)
       ? file.readAll() : Common::readAllFileByteContents(":/style/newsStyle");
+  const QFont &textFont = mainWindow_->newsTextFont_;
+  const QFont &titleFont = mainWindow_->newsTitleFont_;
   cssString_ = QString::fromUtf8(styleData).
-      arg(mainWindow_->newsTextFontFamily_).
-      arg(mainWindow_->newsTextFontSize_).
-      arg(mainWindow_->newsTitleFontFamily_).
-      arg(mainWindow_->newsTitleFontSize_).
+      arg(textFont.family()).
+      arg(textFont.pointSizeF()).
+      arg(titleFont.family()).
+      arg(titleFont.pointSizeF()).
       arg(0).
       arg(qApp->palette().color(QPalette::Dark).name()).
       arg(mainWindow_->newsBackgroundColor_).
@@ -427,7 +430,11 @@ void NewsTabWidget::refreshAppearance(bool reloadArticle)
   file.close();
   cssString_.replace(QRegularExpression("\\.title\\s*\\{"), ".title, .title a {");
 
-  articleView_->setFont(QFont(mainWindow_->newsTextFontFamily_, mainWindow_->newsTextFontSize_));
+  // Leave custom stylesheet placeholders intact and let explicit CSS win.
+  cssString_.prepend(QStringLiteral("body, td { %1 }\n.title, .title a { %2 }\n")
+                     .arg(FontStyle::css(textFont), FontStyle::css(titleFont)));
+  articleView_->setTitleWeight(titleFont.weight());
+  articleView_->setFont(textFont);
   QPalette articlePalette = qApp->palette();
   articlePalette.setColor(QPalette::Base, QColor(mainWindow_->newsBackgroundColor_));
   articlePalette.setColor(QPalette::Text, QColor(mainWindow_->newsTextColor_));
@@ -1448,8 +1455,11 @@ void NewsTabWidget::updateArticleView(QModelIndex index, bool preservePosition)
 
   QString titleString = escapeHtmlAttr(newsModel_->dataField(row, "title").toString());
   if (!linkString.isEmpty()) {
-    titleString = QString("<a href=\"%1\" class=\"unread\">%2</a>").
-        arg(linkString, titleString);
+    // Standalone titles historically use bold for the default weight.
+    const QString titleStyle = mainWindow_->newsTitleFont_.weight() == QFont::Normal
+        ? QStringLiteral("unread") : QStringLiteral("read");
+    titleString = QString("<a href=\"%1\" class=\"%2\">%3</a>").
+        arg(linkString, titleStyle, titleString);
   }
 
   const QString dateString = formatArticleDate(row);

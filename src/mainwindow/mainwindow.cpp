@@ -704,12 +704,7 @@ void MainWindow::slotRefreshInfoTray(GlobalFeedStats stats)
     categoriesTree_->topLevelItem(CategoriesTreeWidget::UnreadItem)->setText(4, "");
   else
     categoriesTree_->topLevelItem(CategoriesTreeWidget::UnreadItem)->setText(4, QString("(%1)").arg(unreadCount));
-  QFont font = categoriesTree_->topLevelItem(CategoriesTreeWidget::UnreadItem)->font(0);
-  if (unreadCount)
-    font.setBold(true);
-  else
-    font.setBold(false);
-  categoriesTree_->topLevelItem(CategoriesTreeWidget::UnreadItem)->setFont(0, font);
+  CategoriesTreeWidget::setUnreadFont(categoriesTree_->topLevelItem(CategoriesTreeWidget::UnreadItem), unreadCount > 0);
 
   if (!showTrayIcon_) return;
 

@@ -16,6 +16,7 @@
 * You should have received a copy of the GNU General Public License
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
+#include "preferences/fontstyle.h"
 #include "common/tooltip.h"
 #include "update/feeddate.h"
 #include "feedsmodel.h"
@@ -201,7 +202,7 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
     QFont font = font_;
     if (indexColumnOf("text") == index.column()) {
       if (0 < indexSibling(index, "unread").data(Qt::EditRole).toInt())
-        font.setBold(true);
+        font = FontStyle::unread(font);
     }
     return font;
   } else if (role == Qt::DisplayRole){
@@ -282,7 +283,7 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
       const int width = rectText.width() - view_->iconSize().width() - 12;
       QFont font = font_;
       if (0 < indexSibling(index, "unread").data(Qt::EditRole).toInt())
-        font.setBold(true);
+        font = FontStyle::unread(font);
       QFontMetrics fontMetrics(font);
 
       if (width < fontMetrics.horizontalAdvance(title))

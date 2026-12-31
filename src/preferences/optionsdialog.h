@@ -89,8 +89,7 @@ public:
   ShortcutsSettingsPage *shortcutsPage() const { return shortcutsPage_; }
 
   struct NotificationAppearance {
-    QString fontFamily;
-    int fontSize;
+    QFont font;
     QString textColor;
     QString backgroundColor;
     QString linkColor;
