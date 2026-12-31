@@ -25,7 +25,6 @@
 #include "feeds/opml/opmlinput.h"
 #include "feeds/feedcounters.h"
 #include "feeds/feedhealth.h"
-#include <QTextCodec>
 #include "updatefeeds.h"
 #include "feeddate.h"
 #include "feeds/addfeedwizard.h"

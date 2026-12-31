@@ -38,10 +38,6 @@
 #include <QElapsedTimer>
 #include <QRegularExpression>
 #include <QThread>
-#include <QDesktopServices>
-#if defined(Q_OS_WIN)
-#include <windows.h>
-#endif
 
 namespace {
 QString literalTitlePattern(QString title)
