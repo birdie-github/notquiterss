@@ -25,15 +25,44 @@
 #include "authenticationdialog.h"
 
 #include <QAuthenticator>
+#include <QDirIterator>
+#include <QMutex>
+#include <QMutexLocker>
 #include <QNetworkProxy>
 #include <QNetworkReply>
 #include <QSemaphore>
+#include <QSslConfiguration>
 #include <QThread>
 #include <atomic>
 #include <memory>
-#include <QSslConfiguration>
-#include <QDirIterator>
-#include <QFile>
+
+namespace {
+QMutex &platformSslMutex()
+{
+  static QMutex mutex;
+  return mutex;
+}
+
+// Capture Qt's initial platform trust store before any custom CACertPaths are
+// appended, keeping Qt's on-demand root certificate loading enabled.
+QSslConfiguration &pristinePlatformSsl()
+{
+  static QSslConfiguration config = QSslConfiguration::defaultConfiguration();
+  return config;
+}
+
+QSslConfiguration &cachedPlatformSsl()
+{
+  static QSslConfiguration config;
+  return config;
+}
+
+bool &platformSslInitialized()
+{
+  static bool initialized = false;
+  return initialized;
+}
+} // namespace
 
 NetworkManager::NetworkManager(bool isThread, QObject* parent)
   : NetworkManager(isThread, parent, false)
@@ -70,35 +99,48 @@ void NetworkManager::loadSettings()
   loadCertificates();
 }
 
+QSslConfiguration NetworkManager::platformSslConfiguration()
+{
+  QMutexLocker lock(&platformSslMutex());
+  if (!platformSslInitialized()) {
+    QSslConfiguration ssl = pristinePlatformSsl();
+    ssl.setProtocol(AppSettings::requireTls13.get() ? QSsl::TlsV1_3OrLater : QSsl::TlsV1_2OrLater);
+    return ssl;
+  }
+  return cachedPlatformSsl();
+}
+
 void NetworkManager::loadCertificates()
 {
   Settings settings("SSL-Configuration");
   const QStringList certPaths = settings.value("CACertPaths", QStringList()).toStringList();
 
-  // CA Certificates
-  QList<QSslCertificate> caCerts = QSslConfiguration::systemCaCertificates();
+  // Keep Qt's platform default configuration intact instead of calling
+  // setCaCertificates(systemCaCertificates()), which clears Qt's on-demand
+  // root certificate loading flag and breaks Windows AuthRoot updates.
+  QSslConfiguration ssl;
+  {
+    QMutexLocker lock(&platformSslMutex());
+    ssl = pristinePlatformSsl();
+    ssl.setProtocol(AppSettings::requireTls13.get() ? QSsl::TlsV1_3OrLater : QSsl::TlsV1_2OrLater);
+    cachedPlatformSsl() = ssl;
+    platformSslInitialized() = true;
+  }
 
+  // Saved certificate exceptions are not CA trust anchors. Only platform
+  // roots and explicitly configured CA paths participate in verification.
+  // Use the path overload so custom CA files do not disable on-demand roots.
   for (const QString &path : certPaths) {
     QDirIterator it(path, QDir::Files, QDirIterator::FollowSymlinks | QDirIterator::Subdirectories);
     while (it.hasNext()) {
-      QString filePath = it.next();
+      const QString filePath = it.next();
       if (!filePath.endsWith(QLatin1String(".crt"))) {
         continue;
       }
-
-      QFile file(filePath);
-      if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        caCerts += QSslCertificate::fromData(file.readAll(), QSsl::Pem);
-      }
+      ssl.addCaCertificates(filePath, QSsl::Pem);
     }
   }
-  // Saved certificate exceptions are not CA trust anchors. Only platform
-  // roots and explicitly configured CA paths participate in verification.
-  QSslConfiguration ssl = QSslConfiguration::defaultConfiguration();
-  ssl.setProtocol(AppSettings::requireTls13.get() ? QSsl::TlsV1_3OrLater : QSsl::TlsV1_2OrLater);
-  ssl.setCaCertificates(caCerts);
   QSslConfiguration::setDefaultConfiguration(ssl);
-
 }
 
 namespace {

@@ -20,6 +20,7 @@
 #include "articlecontent.h"
 #include "app/mainapplication.h"
 #include "app/globals.h"
+#include "network/networkmanager.h"
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QCoreApplication>
@@ -113,9 +114,9 @@ private:
     QNetworkRequest request(target);
     if (target.scheme() == QLatin1String("https")) {
       if (imageSsl_.isNull()) {
-        // Use platform roots only, independently of the feed manager's custom CAs.
-        imageSsl_ = QSslConfiguration::defaultConfiguration();
-        imageSsl_.setCaCertificates(QSslConfiguration::systemCaCertificates());
+        // Use platform roots only, independently of the feed manager's custom CAs,
+        // without calling setCaCertificates() and disabling on-demand root loading.
+        imageSsl_ = NetworkManager::platformSslConfiguration();
         imageSsl_.setPeerVerifyMode(QSslSocket::VerifyPeer);
         if (ArticleImages::tracingEnabled())
           ArticleImages::trace("TLS image-ca-count=" + QString::number(imageSsl_.caCertificates().size()) +
