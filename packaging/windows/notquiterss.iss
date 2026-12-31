@@ -1,13 +1,13 @@
 ; Build with scripts/build-windows-installer.py after Windows deployment.
 [Setup]
-AppId=io.github.birdie-github.NotQuiteRSS
+AppId={#BundleId}
 AppName={#Product}
 AppVersion={#Release}
 VersionInfoVersion={#NumericRelease}.0
 VersionInfoTextVersion={#Release}
 VersionInfoProductTextVersion={#Release}
 OutputBaseFilename={#Product}-{#Release}-Windows-x86_64
-SetupIconFile=..\..\resources\external\icons\application.ico
+SetupIconFile=..\..\{#ResourceRoot}\external\icons\application.ico
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
@@ -20,7 +20,7 @@ DisableProgramGroupPage=yes
 Uninstallable=IsAdminInstallMode
 CreateUninstallRegKey=IsAdminInstallMode
 UninstallDisplayIcon={app}\{#AppExe}
-SetupMutex=Global\NotQuiteRSSSetup
+SetupMutex=Global\{#Product}Setup
 CloseApplications=no
 RestartApplications=no
 Compression=lzma2

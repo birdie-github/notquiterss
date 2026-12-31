@@ -3,16 +3,18 @@ $ErrorActionPreference = 'Stop'
 $project = Get-Content -Raw _build/generated/project-build.json | ConvertFrom-Json
 $exe = "$($project.executable).exe"
 $setup = (Get-Item '_build/installer/*.exe').FullName
-$key = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\io.github.birdie-github.NotQuiteRSS_is1'
+$key = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\$($project.bundleId)_is1"
+$styles = "$($project.root)\$($project.styles)"
+$retiredStyle = "$styles\retired.qss"
 if (Test-Path $key) { throw 'Existing installation on test machine' }
 $root = Join-Path $env:RUNNER_TEMP "Test RSS Пример $([guid]::NewGuid())"
 $normal = "$root\Normal"
 $portable = "$root\Portable"
 $stage = "$root\stage"
-New-Item -ItemType Directory "$stage\old", "$stage\resources\styles" | Out-Null
+New-Item -ItemType Directory "$stage\old", "$stage\$styles" | Out-Null
 Copy-Item "$env:SystemRoot\System32\ping.exe" "$stage\$exe"
 Copy-Item "$env:SystemRoot\System32\version.dll" "$stage\old\obsolete.dll"
-'old' | Set-Content "$stage\resources\styles\retired.qss"
+'old' | Set-Content "$stage\$retiredStyle"
 python scripts/build-windows-installer.py --stage $stage --output "$root\previous"
 if ($LASTEXITCODE) { throw 'Could not compile fixture' }
 $previous = (Get-Item "$root\previous\*.exe").FullName
@@ -36,13 +38,13 @@ $user = "/CURRENTUSER /DIR=""$portable"""
 Invoke-Installer $previous $user
 if ((Test-Path $key) -or (Test-Path "$portable\unins*") -or
     !(Test-Path "$portable\$($project.portableMarker)")) { throw 'Wrong portable mode' }
-foreach ($file in $project.database, "$($project.name).ini", 'custom.txt', 'resources\styles\retired.qss') {
+foreach ($file in $project.database, "$($project.name).ini", 'custom.txt', $retiredStyle) {
     'mine' | Set-Content "$portable\$file"
 }
 Invoke-Installer $setup "/ALLUSERS /DIR=""$portable""" -ExpectedExit 7
 Invoke-Installer $setup $user
 if (Test-Path "$portable\old") { throw 'Stale portable plugin' }
-foreach ($file in $project.database, "$($project.name).ini", 'custom.txt', 'resources\styles\retired.qss') {
+foreach ($file in $project.database, "$($project.name).ini", 'custom.txt', $retiredStyle) {
     Assert-Content "$portable\$file" 'mine'
 }
 'corrupt' | Set-Content "$portable\install.manifest"
@@ -62,7 +64,7 @@ function Assert-PreviousVersion {
         !(Test-Path "$normal\old\obsolete.dll") -or (Test-Path "$normal\Qt6Core.dll")) {
         throw 'Upgrade changed the previous installation'
     }
-    Assert-Content "$normal\resources\styles\retired.qss" 'old'
+    Assert-Content "$normal\$retiredStyle" 'old'
 }
 
 # Exit 7 means PrepareToInstall refused the upgrade before copying anything.
@@ -90,14 +92,14 @@ Assert-PreviousVersion
 # without clicking Ignore. Include an added DLL that rollback must remove.
 'new' | Set-Content "$stage\$exe"
 'new' | Set-Content "$stage\added.dll"
-'new' | Set-Content "$stage\resources\styles\retired.qss"
+'new' | Set-Content "$stage\$retiredStyle"
 @'
 import importlib
 builder = importlib.import_module("scripts.build-windows-installer")
 manifest = builder.manifest
 def mismatched(stage, project):
     result = manifest(stage, project)
-    (stage / project["root"] / "styles" / "retired.qss").write_bytes(b"wrong")
+    (stage / project["root"] / project["styles"] / "retired.qss").write_bytes(b"wrong")
     return result
 builder.manifest = mismatched
 builder.main()
@@ -107,7 +109,7 @@ Invoke-Installer (Get-Item "$root\broken\*.exe").FullName $all -ExpectedExit 10
 Assert-PreviousVersion
 if (Test-Path "$normal\added.dll") { throw 'Rollback left a new DLL behind' }
 Invoke-Installer $setup $all
-if ((Test-Path "$normal\old") -or (Test-Path "$normal\resources\styles\retired.qss")) {
+if ((Test-Path "$normal\old") -or (Test-Path "$normal\$retiredStyle")) {
     throw 'Stale normal files'
 }
 Invoke-Installer $setup $all

@@ -36,14 +36,14 @@ jobs:
           make -j"$(nproc)"
           make INSTALL_ROOT="$PWD/AppDir" install
 
-          python3 ../scripts/stage-licenses.py --deps "$dep_work" \
-            --qt-version "$(qmake6 -query QT_VERSION)" --dest AppDir/usr/share/NotQuiteRSS/licenses
-
           python3 -c 'import json; d=json.load(open("generated/project-build.json")); print("PROJECT_NAME="+d["name"]); print("PROJECT_VERSION="+d["version"])' >> "$GITHUB_ENV"
 
       - name: Package AppImage
         run: |
           set -euo pipefail
+          python3 scripts/stage-licenses.py --deps "$RUNNER_TEMP/app-deps" \
+            --qt-version "$(qmake6 -query QT_VERSION)" --dest "_build/AppDir/usr/share/$PROJECT_NAME/licenses"
+
           tools="$RUNNER_TEMP/linuxdeploy"
           mkdir -p "$tools" _build/artifacts
           wget -q -O "$tools/linuxdeploy-x86_64.AppImage" \
