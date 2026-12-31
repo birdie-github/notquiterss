@@ -385,7 +385,7 @@ void FeedReadState::applyRead(int readType, int feedId, int idException, const Q
           !q.exec(QStringLiteral("UPDATE news SET new=0 WHERE (%1) AND new=1").arg(scope) + limit))
         return false;
       if (articleToMarkRead <= 0 || (beforeId && articleToMarkRead >= beforeId)) return true;
-      if (!q.prepare(QStringLiteral("UPDATE news SET read=2 WHERE id=?"))) return false;
+      if (!q.prepare(QStringLiteral("UPDATE news SET read=2 WHERE id=? AND read!=2"))) return false;
       q.addBindValue(articleToMarkRead);
       return q.exec();
     }, &error)) return failed();

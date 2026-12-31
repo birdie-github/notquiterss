@@ -921,8 +921,8 @@ void UpdateObject::slotMarkReadCategory(int type, int idLabel)
 
   QList<int> idList;
   if (!DbTransaction::run(db_, "Mark category read", [&](QSqlQuery &q) {
-    return q.exec(QStringLiteral("UPDATE news SET read=1 WHERE %1").arg(qStr)) &&
-           q.exec(QStringLiteral("UPDATE news SET new=0 WHERE %1").arg(qStr)) &&
+    return q.exec(QStringLiteral("UPDATE news SET read=1 WHERE %1 AND read=0").arg(qStr)) &&
+           q.exec(QStringLiteral("UPDATE news SET new=0 WHERE %1 AND new=1").arg(qStr)) &&
            collectUnreadFeedIds(q, idList);
   })) return;
 
