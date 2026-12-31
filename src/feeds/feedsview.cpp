@@ -190,8 +190,20 @@ void FeedsView::setSourceModel(FeedsModel *sourceModel)
 
 void FeedsView::refresh()
 {
+  const auto previousFolders = sourceModel_->folderIds(false);
   sourceModel_->refresh();
   static_cast<FeedsProxyModel *>(model())->reset();
+
+  // Folder writes are queued. Keep the live state of surviving folders,
+  // including those hidden by the proxy, and read defaults only for new ones.
+  const auto folders = sourceModel_->folderIds(false);
+  expandedIds_.intersect(folders);
+  if (!folders.contains(expandedOldId_)) expandedOldId_ = -1;
+  for (int id : folders) {
+    if (previousFolders.contains(id)) continue;
+    if (sourceModel_->dataField(sourceModel_->indexById(id), "f_Expanded").toInt() == 1)
+      expandedIds_.insert(id);
+  }
   restoreExpanded();
 }
 
@@ -261,8 +273,8 @@ void FeedsView::slotCollapsed(const QModelIndex &index)
   const QModelIndex source = static_cast<FeedsProxyModel *>(model())->mapToSource(index);
   if (!source.isValid() || !sourceModel_->isFolder(source)) return;
   const int feedId = sourceModel_->idByIndex(source);
-  expandedIds_.remove(feedId);
-  mainApp->sqlQueryExec(QString("UPDATE feeds SET f_Expanded=0 WHERE id=='%1'").arg(feedId));
+  if (expandedIds_.remove(feedId))
+    mainApp->sqlQueryExec(QString("UPDATE feeds SET f_Expanded=0 WHERE id=='%1'").arg(feedId));
 }
 
 void FeedsView::expandAll()
