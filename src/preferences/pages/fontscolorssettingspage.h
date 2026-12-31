@@ -54,6 +54,7 @@ private:
 
   QTreeWidget *fontsTree_ = nullptr;
   QTreeWidget *colorsTree_ = nullptr;
+  QVector<QTreeWidgetItem *> fontOptionItems_;
   QVector<QTreeWidgetItem *> colorOptionItems_;
 };
 

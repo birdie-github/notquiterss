@@ -318,7 +318,7 @@ void MainWindow::loadSettings()
 #endif
 
   for (int row = 0; row < kFontOptionCount; ++row) {
-    const QFont def = defaultFontForOption(row);
+    const QFont def = defaultFontForOption(row, qApp->font());
     const QString family = settings.value(fontFamilySettingKey(row), def.family()).toString();
     const int size = settings.value(fontSizeSettingKey(row), def.pointSize()).toInt();
     setFontForOption(row, QFont(family, size));
@@ -701,6 +701,7 @@ void MainWindow::initOptionPage(int page)
   case OptionsDialog::PageFontsColors: {
     auto *p = optionsDialog_->fontsColorsPage();
     selectComboData(p->theme_, mainApp->applicationStyle().id);
+    p->setFontOptionValue(kApplicationFont, qApp->font());
     selectComboData(p->iconStyle_, AppSettings::iconStyle.get());
 #if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
     p->useGdiFonts_->setChecked(AppSettings::useGdiFonts.get());
@@ -998,6 +999,7 @@ void MainWindow::showOptionDlg(int index)
     auto *p = optionsDialog_->fontsColorsPage();
     feedsModel_->defaultIconFeeds_ = defaultIconFeeds_;
     themeId = p->theme_->currentData().toString();
+    mainApp->setInterfaceFont(p->fontOptionValue(kApplicationFont));
     AppSettings::iconStyle.set(p->iconStyle_->currentData().toString());
 #if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
     if (p->useGdiFonts_->isChecked() != AppSettings::useGdiFonts.get())

@@ -251,16 +251,16 @@ void MainWindow::setColorValueForOption(int row, const QString &value)
     feedsModel_->*(spec.fmMember) = value;
 }
 
-QFont MainWindow::defaultFontForOption(int row)
+QFont MainWindow::defaultFontForOption(int row, const QFont &base)
 {
   const int delta = (row >= 0 && row < kFontOptionCount)
       ? ThemeBindings::kFonts[row].defaultSizeDelta : 0;
-  return QFont(qApp->font().family(), qApp->font().pointSize() + delta);
+  return QFont(base.family(), base.pointSize() + delta);
 }
 
 QFont MainWindow::fontForOption(int row) const
 {
-  if (row == 0) return feedsView_->font();
+  if (row == 0) return feedsModel_->font_;
   if (row < 0 || row >= kFontOptionCount) return qApp->font();
   const auto &spec = ThemeBindings::kFonts[row];
   return QFont(this->*(spec.familyMember), this->*(spec.sizeMember));
@@ -386,6 +386,9 @@ void MainWindow::refreshApplicationAppearance()
   applyPanelStyles();
   applyFeedViewStyle(feedsView_);
   applyCategoriesTreeStyle();
+  // Repolishing the application stylesheet can reset widget fonts.
+  const QFont feedFont = feedsModel_->font_;
+  setFontForOption(0, feedFont);
   applyStatusBarStyle();
 
   for (int i = 0; i < stackedWidget_->count(); ++i) {

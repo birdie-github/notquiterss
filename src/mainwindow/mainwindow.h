@@ -86,7 +86,9 @@ public:
   void saveArticleLayout() const;
   void updateNewsActionStates(bool hasSelection, bool hasNews, bool hasArticle);
   static const int kColorOptionCount = 23;
+  // Component IDs stay stable regardless of the display order in Options.
   static const int kFontOptionCount = 5;
+  static constexpr int kApplicationFont = kFontOptionCount;
   static const char *colorSettingKey(int row);
   static const char *fontFamilySettingKey(int row);
   static const char *fontSizeSettingKey(int row);
@@ -95,7 +97,7 @@ public:
   QString defaultColorForOption(int row) const;
   QFont fontForOption(int row) const;
   void setFontForOption(int row, const QFont &font);
-  static QFont defaultFontForOption(int row);
+  static QFont defaultFontForOption(int row, const QFont &base);
 
   bool showSplashScreen_;
   bool showTrayIcon_;

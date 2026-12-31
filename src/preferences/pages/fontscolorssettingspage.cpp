@@ -144,14 +144,21 @@ FontsColorsSettingsPage::FontsColorsSettingsPage(QWidget *parent,
     QT_TRANSLATE_NOOP("OptionsDialog", "Article title font"),
     QT_TRANSLATE_NOOP("OptionsDialog", "Article text font"),
     QT_TRANSLATE_NOOP("OptionsDialog", "Notification font"),
+    QT_TRANSLATE_NOOP("OptionsDialog", "Application font"),
   };
   for (int i = 0; i < int(sizeof(kFontLabels) / sizeof(kFontLabels[0])); ++i) {
     const QString fontTitle = OptionsDialog::tr(kFontLabels[i]);
-    fontsTree_->addTopLevelItem(
-        new QTreeWidgetItem(QStringList{QString::number(i), fontTitle}));
+    auto *item = new QTreeWidgetItem(QStringList{QString::number(i), fontTitle});
+    fontOptionItems_.append(item);
+    if (i == MainWindow::kApplicationFont) {
+      item->setToolTip(1, OptionsDialog::tr("The default font for menus, dialogs, buttons, toolbars and other interface elements."));
+      fontsTree_->insertTopLevelItem(0, item);
+    } else {
+      fontsTree_->addTopLevelItem(item);
+    }
     if (searchEntries && pageIndex >= 0) {
       searchEntries->append({
-          pageIndex, Fonts, fontTitle, QString(),
+          pageIndex, Fonts, fontTitle, item->toolTip(1),
           OptionsDialog::tr("Fonts") + QStringLiteral(" typography size family"),
           this, i});
     }
@@ -295,12 +302,12 @@ FontsColorsSettingsPage::FontsColorsSettingsPage(QWidget *parent,
 
 QFont FontsColorsSettingsPage::fontOptionValue(int optionId) const
 {
-  return fontsTree_->topLevelItem(optionId)->data(2, Qt::UserRole).value<QFont>();
+  return fontOptionItems_.at(optionId)->data(2, Qt::UserRole).value<QFont>();
 }
 
 void FontsColorsSettingsPage::setFontOptionValue(int optionId, const QFont &font)
 {
-  auto *item = fontsTree_->topLevelItem(optionId);
+  auto *item = fontOptionItems_.at(optionId);
   const QString value = QStringLiteral("%1, %2").arg(font.family()).arg(font.pointSize());
   const int previewSize = qBound(9, font.pointSize(), 18);
   item->setData(2, Qt::UserRole, QVariant::fromValue(font));
@@ -339,8 +346,8 @@ void FontsColorsSettingsPage::setColorOptionValue(int optionId, const QString &c
 
 void FontsColorsSettingsPage::selectFontItem(int row)
 {
-  if (row < 0 || row >= fontsTree_->topLevelItemCount()) return;
-  QTreeWidgetItem *item = fontsTree_->topLevelItem(row);
+  if (row < 0 || row >= fontOptionItems_.size()) return;
+  QTreeWidgetItem *item = fontOptionItems_.at(row);
   fontsTree_->setCurrentItem(item);
   fontsTree_->scrollToItem(item);
   fontsTree_->setFocus();
@@ -364,13 +371,32 @@ void FontsColorsSettingsPage::slotFontChange()
   const QFont current = fontOptionValue(optionId);
   bool accepted = false;
   const QFont font = QFontDialog::getFont(&accepted, QFont(current.family(), current.pointSize()), this);
-  if (accepted) setFontOptionValue(optionId, font);
+  if (!accepted || (font.family() == current.family() && font.pointSize() == current.pointSize()))
+    return;
+  setFontOptionValue(optionId, font);
+  if (optionId != MainWindow::kApplicationFont) return;
+
+  QMessageBox question(QMessageBox::Question, OptionsDialog::tr("Application font"),
+                       OptionsDialog::tr("Apply the selected font to all other font settings?"),
+                       QMessageBox::Yes | QMessageBox::No, this);
+  question.setInformativeText(OptionsDialog::tr(
+      "This will replace the fonts for the feed list, article list, article titles, article text and "
+      "notifications. Article titles and text will be 2 points larger."));
+  question.setDefaultButton(QMessageBox::No);
+  if (question.exec() != QMessageBox::Yes) return;
+
+  for (int row = 0; row < MainWindow::kFontOptionCount; ++row)
+    setFontOptionValue(row, MainWindow::defaultFontForOption(row, font));
 }
 
 void FontsColorsSettingsPage::resetFontOption(QTreeWidgetItem *item)
 {
   const int optionId = item->text(0).toInt();
-  setFontOptionValue(optionId, MainWindow::defaultFontForOption(optionId));
+  if (optionId == MainWindow::kApplicationFont)
+    setFontOptionValue(optionId, mainApp->defaultInterfaceFont());
+  else
+    setFontOptionValue(optionId, MainWindow::defaultFontForOption(
+        optionId, fontOptionValue(MainWindow::kApplicationFont)));
 }
 
 void FontsColorsSettingsPage::slotFontReset()
@@ -387,9 +413,9 @@ void FontsColorsSettingsPage::slotFontResetAll()
                             QMessageBox::Ok | QMessageBox::Cancel,
                             QMessageBox::Cancel) != QMessageBox::Ok) return;
 
-  for (int row = 0; row < fontsTree_->topLevelItemCount(); ++row) {
-    resetFontOption(fontsTree_->topLevelItem(row));
-  }
+  resetFontOption(fontOptionItems_.at(MainWindow::kApplicationFont));
+  for (int row = 0; row < MainWindow::kFontOptionCount; ++row)
+    resetFontOption(fontOptionItems_.at(row));
 }
 
 void FontsColorsSettingsPage::slotColorChange()

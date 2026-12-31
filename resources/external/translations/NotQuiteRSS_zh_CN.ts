@@ -4404,6 +4404,22 @@ VACUUM 会重写整个数据库，可能会导致退出变慢。
         <translation>字体</translation>
     </message>
     <message>
+        <source>Application font</source>
+        <translation>应用程序字体</translation>
+    </message>
+    <message>
+        <source>The default font for menus, dialogs, buttons, toolbars and other interface elements.</source>
+        <translation>菜单、对话框、按钮、工具栏和其他界面元素的默认字体。</translation>
+    </message>
+    <message>
+        <source>Apply the selected font to all other font settings?</source>
+        <translation>将所选字体应用到所有其他字体设置吗？</translation>
+    </message>
+    <message>
+        <source>This will replace the fonts for the feed list, article list, article titles, article text and notifications. Article titles and text will be 2 points larger.</source>
+        <translation>这将替换订阅源列表、文章列表、文章标题、文章正文和通知的字体。文章标题和正文的字号将比所选字号大 2 磅。</translation>
+    </message>
+    <message>
         <source>Feed list font</source>
         <translation>订阅源列表字体</translation>
     </message>

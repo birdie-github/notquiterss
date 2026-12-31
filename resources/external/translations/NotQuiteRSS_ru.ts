@@ -4414,6 +4414,22 @@ VACUUM перезаписывает всю базу данных и может �
         <translation>Шрифт</translation>
     </message>
     <message>
+        <source>Application font</source>
+        <translation>Шрифт интерфейса</translation>
+    </message>
+    <message>
+        <source>The default font for menus, dialogs, buttons, toolbars and other interface elements.</source>
+        <translation>Шрифт по умолчанию для меню, диалоговых окон, кнопок, панелей инструментов и других элементов интерфейса.</translation>
+    </message>
+    <message>
+        <source>Apply the selected font to all other font settings?</source>
+        <translation>Применить выбранный шрифт ко всем остальным элементам?</translation>
+    </message>
+    <message>
+        <source>This will replace the fonts for the feed list, article list, article titles, article text and notifications. Article titles and text will be 2 points larger.</source>
+        <translation>Будут заменены шрифты списка лент, списка статей, заголовков и текста статей, а также уведомлений. Размер шрифта заголовков и текста статей будет на 2 пункта больше выбранного.</translation>
+    </message>
+    <message>
         <source>Feed list font</source>
         <translation>Шрифт списка лент</translation>
     </message>

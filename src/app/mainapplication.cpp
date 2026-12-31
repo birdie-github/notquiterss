@@ -215,6 +215,7 @@ MainApplication::MainApplication(int &argc, char **argv)
   // use Fusion so their palette is authoritative instead of being mixed with
   // platform-specific light/dark rendering.
   systemStyleName_ = style()->objectName();
+  systemFont_ = QApplication::font();
   const qint64 platformNs = stepTimer.nsecsElapsed();
   setStyleApplication();
   const qint64 themeEndNs = stepTimer.nsecsElapsed();
@@ -843,6 +844,7 @@ void MainApplication::applyApplicationStyle(const QString &id)
   const QString sheet = AppIcon::styleSheet(ApplicationStyles::styleSheet(selected, palette()));
   const qint64 sheetEndNs = timer.nsecsElapsed();
   setStyleSheet(sheet);
+  applyInterfaceFont();
   const qint64 applyEndNs = timer.nsecsElapsed();
   Settings().setValue("Settings/theme", selected.id);
   const qint64 totalNs = timer.nsecsElapsed();
@@ -855,6 +857,41 @@ void MainApplication::applyApplicationStyle(const QString &id)
       .arg(styleMsText(clearEndNs - discoveryNs)).arg(styleMsText(paletteEndNs - clearEndNs))
       .arg(styleMsText(sheetEndNs - paletteEndNs)).arg(styleMsText(applyEndNs - sheetEndNs))
       .arg(styleMsText(totalNs - applyEndNs));
+}
+
+void MainApplication::setInterfaceFont(const QFont &selected)
+{
+  const auto matches = [&selected](const QFont &font) {
+    return selected.family() == font.family() && selected.pointSize() == font.pointSize();
+  };
+  if (matches(QApplication::font())) return;
+
+  Settings settings("InterfaceFont");
+  const bool reset = matches(systemFont_);
+  if (reset) {
+    settings.remove("family");
+    settings.remove("size");
+  } else {
+    settings.setValue("family", selected.family());
+    settings.setValue("size", selected.pointSize());
+  }
+  applyInterfaceFont(reset);
+}
+
+void MainApplication::applyInterfaceFont(bool reset)
+{
+  Settings settings("InterfaceFont");
+  const QString family = settings.value("family").toString();
+  const int size = settings.value("size").toInt();
+  QFont font = systemFont_;
+  if (!reset) {
+    if (family.isEmpty() || size <= 0) return;
+    font.setFamily(family);
+    font.setPointSize(size);
+  }
+  // A style change can restore platform fonts for menus and headers.
+  QApplication::setFont(font);
+  if (!styleSheet().isEmpty()) setStyleSheet(styleSheet());
 }
 
 void MainApplication::setStyleApplication()
