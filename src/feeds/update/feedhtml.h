@@ -5,6 +5,7 @@
 #include <QString>
 
 namespace FeedHtml {
+bool isWebPage(const QString &html);
 // Stable across per-request tokens. Empty unless both heading and widget match.
 QString verificationKey(const QString &html);
 QString plainText(const QString &html);

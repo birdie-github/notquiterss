@@ -299,9 +299,13 @@ void ParseObject::slotParse(const QByteArray &xmlData, const int &feedId,
   const qint64 xmlDomMs = parseTimer.elapsed();
   if (parsed) feedType = doc.documentElement().tagName();
   if (!parsed || (feedType != "feed" && feedType != "rss" && feedType != "rdf:RDF")) {
-    const QString detail = !parsed
-        ? tr("Invalid XML at line %1, column %2: %3").arg(errorLine).arg(errorColumn).arg(errorStr)
-        : tr("The response is not a supported RSS or Atom feed (root element: %1).").arg(feedType);
+    QString detail;
+    if (FeedHtml::isWebPage(convertData))
+      detail = tr("The server returned a web page instead of a feed. The site may have closed or moved.");
+    else if (!parsed)
+      detail = tr("Invalid XML at line %1, column %2: %3").arg(errorLine).arg(errorColumn).arg(errorStr);
+    else
+      detail = tr("The response is not a supported RSS or Atom feed (root element: %1).").arg(feedType);
     emit signalFinishUpdate(feedId, false, 0, "-6 " + detail);
     return;
   }

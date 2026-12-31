@@ -7,6 +7,17 @@ class FeedXmlTest : public QObject
 {
   Q_OBJECT
 private slots:
+  void webPageResponses()
+  {
+    QVERIFY(FeedHtml::isWebPage(" <?xml version='1.0'?>\n<!-- a -->\n<!DOCTYPE HTML>"));
+    QVERIFY(FeedHtml::isWebPage("<HtMl lang='en'><title>Moved"));
+    QVERIFY(FeedHtml::isWebPage("<head>"));
+    QVERIFY(FeedHtml::isWebPage("<body>"));
+    QVERIFY(!FeedHtml::isWebPage("<rss><description><html>"));
+    QVERIFY(!FeedHtml::isWebPage("<header>"));
+    QVERIFY(!FeedHtml::isWebPage("<!-- <html> --> <feed>"));
+  }
+
   void workerHtml()
   {
     QCOMPARE(FeedHtml::plainText("  plain   text  "), QString("plain text"));

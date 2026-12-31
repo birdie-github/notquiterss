@@ -84,6 +84,15 @@ QString fragmentText(const QString &html)
 }
 }
 
+bool FeedHtml::isWebPage(const QString &html)
+{
+  // Inspect only the prolog, never HTML embedded in an article.
+  static const QRegularExpression page(QStringLiteral(
+      R"(^\s*(?:(?:<\?.*?\?>|<!--.*?-->)\s*)*+<(?:!DOCTYPE\s+html|html|head|body)(?=[\s>/]))"),
+      QRegularExpression::DotMatchesEverythingOption | QRegularExpression::CaseInsensitiveOption);
+  return page.match(html.left(16 * 1024)).hasMatch();
+}
+
 QString FeedHtml::verificationKey(const QString &html)
 {
   // Only inspect a bounded HTML document, never article markup inside XML.
