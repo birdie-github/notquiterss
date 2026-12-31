@@ -438,6 +438,13 @@ void AddFeedWizard::failed(const QString &message)
   urlFeedEditChanged(urlFeedEdit_->text());
   textWarning->setText(message);
   warningWidget_->setVisible(true);
+  // Measure the whole page once the wrapped warning has its final width.
+  QTimer::singleShot(0, this, [this] {
+    const QWidget *urlPage = page(0);
+    if (currentPage() != urlPage || !warningWidget_->isVisible()) return;
+    const int missing = urlPage->layout()->totalHeightForWidth(urlPage->width()) - urlPage->height();
+    if (missing > 0) resize(width(), height() + missing);
+  });
 }
 
 void AddFeedWizard::getUrlDone(int result, int id, QString, QString error, QByteArray data,
