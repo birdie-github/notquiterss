@@ -15,7 +15,6 @@
 #include <QLabel>
 #include <QColorDialog>
 #include <QFontDialog>
-#include <QFontInfo>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QMessageBox>
@@ -319,13 +318,11 @@ QFont FontsColorsSettingsPage::fontOptionValue(int optionId) const
 void FontsColorsSettingsPage::setFontOptionValue(int optionId, const QFont &font)
 {
   auto *item = fontOptionItems_.at(optionId);
-  const QString face = font.styleName().isEmpty() ? QFontInfo(font).styleName() : font.styleName();
-  const QString value = QStringLiteral("%1 %2, %3").arg(font.family(), face).arg(font.pointSizeF());
-  const qreal previewSize = qBound(qreal(9), font.pointSizeF(), qreal(18));
+  const QString value = FontStyle::description(font);
+  const auto preview = FontStyle::preview(font);
+  const qreal previewSize = preview.pointSizeF();
   item->setData(2, Qt::UserRole, QVariant::fromValue(font));
   item->setText(2, value);
-  QFont preview = font;
-  preview.setPointSizeF(previewSize);
   item->setFont(2, preview);
   item->setToolTip(2, previewSize == font.pointSizeF()
                        ? value

@@ -1,22 +1,17 @@
 {
   "ja": {
-    "families": ["Yu Gothic UI", "Yu Gothic", "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP"],
-    "sample": "日本のニュースを読む"
+    "families": ["Yu Gothic UI", "Yu Gothic", "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP"]
   },
   "zh-hans": {
-    "families": ["Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC"],
-    "sample": "今天的新闻与科技报道"
+    "families": ["Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC"]
   },
   "zh-hant": {
-    "families": ["Microsoft JhengHei UI", "PingFang TC", "Noto Sans CJK TC", "Noto Sans TC"],
-    "sample": "今天的新聞與科技報導"
+    "families": ["Microsoft JhengHei UI", "PingFang TC", "Noto Sans CJK TC", "Noto Sans TC"]
   },
   "ko": {
-    "families": ["Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Noto Sans KR"],
-    "sample": "오늘의 주요 뉴스"
+    "families": ["Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Noto Sans KR"]
   },
   "ar": {
-    "families": ["Noto Naskh Arabic", "Geeza Pro", "Tahoma"],
-    "sample": "آخر الأخبار اليوم"
+    "families": ["Noto Naskh Arabic", "Geeza Pro", "Tahoma"]
   }
 }

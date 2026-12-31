@@ -2,10 +2,23 @@
 #pragma once
 
 #include <QFont>
+#include <QFontInfo>
 #include <QMetaEnum>
 #include <QStringList>
 
 namespace FontStyle {
+inline QString description(const QFont &font)
+{
+  const auto face = font.styleName().isEmpty() ? QFontInfo(font).styleName() : font.styleName();
+  return QStringLiteral("%1 %2, %3").arg(font.family(), face).arg(font.pointSizeF());
+}
+
+inline QFont preview(QFont font)
+{
+  font.setPointSizeF(qBound(qreal(9), font.pointSizeF(), qreal(18)));
+  return font;
+}
+
 // Qt 5 and 6 assign different numbers to the same weight. Store standard
 // weights by name and keep the actual face name (e.g. "Semilight") as well.
 inline QStringList attributes(const QFont &font)

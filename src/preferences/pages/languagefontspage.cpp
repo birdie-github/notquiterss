@@ -6,10 +6,10 @@
 #include <QDialogButtonBox>
 #include <QFile>
 #include <QFontDialog>
-#include <QFontInfo>
 #include <QGridLayout>
 #include <QHeaderView>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMenu>
 #include <QMessageBox>
 #include <QPushButton>
@@ -20,18 +20,6 @@
 using namespace LanguageFonts;
 
 namespace {
-QString description(const QFont &font)
-{
-  const auto face = font.styleName().isEmpty() ? QFontInfo(font).styleName() : font.styleName();
-  return QStringLiteral("%1 %2, %3").arg(font.family(), face).arg(font.pointSizeF());
-}
-
-QFont preview(QFont font)
-{
-  font.setPointSizeF(qBound(qreal(9), font.pointSizeF(), qreal(18)));
-  return font;
-}
-
 QDialogButtonBox *buttons(QDialog &dialog)
 {
   auto *box = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
@@ -129,10 +117,10 @@ void LanguageFontsPage::refresh(const QString &select)
     for (int i = 0; i < Count; ++i) {
       const auto &font = it.value()[i];
       const bool missing = font && !available(installed_, *font);
-      const auto name = font ? description(*font) : tr("Default");
+      const auto name = font ? FontStyle::description(*font) : tr("Default");
       item->setText(i+1, missing ? tr("%1 (unavailable)").arg(name) : name);
       item->setToolTip(i+1, item->text(i+1));
-      if (font && !missing) item->setFont(i+1, preview(*font));
+      if (font && !missing) item->setFont(i+1, FontStyle::preview(*font));
       else item->setForeground(i+1, palette().brush(QPalette::Disabled, QPalette::Text));
     }
     if (it.key() == select) table_->setCurrentItem(item);
@@ -165,51 +153,43 @@ void LanguageFontsPage::editRule(const QString &tag)
   grid->addWidget(language, 0, 1, 1, 3);
   Rule draft = rules_.value(tag);
   std::array<QLabel *, Count> names;
-  std::array<QLabel *, Count> samples;
-  auto *unread = new QLabel(&dialog);
-  unread->setTextFormat(Qt::PlainText);
-  unread->setWordWrap(true);
-  grid->addWidget(new QLabel(tr("Unread"), &dialog), 7, 0);
-  grid->addWidget(unread, 7, 1, 1, 3);
+  auto *sample = new QLineEdit(&dialog);
+  sample->setObjectName("fontSample");
+  sample->setPlaceholderText(tr("Enter your text"));
+  sample->setClearButtonEnabled(true);
+  sample->setAccessibleName(tr("Font preview text"));
   auto *box = buttons(dialog);
   box->button(QDialogButtonBox::Ok)->setDefault(true);
-  Rules examples;
-  for (const auto &code : recommendations_.keys()) examples.insert(code, Rule{});
   auto *notice = new QLabel(&dialog);
   notice->setWordWrap(true);
-  grid->addWidget(notice, 11, 0, 1, 4);
+  grid->addWidget(notice, 6, 0, 1, 4);
   const auto redraw = [&] {
     const auto key = language->selected();
     const bool duplicate = tag.isEmpty() && rules_.contains(key);
     box->button(QDialogButtonBox::Ok)->setEnabled(!key.isEmpty() && !duplicate);
     notice->setText(duplicate ? tr("This language already has a rule. Edit it in the table.") : QString());
     notice->setVisible(duplicate);
-    const auto sample = recommendations_.value(match(examples, key)).toObject().value("sample").toString();
     for (int i = 0; i < Count; ++i) {
       const auto font = draft[i].value_or(defaults_(i));
-      names[i]->setText(draft[i] ? description(font) : tr("Default (%1)").arg(description(font)));
-      samples[i]->setFont(preview(font));
-      samples[i]->setText(sample.isEmpty() ? tr("%1 — Sample text 123").arg(label(key)) : sample);
+      const auto face = FontStyle::description(font);
+      const auto caption = draft[i] ? face : tr("Default (%1)").arg(face);
+      names[i]->setFont(FontStyle::preview(font));
+      names[i]->setToolTip(caption);
+      names[i]->setText(sample->text().isEmpty() ? caption : sample->text());
     }
-    unread->setText(samples[List]->text());
-    unread->setFont(FontStyle::unread(samples[List]->font()));
   };
   for (int i = 0; i < Count; ++i) {
     names[i] = new QLabel(&dialog);
     names[i]->setTextFormat(Qt::PlainText);
-    names[i]->setWordWrap(true);
+    // Keep the dialog width independent of pasted text.
+    names[i]->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    names[i]->setMinimumWidth(dialog.fontMetrics().averageCharWidth() * 34);
     auto *change = new QPushButton(tr("Change…"), &dialog);
     auto *reset = new QPushButton(tr("Reset"), &dialog);
     grid->addWidget(new QLabel(table_->headerItem()->text(i+1), &dialog), i+1, 0);
     grid->addWidget(names[i], i+1, 1);
     grid->addWidget(change, i+1, 2);
     grid->addWidget(reset, i+1, 3);
-    samples[i] = new QLabel(&dialog);
-    samples[i]->setTextFormat(Qt::PlainText);
-    samples[i]->setWordWrap(true);
-    const int row = i == List ? 6 : i + 7;
-    grid->addWidget(new QLabel(table_->headerItem()->text(i+1), &dialog), row, 0);
-    grid->addWidget(samples[i], row, 1, 1, 3);
     connect(change, &QPushButton::clicked, &dialog, [&, i] {
       bool ok = false;
       const auto font = QFontDialog::getFont(&ok, draft[i].value_or(defaults_(i)), &dialog);
@@ -224,9 +204,10 @@ void LanguageFontsPage::editRule(const QString &tag)
     draft.fill(draft[List].value_or(defaults_(List)));
     redraw();
   });
-  grid->addWidget(new QLabel(tr("Preview"), &dialog), 5, 0, 1, 4);
+  grid->addWidget(sample, 5, 0, 1, 4);
+  connect(sample, &QLineEdit::textChanged, &dialog, redraw);
   grid->setColumnStretch(1, 1);
-  grid->addWidget(box, 12, 0, 1, 4);
+  grid->addWidget(box, 7, 0, 1, 4);
   connect(language->box, &QComboBox::currentTextChanged, &dialog, redraw);
   redraw();
   if (dialog.exec() != QDialog::Accepted) return;

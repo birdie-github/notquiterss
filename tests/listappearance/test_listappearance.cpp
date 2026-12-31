@@ -5,6 +5,8 @@
 #include "preferences/pages/languagefontspage.h"
 #include <QCheckBox>
 #include <QDialog>
+#include <QLabel>
+#include <QLineEdit>
 #include <QDialogButtonBox>
 #include <QPushButton>
 #include <QTreeWidget>
@@ -160,6 +162,39 @@ private slots:
     QVERIFY(!suggestions(catalog, existing, installed).contains("ja"));
     QVERIFY(!available(installed, *existing["ja"][List]));
     QVERIFY(normalize("<invalid>").isEmpty());
+  }
+
+  void inlineFontSamples()
+  {
+    LanguageFontsPage page([](int role) { return QFont("Sans Serif", 10 + role); }, nullptr);
+    page.initialize({}, {"ja"});
+    bool checked = false;
+    QTimer::singleShot(0, [&] {
+      auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+      if (!dialog) return;
+      QTimer::singleShot(0, dialog, &QDialog::reject);
+      auto *sample = dialog->findChild<QLineEdit *>("fontSample");
+      QVERIFY(sample);
+      const auto text = QStringLiteral("<b>日本語</b> Привет");
+      sample->setText(text);
+      QSet<int> sizes;
+      QList<QLabel *> rows;
+      for (auto *row : dialog->findChildren<QLabel *>()) {
+        if (row->text() != text) continue;
+        QCOMPARE(row->textFormat(), Qt::PlainText);
+        QVERIFY(row->toolTip().contains("Sans Serif"));
+        sizes.insert(row->font().pointSize());
+        rows.append(row);
+      }
+      QCOMPARE(rows.size(), 3);
+      QVERIFY(sizes == QSet<int>({10, 11, 12}));
+      sample->clear();
+      for (auto *row : rows) QCOMPARE(row->text(), row->toolTip());
+      checked = true;
+    });
+    page.findChildren<QPushButton *>().first()->click();
+    QVERIFY(checked);
+    QVERIFY(page.rules().isEmpty());
   }
 
   void languageEditor()
