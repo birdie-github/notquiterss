@@ -43,9 +43,16 @@ private slots:
     QVERIFY(model.articleFonts(2));
     model.setLanguageOverride(2, {});
     QVERIFY(!model.articleFonts(2));
-    model.setData(model.indexSibling(model.indexById(2), "language"), "ja-JP");
+    const auto language = model.indexSibling(model.indexById(2), "language");
+    for (const auto &invalid : {"English", "en-us, en", "   "}) {
+      model.setData(language, QString::fromLatin1(invalid));
+      QVERIFY(model.subscriptionLanguages().isEmpty());
+    }
+    model.setData(language, "ja-JP");
+    QCOMPARE(model.subscriptionLanguages(), QSet<QString>{"ja-jp"});
     QVERIFY(model.articleFonts(2));
     model.setLanguageOverride(2, "default");
+    QVERIFY(model.subscriptionLanguages().isEmpty());
     QVERIFY(!model.articleFonts(2));
     model.refresh();
     QVERIFY(model.articleFonts(2));

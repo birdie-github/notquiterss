@@ -428,8 +428,9 @@ QSet<QString> FeedsModel::subscriptionLanguages() const
 {
   QSet<QString> tags;
   for (const auto *feed : userDataList_) {
-    const auto tag = languageOverrides_.value(feed->id, feed->record.value("language").toString());
-    if (!tag.isEmpty() && tag != "default") tags.insert(LanguageFonts::normalize(tag));
+    const auto tag = LanguageFonts::normalize(
+        languageOverrides_.value(feed->id, feed->record.value("language").toString()));
+    if (!tag.isEmpty()) tags.insert(tag);
   }
   return tags;
 }
