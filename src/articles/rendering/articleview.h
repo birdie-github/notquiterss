@@ -55,7 +55,7 @@ public:
   QUrl imageAt(const QPoint &pos) const;
   QByteArray imageData(const QUrl &url) const { return imageData_.value(url); }
   QImage image(const QUrl &url) const { return imagesCache_.value(url); }
-  QString exportHtml() const;
+  QString exportHtml(const QString &title) const;
   void disconnectObjects();
 
 signals:

@@ -692,9 +692,11 @@ QUrl ArticleView::imageAt(const QPoint &pos) const {
   cursor.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor);
   return cursor.charFormat().isImageFormat() ? QUrl(cursor.charFormat().toImageFormat().name()) : QUrl();
 }
-QString ArticleView::exportHtml() const {
+QString ArticleView::exportHtml(const QString &title) const {
   // Export the article, excluding application controls and resource-only icons.
   QScopedPointer<QTextDocument> copy(document()->clone());
+  // QTextDocument::toHtml() writes the title verbatim.
+  copy->setMetaInformation(QTextDocument::DocumentTitle, title.toHtmlEscaped());
   QList<QTextCursor> runs;
   for (QTextBlock block = copy->begin(); block.isValid(); block = block.next()) {
     for (auto it = block.begin(); !it.atEnd(); ++it) {
