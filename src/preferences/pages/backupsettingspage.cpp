@@ -77,13 +77,13 @@ BackupSettingsPage::BackupSettingsPage(QWidget *parent,
             QString(), QString(), QStringLiteral("retention limit count"))
       ->setValue(AppSettings::backupKeep.get());
 
-  b.check(clean_, tr("Keep only starred or labelled articles in backups"),
+  b.check(clean_, tr("Keep only starred or labeled articles in backups"),
           QString(), QStringLiteral("starred labeled filter"))
       ->setChecked(AppSettings::backupClean.get());
   connect(clean_, &QCheckBox::toggled, this, [this](bool checked) {
     if (!checked) return;
     const auto answer = QMessageBox::warning(this, tr("Backups will exclude other articles"),
-        tr("These backups will contain your subscriptions and settings, but only starred or labelled articles. "
+        tr("These backups will contain your subscriptions and settings, but only starred or labeled articles. "
            "All other articles—including unread articles—will be excluded.\n\n"
            "Restoring such a backup cannot recover excluded articles, and feeds may no longer provide them.\n\n"
            "Your current database will not be changed. Pre-upgrade safety backups always remain complete."),
