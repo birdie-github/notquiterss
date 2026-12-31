@@ -73,7 +73,7 @@ class UpdateObject : public FeedReadState
 {
   Q_OBJECT
 public:
-  explicit UpdateObject(QObject *parent = 0);
+  explicit UpdateObject(QObject *parent = nullptr);
   ~UpdateObject();
 
   DatabaseBackup::Result createBackup(DatabaseBackup::Trigger trigger, int cleanOverride);

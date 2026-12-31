@@ -40,7 +40,7 @@ public:
   static ShareServiceConfiguration load(const QString &installedDirectory,
                                         const QString &userDirectory);
   static QUrl createUrl(const QString &urlTemplate, const QString &title,
-                        const QString &articleUrl, QString *error = 0);
+                        const QString &articleUrl, QString *error = nullptr);
   static void writeDiagnostic(const QString &message);
 
 private:

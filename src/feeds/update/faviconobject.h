@@ -32,7 +32,7 @@ class FaviconObject : public QObject
   Q_OBJECT
 
 public:
-  explicit FaviconObject(QObject *parent = 0);
+  explicit FaviconObject(QObject *parent = nullptr);
   ~FaviconObject() override;
 
   void disconnectObjects();

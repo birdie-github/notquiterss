@@ -35,7 +35,7 @@ public:
                      QList<int> idColorList,
                      QStringList colorList,
                      QWidget *parentWidget,
-                     QWidget *parent = 0);
+                     QWidget *parent = nullptr);
   ~NotificationWidget();
 
   QList<int> idFeedList() { return idFeedList_; }

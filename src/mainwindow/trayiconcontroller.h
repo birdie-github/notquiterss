@@ -65,7 +65,7 @@ public:
   TrayIconController(QWidget *menuParent, QAction *showWindowAction,
                      QAction *addFeedAction, QAction *updateAllFeedsAction,
                      QAction *markAllFeedsReadAction, QAction *optionsAction,
-                     QAction *exitAction, QObject *parent = 0);
+                     QAction *exitAction, QObject *parent = nullptr);
 
   QSystemTrayIcon *systemTrayIcon() const;
   void activateMenu();

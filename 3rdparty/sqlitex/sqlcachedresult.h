@@ -23,7 +23,7 @@
 #ifndef SQLCACHEDRESULT_H
 #define SQLCACHEDRESULT_H
 
-#include <QtSql/qsqlresult.h>
+#include <QSqlResult>
 #include <QVector>
 
 class QVariant;
@@ -33,7 +33,7 @@ class SqlCachedResultPrivate;
 class SqlCachedResult: public QSqlResult
 {
 public:
-  virtual ~SqlCachedResult();
+  ~SqlCachedResult() override;
 
   typedef QVector<QVariant> ValueCache;
 
@@ -46,19 +46,19 @@ protected:
 
   virtual bool gotoNext(ValueCache &values, int index) = 0;
 
-  QVariant data(int i);
-  bool isNull(int i);
-  bool fetch(int i);
-  bool fetchNext();
-  bool fetchPrevious();
-  bool fetchFirst();
-  bool fetchLast();
+  QVariant data(int i) override;
+  bool isNull(int i) override;
+  bool fetch(int i) override;
+  bool fetchNext() override;
+  bool fetchPrevious() override;
+  bool fetchFirst() override;
+  bool fetchLast() override;
 
   int colCount() const;
   ValueCache &cache();
 
-  void detachFromResultSet();
-  void setNumericalPrecisionPolicy(QSql::NumericalPrecisionPolicy policy);
+  void detachFromResultSet() override;
+  void setNumericalPrecisionPolicy(QSql::NumericalPrecisionPolicy policy) override;
 
 private:
   bool cacheNext();

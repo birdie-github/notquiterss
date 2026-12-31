@@ -7,7 +7,7 @@ class FeedsProxyModel : public QSortFilterProxyModel
 {
   Q_OBJECT
 public:
-  FeedsProxyModel(QObject *parent = 0);
+  FeedsProxyModel(QObject *parent = nullptr);
   ~FeedsProxyModel();
 
   void reset();

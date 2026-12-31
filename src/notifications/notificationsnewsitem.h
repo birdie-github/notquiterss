@@ -29,7 +29,7 @@ class NewsItem : public QWidget
 {
   Q_OBJECT
 public:
-  NewsItem(int idFeed, int idNews, int width, QWidget * parent = 0);
+  NewsItem(int idFeed, int idNews, int width, QWidget * parent = nullptr);
   ~NewsItem();
 
   void setText(const QString &text);

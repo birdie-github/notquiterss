@@ -33,10 +33,10 @@ class AuthenticationDialog : public Dialog
 public:
   explicit AuthenticationDialog(const QUrl &url,
                                 QAuthenticator *auth,
-                                QWidget *parent = 0);
+                                QWidget *parent = nullptr);
   explicit AuthenticationDialog(const QNetworkProxy &proxy,
                                 QAuthenticator *auth,
-                                QWidget *parent = 0);
+                                QWidget *parent = nullptr);
   QCheckBox* save_;
 
 private slots:

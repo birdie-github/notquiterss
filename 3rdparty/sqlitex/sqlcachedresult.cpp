@@ -22,7 +22,7 @@
 
 #include "sqlcachedresult.h"
 
-#include <qvariant.h>
+#include <QVariant>
 
 static const uint initial_cache_size = 128;
 

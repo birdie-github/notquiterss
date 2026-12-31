@@ -27,7 +27,7 @@ class NewsView : public QTreeView
 {
   Q_OBJECT
 public:
-  NewsView(QWidget * parent = 0);
+  NewsView(QWidget * parent = nullptr);
 
 signals:
   void signalSetItemRead(QModelIndex index, int read);

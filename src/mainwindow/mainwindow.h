@@ -75,7 +75,7 @@ class MainWindow : public QMainWindow
 {
   Q_OBJECT
 public:
-  explicit MainWindow(QWidget *parent = 0);
+  explicit MainWindow(QWidget *parent = nullptr);
   ~MainWindow();
   void requestDefaultFeedIcons();
   bool shouldFetchDefaultFeeds() const { return hasNewDefaultFeeds_ && updateFeedsEnable_; }
@@ -355,7 +355,7 @@ private slots:
   void showMainMenu();
   void slotVisibledFeedsWidget();
   void setFeedRead(int type, int feedId, FeedReedType feedReadType,
-                   NewsTabWidget *widgetTab = 0, int idException = -1);
+                   NewsTabWidget *widgetTab = nullptr, int idException = -1);
   void markFeedRead();
 
   void slotShowAboutDlg();

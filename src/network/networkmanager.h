@@ -27,7 +27,7 @@ class NetworkManager : public QNetworkAccessManager
 {
   Q_OBJECT
 public:
-  explicit NetworkManager(bool isThread, QObject *parent = 0);
+  explicit NetworkManager(bool isThread, QObject *parent = nullptr);
   ~NetworkManager();
 
   QNetworkReply *createRequest(QNetworkAccessManager::Operation op,

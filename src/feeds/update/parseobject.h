@@ -77,7 +77,7 @@ class ParseObject : public QObject
 {
   Q_OBJECT
 public:
-  explicit ParseObject(QObject *parent = 0);
+  explicit ParseObject(QObject *parent = nullptr);
   ~ParseObject();
 
   void setDatabase(const QSqlDatabase &database);

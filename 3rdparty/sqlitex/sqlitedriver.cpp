@@ -26,17 +26,17 @@
 
 #include "sqliteextension.h"
 
-#include <qcoreapplication.h>
-#include <qvariant.h>
+#include <QCoreApplication>
+#include <QVariant>
 #include <QDateTime>
 #include <QThread>
-#include <qsqlerror.h>
-#include <qsqlfield.h>
-#include <qsqlindex.h>
-#include <qsqlquery.h>
-#include <qstringlist.h>
-#include <qvector.h>
-#include <qdebug.h>
+#include <QSqlError>
+#include <QSqlField>
+#include <QSqlIndex>
+#include <QSqlQuery>
+#include <QStringList>
+#include <QVector>
+#include <QDebug>
 
 #include <sqlite3.h>
 
@@ -91,7 +91,7 @@ static void trace( void* /*arg*/, const char* query )
 class SQLiteDriverPrivate
 {
 public:
-  inline SQLiteDriverPrivate() : access(0) {}
+  inline SQLiteDriverPrivate() : access(nullptr) {}
   sqlite3 *access;
   QList <SQLiteResult *> results;
   bool immediateTransactions = false;
@@ -119,8 +119,8 @@ public:
   QVector<QVariant> firstRow;
 };
 
-SQLiteResultPrivate::SQLiteResultPrivate(SQLiteResult* res) : q(res), access(0),
-  stmt(0), skippedStatus(false), skipRow(false)
+SQLiteResultPrivate::SQLiteResultPrivate(SQLiteResult* res) : q(res), access(nullptr),
+  stmt(nullptr), skippedStatus(false), skipRow(false)
 {
 }
 
@@ -141,7 +141,7 @@ void SQLiteResultPrivate::finalize()
     return;
 
   sqlite3_finalize(stmt);
-  stmt = 0;
+  stmt = nullptr;
 }
 
 void SQLiteResultPrivate::initColumns(bool emptyResultset)

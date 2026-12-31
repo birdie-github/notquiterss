@@ -36,7 +36,7 @@ class LineEdit : public QLineEdit
 {
   Q_OBJECT
 public:
-  LineEdit(QWidget *parent = 0, const QString &text = "");
+  LineEdit(QWidget *parent = nullptr, const QString &text = "");
   QLabel *textLabel_;
 
 signals:

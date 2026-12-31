@@ -28,7 +28,7 @@ class FeedsView : public QTreeView
 {
   Q_OBJECT
 public:
-  explicit FeedsView(QWidget * parent = 0);
+  explicit FeedsView(QWidget * parent = nullptr);
   int selectId_ = 0;
   bool selectIdEn_;
   bool autocollapseFolder_;

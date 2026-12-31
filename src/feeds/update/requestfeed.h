@@ -32,7 +32,7 @@ class RequestFeed : public QObject
   Q_OBJECT
 public:
   explicit RequestFeed(int timeoutRequest, int numberRequests,
-                       int numberRepeats, QObject *parent = 0);
+                       int numberRepeats, QObject *parent = nullptr);
   ~RequestFeed();
   // Database IDs are positive. The wizard assigns a distinct negative ID per scan.
   static constexpr int FirstProbe = -2;

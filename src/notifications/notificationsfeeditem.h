@@ -26,7 +26,7 @@ class FeedItem : public QWidget
 {
   Q_OBJECT
 public:
-  FeedItem(int width, QWidget * parent = 0);
+  FeedItem(int width, QWidget * parent = nullptr);
   ~FeedItem();
 
   void setIcon(const QIcon &icon);

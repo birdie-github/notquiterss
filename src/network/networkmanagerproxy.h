@@ -44,7 +44,7 @@ class NetworkManagerProxy : public QNetworkAccessManager
 {
   Q_OBJECT
 public:
-  explicit NetworkManagerProxy(QObject* parent = 0);
+  explicit NetworkManagerProxy(QObject* parent = nullptr);
 
   QNetworkReply* createRequest(QNetworkAccessManager::Operation op, const QNetworkRequest &request, QIODevice* outgoingData);
 

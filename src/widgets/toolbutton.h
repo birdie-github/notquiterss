@@ -9,7 +9,7 @@ class ToolButton : public QPushButton
 {
   Q_OBJECT
 public:
-  explicit ToolButton(QWidget *parent = 0);
+  explicit ToolButton(QWidget *parent = nullptr);
 
   void setIconSize(const QSize &size);
 
@@ -24,7 +24,7 @@ class ToolButton : public QToolButton
 {
   Q_OBJECT
 public:
-  explicit ToolButton(QWidget *parent = 0);
+  explicit ToolButton(QWidget *parent = nullptr);
 
 };
 #endif

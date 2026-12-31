@@ -23,8 +23,8 @@
 #ifndef SQLITEDRIVER_H
 #define SQLITEDRIVER_H
 
-#include <QtSql/qsqldriver.h>
-#include <QtSql/qsqlresult.h>
+#include <QSqlDriver>
+#include <QSqlResult>
 
 #include "sqlcachedresult.h"
 
@@ -40,21 +40,21 @@ class SQLiteResult : public SqlCachedResult
   friend class SQLiteResultPrivate;
 public:
   explicit SQLiteResult(const SQLiteDriver* db);
-  ~SQLiteResult();
-  QVariant handle() const;
+  ~SQLiteResult() override;
+  QVariant handle() const override;
 
 protected:
-  bool gotoNext(SqlCachedResult::ValueCache& row, int idx);
-  bool reset(const QString &query);
-  bool prepare(const QString &query);
-  bool exec();
-  int size();
-  int numRowsAffected();
-  QVariant lastInsertId() const;
-  QSqlRecord record() const;
-  void detachFromResultSet();
+  bool gotoNext(SqlCachedResult::ValueCache& row, int idx) override;
+  bool reset(const QString &query) override;
+  bool prepare(const QString &query) override;
+  bool exec() override;
+  int size() override;
+  int numRowsAffected() override;
+  QVariant lastInsertId() const override;
+  QSqlRecord record() const override;
+  void detachFromResultSet() override;
 
-  void setLastError(const QSqlError& e);
+  void setLastError(const QSqlError& e) override;
 
 private:
   SQLiteResultPrivate* d;
@@ -65,30 +65,30 @@ class SQLiteDriver : public QSqlDriver
   Q_OBJECT
   friend class SQLiteResult;
 public:
-  explicit SQLiteDriver(QObject *parent = 0);
-  explicit SQLiteDriver(sqlite3 *connection, QObject *parent = 0);
-  ~SQLiteDriver();
-  bool hasFeature(DriverFeature f) const;
+  explicit SQLiteDriver(QObject *parent = nullptr);
+  explicit SQLiteDriver(sqlite3 *connection, QObject *parent = nullptr);
+  ~SQLiteDriver() override;
+  bool hasFeature(DriverFeature f) const override;
   bool open(const QString & db,
             const QString & user,
             const QString & password,
             const QString & host,
             int port,
-            const QString & conOpts);
-  void close();
-  QSqlResult *createResult() const;
-  bool beginTransaction();
-  bool commitTransaction();
-  bool rollbackTransaction();
-  QStringList tables(QSql::TableType) const;
+            const QString & conOpts) override;
+  void close() override;
+  QSqlResult *createResult() const override;
+  bool beginTransaction() override;
+  bool commitTransaction() override;
+  bool rollbackTransaction() override;
+  QStringList tables(QSql::TableType) const override;
 
-  QSqlRecord record(const QString& tablename) const;
-  QSqlIndex primaryIndex(const QString &table) const;
-  QVariant handle() const;
-  QString escapeIdentifier(const QString &identifier, IdentifierType) const;
+  QSqlRecord record(const QString& tablename) const override;
+  QSqlIndex primaryIndex(const QString &table) const override;
+  QVariant handle() const override;
+  QString escapeIdentifier(const QString &identifier, IdentifierType) const override;
 
 protected:
-  void setLastError(const QSqlError& e);
+  void setLastError(const QSqlError& e) override;
 
 private:
   SQLiteDriverPrivate* d;

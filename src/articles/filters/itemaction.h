@@ -28,7 +28,7 @@ class ItemAction : public QWidget
 {
   Q_OBJECT
 public:
-  explicit ItemAction(QWidget * parent = 0);
+  explicit ItemAction(QWidget * parent = nullptr);
   void setColor(const QString &colorName);
 
   QComboBox *comboBox1_;

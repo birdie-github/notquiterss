@@ -28,7 +28,7 @@ class ItemCondition : public QWidget
 {
   Q_OBJECT
 public:
-  explicit ItemCondition(QWidget * parent = 0);
+  explicit ItemCondition(QWidget * parent = nullptr);
 
   QComboBox *comboBox1_;
   QComboBox *comboBox2_;

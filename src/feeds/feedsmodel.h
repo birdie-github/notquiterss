@@ -54,7 +54,7 @@ class FeedsModel : public QAbstractItemModel
 {
   Q_OBJECT
 public:
-  explicit FeedsModel(QObject *parent = 0);
+  explicit FeedsModel(QObject *parent = nullptr);
   ~FeedsModel();
 
   void setUpdating(int feedId, bool updating);

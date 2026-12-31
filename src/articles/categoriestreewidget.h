@@ -26,7 +26,7 @@ class CategoriesTreeWidget : public QTreeWidget
 {
   Q_OBJECT
 public:
-  explicit CategoriesTreeWidget(QWidget *parent = 0);
+  explicit CategoriesTreeWidget(QWidget *parent = nullptr);
 
   static void setLabelIcon(QTreeWidgetItem *item, const QByteArray &data);
 

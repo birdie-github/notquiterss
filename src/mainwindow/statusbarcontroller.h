@@ -18,7 +18,7 @@ class StatusBarController : public QObject
 public:
   StatusBarController(QStatusBar *statusBar, QAction *stopUpdateAction,
                       QAction *loadImagesAction, QAction *fullScreenAction,
-                      QObject *parent = 0);
+                      QObject *parent = nullptr);
 
   void queueFeed(int feedId, const QString &name);
   void setFeedStage(int feedId, const QString &stage);
