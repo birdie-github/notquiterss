@@ -111,12 +111,22 @@ FontsColorsSettingsPage::FontsColorsSettingsPage(QWidget *parent,
   defaultIconFeeds_ = new QCheckBox(
       OptionsDialog::tr("Show default RSS icon instead of each feed's icon"), general);
   form->addRow(defaultIconFeeds_);
+#if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+  useGdiFonts_ = new QCheckBox(
+      OptionsDialog::tr("Use legacy font rendering (GDI) — requires restart"), general);
+  useGdiFonts_->setToolTip(OptionsDialog::tr("May make small text easier to read on some displays."));
+  form->addRow(useGdiFonts_);
+#endif
   if (searchEntries && pageIndex >= 0) {
     searchEntries->append({pageIndex, General, themeTitle, {}, QStringLiteral("theme light dark system"), theme_});
     searchEntries->append({pageIndex, General, iconTitle, hint->text(),
                            QStringLiteral("icons automatic classic modern PNG SVG"), iconStyle_});
     searchEntries->append({pageIndex, General, defaultIconFeeds_->text(), {},
                            QStringLiteral("favicon"), defaultIconFeeds_});
+#if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+    searchEntries->append({pageIndex, General, useGdiFonts_->text(), useGdiFonts_->toolTip(),
+                           QStringLiteral("GDI DirectWrite"), useGdiFonts_});
+#endif
   }
   addTab(general, OptionsDialog::tr("General"));
 

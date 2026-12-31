@@ -702,6 +702,9 @@ void MainWindow::initOptionPage(int page)
     auto *p = optionsDialog_->fontsColorsPage();
     selectComboData(p->theme_, mainApp->applicationStyle().id);
     selectComboData(p->iconStyle_, AppSettings::iconStyle.get());
+#if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+    p->useGdiFonts_->setChecked(AppSettings::useGdiFonts.get());
+#endif
     for (int row = 0; row < kFontOptionCount; ++row)
       p->setFontOptionValue(row, fontForOption(row));
     for (int row = 0; row < kColorOptionCount; ++row)
@@ -996,6 +999,10 @@ void MainWindow::showOptionDlg(int index)
     feedsModel_->defaultIconFeeds_ = defaultIconFeeds_;
     themeId = p->theme_->currentData().toString();
     AppSettings::iconStyle.set(p->iconStyle_->currentData().toString());
+#if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+    if (p->useGdiFonts_->isChecked() != AppSettings::useGdiFonts.get())
+      AppSettings::useGdiFonts.set(p->useGdiFonts_->isChecked());
+#endif
     for (int row = 0; row < kFontOptionCount; ++row) {
       const QFont selected = p->fontOptionValue(row);
       QFont font = fontForOption(row);

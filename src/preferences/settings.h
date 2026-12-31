@@ -87,6 +87,7 @@ constexpr Setting<bool> returnFocusAfterLink = {"Settings/returnFocusAfterLink",
 constexpr Setting<bool> returnFocusWaylandWarningShown = {"Settings/returnFocusWaylandWarningShown", false};
 constexpr Setting<bool> highQualityImageScaling = {"Settings/highQualityImageScaling", false};
 
+constexpr Setting<bool> useGdiFonts = {"Settings/useGdiFonts", false};
 extern const Setting<QString> iconStyle;
 extern const Setting<QString> toolBarStyle;
 extern const Setting<QString> mainToolBar;

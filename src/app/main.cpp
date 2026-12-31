@@ -128,7 +128,15 @@ int main(int argc, char **argv)
 #endif
 #endif
 
+#if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+  // Qt gives -platform precedence over the environment. Leave user overrides intact.
+  const bool overridePlatform = !qEnvironmentVariableIsSet("QT_QPA_PLATFORM") &&
+      Globals::useGdiFontsAtStartup() && qputenv("QT_QPA_PLATFORM", "windows:fontengine=gdi");
+#endif
   MainApplication app(argc, argv);
+#if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+  if (overridePlatform) qunsetenv("QT_QPA_PLATFORM");
+#endif
 
   if (app.isClosing())
     return app.startupExitCode();

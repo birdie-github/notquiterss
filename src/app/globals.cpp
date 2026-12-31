@@ -31,6 +31,10 @@
 #include <QMutexLocker>
 
 #include "preferences/settings.h"
+#if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+#include <qt_windows.h>
+#include <iterator>
+#endif
 
 Globals globals;
 
@@ -88,15 +92,41 @@ QString Globals::defaultDataDir()
       .filePath(ProjectMetadata::name());
 }
 
+#ifdef Q_OS_WIN
+namespace {
+bool portableInstallation(const QString &appDir)
+{
+  return QFile::exists(QDir(appDir).filePath(ProjectMetadata::portableMarker()));
+}
+
+QString windowsSettingsFile(const QString &appDir, bool portable)
+{
+  const QString name = ProjectMetadata::name();
+  if (portable) return QDir(appDir).filePath(name + ".ini");
+  // Let Qt resolve the roaming settings folder, including redirected profiles.
+  return QSettings(QSettings::IniFormat, QSettings::UserScope, name, name).fileName();
+}
+}
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+bool Globals::useGdiFontsAtStartup()
+{
+  // Qt selects the font engine before applicationDirPath() is available.
+  wchar_t path[32768];
+  const DWORD length = GetModuleFileNameW(nullptr, path, DWORD(std::size(path)));
+  if (!length || length >= std::size(path)) return false;
+  const QString dir = QFileInfo(QString::fromWCharArray(path, length)).absolutePath();
+  QSettings ini(windowsSettingsFile(dir, portableInstallation(dir)), QSettings::IniFormat);
+  const auto &option = AppSettings::useGdiFonts;
+  return ini.value(option.key, option.defaultValue).toBool();
+}
+#endif
+#endif
+
 void Globals::init()
 {
-  // isPortable ...
-#if defined(Q_OS_WIN)
-  isPortable_ = true;
-  QString fileName(QCoreApplication::applicationDirPath() + ("/" + ProjectMetadata::portableMarker()));
-  if (!QFile::exists(fileName)) {
-    isPortable_ = false;
-  }
+#ifdef Q_OS_WIN
+  isPortable_ = portableInstallation(QCoreApplication::applicationDirPath());
 #endif
 
   // Check Dir ...
@@ -127,23 +157,15 @@ void Globals::init()
 
   // settings ...
   QSettings::setDefaultFormat(QSettings::IniFormat);
-  QString settingsFileName;
-  const QString appName = QCoreApplication::applicationName();
-  if (isPortable_) {
-    settingsFileName = QDir(dataDir_).filePath(appName + ".ini");
-  } else {
-#if defined(Q_OS_WIN)
-    // Let Qt resolve the roaming settings folder, including redirected profiles.
-    // Using appName for both components gives <Roaming>/<appName>/<appName>.ini.
-    settingsFileName = QSettings(QSettings::IniFormat, QSettings::UserScope,
-                                 appName, appName).fileName();
+#ifdef Q_OS_WIN
+  const QString settingsFileName = windowsSettingsFile(QCoreApplication::applicationDirPath(), isPortable_);
 #else
-    const QString configDirectory =
-        QDir(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation))
-            .filePath(appName);
-    settingsFileName = QDir(configDirectory).filePath(appName + ".ini");
+  const QString appName = QCoreApplication::applicationName();
+  const QString configDirectory =
+      QDir(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation))
+          .filePath(appName);
+  const QString settingsFileName = QDir(configDirectory).filePath(appName + ".ini");
 #endif
-  }
   QDir().mkpath(QFileInfo(settingsFileName).absolutePath());
   Settings::createSettings(settingsFileName);
 

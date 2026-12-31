@@ -3654,6 +3654,14 @@ Do you want to replace it?</source>
         <translation>显示feeds 树切换</translation>
     </message>
     <message>
+        <source>Use legacy font rendering (GDI) — requires restart</source>
+        <translation>使用旧版字体渲染方式 (GDI)，需重启生效</translation>
+    </message>
+    <message>
+        <source>May make small text easier to read on some displays.</source>
+        <translation>在某些显示器上，小字号文字可能更易阅读。</translation>
+    </message>
+    <message>
         <source>Show default RSS icon instead of each feed&apos;s icon</source>
         <translation>显示默认 RSS 图标，而不是各订阅源的图标</translation>
     </message>

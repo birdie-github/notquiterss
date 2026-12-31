@@ -31,6 +31,9 @@ public:
 
   void init();
   static QString defaultDataDir();
+#if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+  static bool useGdiFontsAtStartup();
+#endif
 
   QString userAgent() const;
   QString requestUserAgent(const QUrl &url) const;

@@ -3654,6 +3654,14 @@ Do you want to replace it?</source>
         <translation>Показывать переключатель дерева лент</translation>
     </message>
     <message>
+        <source>Use legacy font rendering (GDI) — requires restart</source>
+        <translation>Использовать старый способ отрисовки шрифтов (GDI) — требуется перезапуск</translation>
+    </message>
+    <message>
+        <source>May make small text easier to read on some displays.</source>
+        <translation>На некоторых экранах мелкий текст может стать разборчивее.</translation>
+    </message>
+    <message>
         <source>Show default RSS icon instead of each feed&apos;s icon</source>
         <translation>Показывать стандартный значок RSS вместо значков отдельных лент</translation>
     </message>
