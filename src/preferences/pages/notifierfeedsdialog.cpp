@@ -5,7 +5,6 @@
 
 #include <QDebug>
 #include <QElapsedTimer>
-#include <QHash>
 #include <QSignalBlocker>
 #include <QSqlDatabase>
 #include <QSqlError>
@@ -36,16 +35,18 @@ bool NotifierFeedsDialog::load(QSqlDatabase &db, bool defaultIconFeeds, QString 
   QElapsedTimer timer;
   timer.start();
 
-  QHash<int, int> notifyByFeed;
+  initialChecks_.clear();
   {
     QSqlQuery qNotify(db);
     qNotify.setForwardOnly(true);
-    if (!qNotify.exec(QStringLiteral("SELECT feedId, value FROM feeds_ex WHERE name='showNotification'"))) {
+    // The index is not unique. Match the notification reader if any row is enabled.
+    if (!qNotify.exec(QStringLiteral("SELECT feedId, MAX(value=1) FROM feeds_ex "
+                                     "WHERE name='showNotification' GROUP BY feedId"))) {
       error = qNotify.lastError().text();
       return false;
     }
     while (qNotify.next())
-      notifyByFeed.insert(qNotify.value(0).toInt(), qNotify.value(1).toInt());
+      initialChecks_.insert(qNotify.value(0).toInt(), qNotify.value(1).toInt() == 1);
     if (qNotify.lastError().isValid()) {
       error = qNotify.lastError().text();
       return false;
@@ -64,7 +65,7 @@ bool NotifierFeedsDialog::load(QSqlDatabase &db, bool defaultIconFeeds, QString 
       QTreeWidgetItem *item = *it;
       if (item == root) continue;
       const int feedIdInt = item->text(1).toInt();
-      const bool checked = notifyByFeed.value(feedIdInt) == 1;
+      const bool checked = initialChecks_.value(feedIdInt);
       item->setCheckState(0, checked ? Qt::Checked : Qt::Unchecked);
       if (!checked) allChecked = false;
     }
@@ -76,37 +77,39 @@ bool NotifierFeedsDialog::load(QSqlDatabase &db, bool defaultIconFeeds, QString 
   return true;
 }
 
-bool NotifierFeedsDialog::apply(QSqlDatabase &db, QSqlQuery &q, QString &error)
+NotifierFeedsDialog::Changes NotifierFeedsDialog::changes() const
 {
-  if (!loadNotifierOk_) return true;
-  if (!q.prepare(QStringLiteral(
-          "UPDATE feeds_ex SET value=? WHERE feedId=? AND name='showNotification'")))
-    return false;
-
-  // Only create missing rows on OK, inside the same transaction as the edits.
-  QSqlQuery insert(db);
-  if (!insert.prepare(QStringLiteral(
-          "INSERT INTO feeds_ex(feedId, name, value) VALUES (?, 'showNotification', ?)"))) {
-    error = insert.lastError().text();
-    return false;
-  }
+  Changes result;
+  if (!loadNotifierOk_) return result;
   const auto *root = feedsTreeNotify_->topLevelItem(0);
   for (QTreeWidgetItemIterator it(feedsTreeNotify_); *it; ++it) {
     const auto *item = *it;
     if (item == root) continue;
     const int id = item->text(1).toInt();
-    const int checked = item->checkState(0) == Qt::Checked ? 1 : 0;
-    q.bindValue(0, checked);
-    q.bindValue(1, id);
-    if (!q.exec()) return false;
-    if (q.numRowsAffected() == 0) {
-      insert.bindValue(0, id);
-      insert.bindValue(1, checked);
-      if (!insert.exec()) {
-        error = insert.lastError().text();
-        return false;
-      }
-    }
+    const bool checked = item->checkState(0) == Qt::Checked;
+    if (checked == initialChecks_.value(id)) continue;
+
+    // Missing rows mean unchecked. Reuse legacy zero rows when enabling.
+    if (!checked) result.disable.append(id);
+    else if (initialChecks_.contains(id)) result.enable.append(id);
+    else result.insert.append(id);
   }
-  return true;
+  return result;
+}
+
+bool NotifierFeedsDialog::Changes::apply(QSqlQuery &q) const
+{
+  const auto run = [&q](const QList<int> &ids, const QString &sql) {
+    if (ids.isEmpty()) return true;
+    if (!q.prepare(sql)) return false;
+    for (int id : ids) {
+      q.bindValue(0, id);
+      if (!q.exec()) return false;
+    }
+    q.finish();
+    return true;
+  };
+  return run(disable, QStringLiteral("DELETE FROM feeds_ex WHERE feedId=? AND name='showNotification'")) &&
+         run(enable, QStringLiteral("UPDATE feeds_ex SET value=1 WHERE feedId=? AND name='showNotification'")) &&
+         run(insert, QStringLiteral("INSERT INTO feeds_ex(feedId, name, value) VALUES (?, 'showNotification', 1)"));
 }

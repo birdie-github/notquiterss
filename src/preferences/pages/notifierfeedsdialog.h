@@ -3,6 +3,8 @@
 #define NOTIFIERFEEDSDIALOG_H
 
 #include "widgets/dialog.h"
+#include <QHash>
+#include <QList>
 
 class QSqlDatabase;
 class QSqlQuery;
@@ -18,11 +20,17 @@ public:
   explicit NotifierFeedsDialog(QWidget *parent = nullptr);
 
   [[nodiscard]] bool load(QSqlDatabase &db, bool defaultIconFeeds, QString &error);
-  [[nodiscard]] bool apply(QSqlDatabase &db, QSqlQuery &q, QString &error);
+  struct Changes {
+    QList<int> enable, insert, disable;
+    bool isEmpty() const { return enable.isEmpty() && insert.isEmpty() && disable.isEmpty(); }
+    [[nodiscard]] bool apply(QSqlQuery &q) const;
+  };
+  Changes changes() const;
   bool isLoaded() const { return loadNotifierOk_; }
 
 private:
   QTreeWidget *feedsTreeNotify_ = nullptr;
+  QHash<int, bool> initialChecks_;
   bool loadNotifierOk_ = false;
 };
 
