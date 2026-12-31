@@ -194,18 +194,27 @@ bool MainWindow::markReadInNotification(int feedId, int newsId, int read)
   if (!access.owns_lock()) return false;
 
   QSqlQuery q(db_);
-  if (!q.exec(QStringLiteral("UPDATE news SET new=0, read=%1 WHERE id=%2 AND deleted=0")
-              .arg(read).arg(newsId)) || q.numRowsAffected() <= 0) {
+  const QString sql = read
+      ? NewsModel::markReadSql() + QStringLiteral(" WHERE id=%1 AND deleted=0 AND (read=0 OR new=1)")
+      : QStringLiteral("UPDATE news SET new=0, read=0 WHERE id=%1 AND deleted=0 AND (read!=0 OR new=1)");
+  if (!q.exec(sql.arg(newsId))) {
     qWarning() << "Cannot update notification article" << newsId << q.lastError();
     return false;
+  }
+  // The popup may still be open after another view performed the action.
+  if (q.numRowsAffected() == 0) {
+    if (!q.exec(QStringLiteral("SELECT 1 FROM news WHERE id=%1 AND deleted=0").arg(newsId)) ||
+        !q.next()) return false;
+    q.finish();
   }
 
   if (currentNewsTab && currentNewsTab->supportsArticles()) {
     const int idCol = newsModel_->fieldIndex("id");
     for (int i = 0; i < newsModel_->rowCount(); ++i) {
       if (newsModel_->index(i, idCol).data().toInt() != newsId) continue;
-      newsModel_->setData(newsModel_->index(i, newsModel_->fieldIndex("new")), 0);
-      newsModel_->setData(newsModel_->index(i, newsModel_->fieldIndex("read")), read);
+      newsModel_->applyReadState(i, read != 0);
+      if (newsLayout_ == 1 && !currentNewsTab->articleView_->updateArticleReadState(newsId, false, read != 0))
+        currentNewsTab->loadNewspaper(NewsTabWidget::RefreshWithPos);
       newsView_->viewport()->update();
       break;
     }
@@ -324,14 +333,16 @@ void MainWindow::slotMarkAllReadNewsInNotification()
 
     if (currentNewsTab && currentNewsTab->supportsArticles() && !idNewsSet.isEmpty()) {
       const int idCol = newsModel_->fieldIndex(QStringLiteral("id"));
-      const int newCol = newsModel_->fieldIndex(QStringLiteral("new"));
-      const int readCol = newsModel_->fieldIndex(QStringLiteral("read"));
+      const int deletedCol = newsModel_->fieldIndex(QStringLiteral("deleted"));
+      bool reload = false;
       for (int i = 0; i < newsModel_->rowCount(); ++i) {
-        if (idNewsSet.contains(newsModel_->index(i, idCol).data().toInt())) {
-          newsModel_->setData(newsModel_->index(i, newCol), 0);
-          newsModel_->setData(newsModel_->index(i, readCol), 1);
-        }
+        const int newsId = newsModel_->index(i, idCol).data().toInt();
+        if (!idNewsSet.contains(newsId) || newsModel_->index(i, deletedCol).data(Qt::EditRole).toInt() ||
+            !newsModel_->applyReadState(i, true)) continue;
+        if (newsLayout_ == 1 && !reload)
+          reload = !currentNewsTab->articleView_->updateArticleReadState(newsId, false, true);
       }
+      if (reload) currentNewsTab->loadNewspaper(NewsTabWidget::RefreshWithPos);
       newsView_->viewport()->update();
     }
 
@@ -341,8 +352,9 @@ void MainWindow::slotMarkAllReadNewsInNotification()
       for (int newsId : std::as_const(idNewsList)) {
         idStrs.append(QString::number(newsId));
       }
-      mainApp->sqlQueryExec(QStringLiteral("UPDATE news SET new=0, read=1 WHERE id IN (%1)")
-                            .arg(idStrs.join(QLatin1Char(','))));
+      mainApp->sqlQueryExec(NewsModel::markReadSql() +
+                            QStringLiteral(" WHERE id IN (%1) AND deleted=0 AND (read=0 OR new=1)")
+                                .arg(idStrs.join(QLatin1Char(','))));
     }
 
     for (int feedId : std::as_const(idFeedList)) {

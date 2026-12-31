@@ -230,6 +230,24 @@ QVariant NewsModel::data(const QModelIndex &index, int role) const
   return QSqlTableModel::setData(index, value, role);
 }
 
+// Mirror bulk and notification actions without bringing finalized articles
+// back into views filtered by read < 2. Both actions clear the new flag.
+QString NewsModel::markReadSql()
+{
+  return QStringLiteral("UPDATE news SET read=CASE WHEN read=0 THEN 1 ELSE read END, new=0");
+}
+
+bool NewsModel::applyReadState(int row, bool markRead)
+{
+  const QModelIndex readIndex = index(row, columns_.read);
+  const QModelIndex newIndex = index(row, columns_.isNew);
+  const bool wasRead = readIndex.data(Qt::EditRole).toInt() != 0;
+  const bool clearNew = newIndex.data(Qt::EditRole).toInt() != 0;
+  if (clearNew) setData(newIndex, 0);
+  if (wasRead != markRead) setData(readIndex, markRead ? 1 : 0);
+  return wasRead != markRead || clearNew;
+}
+
 /*virtual*/ void NewsModel::setSort(int column, Qt::SortOrder order)
 {
   sortRetry_.stop();

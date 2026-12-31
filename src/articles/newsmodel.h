@@ -32,6 +32,8 @@ public:
   virtual QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
   virtual QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const;
   virtual bool setData(const QModelIndex &index, const QVariant &value, int role = Qt::EditRole);
+  static QString markReadSql();
+  bool applyReadState(int row, bool markRead);
   virtual void setSort(int column, Qt::SortOrder order);
   virtual void sort(int column, Qt::SortOrder order);
   virtual QModelIndexList match(

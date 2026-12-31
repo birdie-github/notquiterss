@@ -1008,7 +1008,6 @@ void NewsTabWidget::markNewsRead()
   const int idCol = newsModel_->fieldIndex(QStringLiteral("id"));
   const int feedIdCol = newsModel_->fieldIndex(QStringLiteral("feedId"));
   const int readCol = newsModel_->fieldIndex(QStringLiteral("read"));
-  const int newCol = newsModel_->fieldIndex(QStringLiteral("new"));
 
   bool markRead = false;
   for (int i = cnt - 1; i >= 0; --i) {
@@ -1020,14 +1019,16 @@ void NewsTabWidget::markNewsRead()
 
   for (int i = cnt - 1; i >= 0; --i) {
     const int row = indexes.at(i).row();
-    newsModel_->setData(newsModel_->index(row, newCol), 0);
-    newsModel_->setData(newsModel_->index(row, readCol), markRead ? 1 : 0);
+    if (!newsModel_->applyReadState(row, markRead)) continue;
 
     updatedIds.append(newsModel_->index(row, idCol).data(Qt::EditRole).toInt());
     feedIds.insert(newsModel_->index(row, feedIdCol).data(Qt::EditRole).toInt());
   }
 
-  if (!execBatchNewsUpdate(QStringLiteral("UPDATE news SET new=0, read=?"), updatedIds, {markRead ? 1 : 0})) {
+  const QString sql = markRead
+      ? NewsModel::markReadSql()
+      : QStringLiteral("UPDATE news SET read=0, new=0");
+  if (!execBatchNewsUpdate(sql, updatedIds)) {
     revertAndRefreshNewsModel();
     return;
   }
@@ -1078,8 +1079,7 @@ void NewsTabWidget::markAllNewsRead()
 
   if (updatedIds.isEmpty()) return;
 
-  if (!execBatchNewsUpdate(QStringLiteral("UPDATE news SET read = CASE WHEN read = 0 THEN 1 ELSE read END, new = 0"),
-                           updatedIds)) {
+  if (!execBatchNewsUpdate(NewsModel::markReadSql(), updatedIds)) {
     return;
   }
 
@@ -1149,6 +1149,7 @@ void NewsTabWidget::markNewsStar()
 
   for (int i = cnt - 1; i >= 0; --i) {
     const QModelIndex curIndex = indexes.at(i);
+    if (curIndex.data(Qt::EditRole).toInt() == (markStar ? 1 : 0)) continue;
     newsModel_->setData(curIndex, markStar ? 1 : 0);
     updatedIds.append(newsModel_->index(curIndex.row(), idCol).data(Qt::EditRole).toInt());
   }
