@@ -190,6 +190,7 @@ void MainWindow::createFeedsWidget()
   findFeedsWidget_->setLayout(findFeedsLayout);
 
   categoriesTree_ = new CategoriesTreeWidget(this);
+  applyCategoriesTreeStyle();
 
   categoriesLabel_ = new QLabel(this);
   categoriesLabel_->setObjectName("categoriesLabel_");

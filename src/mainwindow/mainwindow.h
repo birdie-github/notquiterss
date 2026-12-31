@@ -546,6 +546,7 @@ private:
   void createMenu();
   void createToolBar();
   void createStatusBar();
+  void applyCategoriesTreeStyle();
   void applyStatusBarStyle();
   bool canUseTray() const;
   void createTray();
