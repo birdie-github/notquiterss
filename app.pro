@@ -138,6 +138,9 @@ HEADERS += \
     src/notifications/notificationsnewsitem.h \
     src/notifications/notificationswidget.h \
     src/app/mainapplication.h \
+    src/preferences/languagechoices.h \
+    src/preferences/languagefonts.h \
+    src/preferences/pages/languagefontspage.h \
     src/preferences/fontstyle.h \
     src/preferences/settings.h \
     src/backup/databasebackup.h \
@@ -195,6 +198,7 @@ SOURCES += \
     src/preferences/pages/backupsettingspage.cpp \
     src/preferences/pages/browsersettingspage.cpp \
     src/preferences/pages/feedssettingspage.cpp \
+    src/preferences/pages/languagefontspage.cpp \
     src/preferences/pages/fontscolorssettingspage.cpp \
     src/preferences/pages/generalsettingspage.cpp \
     src/preferences/pages/labelssettingspage.cpp \

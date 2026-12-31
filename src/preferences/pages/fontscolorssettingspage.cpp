@@ -299,6 +299,15 @@ FontsColorsSettingsPage::FontsColorsSettingsPage(QWidget *parent,
   colorsLayout->addLayout(colorsButtonLayout);
 
   addTab(fontsWidget, OptionsDialog::tr("Fonts"));
+  languageFonts_ = new LanguageFontsPage([this](int role) {
+    // The global font rows start with the feed list, then the three article roles.
+    return fontOptionValue(role + 1);
+  }, this);
+  const auto byLanguage = OptionsDialog::tr("Fonts by language");
+  addTab(languageFonts_, byLanguage);
+  if (searchEntries && pageIndex >= 0)
+    searchEntries->append({pageIndex, ByLanguage, byLanguage, {},
+                           QStringLiteral("locale script typography substitutions"), languageFonts_});
   addTab(colorsWidget, OptionsDialog::tr("Colors"));
 }
 

@@ -210,6 +210,19 @@ QDomElement FeedXml::rssChannel(const QDomDocument &doc)
   return channel.isNull() ? root.firstChildElement("rss:channel") : channel;
 }
 
+QString FeedXml::language(const QDomDocument &doc)
+{
+  const auto root = doc.documentElement();
+  const bool atom = root.tagName() == "feed";
+  const auto source = atom ? root : rssChannel(doc);
+  QString tag;
+  if (atom) tag = root.attribute("xml:lang").trimmed();
+  if (tag.isEmpty()) tag = source.firstChildElement("language").text().trimmed();
+  if (tag.isEmpty()) tag = source.firstChildElement("dc:language").text().trimmed();
+  if (tag.isEmpty()) tag = source.attribute("xml:lang", root.attribute("xml:lang")).trimmed();
+  return tag;
+}
+
 QVector<QDomElement> FeedXml::articleElements(const QDomDocument &doc)
 {
   const QDomElement root = doc.documentElement();

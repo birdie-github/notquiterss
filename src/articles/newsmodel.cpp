@@ -56,7 +56,9 @@ void NewsModel::setTable(const QString &tableName)
 
 QVariant NewsModel::data(const QModelIndex &index, int role) const
 {
-  if (index.row() > (view_->verticalScrollBar()->value() + view_->verticalScrollBar()->pageStep()))
+  // The view also needs off-screen font metrics to determine variable row heights.
+  if (role != Qt::FontRole &&
+      index.row() > (view_->verticalScrollBar()->value() + view_->verticalScrollBar()->pageStep()))
     return QSqlTableModel::data(index, role);
 
   MainWindow *mainWindow = mainApp->mainWindow();
@@ -106,7 +108,8 @@ QVariant NewsModel::data(const QModelIndex &index, int role) const
       return ToolTip::wrapAsHtml(mainWindow->feedsModel_->dataField(feedIndex, "text").toString());
     } else if (columns_.title == index.column()) {
       QString title = QSqlTableModel::data(index, Qt::EditRole).toString();
-      if ((view_->header()->sectionSize(index.column()) - 14) < view_->header()->fontMetrics().horizontalAdvance(title))
+      const QFontMetrics metrics(data(index, Qt::FontRole).value<QFont>());
+      if ((view_->header()->sectionSize(index.column()) - 14) < metrics.horizontalAdvance(title))
         return ToolTip::wrapAsHtml(title);
     }
     return QString("");
@@ -176,6 +179,10 @@ QVariant NewsModel::data(const QModelIndex &index, int role) const
     }
   } else if (role == Qt::FontRole) {
     QFont font = view_->font();
+    if (index.column() == columns_.title && !mainWindow->feedsModel_->languageRules().isEmpty()) {
+      const auto *fonts = mainWindow->feedsModel_->articleFonts(cell(columns_.feedId).toInt());
+      if (fonts && (*fonts)[LanguageFonts::List]) font = *(*fonts)[LanguageFonts::List];
+    }
     if (0 == cell(columns_.read).toInt())
       font = FontStyle::unread(font);
     return font;

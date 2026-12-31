@@ -344,6 +344,7 @@ void ParseObject::slotParse(const QByteArray &xmlData, const int &feedId,
     return;
   }
   if (insertedCount_ > 0) FeedReadState::articlesInserted(firstInsertedId_);
+  if (effects.language) emit languageUpdated(feedId, identity, *effects.language);
   publishEffects(effects);
   emit signalFinishUpdate(feedId, feedChanged_, newCount, "0");
   qDebug() << "=================== parseXml:finish ===========================";
@@ -359,6 +360,7 @@ bool ParseObject::storeFeed(const QDomDocument &doc, int feedId, int &newCount,
   lastInsertedId_ = 0;
   insertedCount_ = 0;
   QString feedUrl;
+  const auto language = FeedXml::language(doc);
   duplicateNewsMode_ = false;
   addSingleNewsAnyDate_ = false;
   avoidedOldSingleNews_ = false;
@@ -366,7 +368,7 @@ bool ParseObject::storeFeed(const QDomDocument &doc, int feedId, int &newCount,
   QSqlQuery q(db_);
   q.setForwardOnly(true);
   retentionCutoff_ = QDateTime();
-  if (!checkQuery(q.exec(QString("SELECT duplicateNewsMode, xmlUrl, addSingleNewsAnyDateOn, avoidedOldSingleNewsDateOn, avoidedOldSingleNewsDate, updated, created"
+  if (!checkQuery(q.exec(QString("SELECT duplicateNewsMode, xmlUrl, addSingleNewsAnyDateOn, avoidedOldSingleNewsDateOn, avoidedOldSingleNewsDate, updated, created, language"
                  " FROM feeds WHERE id=='%1'").arg(parseFeedId_)), q)) return false;
   if (q.first()) {
     duplicateNewsMode_ = q.value(0).toBool();
@@ -375,6 +377,7 @@ bool ParseObject::storeFeed(const QDomDocument &doc, int feedId, int &newCount,
     if (!identity.isEmpty() &&
         FeedHealth::updateIdentity(feedId, feedUrl, q.value(6).toString()) != identity)
       return true;
+    if (q.value(7).toString() != language) effects.language = language;
     addSingleNewsAnyDate_ = q.value(2).toBool();
     avoidedOldSingleNews_ = q.value(3).toBool();
     avoidedOldSingleNewsDate_ = q.value(4).toDate();
@@ -415,9 +418,9 @@ bool ParseObject::storeFeed(const QDomDocument &doc, int feedId, int &newCount,
   q.finish();
 
   if (doc.documentElement().tagName() == "feed")
-    parseAtom(feedUrl, doc);
+    parseAtom(feedUrl, doc, language);
   else
-    parseRss(feedUrl, doc);
+    parseRss(feedUrl, doc, language);
   if (sqlError_.isValid()) return false;
 
   const QString updated = FeedDate::stored(QDateTime::currentDateTimeUtc());
@@ -461,7 +464,7 @@ bool ParseObject::storeFeed(const QDomDocument &doc, int feedId, int &newCount,
   return !sqlError_.isValid();
 }
 
-void ParseObject::parseAtom(const QString &feedUrl, const QDomDocument &doc)
+void ParseObject::parseAtom(const QString &feedUrl, const QDomDocument &doc, const QString &language)
 {
   QDomElement rootElem = doc.documentElement();
   FeedItemStruct feedItem;
@@ -473,7 +476,7 @@ void ParseObject::parseAtom(const QString &feedUrl, const QDomDocument &doc)
   feedItem.title = toPlainText(FeedXml::atomText(rootElem.namedItem("title").toElement()));
   feedItem.description = rootElem.namedItem("subtitle").toElement().text();
   parseAtomAuthor(rootElem, feedItem.author, feedItem.authorUri, feedItem.authorEmail);
-  feedItem.language = rootElem.namedItem("language").toElement().text();
+  feedItem.language = language;
   for (QDomElement link = rootElem.firstChildElement("link"); !link.isNull();
        link = link.nextSiblingElement("link")) {
     const QString rel = link.attribute("rel", "alternate");
@@ -540,7 +543,7 @@ void ParseObject::parseAtom(const QString &feedUrl, const QDomDocument &doc)
   }
 }
 
-void ParseObject::parseRss(const QString &feedUrl, const QDomDocument &doc)
+void ParseObject::parseRss(const QString &feedUrl, const QDomDocument &doc, const QString &language)
 {
   const QDomElement channel = FeedXml::rssChannel(doc);
   FeedItemStruct feedItem;
@@ -563,9 +566,7 @@ void ParseObject::parseRss(const QString &feedUrl, const QDomDocument &doc)
     feedItem.link = base.adjusted(QUrl::RemovePath | QUrl::RemoveQuery | QUrl::RemoveFragment).toString();
 
   feedItem.author = toPlainText(channel.namedItem("author").toElement().text());
-  feedItem.language = channel.namedItem("language").toElement().text();
-  if (feedItem.language.isEmpty())
-    feedItem.language = channel.namedItem("dc:language").toElement().text();
+  feedItem.language = language;
 
   if (!updateFeedMetadata(feedItem, false)) return;
 

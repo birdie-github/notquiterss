@@ -48,6 +48,7 @@ public:
                          bool images, QSet<QUrl> *allowedUrls = nullptr);
   void allowImages(const QSet<QUrl> &urls);
   void setPreloadPages(int pages);
+  void setArticleTitleWeight(int id, int weight) { titleWeights_.insert(id, weight); }
   void setTitleWeight(int weight) { titleWeight_ = weight; }
   void setArticleHtml(const QString &html, bool preservePosition = false);
   bool updateArticleReadState(int newsId, bool isNew, bool isRead);
@@ -122,6 +123,7 @@ private:
   QHash<QString, int> anchorPositions_;
   QVector<ImageSpan> imageSpans_;
   QString search_;
+  QHash<int, int> titleWeights_;
   int titleWeight_ = QFont::Normal;
   qreal zoom_ = 1.0;
   int preloadPages_ = 0;

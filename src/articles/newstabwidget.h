@@ -244,6 +244,7 @@ private:
   QString htmlString_;
   QString htmlRtlString_;
   QString cssString_;
+  QSet<int> newspaperFeeds_;
   QHash<int, CachedArticle> newspaperCache_;
   bool newspaperCacheAutoLoadImages_ = false;
 

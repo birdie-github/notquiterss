@@ -18,6 +18,7 @@
 * ============================================================ */
 /*This file is prepared for Doxygen automatic documentation generation.*/
 #include "network/feedurl.h"
+#include "preferences/languagechoices.h"
 #include "widgets/appicon.h"
 #include "widgets/textcolors.h"
 #include "feedpropertiesdialog.h"
@@ -275,6 +276,7 @@ QWidget *FeedPropertiesDialog::createDisplayTab()
             imagePreload, [imagePreload](int index) {
       imagePreload->setEnabled(index != 0);
     });
+    if (isFeed_) b.comboRow(languageBox_, tr("Content language:"), {});
     b.check(layoutDirection_, tr("Right-to-left layout"));
     b.stretch();
   });
@@ -498,6 +500,7 @@ FEED_PROPERTIES FeedPropertiesDialog::getFeedProperties()
   feedProperties.display.useGlobalPreload = useGlobalPreload_->isChecked();
   feedProperties.display.preloadPages = preloadPages_->value();
   feedProperties.general.duplicateNewsMode = duplicateNewsMode_->isChecked();
+  if (languageBox_) feedProperties.display.languageOverride = languageBox_->currentData().toString();
   feedProperties.display.layoutDirection = layoutDirection_->isChecked();
   feedProperties.general.addSingleNewsAnyDateOn = anyPublicationDate_->isChecked();
   feedProperties.general.avoidedOldSingleNewsDateOn = usePublicationCutoff_->isChecked();
@@ -570,6 +573,16 @@ void FeedPropertiesDialog::setFeedProperties(FEED_PROPERTIES properties)
   preloadPages_->setValue(feedProperties.display.preloadPages);
   if (!bulk_)
     imagePreloadGroup_->setEnabled(feedProperties.display.displayEmbeddedImages != 0);
+  if (languageBox_) {
+    const auto detected = LanguageFonts::normalize(feedProperties.display.detectedLanguage);
+    const auto selected = feedProperties.display.languageOverride;
+    languageBox_->clear();
+    languageBox_->addItem(detected.isEmpty() ? tr("Automatic (unknown)")
+                          : tr("Automatic (%1)").arg(LanguageFonts::label(detected)), QString());
+    languageBox_->addItem(tr("Use default fonts"), QStringLiteral("default"));
+    LanguageFonts::addLanguages(languageBox_, {selected, detected});
+    languageBox_->setCurrentIndex(qMax(0, languageBox_->findData(selected)));
+  }
   layoutDirection_->setChecked(feedProperties.display.layoutDirection);
 
   columnsTree_->clear();

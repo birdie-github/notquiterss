@@ -219,6 +219,14 @@ void NewsTabWidget::createNewsList()
   newsHeader_ = new NewsHeader(newsModel_, newsView_);
 
   newsView_->setModel(newsModel_);
+  connect(feedsModel_, &FeedsModel::articleFontsChanged, this, [this](int id) {
+    newsView_->doItemsLayout();
+    const auto current = newsView_->currentIndex();
+    const bool displayed = mainWindow_->newsLayout_ == 1 ? newspaperFeeds_.contains(id)
+        : current.isValid() && newsModel_->dataField(current.row(), "feedId").toInt() == id;
+    if (displayed)
+      reloadDisplayedArticle();
+  });
   newsView_->setHeader(newsHeader_);
 
   newsHeader_->init();
@@ -433,6 +441,7 @@ void NewsTabWidget::refreshAppearance(bool reloadArticle)
   // Leave custom stylesheet placeholders intact and let explicit CSS win.
   cssString_.prepend(QStringLiteral("body, td { %1 }\n.title, .title a { %2 }\n")
                      .arg(FontStyle::css(textFont), FontStyle::css(titleFont)));
+  if (reloadArticle) newsView_->doItemsLayout();
   articleView_->setTitleWeight(titleFont.weight());
   articleView_->setFont(textFont);
   QPalette articlePalette = qApp->palette();
@@ -1453,10 +1462,12 @@ void NewsTabWidget::updateArticleView(QModelIndex index, bool preservePosition)
 
   const CachedArticle &cached = prepareCachedArticle(row, newsIdInt, baseUrl, feedIndex, *bodies);
 
+  const auto *fonts = feedsModel_->articleFonts(feedId);
   QString titleString = escapeHtmlAttr(newsModel_->dataField(row, "title").toString());
   if (!linkString.isEmpty()) {
-    // Standalone titles historically use bold for the default weight.
-    const QString titleStyle = mainWindow_->newsTitleFont_.weight() == QFont::Normal
+    // Keep the historical emphasis only for inherited, normal-weight titles.
+    const QString titleStyle = (!fonts || !(*fonts)[LanguageFonts::Title]) &&
+        mainWindow_->newsTitleFont_.weight() == QFont::Normal
         ? QStringLiteral("unread") : QStringLiteral("read");
     titleString = QString("<a href=\"%1\" class=\"%2\">%3</a>").
         arg(linkString, titleStyle, titleString);
@@ -1468,15 +1479,16 @@ void NewsTabWidget::updateArticleView(QModelIndex index, bool preservePosition)
       .arg(newsId, getHtmlLabels(row));
 
   const bool ltr = !feedsModel_->dataField(directionIndex, "layoutDirection").toInt();
-  const QString cssStr = cssString_.
+  QString cssStr = cssString_.
       arg(ltr ? "left" : "right").  // text-align
       arg(ltr ? "ltr" : "rtl").    // direction
       arg(ltr ? "right" : "left");  // "Date" text-align
 
   const QString separatorColor = qApp->palette().color(QPalette::Dark).name();
-  QString htmlStr = (ltr ? htmlString_ : htmlRtlString_)
-      .arg(cssStr, titleString, dateString, authorString,
-           cached.sanitizedContent, separatorColor);
+  QString article = ltr ? htmlString_ : htmlRtlString_;
+  if (fonts) LanguageFonts::styleArticle(article, cssStr, feedId, *fonts);
+  QString htmlStr = article.arg(cssStr, titleString, dateString, authorString,
+                                cached.sanitizedContent, separatorColor);
 
   // QTextDocument lays out the standalone zero-width anchor before the table
   // as a real text line.  Put it inside the existing title row instead so it
@@ -1549,6 +1561,8 @@ void NewsTabWidget::loadNewspaper(int refresh)
   articleView_->setPreloadPages(effectivePreloadPages());
 
   QHash<int, QString> feedIconHtmlById;
+  newspaperFeeds_.clear();
+  QHash<int, QString> templatesByFeed;
   QString cssStr = cssString_.arg(ltr ? "left" : "right")
       .arg(ltr ? "ltr" : "rtl").arg(ltr ? "right" : "left");
   QString body;
@@ -1621,13 +1635,21 @@ void NewsTabWidget::loadNewspaper(int refresh)
         " &nbsp; " % openBrowserAction % " &nbsp; " % deleteAction;
 
     const QString border = (idx + 1 == rowCount) ? QStringLiteral("0") : QStringLiteral("1");
-    if (ltr) {
-      htmlStr = newspaperHtml_.arg(newsId, border, readImg, feedImg, titleString,
-                                   dateString, authorString, cached.sanitizedContent, actionNews);
-    } else {
-      htmlStr = newspaperHtmlRtl_.arg(newsId, border, readImg, feedImg, titleString,
-                                      dateString, authorString, cached.sanitizedContent, actionNews);
+    newspaperFeeds_.insert(feedId);
+    QString article = ltr ? newspaperHtml_ : newspaperHtmlRtl_;
+    if (const auto *fonts = feedsModel_->articleFonts(feedId)) {
+      auto entry = templatesByFeed.constFind(feedId);
+      if (entry == templatesByFeed.cend()) {
+        LanguageFonts::styleArticle(article, cssStr, feedId, *fonts);
+        templatesByFeed.insert(feedId, article);
+      } else {
+        article = entry.value();
+      }
+      if ((*fonts)[LanguageFonts::Title])
+        articleView_->setArticleTitleWeight(newsIdInt, (*fonts)[LanguageFonts::Title]->weight());
     }
+    htmlStr = article.arg(newsId, border, readImg, feedImg, titleString,
+                          dateString, authorString, cached.sanitizedContent, actionNews);
 
     body += htmlStr;
   }

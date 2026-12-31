@@ -5,6 +5,11 @@ All source assets live here. `project.json` defines runtime directory names;
 
 - `embedded/html/`: embedded article templates.
 - `embedded/icons/`: UI artwork, embedded through `app.qrc`.
+- `embedded/language-fonts.json` supplies the opt-in suggestions and preview
+  samples in Appearance → Fonts by language. Each lowercase language tag
+  maps to a `sample` and an ordered list of `families`. The first installed
+  family is offered. Users choose which suggestions to add, and existing
+  rules are preserved. The file is embedded through `app.qrc`.
 - `embedded/styles/`: mandatory System QSS, indicator CSS and article CSS.
   These files are embedded only. Qt resource aliases remain unchanged.
 - `embedded/themes/`: `base.css`, `controls.css` and one INI file per bundled

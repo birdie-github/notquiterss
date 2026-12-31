@@ -198,6 +198,7 @@
         <file alias="fixedIndicators">resources/embedded/styles/fixed-indicators.css</file>
     </qresource>
     <qresource prefix="/file">
+        <file alias="language-fonts.json">resources/embedded/language-fonts.json</file>
         <file>AUTHORS</file>
         <file>SUPPORTERS</file>
         <file>COPYING</file>

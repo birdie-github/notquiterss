@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "widgets/appicon.h"
 #include "preferences/fontstyle.h"
+#include "preferences/languagechoices.h"
+#include "preferences/pages/languagefontspage.h"
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QPushButton>
+#include <QTreeWidget>
 #include <QTextDocument>
 #include <QTextCursor>
 #include "widgets/delegatewithoutfocus.h"
@@ -50,6 +56,121 @@ private slots:
     QCOMPARE(restored.weight(), QFont::Light);
     FontStyle::apply(restored, {});
     QVERIFY(FontStyle::matches(restored, light));
+  }
+
+  void languageRules()
+  {
+    using namespace LanguageFonts;
+    QFont font("Example", 13);
+    font.setWeight(QFont::Light);
+    font.setItalic(true);
+    Rules rules;
+    rules["ja"][Title] = font;
+    rules["zh-hans"][Text] = font;
+    rules["zh-hant"][List] = font;
+    rules["zh"][Title] = font;
+    rules["zh-tw"][Title] = font;
+    QCOMPARE(match(rules, " JA_jp "), QString("ja"));
+    QCOMPARE(match(rules, "zh-Hans-CN"), QString("zh-hans"));
+    QCOMPARE(match(rules, "zh-CN"), QString("zh-hans"));
+    QCOMPARE(match(rules, "zh-HK"), QString("zh-hant"));
+    QCOMPARE(match(rules, "zh-TW"), QString("zh-tw"));
+    QCOMPARE(match(rules, "zh"), QString("zh"));
+    QVERIFY(match(rules, "de").isEmpty());
+    auto saved = decode(encode(rules));
+    QVERIFY(saved["ja"][Title]);
+    QVERIFY(!saved["ja"][List]);
+    QVERIFY(FontStyle::matches(*saved["ja"][Title], font));
+    QComboBox box;
+    addLanguages(&box, {"ja"});
+    QCOMPARE(box.findData("ja"), 0);
+    QVERIFY(box.findData("zh-hant") > 0);
+  }
+
+  void suggestedFonts()
+  {
+    using namespace LanguageFonts;
+    QFile file(QFINDTESTDATA("../../resources/embedded/language-fonts.json"));
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    const auto catalog = QJsonDocument::fromJson(file.readAll()).object();
+    QVERIFY(!catalog.isEmpty());
+    QVERIFY(suggestions(catalog, {}, {}).isEmpty());
+    const QSet<QString> installed = {"yu gothic", "microsoft yahei ui"};
+    const auto offered = suggestions(catalog, {}, installed);
+    QCOMPARE(offered.value("ja"), QString("Yu Gothic"));
+    QCOMPARE(offered.value("zh-hans"), QString("Microsoft YaHei UI"));
+    Rules existing;
+    existing["ja"][List] = QFont("Other");
+    QVERIFY(!suggestions(catalog, existing, installed).contains("ja"));
+    QVERIFY(!available(installed, *existing["ja"][List]));
+    QVERIFY(normalize("<invalid>").isEmpty());
+  }
+
+  void languageEditor()
+  {
+    LanguageFontsPage page([](int role) { return QFont("Sans Serif", 10 + role); }, nullptr);
+    page.initialize({}, {"ja"});
+    const auto buttons = page.findChildren<QPushButton *>();
+    QCOMPARE(buttons.size(), 4);
+    bool edited = false;
+    QTimer::singleShot(0, [&] {
+      auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+      if (!dialog) return;
+      auto *languages = dialog->findChild<QComboBox *>();
+      languages->setCurrentIndex(languages->findData("ja"));
+      const auto actions = dialog->findChildren<QPushButton *>();
+      for (auto *action : actions)
+        if (action->text() == "Apply article list font to all") action->click();
+      for (auto *action : actions)
+        if (action->text() == "Reset") { action->click(); break; }
+      edited = dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->isEnabled();
+      dialog->accept();
+    });
+    buttons.at(0)->click();
+    QVERIFY(edited);
+    QCOMPARE(page.rules().size(), 1);
+    const auto rule = page.rules().value("ja");
+    QVERIFY(!rule[LanguageFonts::List]);
+    QVERIFY(rule[LanguageFonts::Text]);
+    QCOMPARE(rule[LanguageFonts::Text]->pointSize(), 10);
+    QTimer::singleShot(0, [] {
+      if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+        for (auto *action : dialog->findChildren<QPushButton *>())
+          if (action->text() == "Reset") action->click();
+        dialog->reject();
+      }
+    });
+    buttons.at(1)->click();
+    QVERIFY(page.rules().value("ja") == rule);
+    buttons.at(2)->click();
+    QVERIFY(page.rules().isEmpty());
+  }
+
+  void mixedLanguages()
+  {
+    using namespace LanguageFonts;
+    QString css = "td {font-size:9pt;} .title a {font-size:10pt;}";
+    QString body;
+    for (int i = 1; i <= 3; ++i) {
+      QString article = "<table class=\"titleTable\"><tr><td class=\"title\"><a href='x'>Heading%1</a>"
+                        "<a href='y' class='unread'>Unread%1</a></td><td>Date%1</td></tr></table>"
+                        "<table class=\"newsTable\"><tr><td>Body%1</td></tr></table>";
+      Rule rule;
+      if (i < 3) rule[Title] = QFont("Sans Serif", 11 + i, QFont::Light);
+      if (i == 1) rule[Text] = QFont("Sans Serif", 16);
+      styleArticle(article, css, i, rule);
+      body += article.arg(i);
+    }
+    QTextDocument doc;
+    doc.setHtml("<style>" + css + "</style>" + body);
+    QCOMPARE(doc.find("Heading1").charFormat().fontPointSize(), 12.);
+    QCOMPARE(doc.find("Heading2").charFormat().fontPointSize(), 13.);
+    QCOMPARE(doc.find("Heading3").charFormat().fontPointSize(), 10.);
+    QCOMPARE(doc.find("Unread1").charFormat().fontWeight(), int(QFont::Bold));
+    QCOMPARE(doc.find("Heading1").charFormat().fontWeight(), int(QFont::Light));
+    QCOMPARE(doc.find("Date1").charFormat().fontPointSize(), 9.);
+    QCOMPARE(doc.find("Body1").charFormat().fontPointSize(), 16.);
+    QCOMPARE(doc.find("Body2").charFormat().fontPointSize(), 9.);
   }
 
   void articleFonts()

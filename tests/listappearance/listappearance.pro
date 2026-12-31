@@ -4,7 +4,9 @@ CONFIG -= app_bundle
 TEMPLATE = app
 TARGET = listappearance-test
 INCLUDEPATH += ../../src
-SOURCES += test_listappearance.cpp \
+HEADERS += ../../src/preferences/pages/languagefontspage.h
+SOURCES += ../../src/preferences/pages/languagefontspage.cpp \
+           test_listappearance.cpp \
            ../../src/widgets/appicon.cpp \
            ../../src/widgets/listappearance.cpp \
            ../../src/widgets/delegatewithoutfocus.cpp

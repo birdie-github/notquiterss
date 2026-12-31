@@ -2,6 +2,7 @@
 #ifndef FONTSCOLORSSETTINGSPAGE_H
 #define FONTSCOLORSSETTINGSPAGE_H
 
+#include "languagefontspage.h"
 #include <QFont>
 #include <QString>
 #include <QTabWidget>
@@ -24,7 +25,8 @@ public:
                                    QVector<OptionSearchEntry> *searchEntries = nullptr,
                                    int pageIndex = -1);
 
-  enum Tab { General, Fonts, Colors };
+  enum Tab { General, Fonts, ByLanguage, Colors };
+  LanguageFontsPage *languageFonts_ = nullptr;
   QComboBox *theme_ = nullptr;
   QComboBox *iconStyle_ = nullptr;
   QCheckBox *defaultIconFeeds_ = nullptr;

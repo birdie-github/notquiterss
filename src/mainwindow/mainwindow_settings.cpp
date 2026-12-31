@@ -329,6 +329,7 @@ void MainWindow::loadSettings()
     setFontForOption(row, font);
   }
 
+  feedsModel_->setLanguageRules(LanguageFonts::decode(settings.value("languageFonts").toByteArray()));
   feedsModel_->formatDate_ = formatDate_;
   feedsModel_->formatTime_ = formatTime_;
   avoidedOldNewsDate_ = settings.value("avoidedOldNewsDate").toDate();
@@ -541,6 +542,8 @@ void MainWindow::saveSettings()
     settings.setValue(key + "Style", FontStyle::attributes(f));
   }
 
+  if (feedsModel_->languageRules().isEmpty()) settings.remove("languageFonts");
+  else settings.setValue("languageFonts", LanguageFonts::encode(feedsModel_->languageRules()));
   settings.setValue("avoidedOldNewsDate", avoidedOldNewsDate_);
   settings.setValue("downloadLocation", downloadLocation_);
   settings.setValue("preloadNewspaperPages", preloadNewspaperPages_);
@@ -715,6 +718,7 @@ void MainWindow::initOptionPage(int page)
 #endif
     for (int row = 0; row < kFontOptionCount; ++row)
       p->setFontOptionValue(row, fontForOption(row));
+    p->languageFonts_->initialize(feedsModel_->languageRules(), feedsModel_->subscriptionLanguages());
     for (int row = 0; row < kColorOptionCount; ++row)
       p->setColorOptionValue(row, colorValueForOption(row), customColorRows_.contains(row));
     break;
@@ -1014,6 +1018,7 @@ void MainWindow::showOptionDlg(int index)
 #endif
     for (int row = 0; row < kFontOptionCount; ++row)
       setFontForOption(row, p->fontOptionValue(row));
+    feedsModel_->setLanguageRules(p->languageFonts_->rules());
 
     for (int row = 0; row < kColorOptionCount; ++row) {
       if (p->isCustomColor(row)) {

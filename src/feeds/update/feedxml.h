@@ -22,6 +22,7 @@ inline bool isFeed(const QDomDocument &doc)
   const QString root = doc.documentElement().tagName();
   return root == "rss" || root == "feed" || root == "rdf:RDF";
 }
+QString language(const QDomDocument &doc);
 QDomElement rssChannel(const QDomDocument &doc);
 QVector<QDomElement> articleElements(const QDomDocument &doc);
 

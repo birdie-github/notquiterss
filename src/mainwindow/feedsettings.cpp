@@ -523,6 +523,8 @@ void MainWindow::showFeedPropertiesDlg()
   properties.display.useGlobalPreload = (preloadVal < 0);
   properties.display.globalPreloadDescription = imagePreloadDescription();
   properties.display.preloadPages = preloadVal < 0 ? preloadNewspaperPages_ : qBound(0, preloadVal, 10);
+  properties.display.detectedLanguage = feedsModel_->dataField(index, "language").toString();
+  properties.display.languageOverride = feedsModel_->languageOverride(feedId);
   properties.display.layoutDirection =
       feedsModel_->dataField(index, "layoutDirection").toInt();
 
@@ -718,7 +720,19 @@ void MainWindow::showFeedPropertiesDlg()
   const int updateMode = properties.general.useGlobalUpdate ? -1 :
                          (properties.general.updateEnable ? 1 : 0);
   QString error;
+  const bool languageChanged = properties.display.languageOverride != properties_tmp.display.languageOverride;
   const bool saved = DbTransaction::run(db_, "Save feed properties", [&](QSqlQuery &q) {
+    if (languageChanged) {
+      if (!q.prepare("DELETE FROM feeds_ex WHERE feedId=? AND name='languageOverride'")) return false;
+      q.addBindValue(feedId);
+      if (!q.exec()) return false;
+      if (!properties.display.languageOverride.isEmpty()) {
+        if (!q.prepare("INSERT INTO feeds_ex(feedId,name,value) VALUES(?,'languageOverride',?)")) return false;
+        q.addBindValue(feedId);
+        q.addBindValue(properties.display.languageOverride);
+        if (!q.exec()) return false;
+      }
+    }
     if (!q.prepare("UPDATE feeds SET text = ?, xmlUrl = ?, displayOnStartup = ?, "
               "displayEmbeddedImages = ?, preloadImages = ?, layoutDirection = ?, "
               "label = ?, duplicateNewsMode = ?, addSingleNewsAnyDateOn = ?, avoidedOldSingleNewsDateOn = ?, avoidedOldSingleNewsDate = ?,"
@@ -841,6 +855,7 @@ void MainWindow::showFeedPropertiesDlg()
     }
   }
 
+  if (languageChanged) feedsModel_->setLanguageOverride(feedId, properties.display.languageOverride);
   const bool preloadChanged =
       properties.display.useGlobalPreload != properties_tmp.display.useGlobalPreload ||
       (!properties.display.useGlobalPreload &&

@@ -194,6 +194,7 @@ void ArticleView::disconnectObjects() {
 
 void ArticleView::beginArticles() {
   ++generation_;
+  titleWeights_.clear();
   preloadTimer_->stop();
   lanczos_->reset();
   images_->reset();
@@ -321,7 +322,7 @@ bool ArticleView::updateArticleReadState(int newsId, bool isNew, bool isRead) {
       ? QStringLiteral("qrc:/icons/article-new")
       : (!isRead ? QStringLiteral("qrc:/icons/article-unread")
                  : QStringLiteral("qrc:/icons/article-read"));
-  const int targetWeight = (isNew || !isRead) ? QFont::Bold : titleWeight_;
+  const int targetWeight = (isNew || !isRead) ? QFont::Bold : titleWeights_.value(newsId, titleWeight_);
 
   for (QTextBlock block = document()->findBlock(startPos);
        block.isValid() && block.position() < endPos;

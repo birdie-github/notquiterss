@@ -7,6 +7,22 @@ class FeedXmlTest : public QObject
 {
   Q_OBJECT
 private slots:
+  void contentLanguage()
+  {
+    QDomDocument doc;
+    QString error;
+    int line, column;
+    const auto check = [&](const QString &xml, const QString &expected) {
+      QVERIFY(FeedXml::parse(doc, xml, error, line, column));
+      QCOMPARE(FeedXml::language(doc), expected);
+    };
+    check("<feed xml:lang='ja-JP'><entry xml:lang='en'/></feed>", "ja-JP");
+    check("<rss><channel><language> zh-CN </language></channel></rss>", "zh-CN");
+    check("<rss><channel><dc:language>de</dc:language></channel></rss>", "de");
+    check("<rss xml:lang='fr'><channel/></rss>", "fr");
+    check("<feed><entry xml:lang='en'/></feed>", "");
+  }
+
   void webPageResponses()
   {
     QVERIFY(FeedHtml::isWebPage(" <?xml version='1.0'?>\n<!-- a -->\n<!DOCTYPE HTML>"));

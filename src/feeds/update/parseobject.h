@@ -20,6 +20,7 @@
 #define PARSEOBJECT_H
 
 #include <QtSql>
+#include <optional>
 #include <QDateTime>
 #include <QDomDocument>
 #include <QQueue>
@@ -91,6 +92,7 @@ public slots:
   void runUserFilter(int feedId, int filterId = -1);
 
 signals:
+  void languageUpdated(int feedId, QString identity, QString language);
   void signalFinishUpdate(int feedId, bool changed, int newCount, QString status);
   void signalUserFilterApplied(int feedId);
   void feedCountsUpdate(FeedCountStruct counts);
@@ -111,6 +113,7 @@ private:
     bool playSound = false;
   };
   struct UpdateEffects {
+    std::optional<QString> language;
     QList<FeedCountStruct> counts;
     QList<FilterEffects> filters;
   };
@@ -120,8 +123,8 @@ private:
                        qint64 firstNewsId = -1, qint64 lastNewsId = -1);
   bool checkQuery(bool success, const QSqlQuery &query);
   void publishEffects(const UpdateEffects &effects);
-  void parseAtom(const QString &feedUrl, const QDomDocument &doc);
-  void parseRss(const QString &feedUrl, const QDomDocument &doc);
+  void parseAtom(const QString &feedUrl, const QDomDocument &doc, const QString &language);
+  void parseRss(const QString &feedUrl, const QDomDocument &doc, const QString &language);
   bool updateFeedMetadata(const FeedItemStruct &feedItem, bool includeAuthorDetails);
   void parseAtomAuthor(const QDomNode &parent, QString &author,
                        QString &authorUri, QString &authorEmail);

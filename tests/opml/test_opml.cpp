@@ -18,7 +18,9 @@ private slots:
     QVERIFY(db.open());
     QSqlQuery q(db);
     QVERIFY(q.exec("CREATE TABLE feeds(id INTEGER PRIMARY KEY, parentId, rowToParent, text, "
-                   "title, description, xmlUrl, htmlUrl, updated, status, image)"));
+                   "title, description, xmlUrl, htmlUrl, updated, status, image, language)"));
+    QVERIFY(q.exec("CREATE TABLE feeds_ex(feedId, name, value)"));
+    QVERIFY(q.exec("INSERT INTO feeds_ex VALUES(2,'languageOverride','ja')"));
     QVERIFY(q.exec("INSERT INTO feeds(id,parentId,rowToParent,text) VALUES(1,0,0,'Folder')"));
     QVERIFY(q.prepare("INSERT INTO feeds(id,parentId,rowToParent,text,title,description,xmlUrl,htmlUrl) "
                       "VALUES(2,1,0,?,?,?,?,'https://example.org/')"));
@@ -32,6 +34,21 @@ private slots:
     QVERIFY(q.exec());
 
     FeedsModel model;
+    LanguageFonts::Rules rules;
+    const auto installed = LanguageFonts::families();
+    QVERIFY(!installed.isEmpty());
+    rules["ja"][LanguageFonts::List] = QFont(*installed.cbegin(), 11);
+    model.setLanguageRules(rules);
+    QCOMPARE(model.languageOverride(2), QString("ja"));
+    QVERIFY(model.articleFonts(2));
+    model.setLanguageOverride(2, {});
+    QVERIFY(!model.articleFonts(2));
+    model.setData(model.indexSibling(model.indexById(2), "language"), "ja-JP");
+    QVERIFY(model.articleFonts(2));
+    model.setLanguageOverride(2, "default");
+    QVERIFY(!model.articleFonts(2));
+    model.refresh();
+    QVERIFY(model.articleFonts(2));
     QBuffer output;
     QVERIFY(output.open(QIODevice::WriteOnly));
     QString error;

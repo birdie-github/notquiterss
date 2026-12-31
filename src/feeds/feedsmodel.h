@@ -19,6 +19,7 @@
 #ifndef FEEDSMODEL_H
 #define FEEDSMODEL_H
 
+#include "preferences/languagefonts.h"
 #include <QHash>
 #include <QSet>
 #include <QIcon>
@@ -57,6 +58,13 @@ class FeedsModel : public QAbstractItemModel
 public:
   explicit FeedsModel(QObject *parent = nullptr);
   ~FeedsModel();
+
+  void setLanguageRules(const LanguageFonts::Rules &rules);
+  const LanguageFonts::Rules &languageRules() const { return languageRules_; }
+  QSet<QString> subscriptionLanguages() const;
+  QString languageOverride(int id) const { return languageOverrides_.value(id); }
+  void setLanguageOverride(int id, const QString &tag);
+  const LanguageFonts::Rule *articleFonts(int id) const;
 
   void setUpdating(int feedId, bool updating);
   void setView(QTreeView *view);
@@ -97,6 +105,9 @@ public:
   QString countNewsUnreadColor_;
   QString feedDisabledUpdateColor_;
 
+signals:
+  void articleFontsChanged(int feedId);
+
 public slots:
   void refresh();
 
@@ -110,6 +121,11 @@ private:
   UserData * userDataById(int id) const;
 
   QPointer<QTreeView> view_;
+  void resolveFonts(int id, bool notify);
+  LanguageFonts::Rules languageRules_;
+  QSet<QString> installedFonts_;
+  QHash<int, QString> languageOverrides_;
+  QHash<int, LanguageFonts::Rule> articleFonts_;
   QSqlQueryModel queryModel_;
   int rootParentId_;
   int indexId_;

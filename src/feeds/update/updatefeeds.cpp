@@ -240,6 +240,16 @@ UpdateFeeds::UpdateFeeds(QObject *parent, bool addFeed)
     });
 
     qRegisterMetaType<FeedCountStruct>("FeedCountStruct");
+    connect(parseObject_, &ParseObject::languageUpdated, feedWindow,
+            [feedWindow](int id, const QString &identity, const QString &language) {
+      auto *model = feedWindow->feedsModel_;
+      const auto index = model->indexById(id);
+      if (!index.isValid() || (!identity.isEmpty() &&
+          identity != updateIdentity(id, model->dataField(index, "xmlUrl").toString(),
+                                     model->dataField(index, "created").toString()))) return;
+      if (model->dataField(index, "language").toString() != language)
+        model->setData(model->indexSibling(index, "language"), language);
+    });
     connect(parseObject_, &ParseObject::feedCountsUpdate, feedWindow, &MainWindow::slotFeedCountsUpdate);
 
     connect(parseObject_, &ParseObject::signalPlaySound, feedWindow, &MainWindow::slotPlaySound);

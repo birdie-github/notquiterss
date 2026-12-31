@@ -61,6 +61,8 @@ typedef struct {
     bool useGlobalPreload; //!< Inherit global newspaper image preloading setting
     QString globalPreloadDescription;
     int preloadPages; //!< Preload pages in newspaper mode (0-10)
+    QString detectedLanguage;
+    QString languageOverride;
     int layoutDirection; //!< LTR or RTL layout
   } display;
 
@@ -182,6 +184,7 @@ private:
   QRadioButton *useGlobalPreload_;
   QRadioButton *customPreload_;
   QSpinBox *preloadPages_;
+  QComboBox *languageBox_ = nullptr;
   QCheckBox *layoutDirection_;
 
   QWidget *createDisplayTab();
