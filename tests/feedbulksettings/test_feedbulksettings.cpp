@@ -20,11 +20,12 @@ private slots:
     db.setDatabaseName(":memory:");
     QVERIFY(db.open());
     QSqlQuery q(db);
-    QVERIFY(q.exec("CREATE TABLE feeds(id INTEGER PRIMARY KEY, parentId INTEGER, xmlUrl TEXT, "
+    QVERIFY(q.exec("CREATE TABLE feeds(id INTEGER PRIMARY KEY, parentId INTEGER, xmlUrl TEXT, language TEXT DEFAULT 'ja', "
                    "disableUpdate INTEGER DEFAULT 0, updateIntervalEnable INTEGER DEFAULT -1, "
                    "updateInterval INTEGER DEFAULT 10, updateIntervalType INTEGER DEFAULT 0, "
                    "displayEmbeddedImages INTEGER DEFAULT 1, layoutDirection INTEGER DEFAULT 0, "
                    "columns TEXT DEFAULT '', sort INTEGER DEFAULT 0, sortType INTEGER DEFAULT 0)"));
+    QVERIFY(q.exec("CREATE TABLE feeds_ex(feedId INTEGER, name TEXT, value TEXT)"));
     QVERIFY(q.exec("INSERT INTO feeds(id,parentId,xmlUrl) VALUES "
                    "(1,0,''),(2,1,'https://a.test'),(3,1,''),(4,3,'https://b.test'),"
                    "(5,0,'https://outside.test'),(6,0,'')"));
@@ -33,6 +34,42 @@ private slots:
     db.close();
     db = QSqlDatabase();
     QSqlDatabase::removeDatabase("bulk-test");
+  }
+  void textProperties() {
+    QString error;
+    const QString tag = "(SELECT value FROM feeds_ex WHERE feedId=feeds.id AND name='languageOverride')";
+    FeedBulkSettings::Changes changes;
+    changes.languageOverride = "ar";
+    QVERIFY(!FeedBulkSettings::apply(db, {2, 1}, changes, error));
+    QVERIFY(value(2, tag).isNull());
+    QVERIFY(FeedBulkSettings::apply(db, {2, 4}, changes, error));
+    QCOMPARE(value(2, "layoutDirection").toInt(), 0);
+    QCOMPARE(value(4, tag).toString(), QString("ar"));
+    QVERIFY(value(5, tag).isNull());
+    changes.languageOverride.reset();
+    changes.rightToLeft = true;
+    QVERIFY(FeedBulkSettings::apply(db, {2, 4}, changes, error));
+    QCOMPARE(value(2, tag).toString(), QString("ar"));
+
+    QSqlQuery q(db);
+    QVERIFY(q.exec("CREATE TRIGGER rejectOverride BEFORE INSERT ON feeds_ex WHEN NEW.feedId=4 "
+                   "BEGIN SELECT RAISE(ABORT, 'failed'); END"));
+    changes.rightToLeft = false;
+    changes.languageOverride = "default";
+    QVERIFY(!FeedBulkSettings::apply(db, {2, 4}, changes, error));
+    QCOMPARE(value(2, "layoutDirection").toInt(), 1);
+    QCOMPARE(value(2, tag).toString(), QString("ar"));
+    QCOMPARE(value(4, tag).toString(), QString("ar"));
+    QVERIFY(FeedBulkSettings::apply(db, {2}, changes, error));
+    QCOMPARE(value(2, tag).toString(), QString("default"));
+    QCOMPARE(value(2, "layoutDirection").toInt(), 0);
+    changes.rightToLeft.reset();
+    changes.languageOverride = QString();
+    QVERIFY(FeedBulkSettings::apply(db, {2, 4}, changes, error));
+    QVERIFY(value(2, tag).isNull());
+    QVERIFY(value(4, tag).isNull());
+    QCOMPARE(value(4, "language").toString(), QString("ja"));
+    QCOMPARE(value(4, "layoutDirection").toInt(), 1);
   }
   void explicitTargetsAndScope() {
     const QList<int> ids{2, 4};

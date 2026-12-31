@@ -219,13 +219,13 @@ void NewsTabWidget::createNewsList()
   newsHeader_ = new NewsHeader(newsModel_, newsView_);
 
   newsView_->setModel(newsModel_);
-  connect(feedsModel_, &FeedsModel::articleFontsChanged, this, [this](int id) {
+  connect(feedsModel_, &FeedsModel::articleFontsChanged, this, [this](const QSet<int> &ids) {
     newsView_->doItemsLayout();
     const auto current = newsView_->currentIndex();
     // A feed can have a current row while its article pane is intentionally blank.
-    const bool displayed = mainWindow_->newsLayout_ == 1 ? newspaperFeeds_.contains(id)
+    const bool displayed = mainWindow_->newsLayout_ == 1 ? newspaperFeeds_.intersects(ids)
         : current.isValid() && !articleView_->document()->isEmpty() &&
-          newsModel_->dataField(current.row(), "feedId").toInt() == id;
+          ids.contains(newsModel_->dataField(current.row(), "feedId").toInt());
     if (displayed)
       reloadDisplayedArticle();
   });

@@ -63,7 +63,7 @@ public:
   const LanguageFonts::Rules &languageRules() const { return languageRules_; }
   QSet<QString> subscriptionLanguages() const;
   QString languageOverride(int id) const { return languageOverrides_.value(id); }
-  void setLanguageOverride(int id, const QString &tag);
+  void setLanguageOverrides(const QList<int> &ids, const QString &tag);
   const LanguageFonts::Rule *articleFonts(int id) const;
 
   void setUpdating(int feedId, bool updating);
@@ -106,7 +106,7 @@ public:
   QString feedDisabledUpdateColor_;
 
 signals:
-  void articleFontsChanged(int feedId);
+  void articleFontsChanged(const QSet<int> &ids);
 
 public slots:
   void refresh();
@@ -121,7 +121,7 @@ private:
   UserData * userDataById(int id) const;
 
   QPointer<QTreeView> view_;
-  void resolveFonts(int id, bool notify);
+  bool resolveFonts(int id);
   LanguageFonts::Rules languageRules_;
   QSet<QString> installedFonts_;
   QHash<int, QString> languageOverrides_;

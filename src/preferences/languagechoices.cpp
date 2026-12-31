@@ -189,12 +189,17 @@ FeedBox::FeedBox(QWidget *parent) : QComboBox(parent)
   });
 }
 
-void FeedBox::initialize(const QStringList &configured, const QString &detected, const QString &selected)
+void FeedBox::initialize(const QStringList &configured, const QString &detected, const QString &selected, bool bulk)
 {
   clear();
-  const auto tag = normalize(detected);
-  addItem(tag.isEmpty() ? tr("Automatic (unknown)") : tr("Automatic (%1)").arg(formatLabel(tag, true)), QString());
-  if (!tag.isEmpty()) setItemData(0, label(tag), Qt::ToolTipRole);
+  if (bulk) {
+    addItem(tr("Leave unchanged")); // Invalid data distinguishes this from Automatic.
+    addItem(tr("Automatic"), QString());
+  } else {
+    const auto tag = normalize(detected);
+    addItem(tag.isEmpty() ? tr("Automatic (unknown)") : tr("Automatic (%1)").arg(formatLabel(tag, true)), QString());
+    if (!tag.isEmpty()) setItemData(0, label(tag), Qt::ToolTipRole);
+  }
   addItem(tr("Use default fonts"), QStringLiteral("default"));
   QSet<QString> tags(configured.cbegin(), configured.cend());
   if (!selected.isEmpty() && selected != "default") tags.insert(selected);
@@ -204,7 +209,7 @@ void FeedBox::initialize(const QStringList &configured, const QString &detected,
   }
   insertSeparator(count());
   addItem(tr("Other language…"));
-  previous_ = qMax(0, findData(selected));
+  previous_ = bulk ? 0 : qMax(0, findData(selected));
   setCurrentIndex(previous_);
   setToolTip(currentData(Qt::ToolTipRole).toString());
 }

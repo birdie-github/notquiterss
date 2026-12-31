@@ -143,7 +143,7 @@ void FeedsModel::refresh()
     qWarning() << "Cannot load feed language overrides:" << overrides.lastError().text();
   }
   if (!languageRules_.isEmpty())
-    for (const auto *feed : userDataList_) resolveFonts(feed->id, false);
+    for (const auto *feed : userDataList_) resolveFonts(feed->id);
 
   // Rebuild folder dates from the current tree, including moved feeds.
   for (UserData *feed : userDataList_) {
@@ -335,7 +335,7 @@ bool FeedsModel::setData(const QModelIndex &index, const QVariant &value, int)
     userData->liveUpdate = false;
   }
   record->setValue(field, value);
-  if (name == "language") resolveFonts(userData->id, true);
+  if (name == "language" && resolveFonts(userData->id)) emit articleFontsChanged({userData->id});
   if (name == "updated" && !record->value("xmlUrl").toString().isEmpty()) {
     userData->liveUpdate = true;
     propagateUpdated(userData, true);
@@ -441,29 +441,33 @@ void FeedsModel::setLanguageRules(const LanguageFonts::Rules &rules)
   articleFonts_.clear();
   if (rules.isEmpty()) return;
   installedFonts_ = LanguageFonts::families();
-  for (const auto *feed : userDataList_) resolveFonts(feed->id, false);
+  for (const auto *feed : userDataList_) resolveFonts(feed->id);
 }
 
-void FeedsModel::setLanguageOverride(int id, const QString &tag)
+void FeedsModel::setLanguageOverrides(const QList<int> &ids, const QString &tag)
 {
-  if (tag.isEmpty()) languageOverrides_.remove(id);
-  else languageOverrides_.insert(id, tag);
-  resolveFonts(id, true);
+  QSet<int> changed;
+  for (int id : ids) {
+    if (tag.isEmpty()) languageOverrides_.remove(id);
+    else languageOverrides_.insert(id, tag);
+    if (resolveFonts(id)) changed.insert(id);
+  }
+  if (!changed.isEmpty()) emit articleFontsChanged(changed);
 }
 
-void FeedsModel::resolveFonts(int id, bool notify)
+bool FeedsModel::resolveFonts(int id)
 {
   const auto *feed = userDataById(id);
-  if (!feed || languageRules_.isEmpty()) return;
+  if (!feed || languageRules_.isEmpty()) return false;
   const QString tag = languageOverrides_.value(id, feed->record.value("language").toString());
   const auto key = LanguageFonts::match(languageRules_, tag);
   auto rule = languageRules_.value(key, LanguageFonts::Rule{});
   for (auto &font : rule)
     if (font && !LanguageFonts::available(installedFonts_, *font)) font.reset();
-  if (articleFonts_.value(id, LanguageFonts::Rule{}) == rule) return;
+  if (articleFonts_.value(id, LanguageFonts::Rule{}) == rule) return false;
   if (rule == LanguageFonts::Rule{}) articleFonts_.remove(id);
   else articleFonts_.insert(id, rule);
-  if (notify) emit articleFontsChanged(id);
+  return true;
 }
 
 const LanguageFonts::Rule *FeedsModel::articleFonts(int id) const

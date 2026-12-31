@@ -40,7 +40,8 @@ QString faviconDisplayUrl(const QString &htmlUrl, const QString &xmlUrl)
 void MainWindow::applyBulkFeedSettings(FeedPropertiesDialog *dialog)
 {
   const auto changes = dialog->bulkChanges();
-  if (changes.values().isEmpty()) return;
+  const auto values = changes.values();
+  if (values.isEmpty() && !changes.languageOverride) return;
 
   const QList<int> ids = dialog->bulkFeedIds();
   QString error;
@@ -49,7 +50,7 @@ void MainWindow::applyBulkFeedSettings(FeedPropertiesDialog *dialog)
   if (!bulkFeedSettingsConfirmed_) {
     QMessageBox confirmation(QMessageBox::Warning,
         tr("Apply settings to %1 feeds?").arg(ids.size()),
-        tr("Apply %1 to %2 selected feeds? Only this setting will be replaced. Other feed settings and folder settings will remain unchanged.").arg(dialog->bulkActionName()).arg(ids.size()),
+        tr("Apply %1 to %2 selected feeds? Only the chosen settings will change. Folder settings will remain unchanged.").arg(dialog->bulkActionName()).arg(ids.size()),
         QMessageBox::Cancel, dialog);
     confirmation.setTextFormat(Qt::PlainText);
     auto *apply = confirmation.addButton(tr("Apply"), QMessageBox::AcceptRole);
@@ -68,12 +69,12 @@ void MainWindow::applyBulkFeedSettings(FeedPropertiesDialog *dialog)
     return;
   }
 
-  const auto values = changes.values();
   for (int id : ids) {
     const QPersistentModelIndex index = feedsModel_->indexById(id);
     for (auto it = values.cbegin(); it != values.cend(); ++it)
       feedsModel_->setData(feedsModel_->indexSibling(index, it.key()), it.value());
   }
+  if (changes.languageOverride) feedsModel_->setLanguageOverrides(ids, *changes.languageOverride);
   refreshFeedSettings(ids, changes.columns.has_value(),
                       changes.images.has_value() || changes.preloadImages.has_value(),
                       changes.rightToLeft.has_value());
@@ -230,6 +231,7 @@ void MainWindow::showBulkFeedSettings()
   properties.display.useGlobalPreload = true;
   properties.display.globalPreloadDescription = imagePreloadDescription();
   properties.display.preloadPages = preloadNewspaperPages_;
+  properties.display.configuredLanguages = feedsModel_->languageRules().keys();
 
   captureArticleLayout();
   for (const QString &column : articleLayout_.columns.split(",", Qt::SkipEmptyParts))
@@ -723,17 +725,8 @@ void MainWindow::showFeedPropertiesDlg()
   QString error;
   const bool languageChanged = properties.display.languageOverride != properties_tmp.display.languageOverride;
   const bool saved = DbTransaction::run(db_, "Save feed properties", [&](QSqlQuery &q) {
-    if (languageChanged) {
-      if (!q.prepare("DELETE FROM feeds_ex WHERE feedId=? AND name='languageOverride'")) return false;
-      q.addBindValue(feedId);
-      if (!q.exec()) return false;
-      if (!properties.display.languageOverride.isEmpty()) {
-        if (!q.prepare("INSERT INTO feeds_ex(feedId,name,value) VALUES(?,'languageOverride',?)")) return false;
-        q.addBindValue(feedId);
-        q.addBindValue(properties.display.languageOverride);
-        if (!q.exec()) return false;
-      }
-    }
+    if (languageChanged && !FeedBulkSettings::saveLanguageOverride(q, feedId, properties.display.languageOverride))
+      return false;
     if (!q.prepare("UPDATE feeds SET text = ?, xmlUrl = ?, displayOnStartup = ?, "
               "displayEmbeddedImages = ?, preloadImages = ?, layoutDirection = ?, "
               "label = ?, duplicateNewsMode = ?, addSingleNewsAnyDateOn = ?, avoidedOldSingleNewsDateOn = ?, avoidedOldSingleNewsDate = ?,"
@@ -856,7 +849,7 @@ void MainWindow::showFeedPropertiesDlg()
     }
   }
 
-  if (languageChanged) feedsModel_->setLanguageOverride(feedId, properties.display.languageOverride);
+  if (languageChanged) feedsModel_->setLanguageOverrides({feedId}, properties.display.languageOverride);
   const bool preloadChanged =
       properties.display.useGlobalPreload != properties_tmp.display.useGlobalPreload ||
       (!properties.display.useGlobalPreload &&

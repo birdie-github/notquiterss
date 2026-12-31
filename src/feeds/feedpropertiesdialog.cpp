@@ -22,6 +22,7 @@
 #include "widgets/appicon.h"
 #include "widgets/textcolors.h"
 #include "feedpropertiesdialog.h"
+#include <QFormLayout>
 #include "articles/rendering/articlecontent.h"
 #include "app/mainapplication.h"
 #include "feedselectiontree.h"
@@ -63,9 +64,8 @@ FeedPropertiesDialog::FeedPropertiesDialog(bool isFeed, QWidget *parent, bool bu
                    Qt::WindowSystemMenuHint | Qt::WindowMaximizeButtonHint | Qt::WindowCloseButtonHint);
     bulkState_ = new QComboBox(this);
     bulkState_->addItems({tr("Enabled"), tr("Disabled")});
-    layoutDirection_ = new QCheckBox(tr("Right-to-left layout"));
     bulkEditors_ << bulkState_ << createUpdateSchedule() << createImageEditor()
-                 << createImagePreloadEditor() << layoutDirection_ << createColumnsTab()
+                 << createImagePreloadEditor() << createTextEditor() << createColumnsTab()
                  << createFaviconUpdateEditor();
     auto *splitter = new QSplitter(this);
 //    auto *actions = new QGroupBox(tr("Action to apply"));
@@ -76,7 +76,7 @@ FeedPropertiesDialog::FeedPropertiesDialog(bool isFeed, QWidget *parent, bool bu
     bulkAction_->addItems({tr("Choose an action..."), tr("Enable/disable"),
                           tr("Update schedule"), tr("Image loading"),
                           tr("Article image preloading"),
-                          tr("Text direction"), tr("Columns and sorting"),
+                          tr("Text properties"), tr("Columns and sorting"),
                           tr("Update favicons")});
     actionsLayout->addWidget(bulkAction_);
     auto *pages = new QStackedWidget();
@@ -112,10 +112,14 @@ FeedPropertiesDialog::FeedPropertiesDialog(bool isFeed, QWidget *parent, bool bu
     bulkResult_->setWordWrap(true);
     pageLayout->addWidget(bulkResult_);
     connect(bulkAction_, QOverload<int>::of(&QComboBox::currentIndexChanged), pages, &QStackedWidget::setCurrentIndex);
-    connect(bulkAction_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this] {
+    const auto actionChanged = [this] {
       bulkResult_->clear();
       updateBulkApplyButton();
-    });
+    };
+    const auto indexChanged = QOverload<int>::of(&QComboBox::currentIndexChanged);
+    connect(bulkAction_, indexChanged, this, actionChanged);
+    connect(textDirection_, indexChanged, this, actionChanged);
+    connect(languageBox_, indexChanged, this, actionChanged);
     connect(bulkTargets_, &QTreeWidget::itemChanged, this, [this](QTreeWidgetItem *item, int column) {
       if (column != 0) return;
       FeedSelectionTree::updateChecks(bulkTargets_, item);
@@ -276,14 +280,7 @@ QWidget *FeedPropertiesDialog::createDisplayTab()
             imagePreload, [imagePreload](int index) {
       imagePreload->setEnabled(index != 0);
     });
-    if (isFeed_) {
-      b.row([this](OptionsRowBuilder &r) {
-        r.label(tr("Content language:"));
-        languageBox_ = new LanguageFonts::FeedBox(this);
-        r.addWidget(languageBox_, 1);
-      }, QMargins(0, 0, 0, 0), false);
-    }
-    b.check(layoutDirection_, tr("Right-to-left layout"));
+    b.addWidget(createTextEditor());
     b.stretch();
   });
 }
@@ -507,7 +504,7 @@ FEED_PROPERTIES FeedPropertiesDialog::getFeedProperties()
   feedProperties.display.preloadPages = preloadPages_->value();
   feedProperties.general.duplicateNewsMode = duplicateNewsMode_->isChecked();
   if (languageBox_) feedProperties.display.languageOverride = languageBox_->currentData().toString();
-  feedProperties.display.layoutDirection = layoutDirection_->isChecked();
+  feedProperties.display.layoutDirection = textDirection_->currentData().toInt();
   feedProperties.general.addSingleNewsAnyDateOn = anyPublicationDate_->isChecked();
   feedProperties.general.avoidedOldSingleNewsDateOn = usePublicationCutoff_->isChecked();
   feedProperties.general.avoidedOldSingleNewsDate = publicationCutoff_->date();
@@ -582,8 +579,8 @@ void FeedPropertiesDialog::setFeedProperties(FEED_PROPERTIES properties)
   if (languageBox_)
     languageBox_->initialize(feedProperties.display.configuredLanguages,
                              feedProperties.display.detectedLanguage,
-                             feedProperties.display.languageOverride);
-  layoutDirection_->setChecked(feedProperties.display.layoutDirection);
+                             feedProperties.display.languageOverride, bulk_);
+  textDirection_->setCurrentIndex(!bulk_ && feedProperties.display.layoutDirection ? 1 : 0);
 
   columnsTree_->clear();
   for (int i = 0; i < feedProperties.column.columns.count(); ++i) {
@@ -701,8 +698,10 @@ void FeedPropertiesDialog::updateBulkApplyButton()
   bulkScope_->setText(tr("%1 feeds selected. Only the displayed action will be applied. Folder settings will not change.").arg(count));
   const int action = bulkAction_->currentIndex();
   const bool isFaviconAction = (action == 7);
+  const bool hasChanges = action != 5 || textDirection_->currentData().isValid() ||
+                          languageBox_->currentData().isValid();
   if (auto *apply = buttonBox->button(QDialogButtonBox::Apply))
-    apply->setEnabled(!faviconUpdateRunning_ && count > 0 && action > 0 && !isFaviconAction);
+    apply->setEnabled(!faviconUpdateRunning_ && count > 0 && action > 0 && !isFaviconAction && hasChanges);
   if (auto *close = buttonBox->button(QDialogButtonBox::Close))
     close->setEnabled(!faviconUpdateRunning_);
   if (faviconActionButton_)
@@ -889,7 +888,10 @@ FeedBulkSettings::Changes FeedPropertiesDialog::bulkChanges()
     changes.preloadImages = useGlobalPreload_->isChecked() ? -1 : preloadPages_->value();
     break;
   case 5:
-    changes.rightToLeft = layoutDirection_->isChecked();
+    if (textDirection_->currentData().isValid())
+      changes.rightToLeft = textDirection_->currentData().toBool();
+    if (languageBox_->currentData().isValid())
+      changes.languageOverride = languageBox_->currentData().toString();
     break;
   case 6:
     changes.columns = columnSettings();
@@ -928,6 +930,24 @@ QWidget *FeedPropertiesDialog::createImageEditor()
   b.comboRow(imagePolicy_, tr("Load images:"),
              {tr("Never"), tr("Use global settings"), tr("Always")});
   return imageEditor;
+}
+
+QWidget *FeedPropertiesDialog::createTextEditor()
+{
+  auto *editor = new QWidget();
+  auto *form = new QFormLayout(editor);
+  form->setContentsMargins(0, 0, 0, 0);
+  form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+  textDirection_ = new QComboBox(editor);
+  if (bulk_) textDirection_->addItem(tr("Leave unchanged"));
+  textDirection_->addItem(tr("Left-to-right"), 0);
+  textDirection_->addItem(tr("Right-to-left"), 1);
+  form->addRow(tr("Text direction:"), textDirection_);
+  if (isFeed_ || bulk_) {
+    languageBox_ = new LanguageFonts::FeedBox(editor);
+    form->addRow(tr("Content language:"), languageBox_);
+  }
+  return editor;
 }
 
 QGroupBox *FeedPropertiesDialog::createImagePreloadEditor()

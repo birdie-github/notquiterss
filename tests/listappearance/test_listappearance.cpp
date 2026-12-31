@@ -173,6 +173,18 @@ private slots:
     QVERIFY(box->toolTip().isEmpty());
   }
 
+  void bulkLanguageBox()
+  {
+    LanguageFonts::FeedBox box(nullptr);
+    box.initialize({"ja"}, {}, {}, true);
+    QCOMPARE(box.currentIndex(), 0);
+    QVERIFY(!box.currentData().isValid());
+    QVERIFY(box.itemData(1).isValid());
+    QVERIFY(box.itemData(1).toString().isEmpty());
+    QCOMPARE(box.itemData(2).toString(), QString("default"));
+    QVERIFY(box.findData("ja") > 2);
+  }
+
   void feedLanguageBox()
   {
     LanguageFonts::FeedBox box(nullptr);

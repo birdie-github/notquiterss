@@ -179,6 +179,7 @@ private:
   QGroupBox *createUpdateSchedule();
   QWidget *createImageEditor();
   QGroupBox *createImagePreloadEditor();
+  QWidget *createTextEditor();
   QWidget *createFaviconUpdateEditor();
 
   // Tab "Display"
@@ -188,7 +189,7 @@ private:
   QRadioButton *customPreload_;
   QSpinBox *preloadPages_;
   LanguageFonts::FeedBox *languageBox_ = nullptr;
-  QCheckBox *layoutDirection_;
+  QComboBox *textDirection_;
 
   QWidget *createDisplayTab();
 

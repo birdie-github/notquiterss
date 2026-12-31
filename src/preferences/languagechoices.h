@@ -22,7 +22,7 @@ class FeedBox : public QComboBox
   Q_DECLARE_TR_FUNCTIONS(LanguageFonts::FeedBox)
 public:
   explicit FeedBox(QWidget *parent);
-  void initialize(const QStringList &configured, const QString &detected, const QString &selected);
+  void initialize(const QStringList &configured, const QString &detected, const QString &selected, bool bulk = false);
 
 private:
   int previous_ = 0;

@@ -28,28 +28,46 @@ QMap<QString, QVariant> Changes::values() const
   return result;
 }
 
+bool saveLanguageOverride(QSqlQuery &q, int feedId, const QString &tag)
+{
+  if (!q.prepare("DELETE FROM feeds_ex WHERE feedId=? AND name='languageOverride'")) return false;
+  q.addBindValue(feedId);
+  if (!q.exec()) return false;
+  if (tag.isEmpty()) return true;
+  if (!q.prepare("INSERT INTO feeds_ex(feedId,name,value) VALUES(?,'languageOverride',?)")) return false;
+  q.addBindValue(feedId);
+  q.addBindValue(tag);
+  return q.exec();
+}
+
 bool apply(QSqlDatabase db, const QList<int> &ids, const Changes &changes, QString &error)
 {
   error.clear();
   const auto values = changes.values();
-  if (ids.isEmpty() || values.isEmpty()) return true;
+  if (ids.isEmpty() || (values.isEmpty() && !changes.languageOverride)) return true;
   return DbTransaction::run(db, "Apply bulk feed settings", [&](QSqlQuery &q) {
     QStringList assignments;
     for (auto it = values.cbegin(); it != values.cend(); ++it)
       assignments.append(it.key() + " = ?"); // Keys are fixed above, never user input.
-    if (!q.prepare("UPDATE feeds SET " + assignments.join(", ") +
-                   " WHERE id = ? AND xmlUrl != ''")) return false;
+    // Language-only edits still need to reject folders and stale selections.
+    const QString statement = values.isEmpty() ? QStringLiteral("SELECT 1 FROM feeds")
+                                                : "UPDATE feeds SET " + assignments.join(", ");
+    if (!q.prepare(statement + " WHERE id = ? AND xmlUrl != ''")) return false;
     for (int id : ids) {
       int position = 0;
       for (auto it = values.cbegin(); it != values.cend(); ++it)
         q.bindValue(position++, it.value());
       q.bindValue(position, id);
       if (!q.exec()) return false;
-      if (q.numRowsAffected() != 1) {
+      if (values.isEmpty() ? !q.next() : q.numRowsAffected() != 1) {
         error = QCoreApplication::translate("FeedBulkSettings", "A selected feed no longer exists. No changes were applied.");
         return false;
       }
       q.finish();
+    }
+    if (changes.languageOverride) {
+      for (int id : ids)
+        if (!saveLanguageOverride(q, id, *changes.languageOverride)) return false;
     }
     return true;
   }, &error);

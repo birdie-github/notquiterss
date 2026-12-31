@@ -41,7 +41,7 @@ private slots:
     model.setLanguageRules(rules);
     QCOMPARE(model.languageOverride(2), QString("ja"));
     QVERIFY(model.articleFonts(2));
-    model.setLanguageOverride(2, {});
+    model.setLanguageOverrides({2}, {});
     QVERIFY(!model.articleFonts(2));
     const auto language = model.indexSibling(model.indexById(2), "language");
     for (const auto &invalid : {"English", "en-us, en", "   "}) {
@@ -51,7 +51,7 @@ private slots:
     model.setData(language, "ja-JP");
     QCOMPARE(model.subscriptionLanguages(), QSet<QString>{"ja-jp"});
     QVERIFY(model.articleFonts(2));
-    model.setLanguageOverride(2, "default");
+    model.setLanguageOverrides({2}, "default");
     QVERIFY(model.subscriptionLanguages().isEmpty());
     QVERIFY(!model.articleFonts(2));
     model.refresh();
