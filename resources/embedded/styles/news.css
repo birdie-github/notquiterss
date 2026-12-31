@@ -1,12 +1,12 @@
 /* News Style */
 
-/*Do not delete!*/
+/* Keep every placeholder so QString::arg() uses the same order as custom stylesheets. */
 /* %1 - newsTextFontFamily */
 /* %2 - newsTextFontSize */
 /* %3 - newsTitleFontFamily */
 /* %4 - newsTitleFontSize */
-/* %5 - 0 */
-/* %6 - color separator */
+/* %5 - reserved (0) */
+/* %6 - reserved (separator color) */
 /* %7 - news background */
 /* %8 - title background */
 /* %9 - link color */
@@ -19,7 +19,6 @@
 /* %16 - "date" text-align */
 
 body {
-  overflow: auto;
   margin: 0;
   font-family: %1;
   font-size: %2pt;
@@ -39,21 +38,6 @@ div {
 a {
   color: %9;
   text-decoration: none;
-}
-
-.read-action {
-  float: %14;
-  width: 16px;
-  margin-%16: 5px;
-}
-
-.feed-icon, .star-action, .labels-menu, .share-menu, .open-browser {
-  float: %14;
-  margin-%16: 10px;
-}
-
-.delete-action {
-  float: %16;
 }
 
 .title, .title a {
@@ -102,8 +86,6 @@ a.enclosure {
 
 .titleTable {
   background: %8;
-  border-top: 0px solid %6;
-  border-bottom: 0px solid %6;
   text-align: %14;
   width: 100%;
   padding: 5px;
@@ -116,16 +98,9 @@ a.enclosure {
 }
 
 .newsTable {
-  border-top: 0px solid %6;
-  border-bottom: 0px solid %6;
   text-align: %14;
   direction: %15;
   width: 100%;
   padding: 5px;
   color: %13;
-}
-
-/* Prevent content 'div's from changing table width */
-.newsTable td div[style] {
-    width: 100% !important;
 }
