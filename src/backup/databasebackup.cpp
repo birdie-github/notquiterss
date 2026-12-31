@@ -254,15 +254,13 @@ DatabaseBackup::Result DatabaseBackup::create(QSqlDatabase db, Trigger trigger, 
     return path;
   };
 
-  if (!manual && !upgrade && verifiedBackup.version >= 0 && verifiedBackup.digest.endsWith(mode)) {
-    if (!Settings::syncSettings()) return fail(tr("Cannot write the current application settings."));
-    if (matchingDirectory(verifiedBackup.digest) == verifiedBackup.directory) {
-      auto access = Database::backgroundAccess();
-      if (liveVersion() == verifiedBackup.version) {
-        qInfo() << "[backup] Skipped before snapshot: trigger=" << triggerLabel;
-        result.skipped = true;
-        return result;
-      }
+  if (!manual && !upgrade && verifiedBackup.version >= 0 && verifiedBackup.digest.endsWith(mode) &&
+      matchingDirectory(verifiedBackup.digest) == verifiedBackup.directory) {
+    auto access = Database::backgroundAccess();
+    if (liveVersion() == verifiedBackup.version) {
+      qInfo() << "[backup] Skipped before snapshot: trigger=" << triggerLabel;
+      result.skipped = true;
+      return result;
     }
   }
 
@@ -314,10 +312,6 @@ DatabaseBackup::Result DatabaseBackup::create(QSqlDatabase db, Trigger trigger, 
     }
     target.reset(); // Close every handle before publishing/renaming on Windows.
   }
-  // Preserve the original settings before startup changes them. A profile may
-  // have only settings, only a database, or neither on its first run.
-  if (!prerelease && !Settings::syncSettings())
-    return fail(tr("Cannot write the current application settings."));
   if (!manual && !upgrade) {
     const QString previous = matchingDirectory(digest);
     if (!previous.isEmpty()) {
@@ -326,6 +320,10 @@ DatabaseBackup::Result DatabaseBackup::create(QSqlDatabase db, Trigger trigger, 
       result.skipped = true; return result;
     }
   }
+  // Only flush settings when copying the INI. Prerelease backups preserve
+  // the original file before startup changes it, if one exists.
+  if (!prerelease && !Settings::syncSettings())
+    return fail(tr("Cannot write the current application settings."));
   QFile ini(settings.fileName());
   if ((!prerelease || ini.exists()) && !ini.copy(staging.filePath(iniName)))
     return fail(ini.errorString());
