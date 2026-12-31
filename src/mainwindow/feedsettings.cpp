@@ -523,7 +523,6 @@ void MainWindow::showFeedPropertiesDlg()
   properties.display.useGlobalPreload = (preloadVal < 0);
   properties.display.globalPreloadDescription = imagePreloadDescription();
   properties.display.preloadPages = preloadVal < 0 ? preloadNewspaperPages_ : qBound(0, preloadVal, 10);
-  properties.display.displayNews = feedsModel_->dataField(index, "displayNews").toInt();
   properties.display.layoutDirection =
       feedsModel_->dataField(index, "layoutDirection").toInt();
 
@@ -720,7 +719,7 @@ void MainWindow::showFeedPropertiesDlg()
   QString error;
   const bool saved = DbTransaction::run(db_, "Save feed properties", [&](QSqlQuery &q) {
     if (!q.prepare("UPDATE feeds SET text = ?, xmlUrl = ?, displayOnStartup = ?, "
-              "displayEmbeddedImages = ?, preloadImages = ?, displayNews = ?, layoutDirection = ?, "
+              "displayEmbeddedImages = ?, preloadImages = ?, layoutDirection = ?, "
               "label = ?, duplicateNewsMode = ?, addSingleNewsAnyDateOn = ?, avoidedOldSingleNewsDateOn = ?, avoidedOldSingleNewsDate = ?,"
               " authentication = ?, disableUpdate = ? WHERE id == ?")) return false;
     q.addBindValue(properties.general.text);
@@ -728,7 +727,6 @@ void MainWindow::showFeedPropertiesDlg()
     q.addBindValue(properties.general.displayOnStartup);
     q.addBindValue(properties.display.displayEmbeddedImages);
     q.addBindValue(preloadMode);
-    q.addBindValue(properties.display.displayNews);
     q.addBindValue(properties.display.layoutDirection);
     if (properties.general.starred)
       q.addBindValue("starred");
@@ -800,7 +798,6 @@ void MainWindow::showFeedPropertiesDlg()
   QPersistentModelIndex indexStartup = feedsModel_->indexSibling(index, "displayOnStartup");
   QModelIndex indexImages  = feedsModel_->indexSibling(index, "displayEmbeddedImages");
   QModelIndex indexPreload = feedsModel_->indexSibling(index, "preloadImages");
-  QModelIndex indexNews    = feedsModel_->indexSibling(index, "displayNews");
   QModelIndex indexRTL     = feedsModel_->indexSibling(index, "layoutDirection");
   QModelIndex indexLabel   = feedsModel_->indexSibling(index, "label");
   QModelIndex indexDuplicate = feedsModel_->indexSibling(index, "duplicateNewsMode");
@@ -814,7 +811,6 @@ void MainWindow::showFeedPropertiesDlg()
   feedsModel_->setData(indexStartup, properties.general.displayOnStartup);
   feedsModel_->setData(indexImages, properties.display.displayEmbeddedImages);
   feedsModel_->setData(indexPreload, preloadMode);
-  feedsModel_->setData(indexNews, properties.display.displayNews);
   feedsModel_->setData(indexRTL, properties.display.layoutDirection);
   feedsModel_->setData(indexLabel, properties.general.starred ? "starred" : "");
   feedsModel_->setData(indexDuplicate, properties.general.duplicateNewsMode ? 1 : 0);

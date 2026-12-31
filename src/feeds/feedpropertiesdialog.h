@@ -39,7 +39,6 @@ typedef struct {
     bool updateEnable; //!< Flag enabling a custom periodic schedule
     int updateInterval; //!< Update interval
     int intervalType; //!< Update interval type (sec, min, day)
-    bool updateOnStartup; //!< Flag to update feed on startup
     int displayOnStartup; //!< Flag to display feed on startup in sepatare tab
     bool starred; //!< Starred feed (favourite)
     bool duplicateNewsMode; //!< Automatically delete news duplicates
@@ -55,28 +54,12 @@ typedef struct {
     QString pass;   //!< User password
   } authentication;
 
-  //! Reading properties
-  struct reading{
-    bool markSelectedAsRead; //!< Mark focused news as Read
-    quint32 markSelectedTime; //!< Mark focused news as Read after elapsed time (sec)
-    bool markReadWhileReading; //!< Mark news as Read while reading in newspaper layout
-    bool markDisplayedAsReadWhenSwitch; //!< Mark displayed news as Read on switching feed
-    bool markDisplayedAsReadWhenClose; //!< Mark displayed news as Read on closing tab
-    bool markDisplayedAsReadOnMin; //!< Mark displayed news as Read on minimize
-  } reading ;
-
   //! Display properties
   struct display {
-    quint16 layoutType; //!< display layout
-    quint16 filterType; //!< Filter mode
-    quint16 groupType; //!< Group mode
-    int displayNews; //!< Display news mode
     int displayEmbeddedImages; //!< Display embedded images
     bool useGlobalPreload; //!< Inherit global newspaper image preloading setting
     QString globalPreloadDescription;
     int preloadPages; //!< Preload pages in newspaper mode (0-10)
-    bool loadMoviesAndOtherContent; //!< Flag to load media content
-    bool openLink; //!< Flag to open news link
     int layoutDirection; //!< LTR or RTL layout
   } display;
 
@@ -96,23 +79,11 @@ typedef struct {
     int sortType; //!< Type of sort (ascending|descending)
   } columnDefault;
 
-  //! Cleaup properties
-  struct cleanup {
-    bool enableMaxNews; //!< Enable flag for \a maxNewsToKeep
-    quint32 maxNewsToKeep; //!< Maximum number of news to keep in DB
-    bool enableAgeNews; //!< Enable flag for \a ageOfNewsToKeep
-    quint32 ageOfNewsToKeep; //!< Time to keep news (days)
-    bool deleteReadNews; //!< Flag to delete already read news
-    bool neverDeleteUnread; //!< Flag to never delete unread news
-    bool neverDeleteLabeled; //!< Flag to never delete labeled news
-  } cleanup;
-
   //! Status properties
   struct status {
     QString feedStatus; //!< Feed status
     QString description; //!< Feed description
     QDateTime createdTime; //!< Time when feed created
-    QDateTime lastDisplayed; //!< Last time that feed displayed
     int undeleteCount; //!< Number of all news
     int newCount; //!< Number of new news
     int unreadCount; //!< Number of unread news
