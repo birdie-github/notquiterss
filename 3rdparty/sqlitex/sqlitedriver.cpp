@@ -344,13 +344,8 @@ bool SQLiteResult::prepare(const QString &query)
 
   const void *pzTail = nullptr;
 
-#if (SQLITE_VERSION_NUMBER >= 3003011)
   int res = sqlite3_prepare16_v2(d->access, query.constData(), (query.size() + 1) * sizeof(QChar),
-                                 &d->stmt, &pzTail);
-#else
-  int res = sqlite3_prepare16(d->access, query.constData(), (query.size() + 1) * sizeof(QChar),
-                              &d->stmt, &pzTail);
-#endif
+                               &d->stmt, &pzTail);
 
   if (res != SQLITE_OK) {
 #if defined(SQLITEDRIVER_DEBUG)
