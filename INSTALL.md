@@ -409,9 +409,9 @@ share/licenses/qtsingleapplication directory. Packaged shared QtSingleApplicatio
 builds also require that shared library; the helper's static build does not.
 
 The release workflows run scripts/stage-licenses.py before packaging or
-signing. Windows Qt 6 uses resources/licenses, Windows Legacy uses licenses,
-the AppImage uses usr/share/NotQuiteRSS/licenses and macOS uses
-Contents/Resources/licenses. The common libxml2 notices come from Copyright,
+signing. Both Windows builds use `resources/licenses` by default. The AppImage
+uses `usr/share/NotQuiteRSS/licenses` and macOS uses `Contents/Resources/licenses`.
+The common libxml2 notices come from Copyright,
 dict.c and list.c in libxml2 2.15.4. Review them when changing versions.
 Check the runtime DLL list when adding Windows dependencies. The helper
 covers the known MinGW runtimes. Distribute corresponding sources as required

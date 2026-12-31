@@ -179,16 +179,17 @@ jobs:
               cp "/mingw32/bin/$dll" "$DEPLOY_DIR/"
             fi
           done
+          LICENSE_DIR="$DEPLOY_DIR/$PROJECT_RESOURCE_ROOT/licenses"
           python3 ../scripts/stage-licenses.py \
-            --dest "$DEPLOY_DIR/licenses" \
+            --dest "$LICENSE_DIR" \
             --deps "$(cygpath -m "$RUNNER_TEMP/app-deps-x86")" --qt-version "$(qmake -query QT_VERSION)" \
             --windows "$DEPLOY_DIR" "$(cygpath -m /mingw32)"
-          cp -R "$openssl_prefix/share/licenses/openssl" "$DEPLOY_DIR/licenses/"
-          cp -R "$qt_prefix/share/licenses/qt5" "$DEPLOY_DIR/licenses/"
-          cp "$(cygpath -u "$RUNNER_TEMP/libxml2-x86")/share/licenses/libxml2/Copyright" "$DEPLOY_DIR/licenses/libxml2/"
-          test -s "$DEPLOY_DIR/licenses/openssl/LICENSE.txt"
-          test -s "$DEPLOY_DIR/licenses/qt5/qtbase/LICENSE.LGPL3"
-          test -s "$DEPLOY_DIR/licenses/libxml2/Copyright"
+          cp -R "$openssl_prefix/share/licenses/openssl" "$LICENSE_DIR/"
+          cp -R "$qt_prefix/share/licenses/qt5" "$LICENSE_DIR/"
+          cp "$(cygpath -u "$RUNNER_TEMP/libxml2-x86")/share/licenses/libxml2/Copyright" "$LICENSE_DIR/libxml2/"
+          test -s "$LICENSE_DIR/openssl/LICENSE.txt"
+          test -s "$LICENSE_DIR/qt5/qtbase/LICENSE.LGPL3"
+          test -s "$LICENSE_DIR/libxml2/Copyright"
           # Check PE headers directly: every deployed EXE/DLL must be 32-bit x86.
           python3 - <<'PY'
           from pathlib import Path
