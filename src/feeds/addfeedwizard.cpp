@@ -36,6 +36,7 @@
 #include "network/authenticationdialog.h"
 #include "widgets/toolbutton.h"
 #include "preferences/settings.h"
+#include "widgets/wizardbackbutton.h"
 
 #include <QDebug>
 #include <QTimer>
@@ -52,6 +53,7 @@ AddFeedWizard::AddFeedWizard(QWidget *parent, int curFolderId)
   setWindowFlags (windowFlags() & ~Qt::WindowContextHelpButtonHint);
   setWindowTitle(tr("Add Feed"));
   setWizardStyle(QWizard::ModernStyle);
+  WizardBackButton::hide(this);
   setOptions(QWizard::HaveFinishButtonOnEarlyPages |
              QWizard::NoBackButtonOnStartPage);
 

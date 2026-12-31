@@ -176,6 +176,7 @@ HEADERS += \
     src/widgets/lineedit.h \
     src/widgets/reorderabletreecontroller.h \
     src/widgets/searchlineedit.h \
+    src/widgets/wizardbackbutton.h \
     src/widgets/toolbutton.h \
     src/articles/filters/filterrulesdialog.h \
     src/articles/filters/newsfiltersdialog.h \
