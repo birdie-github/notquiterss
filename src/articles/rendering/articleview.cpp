@@ -617,7 +617,8 @@ void ArticleView::scaleImageCursor(QTextCursor &cursor, const QTextCharFormat &f
     image.setProperty(OriginalImageWidth, image.width());
     image.setProperty(OriginalImageHeight, image.height());
   }
-  const QImage pixels = imagesCache_.value(QUrl(image.name()), placeholder());
+  const auto cached = imagesCache_.constFind(QUrl(image.name()));
+  const QImage pixels = cached == imagesCache_.cend() ? placeholder() : cached.value();
   qreal w = image.doubleProperty(OriginalImageWidth);
   qreal h = image.doubleProperty(OriginalImageHeight);
   if (w <= 0 && h <= 0) {
@@ -626,6 +627,11 @@ void ArticleView::scaleImageCursor(QTextCursor &cursor, const QTextCharFormat &f
   }
   else if (w <= 0) w = h * pixels.width() / qMax(1, pixels.height());
   else if (h <= 0) h = w * pixels.height() / qMax(1, pixels.width());
+  else if (cached != imagesCache_.cend()) {
+    const QSizeF fitted = ArticleContent::fitImage(QSizeF(w, h), pixels.size());
+    w = fitted.width();
+    h = fitted.height();
+  }
   const qreal width = qMin(w * zoom_, qreal(qMax(16, viewport()->width() - 32)));
   image.setWidth(width);
   image.setHeight(h * width / qMax(qreal(1), w));

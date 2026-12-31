@@ -264,6 +264,16 @@ bool ArticleContent::isExternalLink(const QUrl &url)
 }
 
 bool ArticleContent::isInlineImage(const QUrl &url) { return dataImage(url); }
+QSizeF ArticleContent::fitImage(const QSizeF &declared, const QSize &actual)
+{
+  // Thin rules and spacers are often stretched intentionally.
+  constexpr int thin = 8;
+  if (declared.width() < thin || declared.height() < thin ||
+      actual.width() < thin || actual.height() < thin)
+    return declared;
+  return QSizeF(actual).scaled(declared, Qt::KeepAspectRatio);
+}
+
 bool ArticleContent::isRemoteImage(const QUrl &url) {
   return isExternalLink(url) && (url.scheme() == "http" || url.scheme() == "https");
 }
