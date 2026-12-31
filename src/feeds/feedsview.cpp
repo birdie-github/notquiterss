@@ -546,7 +546,7 @@ void FeedsView::mousePressEvent(QMouseEvent *event)
     return;
   }
 
-  indexClicked_ = index;
+  if (event->button() == Qt::LeftButton) indexClicked_ = index;
   index = static_cast<FeedsProxyModel *>(model())->mapToSource(index);
   selectId_ = sourceModel_->idByIndex(index);
 
@@ -600,9 +600,11 @@ void FeedsView::mouseReleaseEvent(QMouseEvent *event)
     return;
   }
 
-  if (indexClicked_ == indexAt(event->pos()))
-    emit signalDoubleClicked();
-  else
+  if (event->button() != Qt::LeftButton) return;
+  if (indexClicked_ == index) {
+    const QModelIndex source = static_cast<FeedsProxyModel *>(model())->mapToSource(index);
+    emit signalDoubleClicked(sourceModel_->idByIndex(source));
+  } else
     mousePressEvent(event);
 }
 

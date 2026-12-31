@@ -507,6 +507,7 @@ private:
   void updateFeedActionText();
   void updateSavePageActionText();
   QModelIndexList selectedFeedIndexes() const;
+  void markFeedsRead(const QList<int> &ids);
   void finishQuitApp();
   QTimer quitTimer_;
   QTimer returnFocusAfterLinkTimer_;

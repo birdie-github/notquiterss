@@ -7,6 +7,7 @@
 #include "app/mainapplication.h"
 #include "preferences/optionsdialog.h"
 #include "preferences/optionspagebuilder.h"
+#include "preferences/settings.h"
 #include "widgets/lineedit.h"
 
 #include <QCalendarWidget>
@@ -107,6 +108,17 @@ FeedsSettingsPage::FeedsSettingsPage(QSqlDatabase db,
         g.radio(3, 0, nottoOpenNews_, OptionsDialog::tr("Do nothing"), QStringLiteral("open feed"));
         connect(nottoOpenNews_, &QAbstractButton::toggled, openArticleOnFeedSelection_, &QWidget::setDisabled);
       });
+
+      using Action = AppSettings::FeedDoubleClick;
+      b.comboRow(feedDoubleClickAction_, OptionsDialog::tr("Double-click action:"), {},
+                 QStringLiteral("feed mouse double click update tab homepage browser mark read properties"),
+                 OptionsDialog::tr("Applies to feeds. Double-clicking a folder expands or collapses it."));
+      feedDoubleClickAction_->addItem(OptionsDialog::tr("Update feed"), int(Action::Update));
+      feedDoubleClickAction_->addItem(OptionsDialog::tr("Open in new tab"), int(Action::NewTab));
+      feedDoubleClickAction_->addItem(OptionsDialog::tr("Open homepage in browser"), int(Action::Homepage));
+      feedDoubleClickAction_->addItem(OptionsDialog::tr("Mark all articles as read"), int(Action::MarkRead));
+      feedDoubleClickAction_->addItem(OptionsDialog::tr("Show feed properties"), int(Action::Properties));
+      feedDoubleClickAction_->addItem(OptionsDialog::tr("Do nothing"), int(Action::Nothing));
 
       b.check(markIdenticalNewsRead_, OptionsDialog::tr("Automatically mark identical news as read"), QString(),
               QStringLiteral("duplicate dedup crosspost"));

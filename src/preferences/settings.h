@@ -75,6 +75,9 @@ constexpr Setting<bool> showCloseButtonTab = {"Settings/showCloseButtonTab", tru
 constexpr Setting<bool> hideDonateButton = {"Settings/hideDonateButton", false};
 #endif
 constexpr Setting<bool> updateCheckEnabled = {"Settings/updateCheckEnabled", true};
+// Persist these IDs independently of the order of the options.
+enum class FeedDoubleClick : int { Update = 0, NewTab = 1, Homepage = 2, MarkRead = 3, Properties = 4, Nothing = 5 };
+constexpr Setting<int> feedDoubleClickAction = {"Settings/feedDoubleClickAction", int(FeedDoubleClick::Update)};
 constexpr Setting<int> openingFeedAction = {"Settings/openingFeedAction", 0};
 constexpr Setting<bool> openArticleOnFeedSelection = {"Settings/openNewsWebViewOn", true};
 constexpr Setting<int> timeoutRequest = {"Settings/timeoutRequest", 15};

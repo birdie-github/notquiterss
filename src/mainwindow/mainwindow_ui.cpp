@@ -241,7 +241,21 @@ void MainWindow::createFeedsWidget()
 
   connect(feedsView_, &QAbstractItemView::pressed, this, &MainWindow::slotFeedClicked);
   connect(feedsView_, &FeedsView::signalMiddleClicked, this, &MainWindow::slotOpenFeedNewTab);
-  connect(feedsView_, &FeedsView::signalDoubleClicked, this, &MainWindow::slotGetFeed);
+  connect(feedsView_, &FeedsView::signalDoubleClicked, this, [this](int feedId) {
+    using Action = AppSettings::FeedDoubleClick;
+    switch (static_cast<Action>(AppSettings::feedDoubleClickAction.get())) {
+    case Action::NewTab: slotOpenFeedNewTab(); break;
+    case Action::Homepage: slotOpenHomeFeed(); break;
+    case Action::MarkRead:
+      // The menu action can cover several selected feeds. This gesture targets one.
+      markFeedsRead({feedId});
+      break;
+    case Action::Properties: showFeedPropertiesDlg(); break;
+    case Action::Nothing: break;
+    case Action::Update:
+    default: slotGetFeed(); break;
+    }
+  });
   connect(feedsView_, &FeedsView::pressKeyUp, this, &MainWindow::slotFeedUpPressed);
   connect(feedsView_, &FeedsView::pressKeyDown, this, &MainWindow::slotFeedDownPressed);
   connect(feedsView_, &FeedsView::pressKeyHome, this, &MainWindow::slotFeedHomePressed);

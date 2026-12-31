@@ -690,6 +690,8 @@ void MainWindow::initOptionPage(int page)
     auto *p = optionsDialog_->feedsPage();
     p->updateFeedsStartUp_->setChecked(AppSettings::autoUpdatefeedsStartUp.get());
     p->setOpeningFeed(openingFeedAction_);
+    const int doubleClick = p->feedDoubleClickAction_->findData(AppSettings::feedDoubleClickAction.get());
+    p->feedDoubleClickAction_->setCurrentIndex(qMax(0, doubleClick));
     p->openArticleOnFeedSelection_->setChecked(openArticleOnFeedSelection_);
     if (!avoidedOldNewsDate_.isNull() && avoidedOldNewsDate_.isValid()) {
       p->avoidedOldNewsDate_->setSelectedDate(avoidedOldNewsDate_);
@@ -977,6 +979,7 @@ void MainWindow::showOptionDlg(int index)
     auto *p = optionsDialog_->feedsPage();
     updateFeedsStartUp = p->updateFeedsStartUp_->isChecked();
     openingFeedAction_ = p->getOpeningFeed();
+    AppSettings::feedDoubleClickAction.set(p->feedDoubleClickAction_->currentData().toInt());
     openArticleOnFeedSelection_ = p->openArticleOnFeedSelection_->isChecked();
 
     feedsModel_->formatDate_ = formatDate_;

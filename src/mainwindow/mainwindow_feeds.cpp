@@ -953,9 +953,6 @@ void MainWindow::applyFeedsFilter(bool clicked, bool force)
  *---------------------------------------------------------------------------*/
 void MainWindow::markFeedRead()
 {
-  bool openFeed = false;
-  bool isFolder = false;
-
   QModelIndexList indexList = selectedFeedIndexes();
   QList<int> idList;
   for (int i = indexList.count()-1; i >= 0; --i) {
@@ -973,7 +970,14 @@ void MainWindow::markFeedRead()
     }
     indexList.removeAt(i);
   }
-  for (int id : std::as_const(idList)) {
+  markFeedsRead(idList);
+}
+
+void MainWindow::markFeedsRead(const QList<int> &ids)
+{
+  bool openFeed = false;
+  bool isFolder = false;
+  for (int id : ids) {
     bool openFeedT = false;
     QModelIndex index = feedsModel_->indexById(id);
     int parentId = feedsModel_->dataField(index, "parentId").toInt();

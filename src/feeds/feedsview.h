@@ -68,7 +68,7 @@ public slots:
 signals:
   // Emitted after a navigation command updates the selection.
   void navigationActivated(const QModelIndex &index);
-  void signalDoubleClicked();
+  void signalDoubleClicked(int feedId);
   void signalMiddleClicked();
   void pressKeyUp();
   void pressKeyDown();
@@ -106,7 +106,7 @@ private:
   QAbstractItemView::ScrollMode dragScrollMode_;
   QSet<int> expandedIds_;
   int expandedOldId_;
-  QModelIndex indexClicked_;
+  QPersistentModelIndex indexClicked_;
 
   bool canDropAt(QModelIndex index) const;
   bool shouldAutoScroll(const QPoint &pos) const;
