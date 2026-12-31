@@ -308,12 +308,11 @@ FeedsSettingsPage::FeedsSettingsPage(QSqlDatabase db,
             "they do not reappear on later updates."),
             QStringLiteral("trash empty purge"));
         grp.check(optimizeDB_, OptionsDialog::tr("Optimize database on shutdown (slower shutdown)"), OptionsDialog::tr(
-            "Shrinks the database file on disk after cleanup by clearing out empty\n"
-            "space left behind by deleted articles (runs SQLite VACUUM).\n\n"
-            "Without this, the empty space is simply reused for new articles.\n"
-            "Enabling it rewrites the entire database file on every exit, making\n"
-            "shutdown slower and writing more to your SSD, so leave it off unless you\n"
-            "just cleared a huge backlog and want a smaller file on disk."),
+            "After cleanup, SQLite VACUUM can shrink the database file by\n"
+            "reclaiming space left by deleted articles. The application skips\n"
+            "this step if it detects no changes since startup.\n\n"
+            "VACUUM rewrites the entire database and can slow down shutdown.\n"
+            "Leave this off to let SQLite reuse the space for new articles."),
             QStringLiteral("vacuum sqlite compact defragment"));
         grp.spacing(10);
 

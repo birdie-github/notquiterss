@@ -4178,19 +4178,18 @@ they do not reappear on later updates.</source>
         <translation>关闭时优化数据库（关闭速度较慢）</translation>
     </message>
     <message>
-        <source>Shrinks the database file on disk after cleanup by clearing out empty
-space left behind by deleted articles (runs SQLite VACUUM).
+        <source>After cleanup, SQLite VACUUM can shrink the database file by
+reclaiming space left by deleted articles. The application skips
+this step if it detects no changes since startup.
 
-Without this, the empty space is simply reused for new articles.
-Enabling it rewrites the entire database file on every exit, making
-shutdown slower and writing more to your SSD, so leave it off unless you
-just cleared a huge backlog and want a smaller file on disk.</source>
-        <translation>在清理后通过清除已删除文章留下的空闲空间来缩小磁盘上的数据库
-文件（运行 SQLite VACUUM）。
+VACUUM rewrites the entire database and can slow down shutdown.
+Leave this off to let SQLite reuse the space for new articles.</source>
+        <translation>清理后，SQLite VACUUM 可以回收已删除文章占用的空间，
+从而缩小数据库文件。如果未检测到自启动以来数据库有任何
+变化，程序会跳过此步骤。
 
-如果不启用此项，空闲空间只会被新文章重复利用。启用它会在每次
-退出时重写整个数据库文件，导致关闭速度变慢并增加对 SSD 的写入，
-因此请保持关闭，除非您刚清理了大量积压文章并希望减小磁盘文件。</translation>
+VACUUM 会重写整个数据库，可能会导致退出变慢。
+关闭此选项可让 SQLite 将空闲空间用于新文章。</translation>
     </message>
     <message>
         <source>Preview</source>

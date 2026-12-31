@@ -42,15 +42,16 @@ bool createdNewDb = false;
 std::recursive_mutex databaseAccess;
 
 // data_version only detects commits by OTHER connections. Keep one observer
-// on the shared memdb from startup through the last save, including cleanup.
-std::unique_ptr<sqlite3, decltype(&sqlite3_close)> memoryObserver(nullptr, sqlite3_close);
+// on the live database from startup through shutdown cleanup. Finalize each
+// query promptly so the observer never holds a WAL snapshot between checks.
+std::unique_ptr<sqlite3, decltype(&sqlite3_close)> databaseObserver(nullptr, sqlite3_close);
 qint64 loadedVersion = -1;
 
-qint64 memoryVersion()
+qint64 databaseVersion()
 {
   sqlite3_stmt *statement = nullptr;
-  if (!memoryObserver ||
-      sqlite3_prepare_v2(memoryObserver.get(), "PRAGMA main.data_version", -1,
+  if (!databaseObserver ||
+      sqlite3_prepare_v2(databaseObserver.get(), "PRAGMA main.data_version", -1,
                          &statement, nullptr) != SQLITE_OK)
     return -1;
   const qint64 version = sqlite3_step(statement) == SQLITE_ROW
@@ -304,24 +305,25 @@ bool Database::initialization(QString &error)
       return false;
     }
 
-    if (mainApp->storeDBMemory()) {
-      if (!sqliteDBMemFile(db, error, false)) {
-        error = tr("Cannot load the database into memory.\n%1").arg(error);
-        db.close();
-        return false;
-      }
-      sqlite3 *observer = nullptr;
-      const int flags = SQLITE_OPEN_READONLY | SQLITE_OPEN_URI | SQLITE_OPEN_PRIVATECACHE;
-      const int rc = sqlite3_open_v2(liveDatabaseName.toUtf8().constData(), &observer, flags, nullptr);
-      memoryObserver.reset(observer);
-      // Confirm the observer sees the populated store before trusting it.
-      if (rc == SQLITE_OK &&
-          sqlite3_exec(observer, "SELECT id FROM feeds LIMIT 0", nullptr, nullptr, nullptr) == SQLITE_OK)
-        loadedVersion = memoryVersion();
-      if (loadedVersion < 0) {
-        memoryObserver.reset();
-        qWarning() << "Cannot monitor memory database changes, saving unconditionally";
-      }
+    if (mainApp->storeDBMemory() && !sqliteDBMemFile(db, error, false)) {
+      error = tr("Cannot load the database into memory.\n%1").arg(error);
+      db.close();
+      return false;
+    }
+
+    // Establish the baseline after schema preparation and any memory copy.
+    sqlite3 *observer = nullptr;
+    int flags = SQLITE_OPEN_READONLY | SQLITE_OPEN_PRIVATECACHE;
+    if (mainApp->storeDBMemory()) flags |= SQLITE_OPEN_URI;
+    const int rc = sqlite3_open_v2(liveDatabaseName.toUtf8().constData(), &observer, flags, nullptr);
+    databaseObserver.reset(observer);
+    loadedVersion = -1;
+    if (rc == SQLITE_OK &&
+        sqlite3_exec(observer, "SELECT id FROM feeds LIMIT 0", nullptr, nullptr, nullptr) == SQLITE_OK)
+      loadedVersion = databaseVersion();
+    if (loadedVersion < 0) {
+      databaseObserver.reset();
+      qWarning() << "Cannot monitor database changes; assuming the database has changed";
     }
     return true;
   }
@@ -380,15 +382,14 @@ bool Database::setPragma(QSqlDatabase &db, QString *error)
   return true;
 }
 
-bool Database::memoryDatabaseUnchanged()
+bool Database::databaseUnchanged()
 {
-  return loadedVersion >= 0 && memoryVersion() == loadedVersion &&
-         QFileInfo(mainApp->dbFileName()).isFile();
+  return loadedVersion >= 0 && databaseVersion() == loadedVersion;
 }
 
 void Database::shutdown()
 {
-  memoryObserver.reset();
+  databaseObserver.reset();
   loadedVersion = -1;
   if (!QSqlDatabase::contains()) return;
   {
@@ -753,7 +754,7 @@ bool Database::sqliteDBMemFile(QSqlDatabase &db, QString &error, bool save,
 
   // Always honor an explicit recovery destination. Keep the startup
   // baseline even after periodic saves, which can overlap other writers.
-  if (save && fileName.isEmpty() && memoryDatabaseUnchanged()) {
+  if (save && fileName.isEmpty() && databaseUnchanged() && QFileInfo(path).isFile()) {
     qInfo() << "Skipping unchanged memory database save:" << path;
     return true;
   }

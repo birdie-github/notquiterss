@@ -4186,21 +4186,20 @@ they do not reappear on later updates.</source>
         <translation>Оптимизировать БД при завершении работы (завершение работы происходит медленнее)</translation>
     </message>
     <message>
-        <source>Shrinks the database file on disk after cleanup by clearing out empty
-space left behind by deleted articles (runs SQLite VACUUM).
+        <source>After cleanup, SQLite VACUUM can shrink the database file by
+reclaiming space left by deleted articles. The application skips
+this step if it detects no changes since startup.
 
-Without this, the empty space is simply reused for new articles.
-Enabling it rewrites the entire database file on every exit, making
-shutdown slower and writing more to your SSD, so leave it off unless you
-just cleared a huge backlog and want a smaller file on disk.</source>
-        <translation>Уменьшает размер файла базы данных на диске после очистки, освобождая
-пустое место от удалённых статей (выполняет SQLite VACUUM).
+VACUUM rewrites the entire database and can slow down shutdown.
+Leave this off to let SQLite reuse the space for new articles.</source>
+        <translation>После очистки команда SQLite VACUUM может уменьшить файл базы
+данных, освободив место, которое занимали удалённые статьи.
+Если с момента запуска программа не обнаружила изменений
+в базе данных, она пропускает этот шаг.
 
-Без этого параметра пустое место просто используется повторно для
-новых статей. Его включение перезаписывает весь файл базы данных при
-каждом выходе, замедляя завершение работы и увеличивая износ SSD,
-поэтому оставьте его выключенным, если только вы не очистили огромный
-объём данных и не хотите уменьшить файл на диске.</translation>
+VACUUM перезаписывает всю базу данных и может замедлить выход
+из программы. Если отключить эту настройку, SQLite будет
+использовать свободное место для новых статей.</translation>
     </message>
     <message>
         <source>Preview</source>
