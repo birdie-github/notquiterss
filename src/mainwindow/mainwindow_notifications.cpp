@@ -202,7 +202,8 @@ bool MainWindow::markReadInNotification(int feedId, int newsId, int read)
     return false;
   }
   // The popup may still be open after another view performed the action.
-  if (q.numRowsAffected() == 0) {
+  const bool databaseChanged = q.numRowsAffected() > 0;
+  if (!databaseChanged) {
     if (!q.exec(QStringLiteral("SELECT 1 FROM news WHERE id=%1 AND deleted=0").arg(newsId)) ||
         !q.next()) return false;
     q.finish();
@@ -212,15 +213,17 @@ bool MainWindow::markReadInNotification(int feedId, int newsId, int read)
     const int idCol = newsModel_->fieldIndex("id");
     for (int i = 0; i < newsModel_->rowCount(); ++i) {
       if (newsModel_->index(i, idCol).data().toInt() != newsId) continue;
-      newsModel_->applyReadState(i, read != 0);
+      if (!newsModel_->applyReadState(i, read != 0)) break;
       if (newsLayout_ == 1 && !currentNewsTab->articleView_->updateArticleReadState(newsId, false, read != 0))
         currentNewsTab->loadNewspaper(NewsTabWidget::RefreshWithPos);
       newsView_->viewport()->update();
       break;
     }
   }
-  slotUpdateStatus(feedId);
-  recountCategoryCounts();
+  if (databaseChanged) {
+    slotUpdateStatus(feedId);
+    recountCategoryCounts();
+  }
   return true;
 }
 
