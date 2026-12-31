@@ -7,11 +7,16 @@ root's style directory. With the supplied project metadata:
 - Windows, including portable mode: `resources/styles` beside `notquiterss.exe`.
 - macOS: `NotQuiteRSS.app/Contents/Resources/styles`.
 
-All three platforms deploy this directory through qmake's normal install/bundle
-rules. Source themes live in `resources/external/themes/`; staging maps them
-to the existing installed `styles/` directory. Mandatory System QSS,
-indicator CSS and article CSS live in `resources/embedded/styles/` and
-are embedded only.
+To edit a bundled fixed theme, change its INI file or the shared CSS templates
+in `resources/embedded/themes/`. During staging, `scripts/generate-themes.py`
+writes the resulting QSS files to the build directory. The generated
+`themes.qrc` embeds Light and Dark from that same output.
+
+All three platforms install the generated QSS files in `styles/` alongside
+this guide and any extra themes or assets from `resources/external/themes/`.
+Use a distinct filename for a custom theme. Generated files take precedence
+when filenames collide. System QSS, indicator CSS and article CSS live in
+`resources/embedded/styles/` and are embedded only.
 
 The bundled choices deliberately have simple semantics:
 
@@ -22,11 +27,9 @@ The bundled choices deliberately have simple semantics:
 
 The former System Default/System2 alternatives are consolidated into System.
 
-System, Light and Dark are always embedded. Light and Dark use the same source
-files as their installed, editable versions. External files with IDs `light`
-or `dark` replace the corresponding embedded theme, regardless of filename.
-Missing or unreadable files leave the embedded version available. Existing
-metadata checks still apply; stylesheet syntax is left to Qt. There is only
+External files with IDs `light` or `dark` replace the corresponding embedded theme,
+regardless of filename. Missing or unreadable files leave the embedded version
+available. Qt checks stylesheet syntax when applying the theme. There is only
 one menu entry per ID. System (`system`) is internal and cannot be replaced.
 
 The preference is stored as `theme=oled`, for example, in the INI's `[Settings]`
@@ -138,10 +141,15 @@ own backgrounds. System keeps the platform style and palette.
 `fixed-indicators.css` is embedded in `app.qrc` and prepended only for fixed
 themes. It supplies shared checkbox, checkable group-box, radio and menu
 indicators, including checked, mixed, disabled and keyboard-focus states.
-Outlines derive from Text/Base; embedded neutral PNG marks are selected for
-contrast with Base, without an SVG plugin. Menu item boxes are styled alongside
-indicators to avoid Qt's legacy shaded check-column fallback. Theme QSS follows
-the shared rules and can override them using normal QSS specificity.
+The outline mixes the Text and Base colors. The mark is light on dark Base
+colors and dark on light ones. Menu item boxes are styled alongside indicators
+to avoid Qt's legacy shaded check-column fallback. Theme QSS follows the shared
+rules and can override them using normal QSS specificity.
+
+Automatic and Modern use the embedded SVG marks under `:/icons/indicators/`.
+In Classic mode, `AppIcon::styleSheet()` rewrites these URLs to the matching
+PNGs under `:/classic/icons/indicators/`. QSS loads images directly, so
+Automatic's size-based icon selection does not apply to these marks.
 
 This is needed because Fusion derives some outlines by darkening Window,
 which cannot give a visible outline on OLED black. Recent Qt6 Fusion checkbox

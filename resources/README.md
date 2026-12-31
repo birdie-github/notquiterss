@@ -7,17 +7,20 @@ All source assets live here. `project.json` defines runtime directory names;
 - `embedded/icons/`: UI artwork, embedded through `app.qrc`.
 - `embedded/styles/`: mandatory System QSS, indicator CSS and article CSS.
   These files are embedded only. Qt resource aliases remain unchanged.
+- `embedded/themes/`: `base.css`, `controls.css` and one INI file per bundled
+  fixed theme. `scripts/generate-themes.py` generates the QSS files and
+  `themes.qrc` in the build directory. The application embeds the generated
+  Light and Dark themes as fallbacks.
 - `external/icons/`: native `.ico`/`.icns` and desktop application icons.
   The same source PNGs are also referenced by QRC where needed. Linux desktop
-  icons install into the standard hicolor directories (plus the pixmaps fallback).
+  icons install into the standard hicolor directories.
   This source directory is excluded from runtime resource staging: no duplicate
   PNGs, native icon sources, generator script or source SVGs are deployed there.
   Windows embeds its `.ico` through the generated resource file; macOS uses its
   `.icns` through the native application bundle rule.
-- `external/themes/`: editable application QSS, staged into the existing
-  runtime `styles/` directory. Light/Dark also provide embedded fallbacks.
-  The theme authoring guide is installed alongside them as `styles/README.md`;
-  other source Markdown files remain excluded from runtime staging.
+- `external/themes/`: the [theme authoring guide](external/themes/README.md)
+  and any additional QSS files and assets. Staging installs them alongside
+  the generated themes in `styles/`. The guide becomes `styles/README.md`.
 - `external/sounds/`: notification sounds.
 - `external/social-networks/`: `configuration.ini` and service icons together.
 - `external/overrides.ini.sample`: annotated sample, never loaded automatically.
@@ -37,8 +40,9 @@ Each root contains `styles/`, `sounds/`, `social-networks/`,
 `translations/`, and `overrides.ini.sample`. No `external/` or `embedded/`
 intermediate directory is installed.
 HTML and UI images need no external copies because they remain in the executable.
-Windows deployment puts Qt's own catalogs in `resources/qt-translations/`; Qt's
-normal system catalog directory remains supported on platforms with installed Qt.
+Windows and macOS CI use `scripts/deploy-qt-translations.py` to copy matching
+Qt widget catalogs into `qt-translations/` under the installed resource root.
+The [translation guide](external/translations/README.md) lists the search order.
 
 On Linux the user sharing configuration is now
 `~/.config/NotQuiteRSS/social-networks/configuration.ini`, with icons in that same
@@ -59,11 +63,10 @@ changing the layout: installation does not remove old files from your system.
 All platform install/bundle rules consume the same stage. Windows CI runs the
 normal install target and checks every external resource against the stage and
 source. There is no Windows list of individual styles, sounds or sharing icons.
-Adding files under runtime external directories, including nested auxiliary images,
-requires no CI changes. Only `external/` is staged; new directories under
-`embedded/` can never become runtime dependencies by accident.
-Translation compilation and the source `themes/` to runtime `styles/`
-mapping are handled by the shared staging script.
+The staging script combines external files, compiled translations and generated
+themes. It does not copy the `embedded/` source tree. Additional files under
+`external/themes/`, including nested images, need no CI changes.
+Installed themes with IDs `light` and `dark` override the embedded fallbacks.
 
 Python-only checks (no Qt build or application launch):
 
@@ -76,6 +79,3 @@ After building with Qt5/Qt6, check a clean installation/artifact: application an
 article styles, notification playback, sharing menus/icons, application and Qt
 translations, About/UI images, newspaper/article templates, Linux desktop icons,
 and macOS/Windows native icons. Verify Windows away from the source checkout.
-
-Light and Dark are also embedded directly from their external theme source
-files as fallbacks. Installed versions override them by metadata ID.

@@ -17,7 +17,8 @@ Place `NotQuiteRSS_<locale>.qm` in either:
   `~/.local/share/NotQuiteRSS/translations` on Linux,
   `%LOCALAPPDATA%/NotQuiteRSS/translations` on Windows, and
   `~/Library/Application Support/NotQuiteRSS/translations` on macOS.
-  Portable builds use `lang` beside the executable instead.
+  In portable mode, the writable directory is `translations/` beside the
+  executable.
 
 The writable directory wins when both contain the same locale. Invalid QM
 files are skipped with a log warning; an invalid override does not hide a
@@ -49,9 +50,9 @@ emoji=🇷🇺
 ```
 
 The installed INI holds the existing translator credits. A user INI in the
-writable `lang` directory overrides individual keys; omitted keys inherit,
-and empty values clear them. A metadata entry without a QM file does not
-register a language (except built-in English).
+writable `translations/` directory overrides individual keys. Omitted keys
+inherit the installed values, and empty values clear them. A metadata entry
+without a QM file does not register a language (except built-in English).
 
 All fields are optional. There is no translation-version field. `emoji` is
 ordinary Unicode text, not an image path. Existing country associations are
@@ -96,10 +97,26 @@ lrelease NotQuiteRSS_ru.ts -qm NotQuiteRSS_ru.qm
 
 Linux/Windows installation uses `make install` (or `mingw32-make install`);
 macOS copies these files into the application bundle during the build.
-On Windows, CI also deploys Qt's own translations using windeployqt.
-Optional `qtbase_<locale>.qm` files are searched in the writable `lang`,
-installed `lang`, deployed `translations`, then Qt's translation directory.
-They must match the application's Qt major version.
+
+## Qt widget translations
+
+Both Windows workflows pass `--no-translations` to `windeployqt`. Windows and
+macOS CI use `scripts/deploy-qt-translations.py` to copy matching
+`qtbase_<locale>.qm` files from the build's Qt installation. The script tries
+less specific locales when needed, for example `pt` for `pt_BR`. It installs
+the catalogs in `resources/qt-translations/` on Windows and
+`Contents/Resources/qt-translations/` on macOS.
+
+For a non-English language, the reader checks these directories in order:
+
+1. The writable data directory's `translations/` subdirectory.
+2. The installed resource root's `translations/` subdirectory.
+3. The installed resource root's `qt-translations/` subdirectory.
+4. Qt's own translation directory (`QLibraryInfo::TranslationsPath`).
+
+In each directory the reader tries `qtbase_<locale>.qm` first, then
+`qt_<locale>.qm`. The first successful load wins. Use catalogs matching
+the application's Qt major version.
 
 ## Targeted verification
 
