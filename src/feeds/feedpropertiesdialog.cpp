@@ -28,6 +28,7 @@
 #include "preferences/optionspagebuilder.h"
 #include "widgets/reorderabletreecontroller.h"
 
+#include <QTimer>
 #include <QTextBlockFormat>
 #include <QTextCharFormat>
 #include <QTextDocument>
@@ -244,6 +245,15 @@ QWidget *FeedPropertiesDialog::createGeneralTab()
       grp.addWidget(avoidedOldSingleNewsDate_);
       grp.stretch();
     }, Qt::Horizontal, QMargins(5, 5, 5, 5));
+    connect(avoidedOldSingleNewsDateOn_, &QGroupBox::toggled, this, [this](bool on) {
+      avoidedOldSingleNewsDate_->setVisible(on);
+      if (!isVisible() || isMaximized() || isFullScreen()) return;
+      // Wait for the layout to release the hidden calendar's space.
+      const int delta = avoidedOldSingleNewsDate_->minimumHeight();
+      QTimer::singleShot(0, this, [this, on, delta] {
+        resize(width(), height() + (on ? delta : -delta));
+      });
+    });
     avoidedOldSingleNewsDateOn_->setChecked(false);
 
     b.stretch();
