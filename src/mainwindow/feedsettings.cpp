@@ -324,10 +324,10 @@ void MainWindow::showBulkFeedSettings()
                             true);
     dialog.updateFaviconStatusText(tr(" Connecting... 30"), false);
     session.requestToken = QUuid::createUuid().toString(QUuid::WithoutBraces);
-    QMetaObject::invokeMethod(faviconWorker, "requestUrlWithKey", Qt::QueuedConnection,
-                              Q_ARG(QString, target.htmlUrl),
-                              Q_ARG(QString, target.xmlUrl),
-                              Q_ARG(QString, session.requestToken));
+    QMetaObject::invokeMethod(faviconWorker,
+        [faviconWorker, url = target.htmlUrl, feedUrl = target.xmlUrl, token = session.requestToken] {
+          faviconWorker->requestUrlWithKey(url, feedUrl, token);
+        }, Qt::QueuedConnection);
   };
 
   using FaviconLogResult = FeedPropertiesDialog::FaviconLogResult;
@@ -427,11 +427,10 @@ void MainWindow::showBulkFeedSettings()
       dialog.appendFaviconLog(tr(" Favicon unchanged."), false);
       dialog.uncheckBulkTarget(target.id);
     } else {
-      if (saveWorker && QMetaObject::invokeMethod(saveWorker, "slotIconSaveById",
-                                                Qt::QueuedConnection,
-                                                Q_ARG(int, target.id),
-                                                Q_ARG(QByteArray, faviconData),
-                                                Q_ARG(QString, token))) {
+      if (saveWorker && QMetaObject::invokeMethod(saveWorker,
+          [saveWorker, id = target.id, faviconData, token] {
+            saveWorker->slotIconSaveById(id, faviconData, token);
+          }, Qt::QueuedConnection)) {
         session.saving = true;
         dialog.appendFaviconLog(tr(" Saving new icon..."), false);
         return;

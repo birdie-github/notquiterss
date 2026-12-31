@@ -199,11 +199,7 @@ QWizardPage *AddFeedWizard::createUrlFeedPage()
   page->setLayout(layout);
 
   connect(urlFeedEdit_, &QLineEdit::textChanged, this, &AddFeedWizard::urlFeedEditChanged);
-#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
-  connect(titleFeedAsName_, &QCheckBox::checkStateChanged, this, &AddFeedWizard::titleFeedAsNameStateChanged);
-#else
-  connect(titleFeedAsName_, &QCheckBox::stateChanged, this, &AddFeedWizard::titleFeedAsNameStateChanged);
-#endif
+  connect(titleFeedAsName_, &QAbstractButton::toggled, this, &AddFeedWizard::titleFeedAsNameToggled);
 
   return page;
 }
@@ -287,13 +283,10 @@ void AddFeedWizard::urlFeedEditChanged(const QString& text)
   button(QWizard::FinishButton)->setEnabled(buttonEnable);
 }
 
-void AddFeedWizard::titleFeedAsNameStateChanged(int state)
+void AddFeedWizard::titleFeedAsNameToggled(bool checked)
 {
-  bool buttonEnable = false;
-  if ((state == Qt::Checked) && NetworkPolicy::isRequestUrl(FeedUrl::normalize(urlFeedEdit_->text()))) {
-    buttonEnable = true;
-  }
-  button(QWizard::FinishButton)->setEnabled(buttonEnable);
+  button(QWizard::FinishButton)->setEnabled(
+        checked && NetworkPolicy::isRequestUrl(FeedUrl::normalize(urlFeedEdit_->text())));
 }
 
 void AddFeedWizard::nameFeedEditChanged(const QString& text)

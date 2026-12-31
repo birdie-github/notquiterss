@@ -995,7 +995,7 @@ void UpdateObject::slotSqlQueryExec(QString query)
   auto databaseAccess = Database::backgroundAccess();
   QSqlQuery q(db_);
   if (!q.exec(query)) {
-    qCritical() << __PRETTY_FUNCTION__ << __LINE__
+    qCritical() << Q_FUNC_INFO << __LINE__
                 << "q.lastError(): " << q.lastError().text();
   }
 }

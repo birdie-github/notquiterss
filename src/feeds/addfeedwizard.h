@@ -68,7 +68,7 @@ private slots:
   void backButtonClicked();
   void nextButtonClicked();
   void slotCurrentIdChanged(int);
-  void titleFeedAsNameStateChanged(int);
+  void titleFeedAsNameToggled(bool checked);
   void slotProgressBarUpdate();
   void newFolder();
 
