@@ -19,6 +19,8 @@
 #ifndef FEEDSVIEW_H
 #define FEEDSVIEW_H
 
+#include <QSet>
+
 #include <QtWidgets>
 #include <QTimer>
 #include "feedsmodel.h"
@@ -102,7 +104,7 @@ private:
   QPoint dragStartPos_;
   QTimer dragAutoScrollTimer_;
   QAbstractItemView::ScrollMode dragScrollMode_;
-  QList<int> expandedList;
+  QSet<int> expandedIds_;
   int expandedOldId_;
   QModelIndex indexClicked_;
 

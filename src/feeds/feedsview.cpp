@@ -22,10 +22,10 @@
 #include "feedsmodel.h"
 #include "feedstatusdelegate.h"
 
-#include <QSqlTableModel>
-#include <QSqlQuery>
+#include <QSignalBlocker>
 
 #include <cmath>
+#include <utility>
 
 namespace {
 double relativeLuminance(const QColor &color)
@@ -185,13 +185,7 @@ FeedsView::FeedsView(QWidget * parent)
 void FeedsView::setSourceModel(FeedsModel *sourceModel)
 {
   sourceModel_ = sourceModel;
-
-  QSqlQuery q;
-  q.exec("SELECT id FROM feeds WHERE f_Expanded=1 AND (xmlUrl='' OR xmlUrl IS NULL)");
-  while (q.next()) {
-    int feedId = q.value(0).toInt();
-    expandedList.append(feedId);
-  }
+  expandedIds_ = sourceModel_->folderIds(true);
 }
 
 void FeedsView::refresh()
@@ -220,11 +214,11 @@ bool FeedsView::isFolder(const QModelIndex &index) const
 
 void FeedsView::restoreExpanded()
 {
-  // Expansion can collapse other folders and change expandedList via signals.
-  const auto expandedIds = expandedList;
-  for (int id : expandedIds) {
-    QModelIndex index = static_cast<FeedsProxyModel *>(model())->mapFromSource(id);
-    if (!isExpanded(index))
+  // Restoring a filtered or refreshed tree is not a user expansion.
+  const QSignalBlocker blocker(this);
+  for (int id : std::as_const(expandedIds_)) {
+    const QModelIndex index = static_cast<FeedsProxyModel *>(model())->mapFromSource(id);
+    if (index.isValid() && !isExpanded(index))
       setExpanded(index, true);
   }
 }
@@ -233,9 +227,11 @@ void FeedsView::restoreExpanded()
  *----------------------------------------------------------------------------*/
 void FeedsView::slotExpanded(const QModelIndex &index)
 {
-  int feedId = sourceModel_->idByIndex(static_cast<FeedsProxyModel *>(model())->mapToSource(index));
-  if (!expandedList.contains(feedId)) {
-    expandedList.append(feedId);
+  const QModelIndex source = static_cast<FeedsProxyModel *>(model())->mapToSource(index);
+  if (!source.isValid() || !sourceModel_->isFolder(source)) return;
+  const int feedId = sourceModel_->idByIndex(source);
+  if (!expandedIds_.contains(feedId)) {
+    expandedIds_.insert(feedId);
     mainApp->sqlQueryExec(QString("UPDATE feeds SET f_Expanded=1 WHERE id=='%1'").arg(feedId));
   }
 
@@ -262,32 +258,32 @@ void FeedsView::slotExpanded(const QModelIndex &index)
  *----------------------------------------------------------------------------*/
 void FeedsView::slotCollapsed(const QModelIndex &index)
 {
-  int feedId = sourceModel_->idByIndex(static_cast<FeedsProxyModel *>(model())->mapToSource(index));
-  expandedList.removeOne(feedId);
+  const QModelIndex source = static_cast<FeedsProxyModel *>(model())->mapToSource(index);
+  if (!source.isValid() || !sourceModel_->isFolder(source)) return;
+  const int feedId = sourceModel_->idByIndex(source);
+  expandedIds_.remove(feedId);
   mainApp->sqlQueryExec(QString("UPDATE feeds SET f_Expanded=0 WHERE id=='%1'").arg(feedId));
 }
 
 void FeedsView::expandAll()
 {
-  expandedList.clear();
+  // Include folders hidden by the proxy. Qt can also emit expanded for leaves.
+  const QSignalBlocker blocker(this);
+  expandedOldId_ = -1;
+  expandedIds_ = sourceModel_->folderIds(false);
   QTreeView::expandAll();
-
-
-  QSqlQuery q;
-  q.exec("SELECT id FROM feeds WHERE (xmlUrl='' OR xmlUrl IS NULL)");
-  while (q.next()) {
-    int feedId = q.value(0).toInt();
-    expandedList.append(feedId);
-  }
-  mainApp->sqlQueryExec("UPDATE feeds SET f_Expanded=1 WHERE (xmlUrl='' OR xmlUrl IS NULL)");
+  mainApp->sqlQueryExec(QStringLiteral(
+      "UPDATE feeds SET f_Expanded=1 WHERE (xmlUrl='' OR xmlUrl IS NULL) AND f_Expanded IS NOT 1"));
 }
 
 void FeedsView::collapseAll()
 {
-  expandedList.clear();
+  const QSignalBlocker blocker(this);
+  expandedOldId_ = -1;
+  expandedIds_.clear();
   QTreeView::collapseAll();
-
-  mainApp->sqlQueryExec("UPDATE feeds SET f_Expanded=0 WHERE (xmlUrl='' OR xmlUrl IS NULL)");
+  mainApp->sqlQueryExec(QStringLiteral(
+      "UPDATE feeds SET f_Expanded=0 WHERE (xmlUrl='' OR xmlUrl IS NULL) AND f_Expanded IS NOT 0"));
 }
 
 /** @brief Find index of next unread (by meaning) feed

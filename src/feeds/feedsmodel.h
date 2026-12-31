@@ -20,6 +20,7 @@
 #define FEEDSMODEL_H
 
 #include <QHash>
+#include <QSet>
 #include <QIcon>
 #include <QPixmap>
 #include <QPointer>
@@ -64,6 +65,7 @@ public:
   QIcon feedIcon(const QModelIndex &index) const;
   QPixmap customFeedPixmap(const QModelIndex &index) const;
   bool hasSubscriptions() const;
+  QSet<int> folderIds(bool expandedOnly) const;
   bool isFolder(const QModelIndex &index) const;
   bool isFeedInFolder(int feedId, int folderId) const;
   // Total and disabled descendant feeds; no stored folder restriction.

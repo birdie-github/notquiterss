@@ -65,6 +65,17 @@ bool FeedsModel::hasSubscriptions() const
   return false;
 }
 
+QSet<int> FeedsModel::folderIds(bool expandedOnly) const
+{
+  QSet<int> ids;
+  for (const UserData *item : userDataList_) {
+    if (!item->record.value("xmlUrl").toString().isEmpty()) continue;
+    if (!expandedOnly || item->record.value("f_Expanded").toInt() == 1)
+      ids.insert(item->id);
+  }
+  return ids;
+}
+
 void FeedsModel::refresh()
 {
   beginResetModel();
