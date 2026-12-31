@@ -231,6 +231,7 @@ void ArticleView::setArticleHtml(const QString &html, bool preservePosition) {
   // spacing.  Keep it at zero so body { margin: 0 } behaves like the old
   // WebKit view instead of adding a second inset around every article.
   doc->setDocumentMargin(0);
+  imageSpans_.clear(); // Installing the new document can trigger a resize.
   setDocument(doc);
   if (old) old->deleteLater();
   doc->setHtml(html);
@@ -239,7 +240,6 @@ void ArticleView::setArticleHtml(const QString &html, bool preservePosition) {
   QSet<QUrl> used;
   articleAnchors_.clear();
   anchorPositions_.clear();
-  imageSpans_.clear();
   for (QTextBlock block = doc->begin(); block.isValid(); block = block.next()) {
     for (auto it = block.begin(); !it.atEnd(); ++it) {
       const QTextFragment fragment = it.fragment();
