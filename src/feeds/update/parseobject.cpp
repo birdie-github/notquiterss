@@ -377,7 +377,8 @@ bool ParseObject::storeFeed(const QDomDocument &doc, int feedId, int &newCount,
     if (!identity.isEmpty() &&
         FeedHealth::updateIdentity(feedId, feedUrl, q.value(6).toString()) != identity)
       return true;
-    if (q.value(7).toString() != language) effects.language = language;
+    if (!feedUrl.isEmpty() && q.value(7).toString() != language)
+      effects.language = language;
     addSingleNewsAnyDate_ = q.value(2).toBool();
     avoidedOldSingleNews_ = q.value(3).toBool();
     avoidedOldSingleNewsDate_ = q.value(4).toDate();
