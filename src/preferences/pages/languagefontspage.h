@@ -18,6 +18,7 @@ public:
 private:
   QString currentTag() const;
   void refresh(const QString &select = {});
+  void saveRule(const QString &tag, const LanguageFonts::Rule &rule);
   void editRule(const QString &tag);
   void editCell(int column, bool reset);
   void suggest();

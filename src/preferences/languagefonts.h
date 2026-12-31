@@ -18,6 +18,13 @@ enum Role { List, Title, Text, Count };
 using Rule = std::array<std::optional<QFont>, Count>;
 using Rules = QMap<QString, Rule>;
 
+// An explicit font remains meaningful even if it matches today's default
+// or is unavailable on this machine.
+inline bool hasFonts(const Rule &rule)
+{
+  return rule != Rule{};
+}
+
 inline QString normalize(QString tag)
 {
   // Publisher metadata can contain prose or markup instead of a language tag.
@@ -119,6 +126,7 @@ inline QByteArray encode(const Rules &rules)
 {
   QJsonObject result;
   for (auto it = rules.cbegin(); it != rules.cend(); ++it) {
+    if (!hasFonts(it.value())) continue;
     QJsonArray row;
     for (const auto &font : it.value()) {
       if (!font) row.append(QJsonValue::Null);
@@ -147,7 +155,7 @@ inline Rules decode(const QByteArray &data)
       rule[i] = font;
     }
     const auto tag = normalize(it.key());
-    if (!tag.isEmpty()) rules.insert(tag, rule);
+    if (!tag.isEmpty() && hasFonts(rule)) rules.insert(tag, rule);
   }
   return rules;
 }

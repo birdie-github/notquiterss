@@ -7,6 +7,7 @@
 #include <QDialog>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMenu>
 #include <QDialogButtonBox>
 #include <QPushButton>
 #include <QTreeWidget>
@@ -88,6 +89,28 @@ private slots:
     rules["sr-cyrl"][Text] = font;
     QCOMPARE(match(rules, "sr-RS"), QString("sr-cyrl"));
     QCOMPARE(match(rules, "sr-Latn-RS"), QString("sr-latn"));
+  }
+
+  void emptyLanguageRules()
+  {
+    using namespace LanguageFonts;
+    Rules rules;
+    rules["ja"][Title] = QFont("Unavailable family", 12);
+    rules["ja-jp"] = {};
+    auto stored = QJsonDocument::fromJson(encode(rules)).object();
+    QVERIFY(!stored.contains("ja-jp"));
+    const QJsonArray empty{QJsonValue::Null, QJsonValue::Null, QJsonValue::Null};
+    stored.insert("ja-jp", empty);
+    stored.insert("zh-hans", empty);
+    const auto restored = decode(QJsonDocument(stored).toJson());
+    QCOMPARE(restored.size(), 1);
+    QCOMPARE(match(restored, "ja-JP"), QString("ja"));
+    const auto rule = restored.value("ja");
+    QVERIFY(rule[Title]);
+    QCOMPARE(rule[Title]->family(), QString("Unavailable family"));
+    QVERIFY(!rule[List] && !rule[Text]);
+    const QJsonObject catalog{{"zh-hans", QJsonObject{{"families", QJsonArray{"Example"}}}}};
+    QVERIFY(suggestions(catalog, restored, {"example"}).contains("zh-hans"));
   }
 
   void languagePicker()
@@ -203,12 +226,14 @@ private slots:
     page.initialize({}, {"ja"});
     const auto buttons = page.findChildren<QPushButton *>();
     QCOMPARE(buttons.size(), 4);
+    bool emptyBlocked = false;
     bool edited = false;
     QTimer::singleShot(0, [&] {
       auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
       if (!dialog) return;
       auto *languages = dialog->findChild<QComboBox *>();
       languages->setCurrentIndex(languages->findData("ja"));
+      emptyBlocked = !dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->isEnabled();
       const auto actions = dialog->findChildren<QPushButton *>();
       for (auto *action : actions)
         if (action->text() == "Apply article list font to all") action->click();
@@ -218,6 +243,7 @@ private slots:
       dialog->accept();
     });
     buttons.at(0)->click();
+    QVERIFY(emptyBlocked);
     QVERIFY(edited);
     QCOMPARE(page.rules().size(), 1);
     const auto rule = page.rules().value("ja");
@@ -235,6 +261,39 @@ private slots:
     QVERIFY(page.rules().value("ja") == rule);
     buttons.at(2)->click();
     QVERIFY(page.rules().isEmpty());
+  }
+
+  void resetLastLanguageFont()
+  {
+    using namespace LanguageFonts;
+    LanguageFontsPage page([](int) { return QFont("Sans Serif", 10); }, nullptr);
+    Rules rules;
+    rules["ja"][List] = QFont("Sans Serif", 10);
+    page.initialize(rules, {});
+    QTimer::singleShot(0, [] {
+      auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+      if (!dialog) return;
+      for (auto *action : dialog->findChildren<QPushButton *>())
+        if (action->text() == "Reset") action->click();
+      auto *ok = dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok);
+      if (ok->isEnabled()) ok->click();
+      else dialog->reject();
+    });
+    page.findChildren<QPushButton *>().at(1)->click();
+    QVERIFY(page.rules().isEmpty());
+
+    page.initialize(rules, {});
+    page.show();
+    auto *table = page.findChild<QTreeWidget *>();
+    QTimer::singleShot(0, [] {
+      auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+      if (!menu) return;
+      menu->setActiveAction(menu->actions().last());
+      QTest::keyClick(menu, Qt::Key_Return);
+    });
+    table->customContextMenuRequested(QPoint(table->columnViewportPosition(1) + 1, 1));
+    QVERIFY(page.rules().isEmpty());
+    QCOMPARE(table->topLevelItemCount(), 0);
   }
 
   void mixedLanguages()

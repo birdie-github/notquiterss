@@ -128,11 +128,19 @@ void LanguageFontsPage::refresh(const QString &select)
   if (!table_->currentItem()) table_->setCurrentItem(table_->topLevelItem(0));
 }
 
+void LanguageFontsPage::saveRule(const QString &tag, const Rule &rule)
+{
+  if (hasFonts(rule)) rules_.insert(tag, rule);
+  else rules_.remove(tag);
+  refresh(tag);
+}
+
 void LanguageFontsPage::editCell(int column, bool reset)
 {
   const auto tag = currentTag();
   if (tag.isEmpty()) return;
-  auto &font = rules_[tag][column-1];
+  auto draft = rules_.value(tag);
+  auto &font = draft[column-1];
   if (reset) font.reset();
   else {
     bool ok = false;
@@ -140,7 +148,7 @@ void LanguageFontsPage::editCell(int column, bool reset)
     if (!ok) return;
     font = selected;
   }
-  refresh(tag);
+  saveRule(tag, draft);
 }
 
 void LanguageFontsPage::editRule(const QString &tag)
@@ -166,9 +174,15 @@ void LanguageFontsPage::editRule(const QString &tag)
   const auto redraw = [&] {
     const auto key = language->selected();
     const bool duplicate = tag.isEmpty() && rules_.contains(key);
-    box->button(QDialogButtonBox::Ok)->setEnabled(!key.isEmpty() && !duplicate);
-    notice->setText(duplicate ? tr("This language already has a rule. Edit it in the table.") : QString());
-    notice->setVisible(duplicate);
+    const bool empty = !hasFonts(draft);
+    box->button(QDialogButtonBox::Ok)->setEnabled(
+        !key.isEmpty() && !duplicate && (!tag.isEmpty() || !empty));
+    if (duplicate)
+      notice->setText(tr("This language already has a rule. Edit it in the table."));
+    else if (empty)
+      notice->setText(tag.isEmpty() ? tr("Choose at least one font.")
+                                    : tr("Click OK to remove this language rule."));
+    notice->setVisible(!key.isEmpty() && (duplicate || empty));
     for (int i = 0; i < Count; ++i) {
       const auto font = draft[i].value_or(defaults_(i));
       const auto face = FontStyle::description(font);
@@ -213,8 +227,7 @@ void LanguageFontsPage::editRule(const QString &tag)
   if (dialog.exec() != QDialog::Accepted) return;
   const auto key = language->selected();
   if (key.isEmpty() || (tag.isEmpty() && rules_.contains(key))) return;
-  rules_.insert(key, draft);
-  refresh(key);
+  saveRule(key, draft);
 }
 
 void LanguageFontsPage::suggest()
