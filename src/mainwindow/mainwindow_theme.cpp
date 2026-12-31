@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "mainwindow.h"
+#include "downloads/downloadmanager.h"
 #include "widgets/listappearance.h"
 #include "trayiconcontroller.h"
 #include "preferences/applicationstyle.h"
@@ -346,6 +347,7 @@ void MainWindow::applyNewsViewStyle(NewsView *view, NewsModel *model) const
 
 void MainWindow::refreshApplicationAppearance()
 {
+  downloadManager_->refreshAppearance();
   const QString divider = qApp->palette().color(QPalette::Mid).name();
 
   applyFeedViewStyle(feedsView_);

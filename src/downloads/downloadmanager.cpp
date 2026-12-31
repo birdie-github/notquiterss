@@ -49,18 +49,15 @@ DownloadManager::DownloadManager(QWidget *parent)
   buttonLayout->setContentsMargins(2, 2, 2, 2);
   buttonLayout->addWidget(toolBar);
 
-  QWidget *buttonPanelWidget = new QWidget(this);
-  buttonPanelWidget->setObjectName("buttonPanelWidget");
-  buttonPanelWidget->setStyleSheet(
-        QString("#buttonPanelWidget {border-bottom: 1px solid %1;}").
-        arg(qApp->palette().color(QPalette::Mid).name()));
-
-  buttonPanelWidget->setLayout(buttonLayout);
+  buttonPanelWidget_ = new QWidget(this);
+  buttonPanelWidget_->setObjectName("buttonPanelWidget");
+  buttonPanelWidget_->setLayout(buttonLayout);
+  refreshAppearance();
 
   QVBoxLayout *mainLayout = new QVBoxLayout();
   mainLayout->setContentsMargins(0, 0, 0, 0);
   mainLayout->setSpacing(0);
-  mainLayout->addWidget(buttonPanelWidget);
+  mainLayout->addWidget(buttonPanelWidget_);
   mainLayout->addWidget(listWidget_);
   setLayout(mainLayout);
 
@@ -69,6 +66,13 @@ DownloadManager::DownloadManager(QWidget *parent)
   updateInfoTimer_.setInterval(2000);
 
   hide();
+}
+
+void DownloadManager::refreshAppearance()
+{
+  buttonPanelWidget_->setStyleSheet(
+      QStringLiteral("#buttonPanelWidget {border-bottom: 1px solid %1;}")
+          .arg(qApp->palette().color(QPalette::Mid).name()));
 }
 
 void DownloadManager::shutdown()

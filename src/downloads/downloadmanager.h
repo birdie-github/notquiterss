@@ -33,6 +33,7 @@ public:
   static QDir saveDirectory(const QString &lastUsed);
   void download(const QNetworkRequest &request);
   void retranslateStrings();
+  void refreshAppearance();
 
 signals:
   void signalShowDownloads(bool activate);
@@ -45,6 +46,7 @@ private slots:
 private:
   void requestDownload(QNetworkRequest request, const QUrl &original, int redirects);
   void chooseDestination(QNetworkReply *reply, const QUrl &original, int redirects);
+  QWidget *buttonPanelWidget_;
   QListWidget *listWidget_;
   QAction *listClaerAct_;
   QTimer updateInfoTimer_;
