@@ -18,6 +18,25 @@ private slots:
     QVERIFY(html.contains("<div>Photo<div>Caption</div></div>"));
   }
 
+  void lazyImages()
+  {
+    const QUrl base("https://example.org/news/");
+    QSet<QUrl> images;
+    const QString html = ArticleContent::sanitize(
+        "<img src='blank.gif' data-src=' photo.jpg '><img src='ok.png' data-src='file:///bad'>",
+        base, QString(), true, &images);
+    QVERIFY(!html.contains("blank.gif"));
+    QVERIFY(!html.contains("file:"));
+    const QSet<QUrl> expected = {base.resolved(QUrl("photo.jpg")), base.resolved(QUrl("ok.png"))};
+    QCOMPARE(images, expected);
+
+    images.clear();
+    const QString disabled = ArticleContent::sanitize(
+        "<img data-src='photo.jpg' alt='Photo'>", base, QString(), false, &images);
+    QVERIFY(images.isEmpty());
+    QVERIFY(disabled.contains("Photo"));
+  }
+
   void externalLinks()
   {
     for (const char *link : {"https://example.org/?bcc=test", "mailto:a@example.org",
