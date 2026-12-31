@@ -1005,12 +1005,15 @@ void MainWindow::showOptionDlg(int index)
     }
 
     for (int row = 0; row < kColorOptionCount; ++row) {
-      setColorValueForOption(row, p->colorOptionValue(row));
-      if (p->isCustomColor(row))
+      if (p->isCustomColor(row)) {
         customColorRows_.insert(row);
-      else
+        setColorValueForOption(row, p->colorOptionValue(row));
+      } else {
         customColorRows_.remove(row);
+      }
     }
+    // The system palette may have changed while Options was open.
+    setThemeColorDefaults();
   }
 
   delete optionsDialog_;
