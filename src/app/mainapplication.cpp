@@ -1067,7 +1067,7 @@ void MainApplication::setProxy()
 #ifdef NQRSS_ENABLE_DONATE_BUTTON
 void MainApplication::openDonationPage(QWidget *parent)
 {
-  if (!openExternalUrl(QUrl(QStringLiteral("https://ko-fi.com/artemstashkinov"))))
+  if (!openExternalUrl(QUrl(ProjectMetadata::donationUrl())))
     QMessageBox::warning(parent, tr("Donate"), tr("Could not open the Ko-fi donation page."));
 }
 #endif
