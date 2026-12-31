@@ -21,10 +21,16 @@
 SplashScreen::SplashScreen(Qt::WindowFlags flag)
   : QSplashScreen(QPixmap(), flag)
 {
-  QPixmap pixmap(420, 140);
+  const QSize logicalSize(420, 140);
+  const qreal dpr = devicePixelRatioF();
+  QPixmap pixmap(logicalSize * dpr);
+  pixmap.setDevicePixelRatio(dpr);
   pixmap.fill(palette().color(QPalette::Window));
   QPainter painter(&pixmap);
-  painter.drawPixmap(16, 24, QPixmap(":/icons/application-256").scaled(80, 80, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+  QPixmap icon = QPixmap(":/icons/application-256").scaled(
+        QSize(80, 80) * dpr, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+  icon.setDevicePixelRatio(dpr);
+  painter.drawPixmap(16, 24, icon);
   QFont titleFont = font();
   titleFont.setPixelSize(28);
   titleFont.setBold(true);
@@ -33,7 +39,7 @@ SplashScreen::SplashScreen(Qt::WindowFlags flag)
   painter.drawText(QRect(112, 24, 292, 80), Qt::AlignVCenter, QCoreApplication::applicationName());
   painter.end();
   setPixmap(pixmap);
-  setFixedSize(pixmap.size());
+  setFixedSize(logicalSize);
   setContentsMargins(5, 0, 5, 0);
   setEnabled(false);
   showStatus(QStringLiteral("Prepare loading...   %1").arg(QCoreApplication::applicationVersion()));
