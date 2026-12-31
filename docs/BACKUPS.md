@@ -51,6 +51,12 @@ excluded article rows do not, by themselves, make filtered backups different.
 INI-only preference changes do not force an automatic backup. Manual backups
 always override comparison. A missing last backup causes a replacement backup.
 
+Within a session, the application remembers which database version produced
+a completed backup or matched one by fingerprint. If that version, backup mode
+and backup set still match and both files exist, an automatic check skips the
+snapshot entirely. A new session or an uncertain version requires the usual
+snapshot comparison. Neither kind of skip advances the backup schedule.
+
 Automatic successes are silent. Failures are logged and shown in a warning;
 repeated identical automatic errors do not stack dialogs. Settings changes take
 effect on OK. Back Up Now uses the page's current full/filtered selection.
@@ -93,7 +99,7 @@ Targeted manual checks on Qt5 and Qt6 builds:
    feeds: expect one set per operation/batch. Routine refresh/read/star/label
    activity alone must not create one. Exit immediately after a subscription edit.
 3. Enable exit backups: closing to tray must not create one. Actual exit must
-   snapshot after cleanup. With in-memory storage, manual backups must include
+   check for changes after cleanup. With in-memory storage, manual backups must include
    unsaved articles without updating the normal database file.
 4. Check the clean-mode warning's Cancel and Yes paths. Inspect a filtered backup
    with SQLite: only starred or labelled articles remain, with consistent counts.
@@ -106,3 +112,10 @@ Targeted manual checks on Qt5 and Qt6 builds:
 7. On a disposable profile, change `info.appVersion` to an older version before
    startup. Confirm a complete pre-upgrade set even with clean mode enabled and
    ordinary automatic backups disabled.
+8. In a disposable profile with polling off, request a manual backup, then
+   trigger an automatic check with no intervening changes. Look for
+   `[backup] Skipped before snapshot` in the log. Remove either backup file
+   and repeat the check. A new complete set must appear. Repeat in RAM mode.
+9. With filtered backups, change only the body of an excluded article. The
+   first automatic check should compare the filtered snapshot and skip it.
+   The next unchanged check should skip before creating a snapshot.

@@ -32,6 +32,13 @@
 namespace {
 using Handle = std::unique_ptr<sqlite3, decltype(&sqlite3_close)>;
 QMutex backupMutex;
+// Protected by backupMutex. The observer's version is meaningful only in this process.
+struct VerifiedBackup {
+  qint64 version = -1;
+  QString digest;
+  QString directory;
+};
+VerifiedBackup verifiedBackup;
 const QString exitErrorKey = QStringLiteral("Backup/pendingExitError");
 QString lastAutomaticError; // GUI thread only
 bool upgradeBackupHandled = false;
@@ -220,11 +227,49 @@ DatabaseBackup::Result DatabaseBackup::create(QSqlDatabase db, Trigger trigger, 
     result.error = tr("Could not create a backup in %1:\n%2").arg(root, error);
     return result;
   };
+  sqlite3 *live = nullptr;
+  if (!prerelease) {
+    // Initialization and live connections both use our linked SQLitex driver.
+    QVariant value = db.driver() ? db.driver()->handle() : QVariant();
+    if (!value.isValid() || qstrcmp(value.typeName(), "sqlite3*") != 0)
+      return fail(tr("The live SQLite connection is unavailable."));
+    live = *static_cast<sqlite3 **>(value.data());
+    if (!live) return fail(tr("The live SQLite connection is closed."));
+  }
+  // A reader can hold a snapshot older than the observer's current version.
+  // Only compare versions on an idle source while holding database access.
+  const auto liveVersion = [live]() -> qint64 {
+    return live && sqlite3_txn_state(live, "main") == SQLITE_TXN_NONE
+        ? Database::dataVersion() : -1;
+  };
+  const QString dbName = ProjectMetadata::database() + ".backup";
+  const QString iniName = QCoreApplication::applicationName() + ".ini.backup";
+  const QString mode = clean ? QStringLiteral(":clean") : QStringLiteral(":full");
+  const auto matchingDirectory = [&](const QString &digest) -> QString {
+    // Older digests append a third field containing the settings hash.
+    if (settings.value("Backup/lastDigest").toString().section(':', 0, 1) != digest) return {};
+    const QString path = settings.value("Backup/lastDirectory").toString();
+    if (path.isEmpty() || !QFileInfo(path + '/' + dbName).isFile() ||
+        !QFileInfo(path + '/' + iniName).isFile()) return {};
+    return path;
+  };
+
+  if (!manual && !upgrade && verifiedBackup.version >= 0 && verifiedBackup.digest.endsWith(mode)) {
+    if (!Settings::syncSettings()) return fail(tr("Cannot write the current application settings."));
+    if (matchingDirectory(verifiedBackup.digest) == verifiedBackup.directory) {
+      auto access = Database::backgroundAccess();
+      if (liveVersion() == verifiedBackup.version) {
+        qInfo() << "[backup] Skipped before snapshot: trigger=" << triggerLabel;
+        result.skipped = true;
+        return result;
+      }
+    }
+  }
+
   if (!QDir().mkpath(root)) return fail(tr("Cannot create the backup directory."));
   QTemporaryDir staging(QDir(root).filePath(".incomplete-XXXXXX"));
   if (!staging.isValid()) return fail(staging.errorString());
-  const QString dbName = ProjectMetadata::database() + ".backup";
-  const QString iniName = QCoreApplication::applicationName() + ".ini.backup";
+  qint64 snapshotVersion = -1;
   QString digest;
   if (prerelease) {
     // Protect both the current file and any pending replacement before
@@ -247,12 +292,6 @@ DatabaseBackup::Result DatabaseBackup::create(QSqlDatabase db, Trigger trigger, 
       if (!copySnapshot(source, target, error)) return fail(error);
     }
   } else {
-    // Initialization and live connections both use our linked SQLitex driver.
-    QVariant value = db.driver() ? db.driver()->handle() : QVariant();
-    if (!value.isValid() || qstrcmp(value.typeName(), "sqlite3*") != 0)
-      return fail(tr("The live SQLite connection is unavailable."));
-    sqlite3 *source = *static_cast<sqlite3 **>(value.data());
-    if (!source) return fail(tr("The live SQLite connection is closed."));
     sqlite3 *raw = nullptr;
     const int openRc = sqlite3_open(staging.filePath(dbName).toUtf8().constData(), &raw);
     Handle target(raw, sqlite3_close);
@@ -262,12 +301,15 @@ DatabaseBackup::Result DatabaseBackup::create(QSqlDatabase db, Trigger trigger, 
       // Serialize the live read with the other parser. Filtering, hashing and
       // retention operate on the private copy and need no live database lock.
       auto access = Database::backgroundAccess();
-      if (!copySnapshot(source, raw, error)) return fail(error);
+      if (!upgrade) snapshotVersion = liveVersion();
+      if (!copySnapshot(live, raw, error)) return fail(error);
+      if (snapshotVersion >= 0 && liveVersion() != snapshotVersion)
+        snapshotVersion = -1;
     }
 
     if (clean && !filterCopy(raw, error)) return fail(error);
     if (!upgrade) {
-      digest = fingerprint(raw, error) + (clean ? ":clean" : ":full");
+      digest = fingerprint(raw, error) + mode;
       if (!error.isEmpty()) return fail(error);
     }
     target.reset(); // Close every handle before publishing/renaming on Windows.
@@ -277,12 +319,9 @@ DatabaseBackup::Result DatabaseBackup::create(QSqlDatabase db, Trigger trigger, 
   if (!prerelease && !Settings::syncSettings())
     return fail(tr("Cannot write the current application settings."));
   if (!manual && !upgrade) {
-    // Older digests append a third field containing the settings hash.
-    const QString previous = settings.value("Backup/lastDigest").toString().section(':', 0, 1);
-    const QString directory = settings.value("Backup/lastDirectory").toString();
-    if (previous == digest && !directory.isEmpty() &&
-        QFileInfo(directory + '/' + dbName).isFile() &&
-        QFileInfo(directory + '/' + iniName).isFile()) {
+    const QString previous = matchingDirectory(digest);
+    if (!previous.isEmpty()) {
+      verifiedBackup = {snapshotVersion, digest, previous};
       qInfo() << "[backup] Skipped: trigger=" << triggerLabel << "database and backup mode unchanged";
       result.skipped = true; return result;
     }
@@ -356,6 +395,8 @@ DatabaseBackup::Result DatabaseBackup::create(QSqlDatabase db, Trigger trigger, 
         result.error += tr("Backup created, but an old backup could not be removed: %1\n").arg(path);
     }
   }
+  if (!upgrade && result.error.isEmpty())
+    verifiedBackup = {snapshotVersion, digest, result.directory};
   qInfo() << "Database backup created:" << result.directory << "filtered:" << clean
           << "trigger:" << triggerLabel;
   return result;

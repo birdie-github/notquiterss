@@ -38,6 +38,9 @@ public:
   static void shutdown();
   static bool createdNewDatabase();
   static bool databaseUnchanged();
+  // Compare only within this live observer's lifetime, under database access.
+  // A negative value means change detection is unavailable.
+  static qint64 dataVersion();
   // Create a new connection in the calling thread. The caller owns its removal.
   static QSqlDatabase connection(const QString &connectionName);
   // Copy the live database to disk, or load it at startup. An alternate save

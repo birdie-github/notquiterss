@@ -47,8 +47,9 @@ std::recursive_mutex databaseAccess;
 std::unique_ptr<sqlite3, decltype(&sqlite3_close)> databaseObserver(nullptr, sqlite3_close);
 qint64 loadedVersion = -1; // Startup baseline for shutdown VACUUM.
 qint64 savedVersion = -1;  // Last stable copy of the memory database at its normal path.
+}
 
-qint64 databaseVersion()
+qint64 Database::dataVersion()
 {
   sqlite3_stmt *statement = nullptr;
   if (!databaseObserver ||
@@ -58,7 +59,6 @@ qint64 databaseVersion()
   const qint64 version = sqlite3_step(statement) == SQLITE_ROW
       ? sqlite3_column_int64(statement, 0) : -1;
   return sqlite3_finalize(statement) == SQLITE_OK ? version : -1;
-}
 }
 
 Database::AccessLock Database::tryAccess()
@@ -321,7 +321,7 @@ bool Database::initialization(QString &error)
     loadedVersion = -1;
     if (rc == SQLITE_OK &&
         sqlite3_exec(observer, "SELECT id FROM feeds LIMIT 0", nullptr, nullptr, nullptr) == SQLITE_OK)
-      loadedVersion = databaseVersion();
+      loadedVersion = dataVersion();
     savedVersion = mainApp->storeDBMemory() ? loadedVersion : -1;
     if (loadedVersion < 0) {
       databaseObserver.reset();
@@ -386,7 +386,7 @@ bool Database::setPragma(QSqlDatabase &db, QString *error)
 
 bool Database::databaseUnchanged()
 {
-  return loadedVersion >= 0 && databaseVersion() == loadedVersion;
+  return loadedVersion >= 0 && dataVersion() == loadedVersion;
 }
 
 void Database::shutdown()
@@ -758,7 +758,7 @@ bool Database::sqliteDBMemFile(QSqlDatabase &db, QString &error, bool save,
   // Recovery exports neither depend on nor update the normal backing file.
   qint64 versionBefore = -1;
   if (save && fileName.isEmpty()) {
-    versionBefore = databaseVersion();
+    versionBefore = dataVersion();
     if (versionBefore >= 0 && versionBefore == savedVersion && QFileInfo(path).isFile()) {
       qInfo() << "Skipping unchanged memory database save:" << path;
       return true;
@@ -853,7 +853,7 @@ bool Database::sqliteDBMemFile(QSqlDatabase &db, QString &error, bool save,
   }
   // A concurrent commit may have missed the snapshot. Only a stable version
   // proves the backing file includes all changes observed after the copy.
-  if (versionBefore >= 0 && databaseVersion() == versionBefore)
+  if (versionBefore >= 0 && dataVersion() == versionBefore)
     savedVersion = versionBefore;
   qInfo() << "Database copy completed:" << path << (save ? "saved" : "loaded");
   return true;
