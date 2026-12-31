@@ -890,6 +890,8 @@ bool UpdateObject::applyBulkArticleChanges(const char *operation, const QString 
     while (q.next()) ids.append(q.value(0).toInt());
     if (q.lastError().isValid()) return false;
     q.finish();
+    // The IDs only scope the feed recount. Even with no unread or new
+    // articles, Mark All Read must still advance read=1 to read=2.
     for (const auto &sql : statements) {
       if (!q.exec(sql)) return false;
       q.finish();
@@ -908,7 +910,7 @@ void UpdateObject::slotMarkAllFeedsRead()
           QStringLiteral("SELECT id FROM feeds WHERE xmlUrl!='' AND (unread!=0 OR newCount!=0)"),
           {QStringLiteral("UPDATE news SET read=2 WHERE read!=2 AND deleted=0"),
            QStringLiteral("UPDATE news SET new=0 WHERE new=1 AND deleted=0")})) return;
-  slotRecountCategoryCounts();
+  emit requestCategoryCounts();
   emit signalMarkAllFeedsRead();
 }
 
@@ -1033,7 +1035,6 @@ void UpdateObject::slotMarkAllFeedsOld()
   if (!applyBulkArticleChanges("Mark all feeds old",
           QStringLiteral("SELECT id FROM feeds WHERE xmlUrl!='' AND newCount!=0"),
           {QStringLiteral("UPDATE news SET new=0 WHERE new=1 AND deleted=0")})) return;
-  slotRecountCategoryCounts();
   emit signalUpdateNews(NewsTabWidget::RefreshWithPos);
 }
 
