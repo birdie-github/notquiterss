@@ -2280,9 +2280,10 @@ QString NewsTabWidget::getHtmlLabels(int row)
     if (strLabelIdList.contains(item->text(2))) {
       strLabelIdList.removeOne(item->text(2));
       const QString source = item->data(0, CategoriesTreeWidget::ImageRole).toString();
-      labelsString.append(QStringLiteral("<td><img width='16' height='16' class='%1' "
-                                         "src=\"%2\"/></td>")
-                          .arg(ArticleLinks::iconClass(), source));
+      if (!item->icon(0).isNull())
+        labelsString.append(QStringLiteral("<td><img width='16' height='16' class='%1' "
+                                           "src=\"%2\"/></td>")
+                            .arg(ArticleLinks::iconClass(), source));
       labelsString.append("<td>" % item->text(0).toHtmlEscaped());
       if (strLabelIdList.count())
         labelsString.append(",");
