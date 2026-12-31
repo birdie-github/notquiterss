@@ -523,6 +523,7 @@ void MainWindow::showFeedPropertiesDlg()
   properties.display.useGlobalPreload = (preloadVal < 0);
   properties.display.globalPreloadDescription = imagePreloadDescription();
   properties.display.preloadPages = preloadVal < 0 ? preloadNewspaperPages_ : qBound(0, preloadVal, 10);
+  properties.display.configuredLanguages = feedsModel_->languageRules().keys();
   properties.display.detectedLanguage = feedsModel_->dataField(index, "language").toString();
   properties.display.languageOverride = feedsModel_->languageOverride(feedId);
   properties.display.layoutDirection =

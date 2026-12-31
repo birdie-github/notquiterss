@@ -2,7 +2,6 @@
 #include "languagefontspage.h"
 #include "preferences/languagechoices.h"
 
-#include <QCompleter>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFile>
@@ -11,7 +10,6 @@
 #include <QGridLayout>
 #include <QHeaderView>
 #include <QLabel>
-#include <QLineEdit>
 #include <QMenu>
 #include <QMessageBox>
 #include <QPushButton>
@@ -162,20 +160,8 @@ void LanguageFontsPage::editRule(const QString &tag)
   QDialog dialog(this);
   dialog.setWindowTitle(tag.isEmpty() ? tr("Add language fonts") : tr("Edit language fonts"));
   auto *grid = new QGridLayout(&dialog);
-  auto *language = new QComboBox(&dialog);
-  auto preferred = subscriptions_;
-  preferred.insert(tag);
-  addLanguages(language, preferred);
-  language->setEditable(tag.isEmpty());
-  language->setEnabled(tag.isEmpty());
-  if (tag.isEmpty()) {
-    language->setInsertPolicy(QComboBox::NoInsert);
-    language->completer()->setFilterMode(Qt::MatchContains);
-    language->completer()->setCompletionMode(QCompleter::PopupCompletion);
-    language->lineEdit()->setPlaceholderText(tr("Search for a language"));
-    language->setCurrentIndex(-1);
-  } else language->setCurrentIndex(language->findData(tag));
-  grid->addWidget(new QLabel(tr("Language:"), &dialog), 0, 0);
+  auto *language = new Picker(&dialog, subscriptions_, tag);
+  grid->addWidget(new QLabel(tr("Language:"), &dialog), 0, 0, Qt::AlignTop);
   grid->addWidget(language, 0, 1, 1, 3);
   Rule draft = rules_.value(tag);
   std::array<QLabel *, Count> names;
@@ -187,17 +173,13 @@ void LanguageFontsPage::editRule(const QString &tag)
   grid->addWidget(unread, 7, 1, 1, 3);
   auto *box = buttons(dialog);
   box->button(QDialogButtonBox::Ok)->setDefault(true);
-  const auto selected = [language] {
-    const int row = language->findText(language->currentText(), Qt::MatchFixedString);
-    return language->itemData(row).toString();
-  };
   Rules examples;
   for (const auto &code : recommendations_.keys()) examples.insert(code, Rule{});
   auto *notice = new QLabel(&dialog);
   notice->setWordWrap(true);
   grid->addWidget(notice, 11, 0, 1, 4);
   const auto redraw = [&] {
-    const auto key = selected();
+    const auto key = language->selected();
     const bool duplicate = tag.isEmpty() && rules_.contains(key);
     box->button(QDialogButtonBox::Ok)->setEnabled(!key.isEmpty() && !duplicate);
     notice->setText(duplicate ? tr("This language already has a rule. Edit it in the table.") : QString());
@@ -245,10 +227,10 @@ void LanguageFontsPage::editRule(const QString &tag)
   grid->addWidget(new QLabel(tr("Preview"), &dialog), 5, 0, 1, 4);
   grid->setColumnStretch(1, 1);
   grid->addWidget(box, 12, 0, 1, 4);
-  connect(language, &QComboBox::currentTextChanged, &dialog, redraw);
+  connect(language->box, &QComboBox::currentTextChanged, &dialog, redraw);
   redraw();
   if (dialog.exec() != QDialog::Accepted) return;
-  const auto key = selected();
+  const auto key = language->selected();
   if (key.isEmpty() || (tag.isEmpty() && rules_.contains(key))) return;
   rules_.insert(key, draft);
   refresh(key);

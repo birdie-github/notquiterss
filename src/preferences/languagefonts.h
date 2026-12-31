@@ -6,6 +6,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLocale>
 #include <QMap>
 #include <QSet>
 #include <QRegularExpression>
@@ -26,8 +27,18 @@ inline QString normalize(QString tag)
   return pattern.match(tag).hasMatch() ? tag : QString();
 }
 
-// Match a specific tag before progressively broader tags. In Chinese, keep
-// the script distinction even when a publisher gives only a region.
+// Qt 5 and 6 both include the expanded language-script-region tag, but
+// uiLanguages() does not have the same order across releases.
+inline QString scriptTag(const QLocale &locale)
+{
+  for (const auto &name : locale.uiLanguages()) {
+    if (name.section('-', 1, 1).size() == 4)
+      return name.section('-', 0, 1).toLower();
+  }
+  return {};
+}
+
+// Prefer an exact rule, then a script rule, then the language alone.
 inline QString match(const Rules &rules, QString language)
 {
   QString tag = normalize(language);
@@ -35,12 +46,11 @@ inline QString match(const Rules &rules, QString language)
     if (rules.contains(tag)) return tag;
     const int dash = tag.lastIndexOf('-');
     if (dash < 0) break;
-    if (tag == "zh-cn" || tag == "zh-sg")
-      tag = "zh-hans";
-    else if (tag == "zh-tw" || tag == "zh-hk" || tag == "zh-mo")
-      tag = "zh-hant";
-    else
-      tag.truncate(dash);
+    if (dash == tag.indexOf('-') && tag.size() - dash <= 4) {
+      const auto script = scriptTag(QLocale(tag));
+      if (!script.isEmpty() && rules.contains(script)) return script;
+    }
+    tag.truncate(dash);
   }
   return {};
 }

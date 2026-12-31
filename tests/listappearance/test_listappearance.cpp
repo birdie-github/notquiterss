@@ -3,6 +3,7 @@
 #include "preferences/fontstyle.h"
 #include "preferences/languagechoices.h"
 #include "preferences/pages/languagefontspage.h"
+#include <QCheckBox>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QPushButton>
@@ -81,10 +82,63 @@ private slots:
     QVERIFY(saved["ja"][Title]);
     QVERIFY(!saved["ja"][List]);
     QVERIFY(FontStyle::matches(*saved["ja"][Title], font));
-    QComboBox box;
-    addLanguages(&box, {"ja"});
-    QCOMPARE(box.findData("ja"), 0);
-    QVERIFY(box.findData("zh-hant") > 0);
+    rules["sr-latn"][Text] = font;
+    rules["sr-cyrl"][Text] = font;
+    QCOMPARE(match(rules, "sr-RS"), QString("sr-cyrl"));
+    QCOMPARE(match(rules, "sr-Latn-RS"), QString("sr-latn"));
+  }
+
+  void languagePicker()
+  {
+    using namespace LanguageFonts;
+    Picker picker(nullptr, {"ja-jp"});
+    auto *box = picker.box;
+    QCOMPARE(box->findData("ja"), 0);
+    QVERIFY(box->findData("ja-jp") < 0);
+    QVERIFY(box->findData("ca-es") < 0);
+    QVERIFY(box->findData("ca") >= 0);
+    for (const auto tag : {"zh-hans", "zh-hant", "sr-cyrl", "sr-latn"})
+      QVERIFY(box->findData(tag) >= 0);
+    box->setCurrentIndex(box->findData("sr-latn"));
+    auto *regions = picker.findChild<QCheckBox *>();
+    regions->setChecked(true);
+    QCOMPARE(picker.selected(), QString("sr-latn"));
+    QVERIFY(box->findData("ca-es") >= 0);
+    QVERIFY(box->findData("ja-jp") >= 0);
+    Picker existing(nullptr, {}, "ja-jp");
+    QCOMPARE(existing.selected(), QString("ja-jp"));
+  }
+
+  void feedLanguageBox()
+  {
+    LanguageFonts::FeedBox box(nullptr);
+    box.initialize({"ja", "zh-hant"}, "en-US", "ca-es");
+    QCOMPARE(box.currentData().toString(), QString("ca-es"));
+    QCOMPARE(box.count(), 8);
+    QVERIFY(box.findData("ja") > 1);
+    QVERIFY(box.findData("en-us") < 0);
+    auto other = [&] {
+      box.setCurrentIndex(box.count() - 1);
+      box.activated(box.currentIndex());
+    };
+    QTimer::singleShot(0, [] {
+      if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget()))
+        dialog->reject();
+    });
+    other();
+    QCOMPARE(box.currentData().toString(), QString("ca-es"));
+    QTimer::singleShot(0, [] {
+      if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+        auto *choice = dialog->findChild<QComboBox *>();
+        choice->setCurrentIndex(choice->findData("de"));
+        dialog->accept();
+      }
+    });
+    other();
+    QCOMPARE(box.currentData().toString(), QString("de"));
+    box.initialize({}, "en", {});
+    QCOMPARE(box.count(), 4);
+    QCOMPARE(box.currentIndex(), 0);
   }
 
   void suggestedFonts()

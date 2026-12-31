@@ -276,7 +276,13 @@ QWidget *FeedPropertiesDialog::createDisplayTab()
             imagePreload, [imagePreload](int index) {
       imagePreload->setEnabled(index != 0);
     });
-    if (isFeed_) b.comboRow(languageBox_, tr("Content language:"), {});
+    if (isFeed_) {
+      b.row([this](OptionsRowBuilder &r) {
+        r.label(tr("Content language:"));
+        languageBox_ = new LanguageFonts::FeedBox(this);
+        r.addWidget(languageBox_, 1);
+      }, QMargins(0, 0, 0, 0), false);
+    }
     b.check(layoutDirection_, tr("Right-to-left layout"));
     b.stretch();
   });
@@ -573,16 +579,10 @@ void FeedPropertiesDialog::setFeedProperties(FEED_PROPERTIES properties)
   preloadPages_->setValue(feedProperties.display.preloadPages);
   if (!bulk_)
     imagePreloadGroup_->setEnabled(feedProperties.display.displayEmbeddedImages != 0);
-  if (languageBox_) {
-    const auto detected = LanguageFonts::normalize(feedProperties.display.detectedLanguage);
-    const auto selected = feedProperties.display.languageOverride;
-    languageBox_->clear();
-    languageBox_->addItem(detected.isEmpty() ? tr("Automatic (unknown)")
-                          : tr("Automatic (%1)").arg(LanguageFonts::label(detected)), QString());
-    languageBox_->addItem(tr("Use default fonts"), QStringLiteral("default"));
-    LanguageFonts::addLanguages(languageBox_, {selected, detected});
-    languageBox_->setCurrentIndex(qMax(0, languageBox_->findData(selected)));
-  }
+  if (languageBox_)
+    languageBox_->initialize(feedProperties.display.configuredLanguages,
+                             feedProperties.display.detectedLanguage,
+                             feedProperties.display.languageOverride);
   layoutDirection_->setChecked(feedProperties.display.layoutDirection);
 
   columnsTree_->clear();

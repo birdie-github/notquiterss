@@ -198,6 +198,7 @@ SOURCES += \
     src/preferences/pages/backupsettingspage.cpp \
     src/preferences/pages/browsersettingspage.cpp \
     src/preferences/pages/feedssettingspage.cpp \
+    src/preferences/languagechoices.cpp \
     src/preferences/pages/languagefontspage.cpp \
     src/preferences/pages/fontscolorssettingspage.cpp \
     src/preferences/pages/generalsettingspage.cpp \
