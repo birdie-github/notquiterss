@@ -1,17 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist SYSTEM "file://localhost/System/Library/DTDs/PropertyList.dtd">
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
     <key>CFBundleDevelopmentRegion</key>
-    <string>English</string>
+    <string>en</string>
     <key>CFBundleIconFile</key>
     <string>@ICON@</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
-    <key>CFBundleGetInfoString</key>
-    <string>@META_displayName@ — @META_originalCopyright@</string>
-    <key>CFBundleSignature</key>
-    <string>@TYPEINFO@</string>
     <key>CFBundleExecutable</key>
     <string>@META_executable@</string>
     <key>CFBundleIdentifier</key>
@@ -37,6 +33,8 @@
     <string>@META_numericVersion@</string>
     <key>CFBundleShortVersionString</key>
     <string>@META_numericVersion@</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>${MACOSX_DEPLOYMENT_TARGET}</string>
     <key>NSHumanReadableCopyright</key>
     <string>@META_originalCopyright@; @META_copyright@</string>
     <key>NSPrincipalClass</key>
