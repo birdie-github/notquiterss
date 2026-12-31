@@ -11,6 +11,9 @@
 #include <QDialogButtonBox>
 #include <QPushButton>
 #include <QTreeWidget>
+#include <QHBoxLayout>
+#include <QTabWidget>
+#include <QStyleOptionComboBox>
 #include <QTextDocument>
 #include <QTextCursor>
 #include "widgets/delegatewithoutfocus.h"
@@ -136,6 +139,40 @@ private slots:
     QCOMPARE(existing.selected(), QString("ja-jp"));
   }
 
+  void feedLanguageSizing()
+  {
+    QDialog dialog;
+    auto *outer = new QVBoxLayout(&dialog);
+    QTabWidget tabs;
+    outer->addWidget(&tabs);
+    tabs.addTab(new QWidget, "General");
+    auto *display = new QWidget;
+    auto *layout = new QHBoxLayout(display);
+    layout->addWidget(new QLabel("Content language:"));
+    auto *box = new LanguageFonts::FeedBox(display);
+    layout->addWidget(box, 1);
+    tabs.addTab(display, "Display");
+    box->initialize({"zh-hant", "sr-latn-rs", "pt-br"}, "en_US", {});
+    QCOMPARE(box->currentText(), QString("Automatic (English, en-US)"));
+    QCOMPARE(box->toolTip(), LanguageFonts::label("en-us"));
+    QVERIFY(box->itemText(box->findData("sr-latn-rs")).endsWith("sr-Latn-RS"));
+    dialog.show();
+    tabs.setCurrentWidget(display);
+    QCoreApplication::processEvents();
+    QStyleOptionComboBox option;
+    option.initFrom(box);
+    option.frame = box->hasFrame();
+    const auto field = box->style()->subControlRect(
+        QStyle::CC_ComboBox, &option, QStyle::SC_ComboBoxEditField, box);
+    for (int i = 0; i < box->count(); ++i)
+      QVERIFY(box->fontMetrics().horizontalAdvance(box->itemText(i)) <= field.width());
+    box->setCurrentIndex(box->findData("zh-hant"));
+    QCOMPARE(box->toolTip(), LanguageFonts::label("zh-hant"));
+    QCOMPARE(box->currentData().toString(), QString("zh-hant"));
+    box->setCurrentIndex(1);
+    QVERIFY(box->toolTip().isEmpty());
+  }
+
   void feedLanguageBox()
   {
     LanguageFonts::FeedBox box(nullptr);
@@ -163,6 +200,8 @@ private slots:
     });
     other();
     QCOMPARE(box.currentData().toString(), QString("de"));
+    QCOMPARE(box.currentText(), QString("German"));
+    QCOMPARE(box.toolTip(), LanguageFonts::label("de"));
     box.initialize({}, "en", {});
     QCOMPARE(box.count(), 4);
     QCOMPARE(box.currentIndex(), 0);

@@ -12,17 +12,29 @@
 #include <algorithm>
 
 namespace LanguageFonts {
-QString label(const QString &tag)
+namespace {
+// Preserve the supplied subtags. QLocale::bcp47Name() can omit a default
+// territory, and Qt can interpret a lowercase script as the default script.
+QString displayTag(const QString &tag)
 {
-  // QLocale can interpret a lowercase script as the default script.
-  QString localeName = tag;
-  const int scriptStart = tag.indexOf('-') + 1;
-  if (scriptStart && tag.section('-', 1, 1).size() == 4)
-    localeName[scriptStart] = tag.at(scriptStart).toUpper();
-  const QLocale locale(localeName);
+  auto parts = tag.split('-');
+  int region = 1;
+  if (parts.value(1).size() == 4) {
+    parts[1][0] = parts.at(1).at(0).toUpper();
+    ++region;
+  }
+  if (parts.value(region).size() == 2) parts[region] = parts.at(region).toUpper();
+  return parts.join('-');
+}
+
+QString formatLabel(const QString &tag, bool compact)
+{
+  const auto code = displayTag(tag);
+  const QLocale locale(code);
   if (locale.language() == QLocale::C || locale.name().section('_', 0, 0) != tag.section('-', 0, 0))
-    return tag;
+    return code;
   QString name = QLocale::languageToString(locale.language());
+  if (compact) return tag.contains('-') ? QStringLiteral("%1, %2").arg(name, code) : name;
   const bool script = tag.section('-', 1, 1).size() == 4 && tag.count('-') == 1;
   if (script) name += " (" + QLocale::scriptToString(locale.script()) + ")";
   const auto native = locale.nativeLanguageName();
@@ -32,11 +44,10 @@ QString label(const QString &tag)
     if (std::all_of(points.cbegin(), points.cend(), [&](uint c) { return metrics.inFontUcs4(c); }))
       name += " (" + native + ")";
   }
-  if (!script && tag.contains('-')) name += " [" + tag + "]";
+  if (!script && tag.contains('-')) name += " [" + code + "]";
   return name;
 }
 
-namespace {
 struct Catalogue {
   QSet<QString> compact, full;
   Catalogue()
@@ -66,13 +77,20 @@ struct Catalogue {
   }
 };
 
-void append(QComboBox *box, const QSet<QString> &tags)
+void append(QComboBox *box, const QSet<QString> &tags, bool compact = false)
 {
   QMultiMap<QString, QString> sorted;
-  for (const auto &tag : tags) sorted.insert(label(tag), tag);
-  for (auto it = sorted.cbegin(); it != sorted.cend(); ++it)
+  for (const auto &tag : tags) sorted.insert(formatLabel(tag, compact), tag);
+  for (auto it = sorted.cbegin(); it != sorted.cend(); ++it) {
     box->addItem(it.key(), it.value());
+    if (compact) box->setItemData(box->count() - 1, label(it.value()), Qt::ToolTipRole);
+  }
 }
+}
+
+QString label(const QString &tag)
+{
+  return formatLabel(tag, false);
 }
 
 Picker::Picker(QWidget *parent, const QSet<QString> &preferred, const QString &fixedTag)
@@ -133,8 +151,10 @@ QString Picker::selected() const
 
 FeedBox::FeedBox(QWidget *parent) : QComboBox(parent)
 {
-  setSizeAdjustPolicy(AdjustToMinimumContentsLengthWithIcon);
-  setMinimumContentsLength(22);
+  setSizeAdjustPolicy(AdjustToContents);
+  connect(this, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int row) {
+    setToolTip(itemData(row, Qt::ToolTipRole).toString());
+  });
   connect(this, QOverload<int>::of(&QComboBox::activated), this, [this](int row) {
     if (row != count() - 1) {
       previous_ = row;
@@ -159,7 +179,11 @@ FeedBox::FeedBox(QWidget *parent) : QComboBox(parent)
     if (dialog.exec() != QDialog::Accepted) return;
     const auto tag = picker->selected();
     if (tag.isEmpty()) return;
-    if (findData(tag) < 0) insertItem(count() - 2, label(tag), tag);
+    if (findData(tag) < 0) {
+      const int index = count() - 2;
+      insertItem(index, formatLabel(tag, true), tag);
+      setItemData(index, label(tag), Qt::ToolTipRole);
+    }
     previous_ = findData(tag);
     setCurrentIndex(previous_);
   });
@@ -169,17 +193,19 @@ void FeedBox::initialize(const QStringList &configured, const QString &detected,
 {
   clear();
   const auto tag = normalize(detected);
-  addItem(tag.isEmpty() ? tr("Automatic (unknown)") : tr("Automatic (%1)").arg(label(tag)), QString());
+  addItem(tag.isEmpty() ? tr("Automatic (unknown)") : tr("Automatic (%1)").arg(formatLabel(tag, true)), QString());
+  if (!tag.isEmpty()) setItemData(0, label(tag), Qt::ToolTipRole);
   addItem(tr("Use default fonts"), QStringLiteral("default"));
   QSet<QString> tags(configured.cbegin(), configured.cend());
   if (!selected.isEmpty() && selected != "default") tags.insert(selected);
   if (!tags.isEmpty()) {
     insertSeparator(count());
-    append(this, tags);
+    append(this, tags, true);
   }
   insertSeparator(count());
   addItem(tr("Other language…"));
   previous_ = qMax(0, findData(selected));
   setCurrentIndex(previous_);
+  setToolTip(currentData(Qt::ToolTipRole).toString());
 }
 }
