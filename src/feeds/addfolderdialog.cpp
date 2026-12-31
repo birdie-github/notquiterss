@@ -60,7 +60,7 @@ AddFolderDialog::AddFolderDialog(QWidget *parent, int curFolderId)
       return;
     }
     q.addBindValue(nameFeedEdit_->text());
-    q.addBindValue(QLocale::c().toString(QDateTime::currentDateTimeUtc(), "yyyy-MM-ddTHH:mm:ss"));
+    q.addBindValue(QDateTime::currentDateTimeUtc().toString(Qt::ISODate));
     q.addBindValue(parentId);
     q.addBindValue(parentId);
     if (!q.exec()) {

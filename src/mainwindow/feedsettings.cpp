@@ -7,12 +7,12 @@
 #include "network/credentialscope.h"
 #include "backup/databasebackup.h"
 #include "feeds/update/faviconobject.h"
+#include "feeds/update/feeddate.h"
 #include "feeds/feedbulksettings.h"
 #include "feeds/feedpropertiesdialog.h"
 #include "app/mainapplication.h"
 #include "feeds/update/updatefeeds.h"
 #include <QImage>
-#include <QTimeZone>
 #include <QUuid>
 #include <utility>
 
@@ -602,18 +602,8 @@ void MainWindow::showFeedPropertiesDlg()
 
   properties.status.feedStatus = feedsModel_->dataField(index, "status").toString();
 
-  QDateTime dtLocalTime = QDateTime::currentDateTime();
-#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
-  QDateTime dtUTC(dtLocalTime.date(), dtLocalTime.time(), QTimeZone(QTimeZone::UTC));
-#else
-  QDateTime dtUTC(dtLocalTime.date(), dtLocalTime.time(), Qt::UTC);
-#endif
-  int nTimeShift = dtLocalTime.secsTo(dtUTC);
-
-  QDateTime dt = QDateTime::fromString(
-        feedsModel_->dataField(index, "created").toString(),
-        Qt::ISODate);
-  properties.status.createdTime = dt.addSecs(nTimeShift);
+  properties.status.createdTime = FeedDate::storedDate(
+        feedsModel_->dataField(index, "created").toString()).toLocalTime();
 
   properties.status.undeleteCount = feedsModel_->dataField(index, "undeleteCount").toInt();
   properties.status.newCount      = feedsModel_->dataField(index, "newCount").toInt();
