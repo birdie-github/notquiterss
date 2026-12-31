@@ -222,8 +222,10 @@ void NewsTabWidget::createNewsList()
   connect(feedsModel_, &FeedsModel::articleFontsChanged, this, [this](int id) {
     newsView_->doItemsLayout();
     const auto current = newsView_->currentIndex();
+    // A feed can have a current row while its article pane is intentionally blank.
     const bool displayed = mainWindow_->newsLayout_ == 1 ? newspaperFeeds_.contains(id)
-        : current.isValid() && newsModel_->dataField(current.row(), "feedId").toInt() == id;
+        : current.isValid() && !articleView_->document()->isEmpty() &&
+          newsModel_->dataField(current.row(), "feedId").toInt() == id;
     if (displayed)
       reloadDisplayedArticle();
   });
