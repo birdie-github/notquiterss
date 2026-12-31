@@ -255,6 +255,7 @@ void MainWindow::createToolBarNull()
 // ---------------------------------------------------------------------------
 void MainWindow::createStatusBar()
 {
+  applyStatusBarStyle();
   statusBarController_ = new StatusBarController(statusBar(), stopUpdateAct_,
                                                  autoLoadImagesToggle_, fullScreenAct_, this);
   statusBar()->installEventFilter(this);

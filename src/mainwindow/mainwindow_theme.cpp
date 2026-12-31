@@ -345,6 +345,15 @@ void MainWindow::applyNewsViewStyle(NewsView *view, NewsModel *model) const
   colors.apply(view);
 }
 
+void MainWindow::applyStatusBarStyle()
+{
+#ifdef Q_OS_UNIX
+  statusBar()->setStyleSheet(
+        QStringLiteral("QStatusBar::item {border-right: 1px solid %1; margin: 1px;}")
+            .arg(qApp->palette().color(QPalette::Mid).name()));
+#endif
+}
+
 void MainWindow::refreshApplicationAppearance()
 {
   downloadManager_->refreshAppearance();
@@ -357,10 +366,7 @@ void MainWindow::refreshApplicationAppearance()
         QString("QSplitter::handle {background: %1;}").arg(divider));
   categoriesTree_->setStyleSheet(
         QString("#newsCategoriesTree_ {border-top: 1px solid %1;}").arg(divider));
-#if defined(HAVE_X11) || defined(Q_OS_MAC)
-  statusBar()->setStyleSheet(
-        QString("QStatusBar::item {border-right: 1px solid %1; margin: 1px;}").arg(divider));
-#endif
+  applyStatusBarStyle();
 
   ListAppearance::applyHover(categoriesTree_, mainApp->applicationStyle().followsSystem()
                              ? ListAppearance::Native : ListAppearance::Tree);

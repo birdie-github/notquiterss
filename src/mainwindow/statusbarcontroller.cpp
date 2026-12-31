@@ -1,7 +1,6 @@
 #include "statusbarcontroller.h"
 
 #include <QAction>
-#include <QApplication>
 #include <QLabel>
 #include <QEvent>
 #include <QHBoxLayout>
@@ -118,12 +117,6 @@ StatusBarController::StatusBarController(QStatusBar *statusBar,
   , statusTotalAll_(new QLabel(statusBar))
   , statusFeeds_(new QLabel(statusBar))
 {
-#if defined(HAVE_X11) || defined(Q_OS_MAC)
-  statusBar_->setStyleSheet(QString("QStatusBar::item {border-right: 1px solid %1;"
-                                    "margin: 1px;}").
-                            arg(qApp->palette().color(QPalette::Mid).name()));
-#endif
-
   progressBar_->setObjectName("feedUpdateProgressBar");
   progressBar_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
   progressBar_->setMinimumWidth(qMax(1, (statusBar_->width() + 3) / 4));
