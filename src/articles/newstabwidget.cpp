@@ -1295,7 +1295,7 @@ QString NewsTabWidget::formatArticleDate(int row) const
   const QDateTime dtLocal = FeedDate::articleLocalTime(
       newsModel_->dataField(row, "published").toString(),
       newsModel_->dataField(row, "received").toString());
-  if (QDateTime::currentDateTime().date() <= dtLocal.date())
+  if (mainWindow_->simplifiedDateTime_ && QDate::currentDate() <= dtLocal.date())
     return dtLocal.toString(mainWindow_->formatTime_);
   return dtLocal.toString(mainWindow_->formatDate_ + " " + mainWindow_->formatTime_);
 }
