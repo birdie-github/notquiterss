@@ -44,15 +44,14 @@ LineEdit::LineEdit(QWidget *parent, const QString &text)
 
   if (!text.isEmpty()) {
     textLabel_ = new QLabel(this);
-    textLabel_->setStyleSheet("QLabel { color: gray; background: none; }");
+    textLabel_->setForegroundRole(QPalette::PlaceholderText);
     textLabel_->setText(text);
   }
 
   connect(clearButton, &QAbstractButton::clicked, this, &LineEdit::slotClear);
   connect(this, &QLineEdit::textChanged, this, &LineEdit::updateClearButton);
   int frameWidth = style()->pixelMetric(QStyle::PM_DefaultFrameWidth);
-  setStyleSheet(QString("QLineEdit { padding-right: %1px; }").
-                arg(clearButton->sizeHint().width() + frameWidth + 1));
+  setTextMargins(0, 0, clearButton->sizeHint().width() + frameWidth + 1, 0);
   QSize msz = minimumSizeHint();
   setMinimumSize(qMax(msz.width(), clearButton->sizeHint().height() + frameWidth * 2 + 2),
                  qMax(msz.height(), clearButton->sizeHint().height() + frameWidth * 2 + 2));

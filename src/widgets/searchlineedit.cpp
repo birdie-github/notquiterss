@@ -40,12 +40,11 @@ SearchLineEdit::SearchLineEdit(const QString &defaultButtonIcon,
   connect(this, &QLineEdit::textChanged, this, &SearchLineEdit::updateClearButton);
 
   findLabel_ = new QLabel(this);
-  findLabel_->setStyleSheet(QStringLiteral("QLabel { color: gray; background: none; }"));
+  findLabel_->setForegroundRole(QPalette::PlaceholderText);
 
   const int frameWidth = style()->pixelMetric(QStyle::PM_DefaultFrameWidth);
-  setStyleSheet(QStringLiteral("QLineEdit { padding-right: %1px; padding-left: %2px; }")
-                    .arg(clearButton_->sizeHint().width() + frameWidth + 1)
-                    .arg(findButton_->sizeHint().width() + frameWidth + 1));
+  setTextMargins(findButton_->sizeHint().width() + frameWidth + 1, 0,
+                 clearButton_->sizeHint().width() + frameWidth + 1, 0);
   const QSize msz = minimumSizeHint();
   setMinimumSize(
       qMax(msz.width(), clearButton_->sizeHint().height() + findButton_->sizeHint().height() + frameWidth * 2 + 2),
