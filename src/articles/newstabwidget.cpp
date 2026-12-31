@@ -444,20 +444,18 @@ void NewsTabWidget::reloadDisplayedArticle()
     updateArticleView(newsView_->currentIndex(), true);
 }
 
-/** @brief Read settings from ini-file
- *----------------------------------------------------------------------------*/
-void NewsTabWidget::setSettings(bool init, bool newTab)
+void NewsTabWidget::setSettings(SettingsMode mode)
 {
-  if (type_ == TabTypeDownloads) return;
+  if (!supportsArticles()) return;
 
-  if (newTab) {
+  if (mode != SettingsMode::ReuseTab) {
     newsTabWidgetSplitter_->restoreState(mainWindow_->articleLayout_.splitterState);
     mainWindow_->setToolBarIconSize(newsToolBar_, AppSettings::newsToolBarIconSize.get());
   }
 
   QModelIndex feedIndex = feedsModel_->indexById(feedId_);
 
-  if (init) {
+  if (mode == SettingsMode::NewTab || mode == SettingsMode::ReuseTab) {
     if (type_ == TabTypeFeed) {
       const int displayEmbeddedImages =
           feedsModel_->dataField(feedIndex, "displayEmbeddedImages").toInt();
@@ -473,14 +471,15 @@ void NewsTabWidget::setSettings(bool init, bool newTab)
     articleView_->setZoomFactor(qreal(mainWindow_->defaultZoomPages_)/100.0);
   }
 
-  if (init && newTab)
+  // Options refreshes all tabs together, including the active article.
+  if (mode == SettingsMode::NewTab)
     refreshAppearance(false);
-  else if (!init)
+  else if (mode == SettingsMode::ActivateTab)
     reloadDisplayedArticle();
   setAutoLoadImages(false);
   articleView_->setPreloadPages(effectivePreloadPages());
 
-  if (!newTab)
+  if (mode == SettingsMode::ReuseTab)
     newsModel_->setFilter("feedId=-1");
   newsHeader_->setColumns(feedIndex);
   if (type_ == TabTypeFeed && feedIndex.isValid()) {

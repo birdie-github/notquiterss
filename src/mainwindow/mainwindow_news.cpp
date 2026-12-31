@@ -441,7 +441,7 @@ void MainWindow::slotTabCurrentChanged(int index)
 
   if (widget->type_ == NewsTabWidget::TabTypeFeed) {
     currentNewsTab = widget;
-    currentNewsTab->setSettings(false);
+    currentNewsTab->setSettings(NewsTabWidget::SettingsMode::ActivateTab);
     currentNewsTab->retranslateStrings();
     currentNewsTab->setBrowserPosition();
 
@@ -481,7 +481,7 @@ void MainWindow::slotTabCurrentChanged(int index)
     categoriesTree_->setCurrentItem(treeItems.value(0));
 
     currentNewsTab = widget;
-    currentNewsTab->setSettings(false);
+    currentNewsTab->setSettings(NewsTabWidget::SettingsMode::ActivateTab);
     currentNewsTab->retranslateStrings();
     currentNewsTab->setBrowserPosition();
 

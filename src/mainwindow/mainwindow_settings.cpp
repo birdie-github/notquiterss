@@ -1035,7 +1035,7 @@ void MainWindow::showOptionDlg(int index)
   if (currentNewsTab != nullptr) {
     if (currentNewsTab->type_ < NewsTabWidget::TabTypeDownloads)
       currentNewsTab->newsHeader_->captureColumnLayout(currentNewsTab);
-    currentNewsTab->setSettings(false);
+    currentNewsTab->setSettings(NewsTabWidget::SettingsMode::ApplyOptions);
   }
   if (!themeChanged) refreshApplicationAppearance();
   qInfo().noquote() << QStringLiteral("[perf] MainWindow::showOptionDlg apply: %1 ms")

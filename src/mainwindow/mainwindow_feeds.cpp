@@ -597,7 +597,7 @@ void MainWindow::showFeed(QModelIndex index, bool createTab, int openingAction)
     currentNewsTab->type_ = NewsTabWidget::TabTypeFeed;
     currentNewsTab->feedId_ = feedId;
     currentNewsTab->feedParId_ = feedParId;
-    currentNewsTab->setSettings(true, false);
+    currentNewsTab->setSettings(NewsTabWidget::SettingsMode::ReuseTab);
   }
   statusBarController_->setCountsVisible(index.isValid(), index.isValid());
 
@@ -1398,7 +1398,7 @@ void MainWindow::slotCategoriesClicked(QTreeWidgetItem *item, int, bool createTa
       currentNewsTab->type_ = tabType;
       currentNewsTab->feedId_ = -1;
       currentNewsTab->feedParId_ = -1;
-      currentNewsTab->setSettings(true, false);
+      currentNewsTab->setSettings(NewsTabWidget::SettingsMode::ReuseTab);
     }
 
     // Set icon and title of current tab

@@ -67,7 +67,8 @@ public:
   void disconnectObjects();
 
   void retranslateStrings();
-  void setSettings(bool init = true, bool newTab = true);
+  enum class SettingsMode { NewTab, ReuseTab, ActivateTab, ApplyOptions };
+  void setSettings(SettingsMode mode = SettingsMode::NewTab);
   void refreshFeedDisplay(bool images);
   void refreshAppearance(bool reloadArticle = false);
   void setNewsLayout();
