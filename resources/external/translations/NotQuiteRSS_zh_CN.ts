@@ -927,6 +927,10 @@ Expired cookies skipped: %1.</source>
         <source>Backup requested.</source>
         <translation>已请求备份。</translation>
     </message>
+    <message>
+        <source>Cannot back up the settings because the copied INI file could not be parsed.</source>
+        <translation>无法备份设置，因为无法解析复制的 INI 文件。</translation>
+    </message>
 </context>
 <context>
     <name>DonateButton</name>
@@ -2321,6 +2325,16 @@ If you saved it outside the normal database location, restore this copy to %2 be
     <message>
         <source>Exit without cleanup</source>
         <translation>不清理直接退出</translation>
+    </message>
+    <message>
+        <source>Cannot secure the compatibility lock for older versions:
+%1</source>
+        <translation>无法获取与旧版本兼容的锁：
+%1</translation>
+    </message>
+    <message>
+        <source>An older version is still running. Quit it completely, including from the system tray, and try again.</source>
+        <translation>旧版本仍在运行。请彻底退出旧版本（包括系统托盘中的程序），然后重试。</translation>
     </message>
 </context>
 <context>

@@ -927,6 +927,10 @@ Expired cookies skipped: %1.</source>
         <source>Backup requested.</source>
         <translation>Запрошено резервное копирование.</translation>
     </message>
+    <message>
+        <source>Cannot back up the settings because the copied INI file could not be parsed.</source>
+        <translation>Не удалось создать резервную копию настроек: ошибка разбора скопированного INI-файла.</translation>
+    </message>
 </context>
 <context>
     <name>DonateButton</name>
@@ -2321,6 +2325,16 @@ If you saved it outside the normal database location, restore this copy to %2 be
     <message>
         <source>Exit without cleanup</source>
         <translation>Выйти без очистки</translation>
+    </message>
+    <message>
+        <source>Cannot secure the compatibility lock for older versions:
+%1</source>
+        <translation>Не удалось получить блокировку для совместимости со старыми версиями:
+%1</translation>
+    </message>
+    <message>
+        <source>An older version is still running. Quit it completely, including from the system tray, and try again.</source>
+        <translation>Старая версия приложения всё ещё запущена. Полностью завершите её работу, в том числе через значок в системном трее, и повторите попытку.</translation>
     </message>
 </context>
 <context>
