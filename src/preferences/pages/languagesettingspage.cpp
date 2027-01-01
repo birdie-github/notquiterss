@@ -28,9 +28,10 @@ LanguageSettingsPage::LanguageSettingsPage(QWidget *parent,
   languageFileList_->setHeaderLabels({QStringLiteral("Id"), OptionsDialog::tr("Language"),
                                       OptionsDialog::tr("Author"), OptionsDialog::tr("Contact")});
 
-  const QString linkWikiStr = QStringLiteral("<a href=\"%1\">%2</a>")
-      .arg(ProjectMetadata::translationsUrl().toHtmlEscaped(), OptionsDialog::tr("Translation website"));
-  auto *linkTranslators = new QLabel(linkWikiStr, this);
+  const QString translationLink = QStringLiteral("<a href=\"%1\">%2</a>")
+      .arg(ProjectMetadata::translationsUrl().toHtmlEscaped(),
+           OptionsDialog::tr("Help translate %1").arg(ProjectMetadata::displayName()).toHtmlEscaped());
+  auto *linkTranslators = new QLabel(translationLink, this);
   linkTranslators->setOpenExternalLinks(false);
   connect(linkTranslators, &QLabel::linkActivated, this, [](const QString &link) {
     const QUrl url(link);

@@ -29,12 +29,13 @@ def check(qmake, make):
         translations = source / names['root'] / 'external' / names['translations']
         for pattern in ('*.ts', '*.qm'):
             for catalog in translations.glob(pattern):
-                catalog.unlink()
+                if catalog.name != prefix + 'en.ts':
+                    catalog.unlink()
         # Always exercise a real catalog, even if release sources have none.
-        (translations / (prefix + 'en.ts')).write_text(
+        (translations / (prefix + 'fr.ts')).write_text(
             '<?xml version="1.0" encoding="utf-8"?>\n'
-            '<TS version="2.1" language="en"><context><name>Fixture</name>'
-            '<message><source>Ready</source><translation>Ready</translation>'
+            '<TS version="2.1" language="fr"><context><name>Fixture</name>'
+            '<message><source>Ready</source><translation>Prêt</translation>'
             '</message></context></TS>\n', encoding='utf-8')
         project = source / 'translations.pro'
         project.write_text('\n'.join([
@@ -55,7 +56,7 @@ def check(qmake, make):
         # Request the stamp directly: building all compilers first can hide a
         # broken edge between an absolute dependency and a relative QM target.
         stamp = (build / 'release/resources.stamp').as_posix()
-        qm = build / 'release/qm' / (prefix + 'en.qm')
+        qm = build / 'release/qm' / (prefix + 'fr.qm')
         staged = build / 'release' / names['root'] / names['translations'] / qm.name
         for attempt in range(2):
             if attempt:
@@ -65,6 +66,8 @@ def check(qmake, make):
                 raise AssertionError('lrelease did not generate a QM catalog')
             if staged.read_bytes() != qm.read_bytes():
                 raise AssertionError('Generated translation was not staged')
+        if list(build.rglob(prefix + 'en.qm')):
+            raise AssertionError('English template was compiled or staged')
         if list((build / 'release' / names['root']).rglob('*.ts')):
             raise AssertionError('Translation sources leaked into runtime resources')
         print('Translation generation, staging and missing-output rebuild passed')

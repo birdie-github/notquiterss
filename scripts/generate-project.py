@@ -117,7 +117,7 @@ def load(source):
         ('releases', 'releasesUrl', repository + '/releases'),
         ('donation', 'donationUrl', project['donation']),
         ('original_project', 'originalProjectUrl', project['original_project']),
-        ('translations', 'translationsUrl', repository + '/tree/HEAD/' + data['resources']['root'] + '/external/' + data['resources']['translations']),
+        ('translations', 'translationsUrl', repository + '/blob/HEAD/' + data['resources']['root'] + '/external/' + data['resources']['translations'] + '/README.md'),
         ('update_endpoint', 'updateEndpoint', 'https://api.github.com/repos' + parsed.path + '/releases/latest')):
         result[output] = url(project.get(key, default), 'project.' + key)
     for section in ('resources', 'files'):

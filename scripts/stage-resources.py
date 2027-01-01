@@ -45,10 +45,15 @@ def resource_files(source, build, allow_missing=False):
         files[Path(names['styles']) / f'{theme_id}.qss'] = qss_path
     translations = root / names['translations']
     files[Path(names['translations']) / 'languages.ini'] = translations / 'languages.ini'
+    prefix = metadata['identity']['name'] + '_'
     for path in translations.glob('*.qm'):
+        if path.stem == prefix + 'en':
+            continue
         files[Path(names['translations']) / path.name] = path
     # Generated catalogs override a prebuilt file with the same name.
-    for ts in translations.glob(metadata['identity']['name'] + '_*.ts'):
+    for ts in translations.glob(prefix + '*.ts'):
+        if ts.stem == prefix + 'en':
+            continue
         qm = build / 'qm' / (ts.stem + '.qm')
         relative = Path(names['translations']) / qm.name
         if qm.is_file():

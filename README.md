@@ -8,7 +8,7 @@
 [![macOS](https://github.com/birdie-github/notquiterss/actions/workflows/macos.yml/badge.svg?branch=master)](https://github.com/birdie-github/notquiterss/actions/workflows/macos.yml)
 ![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/birdie-github/notquiterss/total)
 
-**[Download](https://github.com/birdie-github/notquiterss/releases) · [What's new](CHANGELOG.md) · [Migrating from QuiteRSS](#migrating-from-quiterss) · [Report a bug](https://github.com/birdie-github/notquiterss/issues) · [Translate](https://hosted.weblate.org/projects/notquiterss)**
+**[Download](https://github.com/birdie-github/notquiterss/releases) · [What's new](CHANGELOG.md) · [Migrating from QuiteRSS](#migrating-from-quiterss) · [Report a bug](https://github.com/birdie-github/notquiterss/issues) · [Translate](resources/external/translations/README.md)**
 
 NotQuiteRSS continues the work of [QuiteRSS](https://github.com/QuiteRSS/quiterss).
 It keeps the familiar three-pane layout, tabs and keyboard shortcuts, with a
@@ -272,7 +272,10 @@ See [INSTALL.md](INSTALL.md) for the pinned miniaudio header preparation step.
 ## Contributing
 
 [Report a bug](https://github.com/birdie-github/notquiterss/issues) or
-[help translate NotQuiteRSS](https://hosted.weblate.org/projects/notquiterss).
+[help translate NotQuiteRSS](resources/external/translations/README.md).
+For translations, submit a pull request or attach your zipped translation file
+to a GitHub issue. Partial translations and individual corrections are welcome.
+
 For bug reports, please include your operating system, NotQuiteRSS and Qt
 versions, steps to reproduce the problem and what you expected to happen.
 

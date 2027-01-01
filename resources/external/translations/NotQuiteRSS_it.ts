@@ -4501,10 +4501,6 @@ Vuoi sostituirlo?</translation>
         <translation>Contatto</translation>
     </message>
     <message>
-        <source>Translation website</source>
-        <translation>Sito web delle traduzioni</translation>
-    </message>
-    <message>
         <source>Choose language:</source>
         <translation>Scegli una lingua:</translation>
     </message>
@@ -5093,6 +5089,10 @@ Il valore minimo predefinito TLS 1.2 consente già TLS 1.3 e versioni più recen
     <message>
         <source>Clear &apos;new&apos; status when minimizing to tray</source>
         <translation>Rimuovi lo stato «nuovo» quando si riduce nell&apos;area di notifica</translation>
+    </message>
+    <message>
+        <source>Help translate %1</source>
+        <translation>Aiuta a tradurre %1</translation>
     </message>
 </context>
 <context>

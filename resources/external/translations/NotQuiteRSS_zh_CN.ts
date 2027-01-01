@@ -4685,10 +4685,6 @@ VACUUM 会重写整个数据库，可能会导致退出变慢。
         <translation>联系</translation>
     </message>
     <message>
-        <source>Translation website</source>
-        <translation>翻译网站</translation>
-    </message>
-    <message>
         <source>Choose language:</source>
         <translation>选择语言: </translation>
     </message>
@@ -5088,6 +5084,10 @@ The default minimum of TLS 1.2 already allows TLS 1.3 and newer versions when av
     <message>
         <source>Sharpen enlarged website icons</source>
         <translation>锐化放大后的网站图标</translation>
+    </message>
+    <message>
+        <source>Help translate %1</source>
+        <translation>帮助翻译 %1</translation>
     </message>
 </context>
 <context>

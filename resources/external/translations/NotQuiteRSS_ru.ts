@@ -4695,10 +4695,6 @@ VACUUM перезаписывает всю базу данных и может �
         <translation>Контакт</translation>
     </message>
     <message>
-        <source>Translation website</source>
-        <translation>Сайт переводов</translation>
-    </message>
-    <message>
         <source>Choose language:</source>
         <translation>Выберите язык:</translation>
     </message>
@@ -5100,6 +5096,10 @@ The default minimum of TLS 1.2 already allows TLS 1.3 and newer versions when av
     <message>
         <source>Sharpen enlarged website icons</source>
         <translation>Повышать резкость увеличенных значков сайтов</translation>
+    </message>
+    <message>
+        <source>Help translate %1</source>
+        <translation>Помочь с переводом %1</translation>
     </message>
 </context>
 <context>

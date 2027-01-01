@@ -11,17 +11,20 @@ THEME_BUILD_DIR = $$BUILD_DIR/themes
 QMAKE_INTERNAL_INCLUDED_FILES += $$THEME_GENERATOR_SCRIPT $$files($$THEME_TEMPLATE_DIR/*)
 
 TRANSLATIONS += $$files($$RESOURCE_SOURCE_DIR/$${PROJECT_LANG_DIR}/$${PROJECT_TRANSLATION_PREFIX}*.ts)
+# Keep the English template in lupdate. English is built in.
+RUNTIME_CATALOGS = $$TRANSLATIONS
+RUNTIME_CATALOGS -= $$RESOURCE_SOURCE_DIR/$${PROJECT_LANG_DIR}/$${PROJECT_TRANSLATION_PREFIX}en.ts
 LANG_QM_FILES =
 !mkpath($$BUILD_DIR/qm): error("Cannot create translation output directory")
-!isEmpty(TRANSLATIONS) {
+!isEmpty(RUNTIME_CATALOGS) {
   qtPrepareTool(QMAKE_LRELEASE, lrelease)
-  updateqm.input = TRANSLATIONS
+  updateqm.input = RUNTIME_CATALOGS
   updateqm.output = $$BUILD_DIR/qm/${QMAKE_FILE_IN_BASE}.qm
   # qtPrepareTool already quotes the command for the target shell.
   updateqm.commands = $$QMAKE_LRELEASE "${QMAKE_FILE_IN}" -qm "${QMAKE_FILE_OUT}"
   updateqm.CONFIG += no_link target_predeps
   QMAKE_EXTRA_COMPILERS += updateqm
-  for(tsfile, TRANSLATIONS) {
+  for(tsfile, RUNTIME_CATALOGS) {
     qmfile = $$basename(tsfile)
     qmfile ~= s/\.ts$/.qm/
     # Extra compiler targets are relative to OUT_PWD; extra-target dependencies
