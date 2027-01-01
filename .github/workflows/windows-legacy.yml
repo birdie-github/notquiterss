@@ -27,11 +27,61 @@ jobs:
             mingw-w64-ucrt-x86_64-make
             mingw-w64-ucrt-x86_64-cmake
             mingw-w64-ucrt-x86_64-ninja
-            mingw-w64-i686-python
+            mingw-w64-ucrt-x86_64-python
             mingw-w64-i686-pkgconf
-            mingw-w64-i686-sqlite3
             mingw-w64-i686-libiconv
             mingw-w64-i686-ntldd
+      - name: Build and test pinned SQLite for x86/SSE2
+        run: |
+          set -euo pipefail
+          test "$(gcc -dumpmachine)" = i686-w64-mingw32
+          /ucrt64/bin/python3 -c 'import sys; assert sys.platform == "win32" and sys.maxsize > 2**32'
+          prefix="$(cygpath -u "$RUNNER_TEMP/sqlite-x86")"
+          mkdir -p "$prefix"/{bin,include,lib/pkgconfig,src}
+          cd "$prefix/src"
+          curl --fail --location --silent --show-error --retry 3 \
+            https://www.sqlite.org/2026/sqlite-amalgamation-3550000.zip -o sqlite.zip
+          /ucrt64/bin/python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          from zipfile import ZipFile
+          archive = Path('sqlite.zip')
+          if hashlib.sha3_256(archive.read_bytes()).hexdigest() != 'd1ae05ff834bde94ce8d795034d3727ea12fae09711b96703539ba580b824214':
+              raise SystemExit('SQLite archive checksum mismatch')
+          with ZipFile(archive) as source:
+              for name in ('sqlite3.c', 'sqlite3.h', 'sqlite3ext.h'):
+                  Path(name).write_bytes(source.read('sqlite-amalgamation-3550000/' + name))
+          PY
+          cp sqlite3.h sqlite3ext.h ../include/
+          flags=(-O2 -march=pentium4 -mtune=generic -D_WIN32_WINNT=0x0601 -DWINVER=0x0601)
+          gcc "${flags[@]}" -shared -DSQLITE_THREADSAFE=1 -DSQLITE_ENABLE_COLUMN_METADATA \
+            '-DSQLITE_API=__declspec(dllexport)' sqlite3.c -o ../bin/libsqlite3-0.dll \
+            -Wl,--out-implib,../lib/libsqlite3.dll.a
+          cat > ../lib/pkgconfig/sqlite3.pc <<EOF
+          prefix=$(cygpath -m "$prefix")
+          libdir=\${prefix}/lib
+          includedir=\${prefix}/include
+          Name: SQLite
+          Description: SQLite database engine
+          Version: 3.55.0
+          Libs: -L\${libdir} -lsqlite3
+          Cflags: -I\${includedir}
+          EOF
+          export PKG_CONFIG_PATH="$(cygpath -m "$prefix/lib/pkgconfig")"
+          test "$(pkg-config --modversion sqlite3)" = 3.55.0
+          gcc "${flags[@]}" -x c - -o ../bin/check.exe $(pkg-config --cflags --libs sqlite3) <<'C'
+          #include <sqlite3.h>
+          int main(void) {
+            sqlite3 *db = 0;
+            if (sqlite3_libversion_number() != 3055000 || !sqlite3_threadsafe() ||
+                !sqlite3_vfs_find("memdb") || sqlite3_compileoption_used("OMIT_WAL")) return 1;
+            if (sqlite3_open(":memory:", &db) != SQLITE_OK) return 2;
+            if (sqlite3_exec(db, "CREATE TABLE t(x)", 0, 0, 0) != SQLITE_OK) return 3;
+            return sqlite3_close(db);
+          }
+          C
+          ../bin/check.exe
+          rm ../bin/check.exe
       - name: Build pinned OpenSSL for x86/SSE2
         run: |
           set -euo pipefail
@@ -74,7 +124,10 @@ jobs:
           test -f /c/Strawberry/perl/bin/perl.exe
           export PATH="/mingw32/bin:/ucrt64/bin:/c/Strawberry/perl/bin:$PATH"
           openssl_prefix="$(cygpath -m "$RUNNER_TEMP/openssl-x86")"
-          export PKG_CONFIG_PATH="$openssl_prefix/lib/pkgconfig;$(cygpath -m /mingw32/lib/pkgconfig)"
+          sqlite_prefix="$(cygpath -m "$RUNNER_TEMP/sqlite-x86")"
+          export PATH="$(cygpath -u "$sqlite_prefix")/bin:$PATH"
+          export PKG_CONFIG_PATH="$openssl_prefix/lib/pkgconfig;$sqlite_prefix/lib/pkgconfig;$(cygpath -m /mingw32/lib/pkgconfig)"
+          test "$(pkg-config --variable=pcfiledir sqlite3)" = "$sqlite_prefix/lib/pkgconfig"
           test "$(pkg-config --modversion openssl)" = "$LEGACY_OPENSSL_VERSION"
           python3 scripts/prepare-qt5-win32.py \
             --work-dir "$(cygpath -m "$RUNNER_TEMP/qt5-source")" \
@@ -114,9 +167,12 @@ jobs:
       - name: Prepare external dependencies and build
         run: |
           set -euo pipefail
-          export PATH="$(cygpath -u "$RUNNER_TEMP/qt5-x86")/bin:/mingw32/bin:$PATH:/ucrt64/bin"
+          export PATH="$(cygpath -u "$RUNNER_TEMP/qt5-x86")/bin:/mingw32/bin:/ucrt64/bin:$PATH"
           xml_prefix="$(cygpath -m "$RUNNER_TEMP/libxml2-x86")"
-          export PKG_CONFIG_PATH="$xml_prefix/lib/pkgconfig;$(cygpath -m /mingw32/lib/pkgconfig)"
+          sqlite_prefix="$(cygpath -m "$RUNNER_TEMP/sqlite-x86")"
+          export PATH="$(cygpath -u "$sqlite_prefix")/bin:$PATH"
+          export PKG_CONFIG_PATH="$xml_prefix/lib/pkgconfig;$sqlite_prefix/lib/pkgconfig;$(cygpath -m /mingw32/lib/pkgconfig)"
+          test "$(pkg-config --variable=pcfiledir sqlite3)" = "$sqlite_prefix/lib/pkgconfig"
           test "$(pkg-config --variable=pcfiledir libxml-2.0)" = "$xml_prefix/lib/pkgconfig"
           test "$(gcc -dumpmachine)" = i686-w64-mingw32
           test "$(qmake -query QT_VERSION)" = 5.15.18
@@ -153,9 +209,11 @@ jobs:
         run: |
           set -euo pipefail
           qt_prefix="$(cygpath -u "$RUNNER_TEMP/qt5-x86")"
-          export PATH="$qt_prefix/bin:$PATH"
+          export PATH="$qt_prefix/bin:/mingw32/bin:/ucrt64/bin:$PATH"
           cd _build
           DEPLOY_DIR=release/target
+          cp "$(cygpath -u "$RUNNER_TEMP/sqlite-x86")/bin/libsqlite3-0.dll" "$DEPLOY_DIR/"
+          objdump -p "$DEPLOY_DIR/$PROJECT_EXECUTABLE.exe" | grep -iF 'DLL Name: libsqlite3-0.dll'
           windeployqt --release --compiler-runtime --no-translations \
             --no-angle --no-opengl-sw --verbose 1 "$DEPLOY_DIR/$PROJECT_EXECUTABLE.exe"
           python3 ../scripts/deploy-qt-translations.py --source .. \

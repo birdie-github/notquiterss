@@ -67,10 +67,12 @@ def main():
 
     # No OpenGL backend is needed by this text-widget application. Qt's bundled
     # font/image helpers avoid optional system dependencies; TLS and SQLite use
-    # the same MINGW32 installation as the application's external libraries.
+    # the same x86 builds as the application.
     # Query pkg-config rather than infer the compiler's installation layout.
     includes = output('pkg-config', '--variable=includedir', 'openssl')
     libraries = output('pkg-config', '--variable=libdir', 'openssl')
+    sqlite_includes = output('pkg-config', '--variable=includedir', 'sqlite3')
+    sqlite_libraries = output('pkg-config', '--variable=libdir', 'sqlite3')
     build = work / 'build-qtbase'
     build.mkdir()
     run('cmd.exe', '/d', '/c', sources['qtbase'] / 'configure.bat',
@@ -79,7 +81,7 @@ def main():
         '-nomake', 'examples', '-nomake', 'tests', '-no-opengl', '-no-dbus',
         '-no-icu', '-openssl-runtime', '-I', includes, '-L', libraries,
         '-qt-zlib', '-qt-libpng', '-qt-libjpeg', '-qt-freetype', '-qt-harfbuzz',
-        '-qt-pcre', '-system-sqlite',
+        '-qt-pcre', '-system-sqlite', '-I', sqlite_includes, '-L', sqlite_libraries,
         'QMAKE_CFLAGS+=' + CPU_FLAGS, 'QMAKE_CXXFLAGS+=' + CPU_FLAGS, cwd=build)
     run('mingw32-make', '-j' + str(args.jobs), cwd=build)
     run('mingw32-make', 'install', cwd=build)
