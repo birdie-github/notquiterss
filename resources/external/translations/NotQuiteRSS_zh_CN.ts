@@ -295,6 +295,67 @@
     </message>
 </context>
 <context>
+    <name>ArticleView</name>
+    <message>
+        <source>Image exceeds the 16 MiB download limit</source>
+        <translation>图片超过 16 MiB 的下载限制</translation>
+    </message>
+    <message>
+        <source>Image redirect blocked</source>
+        <translation>图片重定向已被阻止</translation>
+    </message>
+    <message>
+        <source>Unsupported image format</source>
+        <translation>不支持的图片格式</translation>
+    </message>
+    <message>
+        <source>Unable to decode image</source>
+        <translation>无法解码图片</translation>
+    </message>
+    <message>
+        <source>Image too large to display
+%1 × %2 pixels (%3 MP)</source>
+        <translation>图片过大，无法显示
+%1 × %2 像素（%3 MP）</translation>
+    </message>
+    <message>
+        <source>Access denied (HTTP 403)</source>
+        <translation>访问被拒绝（HTTP 403）</translation>
+    </message>
+    <message>
+        <source>Image not found (HTTP 404)</source>
+        <translation>找不到图片（HTTP 404）</translation>
+    </message>
+    <message>
+        <source>Image download failed (HTTP %1)</source>
+        <translation>图片下载失败（HTTP %1）</translation>
+    </message>
+    <message>
+        <source>Image download timed out</source>
+        <translation>图片下载超时</translation>
+    </message>
+    <message>
+        <source>Unable to establish a secure connection</source>
+        <translation>无法建立安全连接</translation>
+    </message>
+    <message>
+        <source>Image blocked</source>
+        <translation>图片已被阻止</translation>
+    </message>
+    <message>
+        <source>Image download failed</source>
+        <translation>图片下载失败</translation>
+    </message>
+    <message>
+        <source>Open image in browser</source>
+        <translation>在浏览器中打开图片</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>重试</translation>
+    </message>
+</context>
+<context>
     <name>AuthenticationDialog</name>
     <message>
         <source>Save password</source>
@@ -3786,6 +3847,10 @@ Do you want to replace it?</source>
     <message>
         <source>Articles</source>
         <translation>文章</translation>
+    </message>
+    <message>
+        <source>Retry Image Download</source>
+        <translation>重新下载图片</translation>
     </message>
 </context>
 <context>

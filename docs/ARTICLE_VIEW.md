@@ -48,6 +48,12 @@ checked as raster images (PNG/JPEG/GIF/WebP/BMP, up to 64 megapixels), then deco
 by Qt and supplied as document resources. Requests time out after 30 seconds.
 The document loader never falls back to arbitrary local files or website loads.
 
+Failed images show a reason in the article. Oversized images show their
+dimensions. Remote images offer **Open image in browser** and temporary
+failures also offer **Retry**. For small images with a specified width or
+height of 32 pixels or less, hover over the broken-image icon for details
+and right-click for actions. Disabling images suppresses these messages.
+
 For WebP support, install the image-format plugin for the Qt version used
 to build the reader. Article image requests send `Accept: */*` to avoid
 explicitly requesting WebP conversion. Servers can still return WebP. The
@@ -83,6 +89,10 @@ report TLS configuration, resource permission, HTTP results and decoding failure
   articles while scrolled midway through a newspaper; check position and selection.
 - Toggle images in both layouts, including inherited/per-feed overrides; change
   articles while downloads are pending and check that old results do not appear.
+- Check a 404, an oversized JPEG and a temporary 503 followed by a valid image.
+  Only the 503 should offer Retry. Check that retry replaces the error with the
+  image, that opening the image still works after scrolling and zooming, and
+  that a missing 16×16 icon shows a tooltip without expanding the line.
 - Check JPEG, PNG, WebP and animated GIF with the installed Qt image handlers.
 - Exercise article search, selection/copy, image copy, zoom, print/preview,
   HTML/text export and feed/category tabs. Use Save Image As on an animated

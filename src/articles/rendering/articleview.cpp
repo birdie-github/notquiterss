@@ -27,6 +27,8 @@
 #include <QBuffer>
 #include <QContextMenuEvent>
 #include <QHideEvent>
+#include <QHelpEvent>
+#include <QToolTip>
 #include <QImageReader>
 #include <QMouseEvent>
 #include <QMovie>
@@ -49,6 +51,12 @@ namespace {
 const int OriginalFontSize = QTextFormat::UserProperty + 1;
 const int OriginalImageWidth = QTextFormat::UserProperty + 2;
 const int OriginalImageHeight = QTextFormat::UserProperty + 3;
+
+bool tinyImage(const QTextFormat &format) {
+  const qreal w = format.doubleProperty(OriginalImageWidth);
+  const qreal h = format.doubleProperty(OriginalImageHeight);
+  return (w > 0 && w <= 32) || (h > 0 && h <= 32);
+}
 // Keep the fallback intrinsic size for layout. Paint status at the destination
 // so an explicit HTML width and height never stretch a small raster icon.
 const QImage &placeholder() {
@@ -137,7 +145,10 @@ public:
       tint.setAlphaF(0.05);
       painter->fillRect(rect, tint);
     } else if (view_->failed_.contains(url)) {
-      drawImageFailure(painter, rect, view_->palette().color(QPalette::Text));
+      if (tinyImage(format))
+        drawImageFailure(painter, rect, view_->palette().color(QPalette::Text));
+      else
+        view_->paintFailure(painter, rect, posInDocument, url);
     }
   }
 private:
@@ -202,6 +213,7 @@ void ArticleView::beginArticles() {
   feedIcons_.clear();
   pending_.clear();
   failed_.clear();
+  pressedAction_ = Action::None;
   requested_ = completed_ = 0;
 }
 
@@ -257,6 +269,8 @@ void ArticleView::setArticleHtml(const QString &html, bool preservePosition) {
   // spacing.  Keep it at zero so body { margin: 0 } behaves like the old
   // WebKit view instead of adding a second inset around every article.
   doc->setDocumentMargin(0);
+  failureLinks_.clear();
+  pressedAction_ = Action::None;
   imageSpans_.clear(); // Installing the new document can trigger a resize.
   setDocument(doc);
   if (old) old->deleteLater();
@@ -445,12 +459,17 @@ QVariant ArticleView::loadResource(int type, const QUrl &url) {
     const QString text = url.toString();
     const auto comma = text.indexOf(QLatin1Char(','));
     const QByteArray bytes = QByteArray::fromBase64(text.mid(comma + 1).toLatin1());
-    const QImage image = readImage(url, bytes);
+    QString failure;
+    const QImage image = readImage(url, bytes, &failure);
     if (!image.isNull()) {
       imagesCache_.insert(url, image);
       return image;
     }
-    failed_.insert(url);
+    failed_.insert(url, {failure, false});
+    // Resource lookup can happen during layout. Defer changing the document.
+    QTimer::singleShot(0, this, [this, url, generation = generation_]() {
+      if (generation == generation_ && failed_.contains(url)) relayoutImage(url);
+    });
     return placeholder();
   }
   if (!pending_.contains(url)) {
@@ -494,6 +513,35 @@ void ArticleView::preloadImages() {
   }
 }
 
+ArticleView::Failure ArticleView::imageFailure(QNetworkReply *reply) const {
+  const QString policy = reply->attribute(QNetworkRequest::User).toString();
+  if (!policy.isEmpty()) return {policy, false};
+  const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+  if (status == 403) return {tr("Access denied (HTTP 403)"), false};
+  if (status == 404) return {tr("Image not found (HTTP 404)"), false};
+  if (status >= 400)
+    return {tr("Image download failed (HTTP %1)").arg(status), status == 408 || status == 429 || status >= 500};
+  switch (reply->error()) {
+  case QNetworkReply::TimeoutError: return {tr("Image download timed out"), true};
+  case QNetworkReply::SslHandshakeFailedError: return {tr("Unable to establish a secure connection"), false};
+  case QNetworkReply::ContentAccessDenied: return {tr("Image blocked"), false};
+  default: return {tr("Image download failed"), true};
+  }
+}
+
+bool ArticleView::canRetryImage(const QUrl &url) const {
+  return failed_.value(url).retry && allowedImages_.contains(url) && ArticleContent::isRemoteImage(url);
+}
+
+void ArticleView::retryImage(const QUrl &url) {
+  if (!canRetryImage(url)) return;
+  failed_.remove(url);
+  pending_.insert(url);
+  ++requested_;
+  relayoutImage(url);
+  requestImage(url);
+}
+
 void ArticleView::requestImage(const QUrl &url) {
   if (!loading_) { loading_ = true; emit loadStarted(); }
   const int generation = generation_;
@@ -504,11 +552,13 @@ void ArticleView::requestImage(const QUrl &url) {
     pending_.remove(url);
     ++completed_;
     const QByteArray bytes = reply->readAll();
-    const QImage image = reply->error() == QNetworkReply::NoError ? readImage(url, bytes) : QImage();
+    QString failure;
+    const QImage image = reply->error() == QNetworkReply::NoError ? readImage(url, bytes, &failure) : QImage();
     if (image.isNull()) {
-      failed_.insert(url);
-      viewport()->update();
-      ArticleImages::trace("article image unavailable " + ArticleImages::describeUrl(url));
+      failed_.insert(url, failure.isEmpty() ? imageFailure(reply) : Failure{failure, false});
+      relayoutImage(url);
+      ArticleImages::trace("article image unavailable " + ArticleImages::describeUrl(url) +
+                           " " + failed_.value(url).reason);
     } else {
       installImage(url, image);
     }
@@ -516,18 +566,18 @@ void ArticleView::requestImage(const QUrl &url) {
   });
 }
 
-QImage ArticleView::readImage(const QUrl &url, const QByteArray &bytes) {
+QImage ArticleView::readImage(const QUrl &url, const QByteArray &bytes, QString *failure) {
   QBuffer input;
   input.setData(bytes);
   input.open(QIODevice::ReadOnly);
   QImageReader reader(&input);
   // The network reply has already validated downloaded image headers.
-  if (url.scheme() == QLatin1String("data") && ArticleImages::validatedFormat(reader, url).isEmpty())
+  if (url.scheme() == QLatin1String("data") && ArticleImages::validatedFormat(reader, url, failure).isEmpty())
     return {};
 
   const bool animated = reader.supportsAnimation() && reader.imageCount() > 1;
   const QImage image = reader.read();
-  if (image.isNull()) return image;
+  if (image.isNull()) { *failure = tr("Unable to decode image"); return image; }
 
   // Keep the original file for Save Image As, including all animation frames.
   imageData_.insert(url, bytes);
@@ -556,39 +606,41 @@ QImage ArticleView::readImage(const QUrl &url, const QByteArray &bytes) {
 void ArticleView::installImage(const QUrl &url, const QImage &image) {
   if (image.isNull()) return;
   const bool changedSize = !imagesCache_.contains(url) || imagesCache_.value(url).size() != image.size();
+  imagesCache_.insert(url, image);
+  document()->addResource(QTextDocument::ImageResource, url, image);
+  if (changedSize) relayoutImage(url);
+  else viewport()->update();
+}
+
+void ArticleView::relayoutImage(const QUrl &url) {
   bool preserveView = false;
-  if (changedSize) {
-    const int topPos = cursorForPosition(QPoint(1, 1)).position();
-    for (const ImageSpan &span : std::as_const(imageSpans_)) {
-      if (span.url == url && span.position <= topPos) {
-        preserveView = true;
-        break;
-      }
+  const int topPos = cursorForPosition(QPoint(1, 1)).position();
+  for (const ImageSpan &span : std::as_const(imageSpans_)) {
+    if (span.url == url && span.position <= topPos) {
+      preserveView = true;
+      break;
     }
   }
   const ViewState state = preserveView ? saveView() : ViewState();
-  imagesCache_.insert(url, image);
-  document()->addResource(QTextDocument::ImageResource, url, image);
-  if (changedSize) {
-    QTextCursor edit(document());
-    edit.beginEditBlock();
-    for (const ImageSpan &span : std::as_const(imageSpans_)) {
-      if (span.url != url) continue;
-      QTextCursor cursor(document());
-      cursor.setPosition(span.position);
-      cursor.setPosition(span.position + span.length, QTextCursor::KeepAnchor);
-      const QTextCharFormat format = cursor.charFormat();
-      if (format.isImageFormat())
-        scaleImageCursor(cursor, format);
-    }
-    edit.endEditBlock();
-    for (const ImageSpan &span : std::as_const(imageSpans_)) {
-      if (span.url == url)
-        document()->markContentsDirty(span.position, span.length);
-    }
-    if (preserveView)
-      restoreView(state);
+  QTextCursor edit(document());
+  edit.beginEditBlock();
+  for (const ImageSpan &span : std::as_const(imageSpans_)) {
+    if (span.url != url) continue;
+    failureLinks_.remove(span.position);
+    QTextCursor cursor(document());
+    cursor.setPosition(span.position);
+    cursor.setPosition(span.position + span.length, QTextCursor::KeepAnchor);
+    const QTextCharFormat format = cursor.charFormat();
+    if (format.isImageFormat())
+      scaleImageCursor(cursor, format);
   }
+  edit.endEditBlock();
+  for (const ImageSpan &span : std::as_const(imageSpans_)) {
+    if (span.url == url)
+      document()->markContentsDirty(span.position, span.length);
+  }
+  if (preserveView)
+    restoreView(state);
   viewport()->update();
 }
 
@@ -637,16 +689,78 @@ void ArticleView::restoreView(const ViewState &state) {
   horizontalScrollBar()->setValue(state.horizontal);
 }
 
+QFont ArticleView::failureFont() const {
+  QFont result = document()->defaultFont();
+  if (result.pointSizeF() > 0) result.setPointSizeF(result.pointSizeF() * zoom_);
+  else if (result.pixelSize() > 0) result.setPixelSize(qMax(1, qRound(result.pixelSize() * zoom_)));
+  return result;
+}
+
+QSizeF ArticleView::failureSize(const Failure &failure, bool remote) const {
+  const QFontMetrics metrics(failureFont());
+  const int width = qBound(32, viewport()->width() - 32, metrics.averageCharWidth() * 56 + 32);
+  const int height = metrics.boundingRect(QRect(0, 0, width - 16, 10000),
+      Qt::AlignCenter | Qt::TextWordWrap, failure.reason).height();
+  return QSizeF(width, height + 16 + (remote + failure.retry) * (metrics.height() + 6));
+}
+
+void ArticleView::paintFailure(QPainter *painter, const QRectF &rect, int position, const QUrl &url) {
+  const Failure failure = failed_.value(url);
+  const QColor text = palette().color(QPalette::Text);
+  const QFont font = failureFont();
+  const QFontMetrics metrics(font);
+  if (rect.height() < metrics.height() + 16 || rect.width() < 32) {
+    drawImageFailure(painter, rect, text);
+    return;
+  }
+  painter->save();
+  painter->setClipRect(rect, Qt::IntersectClip);
+  painter->setFont(font);
+  QColor tint = text;
+  tint.setAlphaF(0.06);
+  painter->fillRect(rect, tint);
+  QRectF body = rect.adjusted(8, 8, -8, -8);
+  FailureLinks links;
+  const auto drawAction = [&](const QString &label) {
+    const int height = metrics.height() + 6;
+    const QRectF row(body.left(), body.bottom() - height, body.width(), height);
+    body.setBottom(row.top());
+    painter->setPen(palette().color(QPalette::Link));
+    QFont linkFont = font;
+    linkFont.setUnderline(true);
+    painter->setFont(linkFont);
+    painter->drawText(row, Qt::AlignCenter, metrics.elidedText(label, Qt::ElideRight, int(row.width())));
+    const qreal width = qMin(row.width(), qreal(metrics.horizontalAdvance(label) + 12));
+    return QRectF(row.center().x() - width / 2, row.top(), width, height);
+  };
+  if (ArticleContent::isRemoteImage(url)) links.open = drawAction(tr("Open image in browser"));
+  if (failure.retry) links.retry = drawAction(tr("Retry"));
+  painter->setFont(font);
+  painter->setPen(text);
+  painter->drawText(body, Qt::AlignCenter | Qt::TextWordWrap, failure.reason);
+  painter->restore();
+  // Keep hit areas in document coordinates, including when the viewport scrolls.
+  if (painter->device() == viewport()) failureLinks_.insert(position, links);
+}
+
 void ArticleView::scaleImageCursor(QTextCursor &cursor, const QTextCharFormat &format) {
   QTextImageFormat image = format.toImageFormat();
   if (!image.hasProperty(OriginalImageWidth)) {
     image.setProperty(OriginalImageWidth, image.width());
     image.setProperty(OriginalImageHeight, image.height());
   }
-  const auto cached = imagesCache_.constFind(QUrl(image.name()));
+  const QUrl url(image.name());
+  const auto cached = imagesCache_.constFind(url);
   const QImage pixels = cached == imagesCache_.cend() ? placeholder() : cached.value();
   qreal w = image.doubleProperty(OriginalImageWidth);
   qreal h = image.doubleProperty(OriginalImageHeight);
+  if (!tinyImage(image) && failed_.contains(url)) {
+    const QSizeF size = failureSize(failed_.value(url), ArticleContent::isRemoteImage(url));
+    image.setWidth(size.width());
+    image.setHeight(size.height());
+    if (format != image) cursor.setCharFormat(image);
+    return;
+  }
   if (w <= 0 && h <= 0) {
     w = pixels.width() / pixels.devicePixelRatio();
     h = pixels.height() / pixels.devicePixelRatio();
@@ -805,7 +919,61 @@ void ArticleView::doSetSource(const QUrl &, QTextDocument::ResourceType) {
   // Qt 6 routes base-class source loading through this virtual entry point.
 }
 #endif
+ArticleView::Action ArticleView::failureAction(const QPoint &pos, QUrl *target) const {
+  if (failureLinks_.isEmpty()) return Action::None;
+  const QPointF point = pos + QPoint(horizontalScrollBar()->value(), verticalScrollBar()->value());
+  const int index = document()->documentLayout()->hitTest(point, Qt::ExactHit);
+  const auto it = failureLinks_.constFind(index);
+  if (it == failureLinks_.cend()) return Action::None;
+  const QUrl url = imageAt(pos);
+  if (!failed_.contains(url) || !allowedImages_.contains(url) || !ArticleContent::isRemoteImage(url))
+    return Action::None;
+  *target = url;
+  if (it->open.contains(point)) return Action::Open;
+  if (it->retry.contains(point) && canRetryImage(url)) return Action::Retry;
+  return Action::None;
+}
+
+bool ArticleView::viewportEvent(QEvent *event) {
+  if (event->type() == QEvent::ToolTip && !failed_.isEmpty()) {
+    auto *help = static_cast<QHelpEvent *>(event);
+    const auto it = failed_.constFind(imageAt(help->pos()));
+    if (it != failed_.cend()) {
+      QToolTip::showText(help->globalPos(), it->reason, viewport());
+      return true;
+    }
+  }
+  return QTextBrowser::viewportEvent(event);
+}
+
+void ArticleView::mousePressEvent(QMouseEvent *event) {
+  pressedAction_ = Action::None;
+  if (event->button() == Qt::LeftButton) {
+    pressedAction_ = failureAction(event->pos(), &pressedImage_);
+    if (pressedAction_ != Action::None) { event->accept(); return; }
+  }
+  QTextBrowser::mousePressEvent(event);
+}
+
+void ArticleView::mouseMoveEvent(QMouseEvent *event) {
+  QTextBrowser::mouseMoveEvent(event);
+  QUrl target;
+  if (failureAction(event->pos(), &target) != Action::None)
+    viewport()->setCursor(Qt::PointingHandCursor);
+}
+
 void ArticleView::mouseReleaseEvent(QMouseEvent *event) {
+  if (event->button() == Qt::LeftButton && pressedAction_ != Action::None) {
+    const Action action = pressedAction_;
+    pressedAction_ = Action::None;
+    event->accept();
+    QUrl target;
+    if (failureAction(event->pos(), &target) == action && target == pressedImage_) {
+      if (action == Action::Retry) retryImage(target);
+      else emit linkClicked(target);
+    }
+    return;
+  }
   if (event->button() == Qt::MiddleButton ||
       (event->button() == Qt::LeftButton && event->modifiers() != Qt::NoModifier)) {
     const QUrl link(anchorAt(event->pos()));

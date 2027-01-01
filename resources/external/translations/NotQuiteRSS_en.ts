@@ -295,6 +295,66 @@
     </message>
 </context>
 <context>
+    <name>ArticleView</name>
+    <message>
+        <source>Image exceeds the 16 MiB download limit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Image redirect blocked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unsupported image format</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unable to decode image</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Image too large to display
+%1 × %2 pixels (%3 MP)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Access denied (HTTP 403)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Image not found (HTTP 404)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Image download failed (HTTP %1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Image download timed out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unable to establish a secure connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Image blocked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Image download failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open image in browser</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>AuthenticationDialog</name>
     <message>
         <source>Save password</source>
@@ -3718,6 +3778,10 @@ Do you want to replace it?</source>
     </message>
     <message>
         <source>The system could not open the sharing URL for %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Retry Image Download</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

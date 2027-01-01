@@ -2008,6 +2008,11 @@ void NewsTabWidget::showArticleContextMenu(const QPoint &p)
   if (remote || ArticleContent::isInlineImage(imageUrl)) {
     const QImage image = articleView_->image(imageUrl);
     if (remote) {
+      if (articleView_->canRetryImage(imageUrl)) {
+        menu.addAction(tr("Retry Image Download"), this, [this, imageUrl]() {
+          articleView_->retryImage(imageUrl);
+        });
+      }
       menu.addAction(tr("Open Image in Browser"), this, [this, imageUrl]() {
         openUrl(imageUrl);
       });

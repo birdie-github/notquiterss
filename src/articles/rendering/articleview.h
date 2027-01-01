@@ -28,6 +28,7 @@
 #include <QTextDocument>
 #include <QVector>
 
+class QNetworkReply;
 class ArticleImages;
 class ArticleDocument;
 class LanczosScaler;
@@ -56,6 +57,8 @@ public:
   void highlightText(const QString &text, bool reveal = false);
   qreal zoomFactor() const { return zoom_; }
   void setZoomFactor(qreal factor);
+  bool canRetryImage(const QUrl &url) const;
+  void retryImage(const QUrl &url);
   QUrl imageAt(const QPoint &pos) const;
   QByteArray imageData(const QUrl &url) const { return imageData_.value(url); }
   QImage image(const QUrl &url) const { return imagesCache_.value(url); }
@@ -85,6 +88,9 @@ protected:
   void doSetSource(const QUrl &, QTextDocument::ResourceType) override;
 #endif
   QVariant loadResource(int type, const QUrl &url) override;
+  bool viewportEvent(QEvent *event) override;
+  void mousePressEvent(QMouseEvent *event) override;
+  void mouseMoveEvent(QMouseEvent *event) override;
   void mouseReleaseEvent(QMouseEvent *event) override;
   void contextMenuEvent(QContextMenuEvent *event) override;
   void wheelEvent(QWheelEvent *event) override;
@@ -106,8 +112,17 @@ private:
   void scaleDocument(bool scaleText = true);
   void schedulePreload();
   void preloadImages();
+  struct Failure { QString reason; bool retry = false; };
+  enum class Action { None, Open, Retry };
+  struct FailureLinks { QRectF open, retry; };
+  QFont failureFont() const;
+  QSizeF failureSize(const Failure &failure, bool remote) const;
+  void paintFailure(QPainter *painter, const QRectF &rect, int position, const QUrl &url);
+  Action failureAction(const QPoint &pos, QUrl *target) const;
+  Failure imageFailure(QNetworkReply *reply) const;
   void requestImage(const QUrl &url);
-  QImage readImage(const QUrl &url, const QByteArray &bytes);
+  QImage readImage(const QUrl &url, const QByteArray &bytes, QString *failure);
+  void relayoutImage(const QUrl &url);
   void installImage(const QUrl &url, const QImage &image);
   void updateProgress();
   ArticleImages *images_;
@@ -118,7 +133,11 @@ private:
   QHash<QUrl, QByteArray> imageData_;
   QHash<QUrl, QMovie *> movies_;
   QSet<QMovie *> pausedMovies_;
-  QSet<QUrl> allowedImages_, pending_, failed_;
+  QSet<QUrl> allowedImages_, pending_;
+  QHash<QUrl, Failure> failed_;
+  QHash<int, FailureLinks> failureLinks_;
+  Action pressedAction_ = Action::None;
+  QUrl pressedImage_;
   QMap<int, QString> articleAnchors_;
   QHash<QString, int> anchorPositions_;
   QVector<ImageSpan> imageSpans_;

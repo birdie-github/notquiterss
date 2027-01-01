@@ -295,6 +295,67 @@
     </message>
 </context>
 <context>
+    <name>ArticleView</name>
+    <message>
+        <source>Image exceeds the 16 MiB download limit</source>
+        <translation>Изображение превышает лимит загрузки в 16 МиБ</translation>
+    </message>
+    <message>
+        <source>Image redirect blocked</source>
+        <translation>Перенаправление при загрузке изображения заблокировано</translation>
+    </message>
+    <message>
+        <source>Unsupported image format</source>
+        <translation>Формат изображения не поддерживается</translation>
+    </message>
+    <message>
+        <source>Unable to decode image</source>
+        <translation>Не удалось декодировать изображение</translation>
+    </message>
+    <message>
+        <source>Image too large to display
+%1 × %2 pixels (%3 MP)</source>
+        <translation>Изображение слишком велико для отображения
+%1 × %2 пикселей (%3 Мп)</translation>
+    </message>
+    <message>
+        <source>Access denied (HTTP 403)</source>
+        <translation>Доступ запрещён (HTTP 403)</translation>
+    </message>
+    <message>
+        <source>Image not found (HTTP 404)</source>
+        <translation>Изображение не найдено (HTTP 404)</translation>
+    </message>
+    <message>
+        <source>Image download failed (HTTP %1)</source>
+        <translation>Не удалось загрузить изображение (HTTP %1)</translation>
+    </message>
+    <message>
+        <source>Image download timed out</source>
+        <translation>Время ожидания загрузки изображения истекло</translation>
+    </message>
+    <message>
+        <source>Unable to establish a secure connection</source>
+        <translation>Не удалось установить защищённое соединение</translation>
+    </message>
+    <message>
+        <source>Image blocked</source>
+        <translation>Изображение заблокировано</translation>
+    </message>
+    <message>
+        <source>Image download failed</source>
+        <translation>Не удалось загрузить изображение</translation>
+    </message>
+    <message>
+        <source>Open image in browser</source>
+        <translation>Открыть изображение в браузере</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>Повторить</translation>
+    </message>
+</context>
+<context>
     <name>AuthenticationDialog</name>
     <message>
         <source>Save password</source>
@@ -3786,6 +3847,10 @@ Do you want to replace it?</source>
     <message>
         <source>Articles</source>
         <translation>Статьи</translation>
+    </message>
+    <message>
+        <source>Retry Image Download</source>
+        <translation>Повторить загрузку изображения</translation>
     </message>
 </context>
 <context>

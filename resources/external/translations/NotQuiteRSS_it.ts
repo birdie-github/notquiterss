@@ -295,6 +295,67 @@
     </message>
 </context>
 <context>
+    <name>ArticleView</name>
+    <message>
+        <source>Image exceeds the 16 MiB download limit</source>
+        <translation>L’immagine supera il limite di download di 16 MiB</translation>
+    </message>
+    <message>
+        <source>Image redirect blocked</source>
+        <translation>Reindirizzamento dell’immagine bloccato</translation>
+    </message>
+    <message>
+        <source>Unsupported image format</source>
+        <translation>Formato immagine non supportato</translation>
+    </message>
+    <message>
+        <source>Unable to decode image</source>
+        <translation>Impossibile decodificare l’immagine</translation>
+    </message>
+    <message>
+        <source>Image too large to display
+%1 × %2 pixels (%3 MP)</source>
+        <translation>Immagine troppo grande da visualizzare
+%1 × %2 pixel (%3 MP)</translation>
+    </message>
+    <message>
+        <source>Access denied (HTTP 403)</source>
+        <translation>Accesso negato (HTTP 403)</translation>
+    </message>
+    <message>
+        <source>Image not found (HTTP 404)</source>
+        <translation>Immagine non trovata (HTTP 404)</translation>
+    </message>
+    <message>
+        <source>Image download failed (HTTP %1)</source>
+        <translation>Download dell’immagine non riuscito (HTTP %1)</translation>
+    </message>
+    <message>
+        <source>Image download timed out</source>
+        <translation>Tempo scaduto per il download dell’immagine</translation>
+    </message>
+    <message>
+        <source>Unable to establish a secure connection</source>
+        <translation>Impossibile stabilire una connessione sicura</translation>
+    </message>
+    <message>
+        <source>Image blocked</source>
+        <translation>Immagine bloccata</translation>
+    </message>
+    <message>
+        <source>Image download failed</source>
+        <translation>Download dell’immagine non riuscito</translation>
+    </message>
+    <message>
+        <source>Open image in browser</source>
+        <translation>Apri immagine nel browser</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>Riprova</translation>
+    </message>
+</context>
+<context>
     <name>AuthenticationDialog</name>
     <message>
         <source>Save password</source>
@@ -3786,6 +3847,10 @@ Vuoi sostituirlo?</translation>
     <message>
         <source>Open Image in Browser</source>
         <translation>Apri immagine nel browser</translation>
+    </message>
+    <message>
+        <source>Retry Image Download</source>
+        <translation>Riprova a scaricare l’immagine</translation>
     </message>
 </context>
 <context>

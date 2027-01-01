@@ -27,6 +27,7 @@
 #include <QNetworkCookieJar>
 #include <QBuffer>
 #include <QImageReader>
+#include <QLocale>
 #include <QTimer>
 #include <QPointer>
 #include <cstring>
@@ -96,6 +97,17 @@ private:
     else { emit metaDataChanged(); emit readyRead(); }
     emit finished();
   }
+  // Only expose our own translated policy messages to the viewer.
+  void reject(const QString &reason) {
+    setAttribute(QNetworkRequest::User, reason);
+    finish(QNetworkReply::ContentAccessDenied, reason);
+  }
+  bool readChunk() {
+    body_ += pending_->readAll();
+    if (body_.size() <= 16 * 1024 * 1024) return true;
+    reject(QCoreApplication::translate("ArticleView", "Image exceeds the 16 MiB download limit"));
+    return false;
+  }
   void fetch(const QUrl &target) {
     if (done_) return;
     ArticleImages::trace("fetch " + ArticleImages::describeUrl(target));
@@ -132,9 +144,7 @@ private:
       }
     });
     connect(pending_.data(), &QNetworkReply::readyRead, this, [this]() {
-      if (!pending_) return;
-      body_ += pending_->readAll();
-      if (body_.size() > 16 * 1024 * 1024) finish(QNetworkReply::ContentAccessDenied, "Article image exceeds size limit");
+      if (pending_) readChunk();
     });
     connect(pending_.data(), &QNetworkReply::finished, this, [this]() {
       if (!pending_ || done_) return;
@@ -142,24 +152,26 @@ private:
                            " status=" + pending_->attribute(QNetworkRequest::HttpStatusCodeAttribute).toString() +
                            " content-type=" + pending_->header(QNetworkRequest::ContentTypeHeader).toString() +
                            " error=" + QString::number(int(pending_->error())));
+      setAttribute(QNetworkRequest::HttpStatusCodeAttribute,
+                   pending_->attribute(QNetworkRequest::HttpStatusCodeAttribute));
       if (pending_->error() != NoError) { finish(pending_->error(), pending_->errorString()); return; }
       const QUrl redirect = pending_->attribute(QNetworkRequest::RedirectionTargetAttribute).toUrl();
       if (!redirect.isEmpty()) {
         const QUrl target = pending_->url().resolved(redirect);
         if (++redirects_ > 5 || !ArticleContent::isRemoteImage(target) ||
             (pending_->url().scheme() == "https" && target.scheme() != "https")) {
-          finish(QNetworkReply::ContentAccessDenied, "Article image redirect blocked"); return;
+          reject(QCoreApplication::translate("ArticleView", "Image redirect blocked")); return;
         }
         pending_->deleteLater(); pending_ = nullptr; body_.clear();
         fetch(target); return;
       }
-      body_ += pending_->readAll();
-      if (body_.size() > 16 * 1024 * 1024) { finish(QNetworkReply::ContentAccessDenied, "Article image exceeds size limit"); return; }
+      if (!readChunk()) return;
       QBuffer buffer(&body_); buffer.open(QIODevice::ReadOnly);
       QImageReader reader(&buffer);
-      const QByteArray format = ArticleImages::validatedFormat(reader, pending_->url());
+      QString failure;
+      const QByteArray format = ArticleImages::validatedFormat(reader, pending_->url(), &failure);
       if (format.isEmpty()) {
-        finish(QNetworkReply::ContentAccessDenied, "Unsupported article image"); return;
+        reject(failure); return;
       }
       setAttribute(QNetworkRequest::HttpStatusCodeAttribute, 200);
       setAttribute(QNetworkRequest::HttpReasonPhraseAttribute, QStringLiteral("OK"));
@@ -178,17 +190,24 @@ private:
 };
 }
 
-QByteArray ArticleImages::validatedFormat(QImageReader &reader, const QUrl &url) {
+QByteArray ArticleImages::validatedFormat(QImageReader &reader, const QUrl &url, QString *failure) {
   const QByteArray format = reader.format().toLower();
   const QSize size = reader.size();
   trace("image " + describeUrl(url) +
         " format=" + QString::fromLatin1(format) +
         " size=" + QString::number(size.width()) + "x" + QString::number(size.height()) +
         " bytes=" + QString::number(reader.device()->size()) + " decoder=" + reader.errorString());
-  if (!(format == "png" || format == "jpeg" || format == "gif" || format == "webp" || format == "bmp") ||
-      size.isEmpty() || qint64(size.width()) * size.height() > 64 * 1024 * 1024)
-    return {};
-  return format;
+  if (!(format == "png" || format == "jpeg" || format == "gif" || format == "webp" || format == "bmp"))
+    *failure = QCoreApplication::translate("ArticleView", "Unsupported image format");
+  else if (size.isEmpty())
+    *failure = QCoreApplication::translate("ArticleView", "Unable to decode image");
+  else if (qint64(size.width()) * size.height() > 64 * 1024 * 1024)
+    *failure = QCoreApplication::translate("ArticleView", "Image too large to display\n%1 × %2 pixels (%3 MP)")
+        .arg(size.width()).arg(size.height())
+        .arg(QLocale::system().toString(double(size.width()) * size.height() / 1000000, 'f', 1));
+  else
+    return format;
+  return {};
 }
 
 ArticleImages::ArticleImages(QObject *parent) : QNetworkAccessManager(parent), fetcher_(new QNetworkAccessManager(this)) {
