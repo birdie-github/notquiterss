@@ -1,4 +1,4 @@
-Version 1.0.0-rc1
+Version 1.0.0-rc1 (2027-01-01)
 
 **Linux upgrade from 0.95.16 or earlier:** Quit the old reader completely, including from the system tray, before starting the new version. NotQuiteRSS can detect an older copy running from the same location, but it may miss a separate installation or an older AppImage. Running both at once could damage your feed database.
 
