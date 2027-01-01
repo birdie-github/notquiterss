@@ -1,6 +1,6 @@
 Version 1.0.0-rc1
 
-**Linux upgrade from 0.95.16 or earlier:** Quit the old reader completely (including from the tray) before opening the new version. Keep only one version running against your profile. The new reader checks the old lock when both versions use the same executable path. Separate installations and older AppImages can use different paths, allowing both versions to change the same feed database.
+**Linux upgrade from 0.95.16 or earlier:** Quit the old reader completely, including from the system tray, before starting the new version. NotQuiteRSS can detect an older copy running from the same location, but it may miss a separate installation or an older AppImage. Running both at once could damage your feed database.
 
 ### New features and improvements
 * **Options → Appearance → Fonts by language** lets you choose different fonts for the article list, titles and text based on the language of each feed. The reader detects the language when the publisher supplies it, and you can override it in **Feed Properties → Display**. Preview your own text and get suggestions based on fonts already installed on your computer.
@@ -11,11 +11,16 @@ Version 1.0.0-rc1
 * Simplified publication date settings in **Feed Properties**. Choose between accepting all articles, using the global setting (now shown in the dialog), or ignoring articles published before a date of your choice.
 * Improved feed discovery on websites that list direct links to RSS or Atom feeds, including links represented by images.
 * Article filters can now use the default notification text color automatically, rather than forcing a specific color that may be difficult to read with another theme.
-* Improved the appearance of feed icons at different sizes and on high-resolution displays, made the startup splash screen sharper, and added icons to several menu and system tray actions.
+* Small website icons now look sharper when enlarged, especially on high-resolution displays. If you prefer a softer look, turn off **Sharpen enlarged website icons** in **Options → Appearance → General**. The change takes effect without a restart.
+* Made the startup splash screen sharper and added icons to several menu and system tray actions.
 * Reduced unnecessary disk activity and work at shutdown. Automatic backups and database maintenance can now skip unchanged databases, and rearranging feeds, expanding folders and changing notification preferences require fewer database writes. Manual backups and safety backups before upgrades are unaffected.
-* Updated the Russian and Simplified Chinese translations.
+* Added an Italian translation and updated the Russian and Simplified Chinese translations. The translation credits now acknowledge the use of AI alongside the human contributors.
+* Want to help translate NotQuiteRSS? The **Help translate NotQuiteRSS** link in the language settings opens a [step-by-step guide](resources/external/translations/README.md). You can suggest a correction or send a partial translation through a GitHub issue.
 
 ### Bug fixes
+* Restoring an older backup is safer. If the reader can't update the backup to the current database format, it leaves both the backup and your current database untouched.
+* Fixed a problem where a backup with an unreadable settings file could replace a working backup. The reader now checks the copy before removing any older backups.
+* Upgrading a large feed database can now require less free disk space, reducing the risk of an update failing when your drive is nearly full.
 * Fixed images appearing stretched when an article specifies both their width and height, improved the display of images that are still loading or failed to load, restored some images that websites load on demand, and placed figure captions on their own lines.
 * Fixed the article header not showing the full date when simplified date and time formatting was disabled, incorrect feed creation times, and empty spaces for labels without icons.
 * Fixed selected font styles and weights not always being remembered or displayed correctly, including when marking articles as read or unread.
