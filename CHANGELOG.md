@@ -1,4 +1,7 @@
 Version 1.0.0-rc1
+
+**Linux upgrade from 0.95.16 or earlier:** Quit the old reader completely (including from the tray) before opening the new version. Keep only one version running against your profile. The new reader checks the old lock when both versions use the same executable path. Separate installations and older AppImages can use different paths, allowing both versions to change the same feed database.
+
 ### New features and improvements
 * **Options → Appearance → Fonts by language** lets you choose different fonts for the article list, titles and text based on the language of each feed. The reader detects the language when the publisher supplies it, and you can override it in **Feed Properties → Display**. Preview your own text and get suggestions based on fonts already installed on your computer.
 * Added an **Application font** setting under **Options → Appearance → Fonts** for menus, dialogs, buttons and other interface elements. You can keep your existing article and feed fonts or update them all at once.

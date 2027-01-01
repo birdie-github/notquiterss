@@ -128,6 +128,9 @@ private:
   enum class ShutdownPhase { Running, ClosingDialogs, Teardown };
   ShutdownPhase shutdownPhase_ = ShutdownPhase::Running;
   int startupExitCode_ = 0;
+#ifdef Q_OS_LINUX
+  QFile legacyInstanceLock_;
+#endif
 
   bool storeDBMemory_ = false;
   bool isSaveDataLastFeed_ = false;

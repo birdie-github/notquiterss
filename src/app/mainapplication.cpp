@@ -55,6 +55,11 @@
 #endif
 #ifdef Q_OS_LINUX
 #include <QCryptographicHash>
+#include <QRegularExpression>
+#include <cerrno>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #endif
 #ifndef QT_NO_SESSIONMANAGER
 #include <QSessionManager>
@@ -80,6 +85,45 @@ QString linuxInstanceId()
   // QtLocalPeer uses the first six letters and a checksum of the full ID.
   const QByteArray key = (ProjectMetadata::bundleId() + "/" + profile).toUtf8();
   return QString::fromLatin1(QCryptographicHash::hash(key, QCryptographicHash::Sha256).toHex());
+}
+
+// Releases through 0.95.16 use QtLocalPeer's executable-path key on Linux.
+// Share a read lock between modern profiles while excluding its write lock.
+QString lockLegacyInstance(QFile &file)
+{
+  const QString path = QCoreApplication::applicationFilePath();
+  QString prefix = QFileInfo(path).fileName();
+  prefix.remove(QRegularExpression(QStringLiteral("[^a-zA-Z]")));
+  const QByteArray id = path.toUtf8();
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+  const quint16 checksum = qChecksum(QByteArrayView(id));
+#else
+  const quint16 checksum = qChecksum(id.constData(), uint(id.size()));
+#endif
+  const QString name = QStringLiteral("qtsingleapp-%1-%2-%3-lockfile")
+      .arg(prefix.left(6), QString::number(checksum, 16), QString::number(getuid(), 16));
+  const QByteArray filename = QFile::encodeName(QDir::temp().filePath(name));
+  const QString failure = QCoreApplication::translate("MainApplication",
+      "Cannot secure the compatibility lock for older versions:\n%1").arg(QFile::decodeName(filename));
+  const int fd = open(filename.constData(), O_RDONLY | O_CREAT | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC, 0600);
+  if (fd < 0) return failure;
+  if (!file.open(fd, QIODevice::ReadOnly, QFileDevice::AutoCloseHandle)) {
+    close(fd);
+    return failure;
+  }
+
+  struct stat status;
+  if (fstat(fd, &status) != 0 || !S_ISREG(status.st_mode) || status.st_uid != getuid())
+    return failure;
+
+  struct flock lock = {};
+  lock.l_type = F_RDLCK;
+  lock.l_whence = SEEK_SET;
+  if (fcntl(fd, F_OFD_SETLK, &lock) == 0) return {};
+  if (errno == EACCES || errno == EAGAIN)
+    return QCoreApplication::translate("MainApplication",
+        "An older version is still running. Quit it completely, including from the system tray, and try again.");
+  return failure;
 }
 #endif
 
@@ -189,6 +233,19 @@ MainApplication::MainApplication(int &argc, char **argv)
     beginTeardown();
     return;
   }
+
+#ifdef Q_OS_LINUX
+  const QString lockError = lockLegacyInstance(legacyInstanceLock_);
+  if (!lockError.isEmpty()) {
+    startupExitCode_ = 1;
+    beginTeardown();
+    qCritical().noquote() << lockError;
+    QMessageBox dialog(QMessageBox::Critical, applicationName(), lockError, QMessageBox::Ok);
+    dialog.setTextFormat(Qt::PlainText);
+    dialog.exec();
+    return;
+  }
+#endif
 
   // Only the primary instance should initialize the profile and its log file.
   globals.init();
