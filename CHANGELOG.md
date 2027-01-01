@@ -7,6 +7,7 @@ Version 1.0.0-rc1
 * Added an **Application font** setting under **Options → Appearance → Fonts** for menus, dialogs, buttons and other interface elements. You can keep your existing article and feed fonts or update them all at once.
 * In Windows Qt 6 builds, **Options → Appearance → General** now offers legacy font rendering (GDI), which may make small text easier to read on some displays. Restart the application after changing this option.
 * Choose what happens when you double-click a feed in **Options → Feeds → General**: update it, open it in a new tab, open its homepage in your browser, mark its articles as read, show its properties, or do nothing. Updating remains the default.
+* In **Options → Feeds → Display**, you can now choose a date and time format or type your own and see a live preview. New installations follow your computer’s regional settings. If you’re upgrading, your saved formats stay the same.
 * **Bulk configure feeds → Text properties** now lets you change the content language and text direction of multiple feeds at once, without having to change both settings.
 * Simplified publication date settings in **Feed Properties**. Choose between accepting all articles, using the global setting (now shown in the dialog), or ignoring articles published before a date of your choice.
 * Improved feed discovery on websites that list direct links to RSS or Atom feeds, including links represented by images.
