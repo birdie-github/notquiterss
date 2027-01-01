@@ -64,11 +64,17 @@ bool validIniFile(const QString &path)
   if (!snapshot.open() || snapshot.write(data) != data.size() || !snapshot.flush())
     return false;
   snapshot.close();
-  auto reader = openSettings(snapshot.fileName());
+  return Settings::validateIniSnapshot(snapshot.fileName());
+}
+}
+
+bool Settings::validateIniSnapshot(const QString &path)
+{
+  // The caller supplies a fresh copy so Qt cannot reuse parsed source data.
+  auto reader = openSettings(path);
   reader->setFallbacksEnabled(false);
   (void)reader->allKeys(); // Force lazy parsing of every section.
   return reader->status() == QSettings::NoError;
-}
 }
 
 void Settings::createSettings(const QString &fileName)

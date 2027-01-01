@@ -29,6 +29,7 @@ public:
 
   static void createSettings(const QString &fileName = QString());
   static bool syncSettings();
+  static bool validateIniSnapshot(const QString &path);
   static void releaseThreadStorage();
   QString fileName();
 

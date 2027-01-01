@@ -325,8 +325,11 @@ DatabaseBackup::Result DatabaseBackup::create(QSqlDatabase db, Trigger trigger, 
   if (!prerelease && !Settings::syncSettings())
     return fail(tr("Cannot write the current application settings."));
   QFile ini(settings.fileName());
-  if ((!prerelease || ini.exists()) && !ini.copy(staging.filePath(iniName)))
+  const QString stagedIni = staging.filePath(iniName);
+  if ((!prerelease || ini.exists()) && !ini.copy(stagedIni))
     return fail(ini.errorString());
+  if (!prerelease && !Settings::validateIniSnapshot(stagedIni))
+    return fail(tr("Cannot back up the settings because the copied INI file could not be parsed."));
   if (prerelease && QDir(staging.path()).entryList(QDir::Files).isEmpty()) {
     qInfo() << "[backup] Skipped: trigger=" << triggerLabel << "no existing profile files";
     result.skipped = true; return result;
