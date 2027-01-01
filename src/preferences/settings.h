@@ -91,6 +91,7 @@ constexpr Setting<bool> returnFocusWaylandWarningShown = {"Settings/returnFocusW
 constexpr Setting<bool> highQualityImageScaling = {"Settings/highQualityImageScaling", false};
 
 constexpr Setting<bool> useGdiFonts = {"Settings/useGdiFonts", false};
+constexpr Setting<bool> sharpenFavicons = {"Settings/sharpenFavicons", true};
 extern const Setting<QString> iconStyle;
 extern const Setting<QString> toolBarStyle;
 extern const Setting<QString> mainToolBar;

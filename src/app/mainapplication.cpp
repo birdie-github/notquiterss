@@ -201,6 +201,7 @@ MainApplication::MainApplication(int &argc, char **argv)
 
   createSettings();
   AppIcon::initialize(AppSettings::iconStyle.get());
+  AppIcon::setFaviconSharpening(AppSettings::sharpenFavicons.get());
   setTranslateApplication();
   const qint64 settingsMs = stepTimer.elapsed();
   // Run before applying the theme (which saves settings), replacing a pending

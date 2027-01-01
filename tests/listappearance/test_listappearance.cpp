@@ -443,19 +443,70 @@ private slots:
 
     const QIcon modelIcon = AppIcon::feedPixmap(source);
     const QIcon titleIcon = AppIcon::feed(png.data());
+    const QSize small(12, 12);
+    AppIcon::setFaviconSharpening(true);
+    QCOMPARE(AppIcon::pixmap(modelIcon, small, 1).toImage().convertToFormat(QImage::Format_RGB32),
+             source.scaled(small, Qt::KeepAspectRatio, Qt::SmoothTransformation)
+                 .toImage().convertToFormat(QImage::Format_RGB32));
     for (qreal dpr : {1.0, 1.125, 1.4, 2.0}) {
       const QSize pixels = source.size() * dpr;
       const QImage expected = source.scaled(pixels, Qt::KeepAspectRatio, Qt::SmoothTransformation)
                                   .toImage().convertToFormat(QImage::Format_RGB32);
       for (const auto &icon : {modelIcon, titleIcon}) {
-        QImage result(pixels, QImage::Format_RGB32);
-        result.setDevicePixelRatio(dpr);
-        result.fill(Qt::red);
-        QPainter painter(&result);
-        icon.paint(&painter, source.rect());
-        painter.end();
-        result.setDevicePixelRatio(1);
-        QCOMPARE(result, expected);
+        const auto render = [&](bool sharpen) {
+          AppIcon::setFaviconSharpening(sharpen);
+          QImage result(pixels, QImage::Format_RGB32);
+          result.setDevicePixelRatio(dpr);
+          result.fill(Qt::red);
+          QPainter painter(&result);
+          icon.paint(&painter, source.rect());
+          painter.end();
+          result.setDevicePixelRatio(1);
+          return result;
+        };
+        const QImage smooth = render(false);
+        const QImage sharp = render(true);
+        QCOMPARE(smooth, expected);
+        if (dpr < 1.2) {
+          QCOMPARE(sharp, smooth);
+        } else {
+          QVERIFY(sharp != smooth);
+          // The edge should get steeper without creating new light or dark bands.
+          const int y = sharp.height() / 2;
+          for (int x = 1; x < sharp.width(); ++x)
+            QVERIFY(qRed(sharp.pixel(x, y)) >= qRed(sharp.pixel(x - 1, y)));
+        }
+        QCOMPARE(render(false), smooth);
+        QCOMPARE(render(true), sharp);
+      }
+    }
+  }
+
+  void faviconEdgeLimits()
+  {
+    QPixmap source(20, 20);
+    source.fill(Qt::transparent);
+    QPainter painter(&source);
+    painter.fillRect(2, 2, 8, 16, QColor(48, 80, 192));
+    painter.fillRect(10, 2, 8, 16, QColor(208, 80, 64));
+    painter.end();
+    const QIcon icon = AppIcon::feedPixmap(source);
+    AppIcon::setFaviconSharpening(false);
+    const QImage smooth = AppIcon::pixmap(icon, QSize(24, 24), 1).toImage();
+    AppIcon::setFaviconSharpening(true);
+    const QImage sharp = AppIcon::pixmap(icon, QSize(24, 24), 1).toImage();
+    QVERIFY(sharp != smooth);
+    for (int y = 0; y < sharp.height(); ++y) {
+      for (int x = 0; x < sharp.width(); ++x) {
+        const QRgb before = smooth.pixel(x, y), after = sharp.pixel(x, y);
+        QCOMPARE(qAlpha(after), qAlpha(before));
+        if (qAlpha(before) < 255) {
+          QCOMPARE(after, before);
+        } else {
+          QVERIFY(qRed(after) >= 48 && qRed(after) <= 208);
+          QCOMPARE(qGreen(after), 80);
+          QVERIFY(qBlue(after) >= 64 && qBlue(after) <= 192);
+        }
       }
     }
   }

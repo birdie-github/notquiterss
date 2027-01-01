@@ -7,6 +7,7 @@
 
 namespace AppIcon {
 void initialize(const QString &id);
+void setFaviconSharpening(bool enabled);
 QIcon icon(const QString &path);
 QIcon icon(const QString &svgPath, const QString &pngPath);
 QIcon feed(const QByteArray &favicon = {});

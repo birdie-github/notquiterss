@@ -112,6 +112,8 @@ FontsColorsSettingsPage::FontsColorsSettingsPage(QWidget *parent,
   defaultIconFeeds_ = new QCheckBox(
       OptionsDialog::tr("Show default RSS icon instead of each feed's icon"), general);
   form->addRow(defaultIconFeeds_);
+  sharpenFavicons_ = new QCheckBox(OptionsDialog::tr("Sharpen enlarged website icons"), general);
+  form->addRow(sharpenFavicons_);
 #if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
   useGdiFonts_ = new QCheckBox(
       OptionsDialog::tr("Use legacy font rendering (GDI) — requires restart"), general);
@@ -124,6 +126,8 @@ FontsColorsSettingsPage::FontsColorsSettingsPage(QWidget *parent,
                            QStringLiteral("icons automatic classic modern PNG SVG"), iconStyle_});
     searchEntries->append({pageIndex, General, defaultIconFeeds_->text(), {},
                            QStringLiteral("favicon"), defaultIconFeeds_});
+    searchEntries->append({pageIndex, General, sharpenFavicons_->text(), {},
+                           QStringLiteral("favicon feed upscale sharpening"), sharpenFavicons_});
 #if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
     searchEntries->append({pageIndex, General, useGdiFonts_->text(), useGdiFonts_->toolTip(),
                            QStringLiteral("GDI DirectWrite"), useGdiFonts_});

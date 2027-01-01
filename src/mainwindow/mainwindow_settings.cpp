@@ -276,6 +276,7 @@ const MainWindow::SettingBindings::AppBoolCheckSetting MainWindow::SettingBindin
   { &AppSettings::updateCheckEnabled,      OPT_PAGE_WIDGET(generalPage, updateCheckEnabled_),      OptionsDialog::PageGeneral },
   { &AppSettings::storeDBMemory,           OPT_PAGE_WIDGET(generalPage, storeDBMemory_),           OptionsDialog::PageGeneral },
   { &AppSettings::highQualityImageScaling, OPT_PAGE_WIDGET(browserPage, highQualityImageScaling_), OptionsDialog::PageBrowser },
+  { &AppSettings::sharpenFavicons, OPT_PAGE_WIDGET(fontsColorsPage, sharpenFavicons_), OptionsDialog::PageFontsColors },
 };
 
 const MainWindow::SettingBindings::AppIntSpinSetting MainWindow::SettingBindings::kAppIntSpin[] = {
@@ -1015,6 +1016,7 @@ void MainWindow::showOptionDlg(int index)
     themeId = p->theme_->currentData().toString();
     mainApp->setInterfaceFont(p->fontOptionValue(kApplicationFont));
     AppSettings::iconStyle.set(p->iconStyle_->currentData().toString());
+    AppIcon::setFaviconSharpening(p->sharpenFavicons_->isChecked());
 #if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
     if (p->useGdiFonts_->isChecked() != AppSettings::useGdiFonts.get())
       AppSettings::useGdiFonts.set(p->useGdiFonts_->isChecked());

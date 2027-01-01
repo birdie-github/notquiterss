@@ -5083,6 +5083,10 @@ The default minimum of TLS 1.2 already allows TLS 1.3 and newer versions when av
         <source>%1 (Primary)</source>
         <translation>%1 (основной)</translation>
     </message>
+    <message>
+        <source>Sharpen enlarged website icons</source>
+        <translation>Повышать резкость увеличенных значков сайтов</translation>
+    </message>
 </context>
 <context>
     <name>ParseObject</name>

@@ -30,6 +30,7 @@ public:
   QComboBox *theme_ = nullptr;
   QComboBox *iconStyle_ = nullptr;
   QCheckBox *defaultIconFeeds_ = nullptr;
+  QCheckBox *sharpenFavicons_ = nullptr;
 #if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
   QCheckBox *useGdiFonts_ = nullptr;
 #endif
