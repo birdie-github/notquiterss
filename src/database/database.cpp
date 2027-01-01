@@ -587,14 +587,12 @@ bool Database::maintainIndexes(QSqlDatabase &db, QString &error)
 {
   QSqlQuery q(db);
   const char *const statements[] = {
-    "CREATE INDEX IF NOT EXISTS idx_news_feed_state ON news(feedId, deleted, read, new)",
-    // Free the old index pages before building the replacement. Read and
-    // trash state belong in the lookup, so changing either leaves this index alone.
+    // Release obsolete pages before allocating any replacement indexes.
     "DROP INDEX IF EXISTS idx_news_read_link",
-    "CREATE INDEX IF NOT EXISTS idx_news_link ON news(link_href, feedId) WHERE link_href<>''",
-    // Retire both encodings of the former title-based duplicate index.
     "DROP INDEX IF EXISTS idx_news_title_nocase",
     "DROP INDEX IF EXISTS idx_news_title_nocase_v2",
+    "CREATE INDEX IF NOT EXISTS idx_news_feed_state ON news(feedId, deleted, read, new)",
+    "CREATE INDEX IF NOT EXISTS idx_news_link ON news(link_href, feedId) WHERE link_href<>''",
     "CREATE INDEX IF NOT EXISTS idx_news_category_state ON news(deleted, starred, read)",
     "CREATE INDEX IF NOT EXISTS idx_feeds_parent_row ON feeds(parentId, rowToParent)",
     "CREATE INDEX IF NOT EXISTS idx_feeds_ex_feed_name ON feeds_ex(feedId, name)",
