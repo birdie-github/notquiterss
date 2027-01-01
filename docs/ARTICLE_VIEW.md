@@ -49,9 +49,9 @@ by Qt and supplied as document resources. Requests time out after 30 seconds.
 The document loader never falls back to arbitrary local files or website loads.
 
 For WebP support, install the image-format plugin for the Qt version used
-to build the reader. Requests advertise only permitted formats with installed
-decoders. This allows servers to return JPEG instead of
-WebP when WebP support is absent; WebP-only images still require the plugin.
+to build the reader. Article image requests send `Accept: */*` to avoid
+explicitly requesting WebP conversion. Servers can still return WebP. The
+reader checks the actual image format regardless of the URL extension.
 QMovie displays animation when supported by the installed decoder. Images and
 animation data are held in memory for the current document and released when
 those images leave the document.

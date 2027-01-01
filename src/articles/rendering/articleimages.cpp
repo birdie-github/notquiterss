@@ -38,18 +38,6 @@
 #include <QStringList>
 
 namespace {
-QByteArray imageAcceptHeader() {
-  const QList<QByteArray> formats = QImageReader::supportedImageFormats();
-  QStringList types;
-  // Only advertise formats allowed by the article policy and decodable by Qt.
-  // CDNs may negotiate WebP even for URLs ending in .jpg.
-  if (formats.contains("png")) types.append("image/png");
-  if (formats.contains("jpeg") || formats.contains("jpg")) types.append("image/jpeg");
-  if (formats.contains("gif")) types.append("image/gif");
-  if (formats.contains("webp")) types.append("image/webp");
-  if (formats.contains("bmp")) types.append("image/bmp");
-  return types.join(",").toLatin1();
-}
 class NoCookies : public QNetworkCookieJar {
 public:
   explicit NoCookies(QObject *parent) : QNetworkCookieJar(parent) {}
@@ -129,9 +117,9 @@ private:
     request.setAttribute(QNetworkRequest::CookieSaveControlAttribute, QNetworkRequest::Manual);
     request.setAttribute(QNetworkRequest::AuthenticationReuseAttribute, QNetworkRequest::Manual);
     request.setRawHeader("User-Agent", globals.requestUserAgent(target).toUtf8());
-    const QByteArray accept = imageAcceptHeader();
-    request.setRawHeader("Accept", accept);
-    ArticleImages::trace("Accept=" + QString::fromLatin1(accept));
+    // Advertising WebP can trigger slow on-demand conversion of large originals.
+    request.setRawHeader("Accept", "*/*");
+    ArticleImages::trace("Accept=" + QString::fromLatin1(request.rawHeader("Accept")));
     // New request: never carry feed credentials, Referer, cookies, or publisher headers.
     pending_ = fetcher_->get(request);
     connect(pending_.data(), &QNetworkReply::sslErrors, this,

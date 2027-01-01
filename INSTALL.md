@@ -424,8 +424,8 @@ by the licenses of the versions you ship.
 Keep the Qt platform plugin and image-format
 plugins, including WebP. Linux packages should depend on the selected Qt's
 image-format package (qt5-qtimageformats for Qt 5 on Fedora), or its distribution
-equivalent at runtime. Without WebP support the reader does
-not advertise WebP but cannot display images available only in that format.
+equivalent at runtime. Without the WebP plugin, the reader cannot display
+WebP responses, even when the URL ends in .jpg.
 Provide the matching TLS runtime and a usable certificate trust store; verify
 HTTPS feeds and article images on the target machine. Do not disable certificate
 verification to work around deployment mistakes.
