@@ -81,7 +81,7 @@ SOURCES += src/app/releaseinfo.cpp src/app/releasenotes.cpp
 HEADERS += src/preferences/languagecatalog.h
 SOURCES += src/preferences/languagecatalog.cpp
 
-HEADERS += src/network/credentialscope.h src/network/networkpolicy.h src/articles/rendering/articlecontent.h src/articles/rendering/articleimages.h src/articles/rendering/lanczosscaler.h src/sharing/shareservice.h src/articles/cleanup/newsretention.h src/mainwindow/statusbarcontroller.h src/mainwindow/trayiconcontroller.h src/platform/soundplayer.h
+HEADERS += src/network/credentialscope.h src/network/networkpolicy.h src/articles/rendering/articlecontent.h src/articles/rendering/articleimagepolicy.h src/articles/rendering/articleimages.h src/articles/rendering/lanczosscaler.h src/sharing/shareservice.h src/articles/cleanup/newsretention.h src/mainwindow/statusbarcontroller.h src/mainwindow/trayiconcontroller.h src/platform/soundplayer.h
 SOURCES += src/articles/rendering/articlecontent.cpp src/articles/rendering/articleimages.cpp src/articles/rendering/lanczosscaler.cpp src/sharing/shareservice.cpp src/mainwindow/statusbarcontroller.cpp src/mainwindow/trayiconcontroller.cpp src/platform/soundplayer.cpp
 
 unix:!mac:DEFINES += HAVE_X11

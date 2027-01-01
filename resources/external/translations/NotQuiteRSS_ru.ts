@@ -297,8 +297,8 @@
 <context>
     <name>ArticleView</name>
     <message>
-        <source>Image exceeds the 16 MiB download limit</source>
-        <translation>Изображение превышает лимит загрузки в 16 МиБ</translation>
+        <source>Image exceeds the %1 MiB download limit</source>
+        <translation>Изображение превышает лимит загрузки в %1 МиБ</translation>
     </message>
     <message>
         <source>Image redirect blocked</source>

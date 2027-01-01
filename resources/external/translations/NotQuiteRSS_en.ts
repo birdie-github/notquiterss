@@ -297,7 +297,7 @@
 <context>
     <name>ArticleView</name>
     <message>
-        <source>Image exceeds the 16 MiB download limit</source>
+        <source>Image exceeds the %1 MiB download limit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

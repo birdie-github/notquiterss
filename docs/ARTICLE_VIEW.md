@@ -44,7 +44,7 @@ images use a separate network manager: no feed credentials, cookies, Referer,
 disk cache or SSL-error exceptions. HTTPS requests explicitly use the system CA
 certificates and verify the peer. Redirects are limited to five, restricted to
 HTTP(S), and may not downgrade HTTPS. Remote responses are buffered up to 16 MiB,
-checked as raster images (PNG/JPEG/GIF/WebP/BMP, up to 64 megapixels), then decoded
+checked as raster images (up to 67,108,864 pixels), then decoded
 by Qt and supplied as document resources. Requests time out after 30 seconds.
 The document loader never falls back to arbitrary local files or website loads.
 
@@ -53,6 +53,11 @@ dimensions. Remote images offer **Open image in browser** and temporary
 failures also offer **Retry**. For small images with a specified width or
 height of 32 pixels or less, hover over the broken-image icon for details
 and right-click for actions. Disabling images suppresses these messages.
+
+Downloaded and inline images share one allowlist of PNG, JPEG, GIF, WebP,
+BMP, AVIF and JPEG XL. Each format needs a matching Qt decoder. The reader
+checks the detected format before requesting dimensions. A data URL must
+also declare an allowed MIME subtype, such as `image/jxl` for JPEG XL.
 
 For WebP support, install the image-format plugin for the Qt version used
 to build the reader. Article image requests send `Accept: */*` to avoid

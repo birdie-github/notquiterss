@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "articles/rendering/articlecontent.h"
+#include "articles/rendering/articleimagepolicy.h"
 #include "sharing/shareservice.h"
 #include "common/common.h"
 #include <QtTest>
@@ -9,6 +10,22 @@ class ArticleContentTest : public QObject
 {
   Q_OBJECT
 private slots:
+  void imageFormats()
+  {
+    // Admission of a data URL is independent of decoder availability.
+    for (const QByteArray &format : {"png", "jpeg", "gif", "webp", "bmp", "avif", "jxl"}) {
+      QVERIFY(ArticleImagePolicy::allowsFormat(format));
+      const QUrl url = QUrl::fromEncoded("data:image/" + format.toUpper() + ";base64,AAAA");
+      QVERIFY(ArticleContent::isInlineImage(url));
+    }
+    for (const QByteArray &format : {"svg", "svg+xml", "tiff", "ico", "unknown", ""}) {
+      QVERIFY(!ArticleImagePolicy::allowsFormat(format));
+      QVERIFY(!ArticleContent::isInlineImage(QUrl::fromEncoded("data:image/" + format + ";base64,AAAA")));
+    }
+    QVERIFY(!ArticleContent::isInlineImage(QUrl("data:image/bmp,AAAA")));
+    QVERIFY(!ArticleContent::isInlineImage(QUrl("data:image/avif;base64,")));
+  }
+
   void figureBlocks()
   {
     QSet<QUrl> images;

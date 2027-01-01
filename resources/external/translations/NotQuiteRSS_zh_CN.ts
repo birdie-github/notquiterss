@@ -297,8 +297,8 @@
 <context>
     <name>ArticleView</name>
     <message>
-        <source>Image exceeds the 16 MiB download limit</source>
-        <translation>图片超过 16 MiB 的下载限制</translation>
+        <source>Image exceeds the %1 MiB download limit</source>
+        <translation>图片超过 %1 MiB 的下载限制</translation>
     </message>
     <message>
         <source>Image redirect blocked</source>

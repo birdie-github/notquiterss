@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "articlecontent.h"
+#include "articleimagepolicy.h"
 #include "projectmetadata.h"
 
 #include <libxml/HTMLparser.h>
@@ -101,8 +102,10 @@ QString attribute(const QString &name, const QString &value) {
 }
 bool dataImage(const QUrl &url) {
   const QString value = url.toString();
-  static const QRegularExpression image("^data:image/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=\\s]+$", QRegularExpression::CaseInsensitiveOption);
-  return value.size() <= 8 * 1024 * 1024 && image.match(value).hasMatch();
+  if (value.size() > ArticleImagePolicy::MaxInlineUrlLength) return false;
+  static const QRegularExpression image("^data:image/([a-z0-9]+);base64,[A-Za-z0-9+/=\\s]+$", QRegularExpression::CaseInsensitiveOption);
+  const auto match = image.match(value);
+  return match.hasMatch() && ArticleImagePolicy::allowsFormat(match.captured(1).toLatin1().toLower());
 }
 QString safeStyle(const QString &style) {
   static const QSet<QString> properties = {"font-weight", "font-style",

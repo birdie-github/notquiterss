@@ -17,6 +17,7 @@
 * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 * ============================================================ */
 #include "articleimages.h"
+#include "articleimagepolicy.h"
 #include "articlecontent.h"
 #include "app/mainapplication.h"
 #include "app/globals.h"
@@ -59,7 +60,7 @@ public:
       if (allowed) fetch(url());
       else finish(QNetworkReply::ContentAccessDenied, "Article resource blocked");
     });
-    QTimer::singleShot(30000, this, [this]() { if (!done_) finish(QNetworkReply::TimeoutError, "Article image timed out"); });
+    QTimer::singleShot(ArticleImagePolicy::TimeoutMs, this, [this]() { if (!done_) finish(QNetworkReply::TimeoutError, "Article image timed out"); });
   }
   ~ImageReply() override {
     if (pending_) { pending_->disconnect(this); pending_->abort(); pending_->deleteLater(); }
@@ -104,8 +105,9 @@ private:
   }
   bool readChunk() {
     body_ += pending_->readAll();
-    if (body_.size() <= 16 * 1024 * 1024) return true;
-    reject(QCoreApplication::translate("ArticleView", "Image exceeds the 16 MiB download limit"));
+    if (body_.size() <= ArticleImagePolicy::MaxDownloadBytes) return true;
+    reject(QCoreApplication::translate("ArticleView", "Image exceeds the %1 MiB download limit")
+           .arg(ArticleImagePolicy::MaxDownloadBytes / ArticleImagePolicy::MiB));
     return false;
   }
   void fetch(const QUrl &target) {
@@ -158,7 +160,7 @@ private:
       const QUrl redirect = pending_->attribute(QNetworkRequest::RedirectionTargetAttribute).toUrl();
       if (!redirect.isEmpty()) {
         const QUrl target = pending_->url().resolved(redirect);
-        if (++redirects_ > 5 || !ArticleContent::isRemoteImage(target) ||
+        if (++redirects_ > ArticleImagePolicy::MaxRedirects || !ArticleContent::isRemoteImage(target) ||
             (pending_->url().scheme() == "https" && target.scheme() != "https")) {
           reject(QCoreApplication::translate("ArticleView", "Image redirect blocked")); return;
         }
@@ -192,16 +194,19 @@ private:
 
 QByteArray ArticleImages::validatedFormat(QImageReader &reader, const QUrl &url, QString *failure) {
   const QByteArray format = reader.format().toLower();
+  if (!ArticleImagePolicy::allowsFormat(format)) {
+    trace("unsupported image " + describeUrl(url) + " format=" + QString::fromLatin1(format));
+    *failure = QCoreApplication::translate("ArticleView", "Unsupported image format");
+    return {};
+  }
   const QSize size = reader.size();
   trace("image " + describeUrl(url) +
         " format=" + QString::fromLatin1(format) +
         " size=" + QString::number(size.width()) + "x" + QString::number(size.height()) +
         " bytes=" + QString::number(reader.device()->size()) + " decoder=" + reader.errorString());
-  if (!(format == "png" || format == "jpeg" || format == "gif" || format == "webp" || format == "bmp"))
-    *failure = QCoreApplication::translate("ArticleView", "Unsupported image format");
-  else if (size.isEmpty())
+  if (size.isEmpty())
     *failure = QCoreApplication::translate("ArticleView", "Unable to decode image");
-  else if (qint64(size.width()) * size.height() > 64 * 1024 * 1024)
+  else if (qint64(size.width()) * size.height() > ArticleImagePolicy::MaxDecodedPixels)
     *failure = QCoreApplication::translate("ArticleView", "Image too large to display\n%1 × %2 pixels (%3 MP)")
         .arg(size.width()).arg(size.height())
         .arg(QLocale::system().toString(double(size.width()) * size.height() / 1000000, 'f', 1));
