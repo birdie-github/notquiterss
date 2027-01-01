@@ -514,7 +514,11 @@ bool MainApplication::connectDatabase()
   QString title;
   QString message;
   QString replacementError;
-  if (!PendingDatabase::install(dbFileName(), replacementError)) {
+  bool migrated = false;
+  if (!PendingDatabase::install(dbFileName(), replacementError, [&migrated](const QString &path, QString &error) {
+        migrated = Database::prepareDatabase(path, error);
+        return migrated;
+      })) {
     title = tr("Database replacement failed");
     message = tr("Cannot finish the pending database replacement. "
                  "The application has not started.\n\n%1\n\n"
@@ -522,8 +526,7 @@ bool MainApplication::connectDatabase()
                   .arg(replacementError, dbFileName() + ".bak");
     qCritical().noquote() << message;
   } else {
-    dbFileExists_ = QFile::exists(dbFileName());
-    if (Database::initialization(message)) return true;
+    if (Database::initialization(message, migrated)) return true;
     title = Database::tr("Error");
   }
 

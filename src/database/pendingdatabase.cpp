@@ -6,6 +6,7 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QTemporaryDir>
 #include <memory>
 #include <sqlite3.h>
 
@@ -60,9 +61,39 @@ bool validate(sqlite3 *source, QString &error)
   }
   return checkVersion(source, error);
 }
+
+bool copySnapshot(sqlite3 *source, sqlite3 *target, QString &error)
+{
+  sqlite3_backup *copy = sqlite3_backup_init(target, "main", source, "main");
+  if (!copy) {
+    error = QString::fromUtf8(sqlite3_errmsg(target));
+    return false;
+  }
+  QElapsedTimer timeout;
+  timeout.start();
+  int rc;
+  do {
+    rc = sqlite3_backup_step(copy, 256);
+    if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED) {
+      if (timeout.elapsed() >= 10000) break;
+      sqlite3_sleep(20);
+    }
+  } while (rc == SQLITE_OK || rc == SQLITE_BUSY || rc == SQLITE_LOCKED);
+  // An incomplete backup is rolled back by finish(); it must be called once
+  // even after a failed step. Finish succeeding alone does not imply completion.
+  const int finishRc = sqlite3_backup_finish(copy);
+  if (rc != SQLITE_DONE || finishRc != SQLITE_OK) {
+    error = QCoreApplication::translate("PendingDatabase",
+        "Cannot install the pending database (copy: %1, finish: %2): %3")
+        .arg(rc).arg(finishRc).arg(QString::fromUtf8(sqlite3_errmsg(target)));
+    return false;
+  }
+  return true;
 }
 
-bool PendingDatabase::install(const QString &databasePath, QString &error)
+}
+
+bool PendingDatabase::install(const QString &databasePath, QString &error, const Prepare &prepare)
 {
   error.clear();
   const QString pendingPath = databasePath + QStringLiteral(".bak");
@@ -101,6 +132,25 @@ bool PendingDatabase::install(const QString &databasePath, QString &error)
   if (rc != SQLITE_OK) return fail(source.get(), rc);
   if (!validate(source.get(), error)) return false;
 
+  // Migrate a private snapshot before opening the live file for writing.
+  QTemporaryDir staging(pending.absolutePath() + QStringLiteral("/.restore-XXXXXX"));
+  if (!staging.isValid()) {
+    error = staging.errorString();
+    return false;
+  }
+  const QString stagedPath = staging.filePath(QStringLiteral("feeds.db"));
+  sqlite3 *stagedRaw = nullptr;
+  rc = sqlite3_open(stagedPath.toUtf8().constData(), &stagedRaw);
+  Handle staged(stagedRaw, sqlite3_close);
+  if (rc != SQLITE_OK) return fail(staged.get(), rc);
+  if (!copySnapshot(source.get(), staged.get(), error)) return false;
+  staged.reset();
+  if (!prepare(stagedPath, error)) return false;
+
+  rc = sqlite3_open_v2(stagedPath.toUtf8().constData(), &stagedRaw, SQLITE_OPEN_READONLY, nullptr);
+  staged.reset(stagedRaw);
+  if (rc != SQLITE_OK) return fail(staged.get(), rc);
+
   raw = nullptr;
   rc = sqlite3_open_v2(databasePath.toUtf8().constData(), &raw,
                        SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, nullptr);
@@ -122,26 +172,7 @@ bool PendingDatabase::install(const QString &databasePath, QString &error)
   // openable database file. This also preserves a database symlink's target.
   rc = sqlite3_exec(target.get(), "PRAGMA synchronous=FULL", nullptr, nullptr, nullptr);
   if (rc != SQLITE_OK) return fail(target.get(), rc);
-  sqlite3_backup *copy = sqlite3_backup_init(target.get(), "main", source.get(), "main");
-  if (!copy) return fail(target.get(), sqlite3_errcode(target.get()));
-  QElapsedTimer timeout;
-  timeout.start();
-  do {
-    rc = sqlite3_backup_step(copy, 256);
-    if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED) {
-      if (timeout.elapsed() >= 10000) break;
-      sqlite3_sleep(20);
-    }
-  } while (rc == SQLITE_OK || rc == SQLITE_BUSY || rc == SQLITE_LOCKED);
-  // An incomplete backup is rolled back by finish(); it must be called once
-  // even after a failed step. Finish succeeding alone does not imply completion.
-  const int finishRc = sqlite3_backup_finish(copy);
-  if (rc != SQLITE_DONE || finishRc != SQLITE_OK) {
-    error = QCoreApplication::translate("PendingDatabase",
-        "Cannot install the pending database (copy: %1, finish: %2): %3")
-        .arg(rc).arg(finishRc).arg(QString::fromUtf8(sqlite3_errmsg(target.get())));
-    return false;
-  }
+  if (!copySnapshot(staged.get(), target.get(), error)) return false;
   // Close both connections before removing the consumed file on Windows.
   target.reset();
   source.reset();

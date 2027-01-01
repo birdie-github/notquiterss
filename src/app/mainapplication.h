@@ -64,7 +64,6 @@ public:
   QString styleSheetNewsDefaultFile() const;
 
   bool storeDBMemory() const;
-  bool dbFileExists() const { return dbFileExists_; }
   bool isSaveDataLastFeed() const;
   void sqlQueryExec(const QString &query);
 
@@ -131,7 +130,6 @@ private:
   int startupExitCode_ = 0;
 
   bool storeDBMemory_ = false;
-  bool dbFileExists_ = false;
   bool isSaveDataLastFeed_ = false;
   ApplicationStyle applicationStyle_;
   QList<ApplicationStyle> startupStyles_;

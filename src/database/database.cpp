@@ -271,7 +271,7 @@ bool Database::createdNewDatabase()
   return createdNewDb;
 }
 
-bool Database::initialization(QString &error)
+bool Database::initialization(QString &error, bool migrated)
 {
   if (mainApp->storeDBMemory()) {
     if (!sqlite3_vfs_find("memdb")) {
@@ -294,7 +294,8 @@ bool Database::initialization(QString &error)
     // snapshot after another connection commits fails immediately with SQLITE_BUSY.
     liveDatabaseOptions = "QSQLITE_IMMEDIATE_TRANSACTIONS";
   }
-  if (!prepareDatabase(error)) return false;
+  if (!prepareDatabase(mainApp->dbFileName(), error, migrated)) return false;
+  if (!createdNewDb) Settings().setValue("VersionDB", version());
 
   SQLiteDriver *driver = new SQLiteDriver();
   QSqlDatabase db = QSqlDatabase::addDatabase(driver);
@@ -402,20 +403,21 @@ void Database::shutdown()
   QSqlDatabase::removeDatabase(QSqlDatabase::defaultConnection);
 }
 
-bool Database::prepareDatabase(QString &message)
+bool Database::prepareDatabase(const QString &path, QString &message, bool migrated)
 {
   createdNewDb = false;
   bool prepared = false;
   QString error;
   {
     QSqlDatabase db = QSqlDatabase::addDatabase(new SQLiteDriver(), "initialization");
-    db.setDatabaseName(mainApp->dbFileName());
+    const bool existing = QFileInfo::exists(path);
+    db.setDatabaseName(path);
     if (!db.open()) {
       error = db.lastError().text();
     } else {
       bool hasSchema = false;
       bool schemaCheckOk = true;
-      if (mainApp->dbFileExists()) {
+      if (existing) {
         QSqlQuery q(db);
         q.setForwardOnly(true);
         if (!q.exec(QStringLiteral(
@@ -454,13 +456,12 @@ bool Database::prepareDatabase(QString &message)
           qWarning() << "Creating database";
           prepared = createDatabase(db, error);
           if (prepared) createdNewDb = true;
+        } else if (migrated) {
+          prepared = true;
         } else {
           qWarning() << "Preparation database";
           prepared = upgradeDatabase(db, error);
-          if (prepared) {
-            if (!maintainIndexes(db, error)) prepared = false;
-            else Settings().setValue("VersionDB", version());
-          }
+          if (prepared) prepared = maintainIndexes(db, error);
         }
       }
       db.close();
