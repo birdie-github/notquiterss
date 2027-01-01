@@ -4247,20 +4247,8 @@ Do you want to replace it?</source>
         <translation>不将早于此日期发布的文章添加到数据库：</translation>
     </message>
     <message>
-        <source>Dec</source>
-        <translation>12 月</translation>
-    </message>
-    <message>
-        <source>December</source>
-        <translation>十二月</translation>
-    </message>
-    <message>
         <source>Date display format:</source>
         <translation>日期显示格式：</translation>
-    </message>
-    <message>
-        <source>time:</source>
-        <translation>时间: </translation>
     </message>
     <message>
         <source>Alternating row background colors</source>
@@ -5088,6 +5076,46 @@ The default minimum of TLS 1.2 already allows TLS 1.3 and newer versions when av
     <message>
         <source>Help translate %1</source>
         <translation>帮助翻译 %1</translation>
+    </message>
+    <message>
+        <source>Time display format:</source>
+        <translation>时间显示格式：</translation>
+    </message>
+    <message>
+        <source>System default</source>
+        <translation>系统默认</translation>
+    </message>
+    <message>
+        <source>Formatting help…</source>
+        <translation>格式帮助…</translation>
+    </message>
+    <message>
+        <source>Choose a preset or type a format. Clear the field to use your system settings.
+
+d, dd: day (3, 03)
+ddd, dddd: weekday (Fri, Friday)
+M, MM: month (7, 07)
+MMM, MMMM: month name (Jul, July)
+yy, yyyy: year (26, 2026)
+
+H, HH: 24-hour clock (9, 09)
+h, hh: use with AP for a 12-hour clock
+mm: minutes   ss: seconds   AP: AM or PM
+
+Use single quotes around literal text. Names follow your system locale.</source>
+        <translation>请选择预设格式或输入自定义格式。清空输入框即可使用系统设置。
+
+d, dd：日期（3、03）
+ddd, dddd：星期（周五、星期五）
+M, MM：月份（7、07）
+MMM, MMMM：月份名称（7月、七月）
+yy, yyyy：年份（26、2026）
+
+H, HH：24 小时制（9、09）
+h, hh：与 AP 搭配使用可显示 12 小时制
+mm：分钟   ss：秒   AP：上午或下午
+
+原样显示的文字请用单引号括起来。名称取决于系统区域设置。</translation>
     </message>
 </context>
 <context>

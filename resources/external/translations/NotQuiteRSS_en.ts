@@ -4048,18 +4048,6 @@ Do you want to replace it?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>time:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Dec</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>December</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Default article filter:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4994,6 +4982,34 @@ The default minimum of TLS 1.2 already allows TLS 1.3 and newer versions when av
     </message>
     <message>
         <source>Empty working set when minimizing to tray</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Time display format:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>System default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Formatting help…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a preset or type a format. Clear the field to use your system settings.
+
+d, dd: day (3, 03)
+ddd, dddd: weekday (Fri, Friday)
+M, MM: month (7, 07)
+MMM, MMMM: month name (Jul, July)
+yy, yyyy: year (26, 2026)
+
+H, HH: 24-hour clock (9, 09)
+h, hh: use with AP for a 12-hour clock
+mm: minutes   ss: seconds   AP: AM or PM
+
+Use single quotes around literal text. Names follow your system locale.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

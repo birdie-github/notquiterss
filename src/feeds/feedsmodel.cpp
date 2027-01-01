@@ -236,7 +236,8 @@ QVariant FeedsModel::data(const QModelIndex &index, int role) const
       const QString stored = indexSibling(index, "updated").data(Qt::EditRole).toString();
       const QDateTime local = FeedDate::storedDate(stored).toLocalTime();
       if (!local.isValid()) return QVariant();
-      return local.toString(local.date() >= QDate::currentDate() ? formatTime_ : formatDate_);
+      const auto parts = local.date() >= QDate::currentDate() ? FeedDate::Display::Time : FeedDate::Display::Date;
+      return FeedDate::display(local, parts, formatDate_, formatTime_);
     }
   } else if (role == Qt::ForegroundRole) {
     if (indexColumnOf("unread") == index.column()) {

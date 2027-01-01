@@ -4,8 +4,26 @@
 
 #include <QDateTime>
 #include <QString>
+#include <QLocale>
 
 namespace FeedDate {
+enum class Display { Date, Time, Both };
+// An empty pattern follows the operating system, independently for each part.
+inline QString display(const QDateTime &value, Display parts, const QString &datePattern,
+                       const QString &timePattern, const QLocale &locale = QLocale::system())
+{
+  if (!value.isValid()) return {};
+  QString result;
+  if (parts != Display::Time)
+    result = datePattern.isEmpty() ? locale.toString(value.date(), QLocale::ShortFormat)
+                                   : locale.toString(value, datePattern);
+  if (parts == Display::Both) result += QLatin1Char(' ');
+  if (parts != Display::Date)
+    result += timePattern.isEmpty() ? locale.toString(value.time(), QLocale::ShortFormat)
+                                    : locale.toString(value, timePattern);
+  return result;
+}
+
 // Publisher dates are stored as UTC seconds, deliberately without a suffix.
 QString normalize(const QString &input);
 QString stored(const QDateTime &date);

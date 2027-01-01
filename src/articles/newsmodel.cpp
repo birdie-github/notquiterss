@@ -128,25 +128,16 @@ QVariant NewsModel::data(const QModelIndex &index, int role) const
       const QDateTime dtLocal = FeedDate::articleLocalTime(
           QSqlTableModel::data(index, Qt::EditRole).toString(),
           cell(columns_.received).toString());
-      if (simplifiedDateTime_) {
-        if (QDateTime::currentDateTime().date() <= dtLocal.date())
-          return dtLocal.toString(formatTime_);
-        else
-          return dtLocal.toString(formatDate_);
-      } else {
-        return dtLocal.toString(formatDate_ + " " + formatTime_);
-      }
+      const auto parts = !simplifiedDateTime_ ? FeedDate::Display::Both
+          : dtLocal.date() >= QDate::currentDate() ? FeedDate::Display::Time : FeedDate::Display::Date;
+      return FeedDate::display(dtLocal, parts, formatDate_, formatTime_);
     } else if (columns_.received == index.column()) {
       QDateTime dateTime = QDateTime::fromString(
             QSqlTableModel::data(index, Qt::EditRole).toString(),
             Qt::ISODate);
-      if (simplifiedDateTime_) {
-        if (QDateTime::currentDateTime().date() == dateTime.date()) {
-          return dateTime.toString(formatTime_);
-        } else return dateTime.toString(formatDate_);
-      } else {
-        return dateTime.toString(formatDate_ + " " + formatTime_);
-      }
+      const auto parts = !simplifiedDateTime_ ? FeedDate::Display::Both
+          : dateTime.date() == QDate::currentDate() ? FeedDate::Display::Time : FeedDate::Display::Date;
+      return FeedDate::display(dateTime, parts, formatDate_, formatTime_);
     } else if (columns_.label == index.column()) {
       const QString ids = QSqlTableModel::data(index, Qt::EditRole).toString();
       if (ids.size() < 3) return QString();

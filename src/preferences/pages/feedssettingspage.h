@@ -35,6 +35,7 @@ public:
                     QVector<OptionSearchEntry> *searchEntries = nullptr,
                     int pageIndex = -1);
 
+  static QString formatPattern(const QComboBox *combo);
   void initCleanupTracking();
   void onPageEntered();
   void setOpeningFeed(int action);

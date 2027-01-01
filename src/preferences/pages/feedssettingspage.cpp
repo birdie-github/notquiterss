@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "common/tooltip.h"
 #include "feedssettingspage.h"
+#include "feeds/update/feeddate.h"
 #include "widgets/appicon.h"
 #include "widgets/databaseui.h"
 
@@ -28,6 +29,7 @@
 #include <QSpinBox>
 #include <QStyle>
 #include <QStyleOptionGroupBox>
+#include <QTextDocument>
 #include <QToolButton>
 #include <QToolTip>
 #include <utility>
@@ -71,6 +73,12 @@ private:
   QGroupBox *box_;
   QString tooltip_;
 };
+}
+
+QString FeedsSettingsPage::formatPattern(const QComboBox *combo)
+{
+  const QString text = combo->currentText();
+  return text == combo->itemText(0) || text.trimmed().isEmpty() ? QString() : text;
 }
 
 FeedsSettingsPage::FeedsSettingsPage(QSqlDatabase db,
@@ -143,40 +151,57 @@ FeedsSettingsPage::FeedsSettingsPage(QSqlDatabase db,
       b.check(simplifiedDateTime_, OptionsDialog::tr("Simplified date and time format"), QString(),
               QStringLiteral("today yesterday relative"));
 
-      b.row([this](OptionsRowBuilder &r) {
-        const QString dateLabel = OptionsDialog::tr("Date display format:");
-        const QString timeLabel = OptionsDialog::tr("time:");
-        r.label(dateLabel);
-        r.combo(formatDate_);
-        const QPair<QString, const char *> dateFormats[] = {
-          {QStringLiteral("31.12.99"), "dd.MM.yy"},
-          {QStringLiteral("31.12.1999"), "dd.MM.yyyy"},
-          {QStringLiteral("31. %1. 1999").arg(OptionsDialog::tr("Dec")), "dd. MMM. yyyy"},
-          {QStringLiteral("31. %1 1999").arg(OptionsDialog::tr("December")), "dd. MMMM yyyy"},
-          {QStringLiteral("99-12-31"), "yy-MM-dd"},
-          {QStringLiteral("1999-12-31"), "yyyy-MM-dd"},
-          {QStringLiteral("12/31/1999"), "MM/dd/yyyy"},
+      const QString dateLabel = OptionsDialog::tr("Date display format:");
+      const QString timeLabel = OptionsDialog::tr("Time display format:");
+      b.grid(QMargins(15, 0, 5, 0), 2, [&](OptionsGridBuilder &g) {
+        const auto addFormat = [&](int row, const QString &title, QComboBox *&box,
+                                   FeedDate::Display part, const QStringList &patterns) {
+          auto *label = new QLabel(title);
+          box = new QComboBox();
+          label->setBuddy(box);
+          box->setEditable(true);
+          box->setInsertPolicy(QComboBox::NoInsert);
+          box->setCompleter(nullptr);
+          box->addItem(OptionsDialog::tr("System default"), QString());
+          for (const QString &pattern : patterns) box->addItem(pattern, pattern);
+          auto *preview = new QLabel();
+          preview->setTextFormat(Qt::PlainText);
+          preview->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+          preview->setMinimumWidth(preview->fontMetrics().horizontalAdvance(QStringLiteral("00/00/0000")));
+          const auto refresh = [box, preview, part] {
+            const QString pattern = formatPattern(box);
+            const QString text = FeedDate::display(QDateTime::currentDateTime(), part, pattern, pattern);
+            preview->setText(text);
+            preview->setToolTip(Qt::convertFromPlainText(text));
+          };
+          connect(box, &QComboBox::editTextChanged, preview, refresh);
+          refresh();
+          g.addWidget(row, 0, label);
+          g.addWidget(row, 1, box);
+          g.addWidget(row, 2, preview);
         };
-        for (const auto &entry : dateFormats) {
-          formatDate_->addItem(entry.first, QLatin1String(entry.second));
-        }
-        r.registerSearch(formatDate_, dateLabel, QString(), QStringLiteral("timestamp"));
-
-        r.spacing(10);
-        r.label(timeLabel);
-        r.combo(formatTime_);
-        const QPair<const char *, const char *> timeFormats[] = {
-          {"13:37", "hh:mm"},
-          {"13:37:09", "hh:mm:ss"},
-          {"01:37 PM", "hh:mm AP"},
-          {"01:37:09 PM", "hh:mm:ss AP"},
-        };
-        for (const auto &entry : timeFormats) {
-          formatTime_->addItem(QLatin1String(entry.first), QLatin1String(entry.second));
-        }
-        r.registerSearch(formatTime_, dateLabel + QLatin1Char(' ') + timeLabel, QString(),
-                         QStringLiteral("clock hour timestamp"));
-      }, QMargins(0, 0, 0, 0));
+        addFormat(0, dateLabel, formatDate_, FeedDate::Display::Date,
+                  QStringLiteral("M/d/yyyy|MM/dd/yyyy|MMM d, yyyy|MMMM d, yyyy|ddd, MMM d|"
+                                 "dd/MM/yyyy|dd.MM.yy|dd.MM.yyyy|dd. MMM. yyyy|dd. MMMM yyyy|"
+                                 "yy-MM-dd|yyyy-MM-dd").split(QLatin1Char('|')));
+        addFormat(1, timeLabel, formatTime_, FeedDate::Display::Time,
+                  QStringLiteral("h:mm AP|h:mm:ss AP|hh:mm AP|hh:mm:ss AP|HH:mm|HH:mm:ss|hh:mm|hh:mm:ss")
+                      .split(QLatin1Char('|')));
+        auto *help = new QPushButton(OptionsDialog::tr("Formatting help…"));
+        connect(help, &QPushButton::clicked, this, [this, help] {
+          QMessageBox::information(this, help->text(), OptionsDialog::tr(
+              "Choose a preset or type a format. Clear the field to use your system settings.\n\n"
+              "d, dd: day (3, 03)\nddd, dddd: weekday (Fri, Friday)\n"
+              "M, MM: month (7, 07)\nMMM, MMMM: month name (Jul, July)\n"
+              "yy, yyyy: year (26, 2026)\n\n"
+              "H, HH: 24-hour clock (9, 09)\nh, hh: use with AP for a 12-hour clock\n"
+              "mm: minutes   ss: seconds   AP: AM or PM\n\n"
+              "Use single quotes around literal text. Names follow your system locale."));
+        });
+        g.addWidget(2, 1, help, Qt::AlignLeft);
+      });
+      b.registerSearch(formatDate_, dateLabel, QString(), QStringLiteral("timestamp date format"));
+      b.registerSearch(formatTime_, timeLabel, QString(), QStringLiteral("clock hour time format"));
       b.spacing(10);
 
       b.comboRow(mainNewsFilter_, OptionsDialog::tr("Default article filter:"), {},

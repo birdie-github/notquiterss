@@ -8,6 +8,28 @@ class FeedDateTest : public QObject
 {
   Q_OBJECT
 private slots:
+  void displayFormats()
+  {
+    using FeedDate::Display;
+    const QDateTime dt(QDate(2026, 7, 3), QTime(15, 4, 5));
+    const QLocale us(QLocale::English, QLocale::UnitedStates);
+    const QLocale it(QLocale::Italian, QLocale::Italy);
+    QCOMPARE(FeedDate::display(dt, Display::Both, "M/d/yyyy", "h:mm AP", us),
+             QStringLiteral("7/3/2026 3:04 PM"));
+    QCOMPARE(FeedDate::display(dt, Display::Both, "dd.MM.yy", "hh:mm", us),
+             QStringLiteral("03.07.26 15:04"));
+    QCOMPARE(FeedDate::display(dt, Display::Date, "dddd d MMMM", {}, it),
+             QStringLiteral("venerdì 3 luglio"));
+    QCOMPARE(FeedDate::display(dt, Display::Time, {}, "HH:mm:ss", it),
+             QStringLiteral("15:04:05"));
+    QCOMPARE(FeedDate::display(dt, Display::Both, {}, "HH:mm", us),
+             us.toString(dt.date(), QLocale::ShortFormat) + QStringLiteral(" 15:04"));
+    QCOMPARE(FeedDate::display(dt, Display::Both, {}, {}),
+             QLocale::system().toString(dt.date(), QLocale::ShortFormat) + QLatin1Char(' ')
+             + QLocale::system().toString(dt.time(), QLocale::ShortFormat));
+    QVERIFY(FeedDate::display({}, Display::Both, {}, {}).isEmpty());
+  }
+
   void normalize_data()
   {
     QTest::addColumn<QString>("input");

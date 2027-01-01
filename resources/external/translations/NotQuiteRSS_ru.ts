@@ -4247,20 +4247,8 @@ Do you want to replace it?</source>
         <translation>Не добавлять в базу статьи, опубликованные до этой даты:</translation>
     </message>
     <message>
-        <source>Dec</source>
-        <translation>Дек</translation>
-    </message>
-    <message>
-        <source>December</source>
-        <translation>Декабрь</translation>
-    </message>
-    <message>
         <source>Date display format:</source>
         <translation>Формат отображения даты:</translation>
-    </message>
-    <message>
-        <source>time:</source>
-        <translation>времени:</translation>
     </message>
     <message>
         <source>Alternating row background colors</source>
@@ -5100,6 +5088,46 @@ The default minimum of TLS 1.2 already allows TLS 1.3 and newer versions when av
     <message>
         <source>Help translate %1</source>
         <translation>Помочь с переводом %1</translation>
+    </message>
+    <message>
+        <source>Time display format:</source>
+        <translation>Формат отображения времени:</translation>
+    </message>
+    <message>
+        <source>System default</source>
+        <translation>Как в системе</translation>
+    </message>
+    <message>
+        <source>Formatting help…</source>
+        <translation>Справка по форматам…</translation>
+    </message>
+    <message>
+        <source>Choose a preset or type a format. Clear the field to use your system settings.
+
+d, dd: day (3, 03)
+ddd, dddd: weekday (Fri, Friday)
+M, MM: month (7, 07)
+MMM, MMMM: month name (Jul, July)
+yy, yyyy: year (26, 2026)
+
+H, HH: 24-hour clock (9, 09)
+h, hh: use with AP for a 12-hour clock
+mm: minutes   ss: seconds   AP: AM or PM
+
+Use single quotes around literal text. Names follow your system locale.</source>
+        <translation>Выберите готовый формат или введите свой. Чтобы использовать системные настройки, очистите поле.
+
+d, dd: день месяца (3, 03)
+ddd, dddd: день недели (пт, пятница)
+M, MM: месяц (7, 07)
+MMM, MMMM: название месяца (июл., июль)
+yy, yyyy: год (26, 2026)
+
+H, HH: 24-часовой формат (9, 09)
+h, hh: для 12-часового формата добавьте AP
+mm: минуты   ss: секунды   AP: AM или PM
+
+Обычный текст заключайте в одинарные кавычки. Язык названий зависит от региональных настроек системы.</translation>
     </message>
 </context>
 <context>

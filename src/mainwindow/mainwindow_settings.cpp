@@ -65,9 +65,10 @@ void selectComboData(QComboBox *combo, const QString &value)
   for (int i = 0; i < combo->count(); ++i) {
     if (combo->itemData(i).toString() == value) {
       combo->setCurrentIndex(i);
-      break;
+      return;
     }
   }
+  if (combo->isEditable()) combo->setEditText(value);
 }
 }
 
@@ -249,8 +250,8 @@ const MainWindow::SettingBindings::IntComboSetting MainWindow::SettingBindings::
 };
 
 const MainWindow::SettingBindings::ComboDataSetting MainWindow::SettingBindings::kComboData[] = {
-  { "formatData",     &MainWindow::formatDate_,     "dd.MM.yy",       OPT_PAGE_WIDGET(feedsPage, formatDate_),     OptionsDialog::PageFeeds },
-  { "formatTime",     &MainWindow::formatTime_,     "hh:mm",          OPT_PAGE_WIDGET(feedsPage, formatTime_),     OptionsDialog::PageFeeds },
+  { "formatData",     &MainWindow::formatDate_,     "",               OPT_PAGE_WIDGET(feedsPage, formatDate_),     OptionsDialog::PageFeeds },
+  { "formatTime",     &MainWindow::formatTime_,     "",               OPT_PAGE_WIDGET(feedsPage, formatTime_),     OptionsDialog::PageFeeds },
   { "mainNewsFilter", &MainWindow::mainNewsFilter_, "filterNewsAll_", OPT_PAGE_WIDGET(feedsPage, mainNewsFilter_), OptionsDialog::PageFeeds },
 };
 
@@ -911,7 +912,9 @@ void MainWindow::showOptionDlg(int index)
   for (const auto &s : SettingBindings::kComboData) {
     if (optionsDialog_->isPageSaveEligible(s.page)) {
       QComboBox *combo = s.widget(optionsDialog_);
-      if (combo->currentIndex() >= 0)
+      if (combo->isEditable())
+        this->*(s.member) = FeedsSettingsPage::formatPattern(combo);
+      else if (combo->currentIndex() >= 0)
         this->*(s.member) = combo->itemData(combo->currentIndex()).toString();
     }
   }

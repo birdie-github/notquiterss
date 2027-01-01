@@ -4189,20 +4189,8 @@ Vuoi sostituirlo?</translation>
         <translation>Non aggiungere al database gli articoli pubblicati prima di questa data:</translation>
     </message>
     <message>
-        <source>Dec</source>
-        <translation>Dic</translation>
-    </message>
-    <message>
-        <source>December</source>
-        <translation>Dicembre</translation>
-    </message>
-    <message>
         <source>Date display format:</source>
         <translation>Formato di visualizzazione della data:</translation>
-    </message>
-    <message>
-        <source>time:</source>
-        <translation>ora:</translation>
     </message>
     <message>
         <source>Alternating row background colors</source>
@@ -5093,6 +5081,46 @@ Il valore minimo predefinito TLS 1.2 consente già TLS 1.3 e versioni più recen
     <message>
         <source>Help translate %1</source>
         <translation>Aiuta a tradurre %1</translation>
+    </message>
+    <message>
+        <source>Time display format:</source>
+        <translation>Formato di visualizzazione dell’ora:</translation>
+    </message>
+    <message>
+        <source>System default</source>
+        <translation>Predefinito di sistema</translation>
+    </message>
+    <message>
+        <source>Formatting help…</source>
+        <translation>Guida ai formati…</translation>
+    </message>
+    <message>
+        <source>Choose a preset or type a format. Clear the field to use your system settings.
+
+d, dd: day (3, 03)
+ddd, dddd: weekday (Fri, Friday)
+M, MM: month (7, 07)
+MMM, MMMM: month name (Jul, July)
+yy, yyyy: year (26, 2026)
+
+H, HH: 24-hour clock (9, 09)
+h, hh: use with AP for a 12-hour clock
+mm: minutes   ss: seconds   AP: AM or PM
+
+Use single quotes around literal text. Names follow your system locale.</source>
+        <translation>Scegli un formato predefinito o digita il tuo. Lascia il campo vuoto per usare le impostazioni di sistema.
+
+d, dd: giorno del mese (3, 03)
+ddd, dddd: giorno della settimana (ven, venerdì)
+M, MM: mese (7, 07)
+MMM, MMMM: nome del mese (lug, luglio)
+yy, yyyy: anno (26, 2026)
+
+H, HH: formato a 24 ore (9, 09)
+h, hh: aggiungi AP per il formato a 12 ore
+mm: minuti   ss: secondi   AP: AM o PM
+
+Racchiudi il testo letterale tra apici singoli. I nomi seguono le impostazioni locali del sistema.</translation>
     </message>
 </context>
 <context>
