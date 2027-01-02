@@ -42,6 +42,8 @@ class MainWindow;
 
 #define RESIZESTEP 25   // News list/browser size step
 
+class ImageLoadIndicator;
+
 class NewsTabWidget : public QWidget
 {
   Q_OBJECT
@@ -163,8 +165,6 @@ private slots:
 
   void slotLinkClicked(QUrl url);
   void slotLinkHovered(const QString &link);
-  void slotLoadStarted();
-  void slotLoadFinished(bool);
   void showArticleContextMenu(const QPoint &p);
 
   void slotTabClose();
@@ -227,7 +227,7 @@ private:
   FeedsView *feedsView_;
 
   QWidget *webWidget_ = nullptr;
-  QProgressBar *imageLoadProgress_ = nullptr;
+  ImageLoadIndicator *imageLoadProgress_ = nullptr;
 
   QTimer *markNewsReadTimer_ = nullptr;
   QTimer *articleSearchTimer_ = nullptr;

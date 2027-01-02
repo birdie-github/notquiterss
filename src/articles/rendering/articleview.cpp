@@ -215,6 +215,10 @@ void ArticleView::beginArticles() {
   failed_.clear();
   pressedAction_ = Action::None;
   requested_ = completed_ = 0;
+  if (loading_) {
+    loading_ = false;
+    emit loadFinished(false);
+  }
 }
 
 QString ArticleView::feedIconSource(const QPixmap &favicon) {

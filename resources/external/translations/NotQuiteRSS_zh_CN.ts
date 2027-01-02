@@ -3675,10 +3675,6 @@ Do you want to replace it?</source>
 <context>
     <name>NewsTabWidget</name>
     <message>
-        <source>Loading... (%p%)</source>
-        <translation>载入...(%p%)</translation>
-    </message>
-    <message>
         <source>Close Tab</source>
         <translation>关闭标签页</translation>
     </message>

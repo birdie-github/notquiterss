@@ -43,6 +43,8 @@
 #include <QSaveFile>
 #include <QElapsedTimer>
 #include <QNetworkRequest>
+#include <QPainter>
+#include <QTimer>
 #include <QRegularExpression>
 #include <QSqlError>
 #include <QTextBlock>
@@ -52,6 +54,73 @@
 #if defined(Q_OS_WIN)
 #include <qt_windows.h>
 #endif
+
+// Keep the indicator outside the scrolling content and the layout.
+class ImageLoadIndicator final : public QWidget
+{
+public:
+  explicit ImageLoadIndicator(ArticleView *view) : QWidget(view), viewport_(view->viewport())
+  {
+    setAttribute(Qt::WA_TransparentForMouseEvents);
+    hide();
+    viewport_->installEventFilter(this);
+    delay_.setSingleShot(true);
+    connect(&delay_, &QTimer::timeout, this, [this] {
+      reposition();
+      raise();
+      show();
+    });
+    connect(view, &ArticleView::loadProgress, this, [this](int percent) {
+      percent_ = percent;
+      update();
+    });
+    connect(view, &ArticleView::loadFinished, this, &ImageLoadIndicator::stop);
+  }
+
+  void start()
+  {
+    percent_ = 0;
+    delay_.start(300);
+  }
+
+  void stop()
+  {
+    delay_.stop();
+    hide();
+  }
+
+protected:
+  bool eventFilter(QObject *object, QEvent *event) override
+  {
+    if (object == viewport_ && (event->type() == QEvent::Resize || event->type() == QEvent::Move))
+      reposition();
+    return QWidget::eventFilter(object, event);
+  }
+
+  void paintEvent(QPaintEvent *) override
+  {
+    QPainter painter(this);
+    const QColor highlight = palette().color(QPalette::Highlight);
+    // Keep a faint track visible even while waiting for the first image.
+    painter.setOpacity(0.3);
+    painter.fillRect(rect(), highlight);
+    painter.setOpacity(1);
+    const int filled = width() * percent_ / 100;
+    painter.fillRect(isRightToLeft() ? width() - filled : 0, 0, filled, height(), highlight);
+  }
+
+private:
+  void reposition()
+  {
+    const QRect area = viewport_->geometry();
+    const int thickness = qMin(3, area.height());
+    setGeometry(area.left(), area.bottom() + 1 - thickness, area.width(), thickness);
+  }
+
+  QWidget *viewport_;
+  QTimer delay_;
+  int percent_ = 0;
+};
 
 namespace {
 void makeRtlAlignmentAbsolute(QTextDocument *document)
@@ -354,23 +423,20 @@ void NewsTabWidget::showContextMenuNews(const QPoint &pos)
 void NewsTabWidget::createArticleWidget()
 {
   articleView_ = new ArticleView(this);
-  imageLoadProgress_ = new QProgressBar(this);
-  imageLoadProgress_->setRange(0, 100);
-  imageLoadProgress_->setFixedHeight(15);
-  imageLoadProgress_->hide();
+  imageLoadProgress_ = new ImageLoadIndicator(articleView_);
   QVBoxLayout *layout = new QVBoxLayout();
   layout->setContentsMargins(0, 0, 0, 0);
   layout->setSpacing(0);
   layout->addWidget(articleView_, 1);
-  layout->addWidget(imageLoadProgress_);
   webWidget_ = new QWidget(this);
   webWidget_->setLayout(layout);
   webWidget_->setMinimumSize(100, 100);
-  connect(articleView_, &ArticleView::loadStarted, this, &NewsTabWidget::slotLoadStarted);
-  connect(articleView_, &ArticleView::loadFinished, this, &NewsTabWidget::slotLoadFinished);
+  connect(articleView_, &ArticleView::loadStarted, this, [this] {
+    if (mainWindow_->newsLayout_ != 1)
+      imageLoadProgress_->start();
+  });
   connect(articleView_, &ArticleView::linkClicked, this, &NewsTabWidget::slotLinkClicked);
   connect(articleView_, &ArticleView::linkHovered, this, &NewsTabWidget::slotLinkHovered);
-  connect(articleView_, &ArticleView::loadProgress, imageLoadProgress_, &QProgressBar::setValue);
   connect(articleView_, &ArticleView::showContextMenu, this, &NewsTabWidget::showArticleContextMenu);
   connect(mainWindow_->autoLoadImagesToggle_, &QAction::triggered, this, [this] { setAutoLoadImages(); });
 }
@@ -589,7 +655,6 @@ void NewsTabWidget::updateEmptyState()
 void NewsTabWidget::retranslateStrings() {
   newspaperCache_.clear();
   if (type_ != TabTypeDownloads) {
-    imageLoadProgress_->setFormat(tr("Loading... (%p%)"));
     findText_->retranslateStrings();
     newsHeader_->retranslateStrings();
     if (emptyState_) updateEmptyState();
@@ -1703,24 +1768,6 @@ void NewsTabWidget::slotLinkHovered(const QString &link)
 
   mainWindow_->statusBar()->showMessage(link.simplified(), 3000);
 }
-//----------------------------------------------------------------------------
-
-//----------------------------------------------------------------------------
-void NewsTabWidget::slotLoadStarted()
-{
-  imageLoadProgress_->setValue(0);
-  if (mainWindow_->newsLayout_ != 1)
-    imageLoadProgress_->show();
-}
-//----------------------------------------------------------------------------
-void NewsTabWidget::slotLoadFinished(bool)
-{
-  imageLoadProgress_->hide();
-}
-
-/** @brief Go to short news content
- *----------------------------------------------------------------------------*/
-
 /** @brief Open news in external browser
  *----------------------------------------------------------------------------*/
 void NewsTabWidget::openInExternalBrowserNews()
@@ -1773,7 +1820,7 @@ void NewsTabWidget::setNewsLayout()
 
   switch (mainWindow_->newsLayout_) {
   case 1:
-    imageLoadProgress_->hide();
+    imageLoadProgress_->stop();
     newsWidget_->setVisible(false);
     loadNewspaper();
     break;

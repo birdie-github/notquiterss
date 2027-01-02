@@ -3675,10 +3675,6 @@ Vuoi sostituirlo?</translation>
 <context>
     <name>NewsTabWidget</name>
     <message>
-        <source>Loading... (%p%)</source>
-        <translation>Caricamento... (%p%)</translation>
-    </message>
-    <message>
         <source>Close Tab</source>
         <translation>Chiudi scheda</translation>
     </message>

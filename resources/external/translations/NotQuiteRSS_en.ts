@@ -3634,10 +3634,6 @@ Details:
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Loading... (%p%)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Close Tab</source>
         <translation type="unfinished"></translation>
     </message>
